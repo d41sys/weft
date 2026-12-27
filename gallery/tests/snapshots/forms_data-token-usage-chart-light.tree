@@ -1,0 +1,390 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,2672
+   navigation #nav @21,133,230,3418 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
+     image @227,502,14,14 deco
+    generic #nav:group:dates:wrap @21,527,230,0
+    button #nav:group:sliders @21,529,230,32 lb="Sliders & dials" tab
+     text @31,537,188,16 t="Sliders & dials"
+     image @227,538,14,14 deco
+    generic #nav:group:sliders:wrap @21,563,230,0
+    button #nav:group:colour @21,565,230,32 lb="Colour" tab
+     text @31,573,188,16 t="Colour"
+     image @227,574,14,14 deco
+    generic #nav:group:colour:wrap @21,599,230,0
+    button #nav:group:lists @21,601,230,32 lb="Lists & tables" tab
+     text @31,609,188,16 t="Lists & tables"
+     image @227,610,14,14 deco
+    generic #nav:group:lists:wrap @21,635,230,0
+    button #nav:group:figures @21,637,230,32 lb="Figures & meters" tab
+     text @31,645,188,16 t="Figures & meters"
+     image @227,646,14,14 deco
+    generic #nav:group:figures:wrap @21,671,230,0
+    button #nav:group:charts @21,673,230,32 lb="Charts" tab
+     text @31,681,188,16 t="Charts"
+     image @227,682,14,14 deco
+    generic #nav:group:charts:wrap @21,707,230,1222
+     generic #nav:group:charts:body @21,707,230,1222
+      link #nav:/charts/bar-chart @21,707,230,32 lb="BarChart" tab
+       text @47,715,194,16 t="BarChart"
+      link #nav:/charts/stacked-bar-chart @21,741,230,32 lb="StackedBarChart" tab
+       text @47,749,194,16 t="StackedBarChart"
+      link #nav:/charts/diverging-bars @21,775,230,32 lb="DivergingBars" tab
+       text @47,783,194,16 t="DivergingBars"
+      link #nav:/charts/bar-race @21,809,230,32 lb="BarRace" tab
+       text @47,817,194,16 t="BarRace"
+      link #nav:/charts/line-chart @21,843,230,32 lb="LineChart" tab
+       text @47,851,194,16 t="LineChart"
+      link #nav:/charts/line-bar-chart @21,877,230,32 lb="LineBarChart" tab
+       text @47,885,194,16 t="LineBarChart"
+      link #nav:/charts/stream-chart @21,911,230,32 lb="StreamChart" tab
+       text @47,919,194,16 t="StreamChart"
+      link #nav:/charts/pie-chart @21,945,230,32 lb="PieChart" tab
+       text @47,953,194,16 t="PieChart"
+      link #nav:/charts/sunburst-chart @21,979,230,32 lb="SunburstChart" tab
+       text @47,987,194,16 t="SunburstChart"
+      link #nav:/charts/petal-chart @21,1013,230,32 lb="PetalChart" tab
+       text @47,1021,194,16 t="PetalChart"
+      link #nav:/charts/polar-area-chart @21,1047,230,32 lb="PolarAreaChart" tab
+       text @47,1055,194,16 t="PolarAreaChart"
+      link #nav:/charts/radar-chart @21,1081,230,32 lb="RadarChart" tab
+       text @47,1089,194,16 t="RadarChart"
+      link #nav:/charts/funnel-chart @21,1115,230,32 lb="FunnelChart" tab
+       text @47,1123,194,16 t="FunnelChart"
+      link #nav:/charts/sankey-chart @21,1149,230,32 lb="SankeyChart" tab
+       text @47,1157,194,16 t="SankeyChart"
+      link #nav:/charts/chord-chart @21,1183,230,32 lb="ChordChart" tab
+       text @47,1191,194,16 t="ChordChart"
+      link #nav:/charts/treemap @21,1217,230,32 lb="Treemap" tab
+       text @47,1225,194,16 t="Treemap"
+      link #nav:/charts/marimekko-chart @21,1251,230,32 lb="MarimekkoChart" tab
+       text @47,1259,194,16 t="MarimekkoChart"
+      link #nav:/charts/dot-matrix @21,1285,230,32 lb="DotMatrix" tab
+       text @47,1293,194,16 t="DotMatrix"
+      link #nav:/charts/scatter-plot @21,1319,230,32 lb="ScatterPlot" tab
+       text @47,1327,194,16 t="ScatterPlot"
+      link #nav:/charts/histogram @21,1353,230,32 lb="Histogram" tab
+       text @47,1361,194,16 t="Histogram"
+      link #nav:/charts/density-plot @21,1387,230,32 lb="DensityPlot" tab
+       text @47,1395,194,16 t="DensityPlot"
+      link #nav:/charts/box-plot @21,1421,230,32 lb="BoxPlot" tab
+       text @47,1429,194,16 t="BoxPlot"
+      link #nav:/charts/violin-plot @21,1455,230,32 lb="ViolinPlot" tab
+       text @47,1463,194,16 t="ViolinPlot"
+      link #nav:/charts/beeswarm-plot @21,1489,230,32 lb="BeeswarmPlot" tab
+       text @47,1497,194,16 t="BeeswarmPlot"
+      link #nav:/charts/ridge-plot @21,1523,230,32 lb="RidgePlot" tab
+       text @47,1531,194,16 t="RidgePlot"
+      link #nav:/charts/dumbbell-plot @21,1557,230,32 lb="DumbbellPlot" tab
+       text @47,1565,194,16 t="DumbbellPlot"
+      link #nav:/charts/slope-chart @21,1591,230,32 lb="SlopeChart" tab
+       text @47,1599,194,16 t="SlopeChart"
+      link #nav:/charts/bump-chart @21,1625,230,32 lb="BumpChart" tab
+       text @47,1633,194,16 t="BumpChart"
+      link #nav:/charts/ranking-chart @21,1659,230,32 lb="RankingChart" tab
+       text @47,1667,194,16 t="RankingChart"
+      link #nav:/charts/bullet-chart @21,1693,230,32 lb="BulletChart" tab
+       text @47,1701,194,16 t="BulletChart"
+      link #nav:/charts/candlestick-chart @21,1727,230,32 lb="CandlestickChart" tab
+       text @47,1735,194,16 t="CandlestickChart"
+      link #nav:/charts/bridge-waterfall @21,1761,230,32 lb="BridgeWaterfall" tab
+       text @47,1769,194,16 t="BridgeWaterfall"
+      link #nav:/charts/heatmap @21,1795,230,32 lb="Heatmap" tab
+       text @47,1803,194,16 t="Heatmap"
+      link #nav:/charts/contribution-calendar @21,1829,230,32 lb="ContributionCalendar" tab
+       text @47,1837,194,16 t="ContributionCalendar"
+      link #nav:/charts/confusion-matrix @21,1863,230,32 lb="ConfusionMatrix" tab
+       text @47,1871,194,16 t="ConfusionMatrix"
+      link #nav:/charts/chart-parts @21,1897,230,32 lb="ChartParts" tab
+       text @47,1905,194,16 t="ChartParts"
+    button #nav:group:media @21,1931,230,32 lb="Media & files" tab
+     text @31,1939,188,16 t="Media & files"
+     image @227,1940,14,14 deco
+    generic #nav:group:media:wrap @21,1965,230,0
+    button #nav:group:people @21,1967,230,32 lb="People & social" tab
+     text @31,1975,188,16 t="People & social"
+     image @227,1976,14,14 deco
+    generic #nav:group:people:wrap @21,2001,230,0
+    button #nav:group:chat-ai @21,2003,230,32 lb="Chat & AI" tab
+     text @31,2011,188,16 t="Chat & AI"
+     image @227,2012,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,2037,230,1154
+     generic #nav:group:chat-ai:body @21,2037,230,1154
+      link #nav:/chat-ai/chat-message @21,2037,230,32 lb="ChatMessage" tab
+       text @47,2045,194,16 t="ChatMessage"
+      link #nav:/chat-ai/message-thread @21,2071,230,32 lb="MessageThread" tab
+       text @47,2079,194,16 t="MessageThread"
+      link #nav:/chat-ai/conversation-item @21,2105,230,32 lb="ConversationItem" tab
+       text @47,2113,194,16 t="ConversationItem"
+      link #nav:/chat-ai/typing-indicator @21,2139,230,32 lb="TypingIndicator" tab
+       text @47,2147,194,16 t="TypingIndicator"
+      link #nav:/chat-ai/composer @21,2173,230,32 lb="Composer" tab
+       text @47,2181,194,16 t="Composer"
+      link #nav:/chat-ai/agent-chat @21,2207,230,32 lb="AgentChat" tab
+       text @47,2215,194,16 t="AgentChat"
+      link #nav:/chat-ai/reasoning-card @21,2241,230,32 lb="ReasoningCard" tab
+       text @47,2249,194,16 t="ReasoningCard"
+      link #nav:/chat-ai/tool-call-card @21,2275,230,32 lb="ToolCallCard" tab
+       text @47,2283,194,16 t="ToolCallCard"
+      link #nav:/chat-ai/agent-steps @21,2309,230,32 lb="AgentSteps" tab
+       text @47,2317,194,16 t="AgentSteps"
+      link #nav:/chat-ai/working-indicator @21,2343,230,32 lb="WorkingIndicator" tab
+       text @47,2351,194,16 t="WorkingIndicator"
+      link #nav:/chat-ai/generate-button @21,2377,230,32 lb="GenerateButton" tab
+       text @47,2385,194,16 t="GenerateButton"
+      link #nav:/chat-ai/answer-actions @21,2411,230,32 lb="AnswerActions" tab
+       text @47,2419,194,16 t="AnswerActions"
+      link #nav:/chat-ai/source-citation @21,2445,230,32 lb="SourceCitation" tab
+       text @47,2453,194,16 t="SourceCitation"
+      link #nav:/chat-ai/inline-citation-card @21,2479,230,32 lb="InlineCitationCard" tab
+       text @47,2487,194,16 t="InlineCitationCard"
+      link #nav:/chat-ai/source-stack @21,2513,230,32 lb="SourceStack" tab
+       text @47,2521,194,16 t="SourceStack"
+      link #nav:/chat-ai/prompt-grid @21,2547,230,32 lb="PromptGrid" tab
+       text @47,2555,194,16 t="PromptGrid"
+      link #nav:/chat-ai/prompt-suggestions @21,2581,230,32 lb="PromptSuggestions" tab
+       text @47,2589,194,16 t="PromptSuggestions"
+      link #nav:/chat-ai/model-selector @21,2615,230,32 lb="ModelSelector" tab
+       text @47,2623,194,16 t="ModelSelector"
+      link #nav:/chat-ai/context-meter @21,2649,230,32 lb="ContextMeter" tab
+       text @47,2657,194,16 t="ContextMeter"
+      link #nav:/chat-ai/token-usage-chart @21,2683,230,32 lb="TokenUsageChart" tab
+       text @47,2691,194,16 t="TokenUsageChart"
+      link #nav:/chat-ai/cost-waterfall @21,2717,230,32 lb="CostWaterfall" tab
+       text @47,2725,194,16 t="CostWaterfall"
+      link #nav:/chat-ai/voice-visualizer @21,2751,230,32 lb="VoiceVisualizer" tab
+       text @47,2759,194,16 t="VoiceVisualizer"
+      link #nav:/chat-ai/ai-mascot @21,2785,230,32 lb="AiMascot" tab
+       text @47,2793,194,16 t="AiMascot"
+      link #nav:/chat-ai/mascot-panel @21,2819,230,32 lb="MascotPanel" tab
+       text @47,2827,194,16 t="MascotPanel"
+      link #nav:/chat-ai/approval-card @21,2853,230,32 lb="ApprovalCard" tab
+       text @47,2861,194,16 t="ApprovalCard"
+      link #nav:/chat-ai/autonomy-dial @21,2887,230,32 lb="AutonomyDial" tab
+       text @47,2895,194,16 t="AutonomyDial"
+      link #nav:/chat-ai/agent-handoff-card @21,2921,230,32 lb="AgentHandoffCard" tab
+       text @47,2929,194,16 t="AgentHandoffCard"
+      link #nav:/chat-ai/agent-fleet @21,2955,230,32 lb="AgentFleet" tab
+       text @47,2963,194,16 t="AgentFleet"
+      link #nav:/chat-ai/coworker-queue @21,2989,230,32 lb="CoworkerQueue" tab
+       text @47,2997,194,16 t="CoworkerQueue"
+      link #nav:/chat-ai/checkpoint-bar @21,3023,230,32 lb="CheckpointBar" tab
+       text @47,3031,194,16 t="CheckpointBar"
+      link #nav:/chat-ai/plan-annotator @21,3057,230,32 lb="PlanAnnotator" tab
+       text @47,3065,194,16 t="PlanAnnotator"
+      link #nav:/chat-ai/guardrail-funnel @21,3091,230,32 lb="GuardrailFunnel" tab
+       text @47,3099,194,16 t="GuardrailFunnel"
+      link #nav:/chat-ai/mcp-catalog-card @21,3125,230,32 lb="McpCatalogCard" tab
+       text @47,3133,194,16 t="McpCatalogCard"
+      link #nav:/chat-ai/gen-ui-renderer @21,3159,230,32 lb="GenUiRenderer" tab
+       text @47,3167,194,16 t="GenUiRenderer"
+    button #nav:group:developer @21,3193,230,32 lb="Developer tools" tab
+     text @31,3201,188,16 t="Developer tools"
+     image @227,3202,14,14 deco
+    generic #nav:group:developer:wrap @21,3227,230,0
+    button #nav:group:editors @21,3229,230,32 lb="Editors & maps" tab
+     text @31,3237,188,16 t="Editors & maps"
+     image @227,3238,14,14 deco
+    generic #nav:group:editors:wrap @21,3263,230,0
+    button #nav:group:commerce @21,3265,230,32 lb="Commerce" tab
+     text @31,3273,188,16 t="Commerce"
+     image @227,3274,14,14 deco
+    generic #nav:group:commerce:wrap @21,3299,230,0
+    button #nav:group:page-sections @21,3301,230,32 lb="Page sections" tab
+     text @31,3309,188,16 t="Page sections"
+     image @227,3310,14,14 deco
+    generic #nav:group:page-sections:wrap @21,3335,230,0
+    button #nav:group:app-screens @21,3337,230,32 lb="App screens" tab
+     text @31,3345,188,16 t="App screens"
+     image @227,3346,14,14 deco
+    generic #nav:group:app-screens:wrap @21,3371,230,0
+    button #nav:group:devices @21,3373,230,32 lb="Devices" tab
+     text @31,3381,188,16 t="Devices"
+     image @227,3382,14,14 deco
+    generic #nav:group:devices:wrap @21,3407,230,0
+    button #nav:group:scrolling @21,3409,230,32 lb="Scrolling" tab
+     text @31,3417,188,16 t="Scrolling"
+     image @227,3418,14,14 deco
+    generic #nav:group:scrolling:wrap @21,3443,230,0
+    button #nav:group:motion @21,3445,230,32 lb="Motion & 3D" tab
+     text @31,3453,188,16 t="Motion & 3D"
+     image @227,3454,14,14 deco
+    generic #nav:group:motion:wrap @21,3479,230,0
+    button #nav:group:effects @21,3481,230,32 lb="Effects" tab
+     text @31,3489,188,16 t="Effects"
+     image @227,3490,14,14 deco
+    generic #nav:group:effects:wrap @21,3515,230,0
+    button #nav:group:engine @21,3517,230,32 lb="Engine" tab
+     text @31,3525,188,16 t="Engine"
+     image @227,3526,14,14 deco
+    generic #nav:group:engine:wrap @21,3551,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Chat & AI / TokenUsageChart"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,540
+    generic #page-token-usage-chart @280,68,800,524
+     generic @280,68,800,92
+      heading @280,68,800,34 t="TokenUsageChart"
+      text @280,110,800,22 t="Daily stacked LLM token consumption chart."
+      generic @280,140,800,20
+       generic @280,140,68.38,20
+        text @289,143.5,50.38,13 t="Chat & AI"
+       text @356.38,142,170,16 t="weft_kit::TokenUsageChart"
+     generic #token-usage-chart-basic @280,184,800,408
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Tokens per day by model"
+       text @301,229,758,18 t="Each day stacks the models' thousands of tokens; the readout prices the selected day."
+      generic @301,259,758,264
+       generic @301,259,758,264
+        region #token-usage-chart-demo @301,259,758,234 lb="Token usage chart"
+         generic @318,276,724,33
+          generic @318,276,564.86,33
+           text @318,276,564.86,18 t="6.36M tokens"
+           text @318,296,564.86,13 t="Estimated spend $6.94"
+          generic @894.86,280.5,147.14,24
+           button #token-usage-chart-demo-mod-0 @894.86,280.5,38.21,24 lb="Toggle Pro" ck tab
+            text @904.86,286,18.21,13 t="Pro"
+           button #token-usage-chart-demo-mod-1 @939.06,280.5,48.47,24 lb="Toggle Flash" ck tab
+            text @949.06,286,28.47,13 t="Flash"
+           button #token-usage-chart-demo-mod-2 @993.54,280.5,48.46,24 lb="Toggle Local" ck tab
+            text @1003.54,286,28.46,13 t="Local"
+         group #token-usage-chart-demo-chart @318,321,724,117 lb="Daily token usage"
+          generic @318,321,724,117
+           generic @318,321,724,96
+            generic @318,321,724,96
+             generic @318,321,724,1
+             generic @318,352.67,724,1
+             generic @318,384.33,724,1
+             generic @318,416,724,1
+            generic @318,321,724,96
+             button #token-usage-chart-demo-chart:sb0 @318,321,94.86,96 lb="Mon" tab
+              generic @365.43,321,0,39.19
+              generic @347.43,364.19,36,52.81
+               generic @347.43,364.19,36,13.8
+               generic @347.43,378.99,36,25.72
+               generic @347.43,405.71,36,11.29
+             button #token-usage-chart-demo-chart:sb1 @422.86,321,94.86,96 lb="Tue" tab
+              generic @470.29,321,0,30.06
+              generic @452.29,355.06,36,61.94
+               generic @452.29,355.06,36,11.99
+               generic @452.29,368.05,36,32.81
+               generic @452.29,401.86,36,15.14
+             button #token-usage-chart-demo-chart:sb2 @527.71,321,94.86,96 lb="Wed" tab
+              generic @575.14,321,0,30.06
+              generic @557.14,355.06,36,61.94
+               generic @557.14,355.06,36,16.4
+               generic @557.14,372.47,36,30.28
+               generic @557.14,403.75,36,13.25
+             button #token-usage-chart-demo-chart:sb3 @632.57,321,94.86,96 lb="Thu" tab
+              generic @680,321,0,21.59
+              generic @662,346.59,36,70.41
+               generic @662,346.59,36,13.3
+               generic @662,360.89,36,35.47
+               generic @662,397.36,36,19.64
+             button #token-usage-chart-demo-chart:sb4 @737.43,321,94.86,96 lb="Fri" tab
+              generic @784.86,321,0,18
+              generic @766.86,343,36,74
+               generic @766.86,343,36,15.22
+               generic @766.86,359.22,36,38.7
+               generic @766.86,398.92,36,18.08
+             button #token-usage-chart-demo-chart:sb5 @842.29,321,94.86,96 lb="Sat" tab
+              generic @889.71,321,0,50.27
+              generic @871.71,375.27,36,41.73
+               generic @871.71,375.27,36,11.17
+               generic @871.71,387.45,36,19.86
+               generic @871.71,408.31,36,8.69
+             button #token-usage-chart-demo-chart:sb6 @947.14,321,94.86,96 lb="Sun" tab
+              generic @994.57,321,0,40.49
+              generic @976.57,365.49,36,51.51
+               generic @976.57,365.49,36,12.85
+               generic @976.57,379.34,36,24.44
+               generic @976.57,404.78,36,12.22
+           generic @318,425,724,13
+            generic @318,425,98.05,13
+             text @355.66,425,22.73,13 t="Mon"
+            generic @426.05,425,95.23,13
+             text @463.71,425,19.91,13 t="Tue"
+            generic @531.28,425,98.67,13
+             text @568.94,425,23.34,13 t="Wed"
+            generic @639.95,425,95.38,13
+             text @677.61,425,20.06,13 t="Thu"
+            generic @745.33,425,88.72,13
+             text @782.99,425,13.4,13 t="Fri"
+            generic @844.05,425,92.59,13
+             text @881.71,425,17.27,13 t="Sat"
+            generic @946.64,425,95.36,13
+             text @984.3,425,20.04,13 t="Sun"
+         generic @318,450,724,1
+         generic @318,463,724,13
+          text @318,463,81.6,13 t="Tue breakdown"
+          text @411.6,463,74.8,13 t="950k tokens"
+          generic @498.4,469.5,497.6,0
+          text @1008,463,34,13 t="$1.07"
+        text #token-usage-chart-note @301,505,758,18 t="Selected day 1"
+      generic #token-usage-chart-basic:code @301,535,758,36
+       button #token-usage-chart-basic:code:header @301,535,758,36 lb="Code" tab
+        image #token-usage-chart-basic:code:header:chevron @313,546,14,14 deco
+        text @335,545,712,16 t="Code"
+       generic #token-usage-chart-basic:code:wrap @301,571,758,0

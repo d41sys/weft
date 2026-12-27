@@ -104,6 +104,7 @@ impl<S: 'static> SortableList<S> {
             col()
                 .key(self.key.clone())
                 .role(Role::List)
+                .hover_group()
                 .label(self.label)
                 .w_full()
                 .clip(),

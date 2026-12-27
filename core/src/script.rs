@@ -21,6 +21,7 @@
 //!                           # numbers, dates and lists are written as the first does
 //! language ar               # the languages the app chose over the system's, as above
 //!                           # (`system`: follow the system again)
+//! inspect on                # the inspector of elements is on (`Runtime::set_inspecting`), or `off`
 //! theme-file look.theme     # the tokens and values of a theme file are applied (`Runtime::
 //!                           # set_theme_source`); a file with an error fails the line
 //! budget 16                 # from here on, a frame that takes more than 16 ms fails the line
@@ -594,6 +595,7 @@ enum Cmd {
     WideColor(bool),
     Locale(Vec<String>),
     Language(Option<Vec<String>>),
+    Inspect(bool),
     ThemeFile(PathBuf),
     Budget(Option<f64>),
     Press(String),
@@ -904,6 +906,11 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
                 ));
             }
             Cmd::TextScale(v)
+        }
+        "inspect" => {
+            let on = on_off(&mut w, "inspect")?;
+            w.end()?;
+            Cmd::Inspect(on)
         }
         "theme-file" => {
             let file = w.word("a file name")?;
@@ -1652,6 +1659,7 @@ fn execute(
             text_scale: *scale,
             ..rt.system()
         }),
+        Cmd::Inspect(on) => rt.set_inspecting(*on),
         Cmd::ThemeFile(path) => rt.load_theme_file(path).map_err(|e| e.to_string())?,
         Cmd::Budget(ms) => rt.set_frame_budget(*ms),
         Cmd::Press(key) => {

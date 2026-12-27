@@ -55,6 +55,7 @@
 
 mod a11y;
 mod appid;
+mod arrival;
 // Read by the web target; built, and tested, everywhere.
 #[cfg_attr(not(target_family = "wasm"), allow(dead_code))]
 mod browser;
@@ -179,7 +180,7 @@ pub fn apple_keys() -> bool {
 }
 pub use chrome::{
     DEFAULT_INSET, Display, Inset, Limits, Material, MaterialRegion, Placement, Saved, TitleBar,
-    WindowInfo, place_saved,
+    WindowInfo, app_folder, place_saved,
 };
 pub use clipboard::{
     CLIPBOARD_FILES, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, ImageFormat, html_to_text,
@@ -189,9 +190,9 @@ pub use clipboard::{
 pub use drag::materialize;
 pub use drag::{DragItem, DragOut, Dragged, DropAction};
 pub use files::{
-    OpenOptions, SaveOptions, can_look_up, can_share, file_icon, look_up, open_folder, open_panel,
-    open_url, preview_file, read_file, reveal_in_file_manager, save_panel, share_text,
-    url_is_openable,
+    OpenOptions, SaveOptions, can_look_up, can_share, file_icon, link_is_openable, look_up,
+    open_folder, open_panel, open_url, preview_file, read_file, reveal_in_file_manager, save_panel,
+    share_text, url_is_openable,
 };
 pub use frames::{Pacing, Vsync};
 pub use front::{Step, WindowState, steps};

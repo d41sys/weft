@@ -147,9 +147,22 @@ fn all_wgsl_shaders_compile_and_validate_under_wgpu() {
 
     let renderer = Renderer::new(device, queue, wgpu::TextureFormat::Rgba8Unorm);
     renderer.prewarm(device);
-    while !renderer.is_prewarmed() {
-        thread::yield_now();
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
+    while !renderer.prewarm_done() {
+        assert!(
+            std::time::Instant::now() < deadline,
+            "GPU pipeline prewarm timed out after 30s"
+        );
+        thread::sleep(std::time::Duration::from_millis(5));
     }
+    assert!(
+        !renderer.prewarm_failed(),
+        "GPU pipeline prewarm thread panicked or failed to spawn"
+    );
+    assert!(
+        renderer.is_prewarmed(),
+        "not all GPU pipelines finished warming"
+    );
 
     let err = block_on(scope.pop());
     assert!(err.is_none(), "wgpu validation error: {err:?}");

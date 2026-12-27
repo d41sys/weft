@@ -22,6 +22,7 @@ mod backend;
 mod cache;
 #[cfg(all(coretext, not(feature = "portable")))]
 mod coretext;
+mod long;
 mod nav;
 #[cfg(any(not(coretext), feature = "portable"))]
 mod portable;
@@ -471,6 +472,27 @@ struct FontSystemState {
     cache: cache::LayoutCache,
 }
 
+impl FontSystemState {
+    fn layout(&mut self, text: &str, runs: &[TextRun], opts: &LayoutOptions) -> Arc<TextLayout> {
+        if let Some(hit) = self.cache.get(text, runs, opts) {
+            return hit;
+        }
+        let layout = Arc::new(match long::pieces(text, opts) {
+            Some(pieces) => long::join(text, runs, pieces, |text, runs| {
+                // A piece is short, so it is laid out whole.
+                self.cache.get(text, runs, opts).unwrap_or_else(|| {
+                    let piece = Arc::new(self.engine.layout(text, runs, opts));
+                    self.cache.insert(text, runs, opts, piece.clone());
+                    piece
+                })
+            }),
+            None => self.engine.layout(text, runs, opts),
+        });
+        self.cache.insert(text, runs, opts, layout.clone());
+        layout
+    }
+}
+
 struct SharedFontSystem {
     state: Mutex<FontSystemState>,
     names: OnceLock<Box<NameSlab>>,
@@ -541,13 +563,7 @@ impl FontSystem {
         runs: &[TextRun],
         opts: &LayoutOptions,
     ) -> Arc<TextLayout> {
-        let mut state = self.lock();
-        if let Some(hit) = state.cache.get(text, runs, opts) {
-            return hit;
-        }
-        let layout = Arc::new(state.engine.layout(text, runs, opts));
-        state.cache.insert(text, runs, opts, layout.clone());
-        layout
+        self.lock().layout(text, runs, opts)
     }
 
     /// Size of `layout(...)`, for layout measure functions.

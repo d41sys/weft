@@ -7,6 +7,7 @@
 //! ```text
 //! cargo run --release -p weft-gallery --example bench_chat -- --rows 6000 --frames 480
 //! cargo run --release -p weft-gallery --example bench_chat -- --rows 6000 --first-pixels
+//! cargo run --release -p weft-gallery --example bench_chat -- --rows 2 --code-lines 2000 --gpu-scroll
 //! ```
 
 #![forbid(unsafe_code)]
@@ -153,6 +154,7 @@ fn main() -> Result<(), String> {
     let mut rows = 6_000usize;
     let mut frames = 480usize;
     let mut step = 12.0f32;
+    let mut code_lines = 0usize;
     let mut first_pixels = false;
     let mut gpu_scroll = false;
     let mut metal_scroll = false;
@@ -182,6 +184,13 @@ fn main() -> Result<(), String> {
                     .parse()
                     .map_err(|_| "--step wants a number")?;
             }
+            "--code-lines" => {
+                code_lines = it
+                    .next()
+                    .ok_or("--code-lines needs a value")?
+                    .parse()
+                    .map_err(|_| "--code-lines wants an integer")?;
+            }
             "--first-pixels" => first_pixels = true,
             "--gpu-scroll" => gpu_scroll = true,
             "--metal-scroll" => metal_scroll = true,
@@ -193,8 +202,17 @@ fn main() -> Result<(), String> {
         }
     }
 
+    let mut messages = make_messages(rows);
+    if code_lines > 0 {
+        // The last message is one long block of code, and the scroll stays in it.
+        let code: String = (0..code_lines)
+            .map(|i| format!("    let value_{i} = compute(input, {i}).unwrap_or_default();\n"))
+            .collect();
+        messages.last_mut().ok_or("--rows must be over 0")?.markdown =
+            format!("```rust\n{code}```");
+    }
     let state = ChatState {
-        messages: make_messages(rows),
+        messages,
         stream_tail: 0,
     };
     let size = (760.0, 800.0);

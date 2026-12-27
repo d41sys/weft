@@ -1,0 +1,64 @@
+generic @0,0,460,1100 hov
+ generic #content @12,12,436,1076 hov
+  generic #top-bar @12,12,436,36
+   button #nav-toggle @12,12,36,36 lb="Components" tab
+    image @22,22,16,16 deco
+   text #top-bar-title @56,21,246,18 t="People & social / ProfileHeader"
+   radiogroup #theme @310,14,94,32 lb="Appearance"
+    radio #theme:0 @314,18,28,24 lb="Light" ck=false tab
+     image @322,24,12,12 deco
+    radio #theme:1 @343,18,28,24 lb="Dark" ck=false tab
+     image @351,24,12,12 deco
+    radio #theme:2 @372,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @372,18,28,24
+     image @380,24,12,12 deco
+   button #style-toggle @412,12,36,36 lb="Style" ck=false tab
+    image @422,22,16,16 deco
+  generic #content-scroll @12,60,436,1028 hov sc=0,0,0,0 end
+   generic #content-top @12,60,436,0
+   generic @12,60,436,574 hov
+    generic #page-profile-header @20,68,420,558
+     generic @20,68,420,92
+      heading @20,68,420,34 t="ProfileHeader"
+      text @20,110,420,22 t="The head of a profile: cover, face, figures."
+      generic @20,140,420,20
+       generic @20,140,97.88,20
+        text @29,143,79.88,14 t="People & social"
+       text @125.88,142,118.09,16 t="weft_kit::ProfileHeader"
+     generic #sf-profile @20,184,420,442
+      generic @41,205,378,42
+       heading @41,205,378,22 t="A profile"
+       text @41,229,378,18 t="A cover, the face over its edge, and the app's presses."
+      generic @41,259,378,298
+       group #profile @41,259,378,298 lb="Nora Lindqvist"
+        generic @42,260,376,96
+        generic @42,356,376,200
+         generic @66,356,328,44
+          generic @66,318,82,82
+           image @69,321,76,76 lb="Nora Lindqvist"
+            generic @69,321,76,76
+             text @87.87,341.5,38.26,35 t="NL"
+          generic @257.41,372,136.59,28
+           button #profile-message @257.41,372,72.58,28 lb="Message" tab
+            text @265.41,378,56.58,16 t="Message"
+           button #profile-follow @337.99,372,56.01,28 lb="Follow" tab
+            text @345.99,378,40.01,16 t="Follow"
+         generic @66,412,328,42
+          heading @66,412,328,26 t="Nora Lindqvist"
+          text @66,438,328,16 t="@nora"
+         text @66,466,328,36 t="Runs operations at Harbor Labs. Writes about calm planning."
+         generic @66,514,328,18
+          text @66,514,78.81,18 lb="128 projects"
+           text @66,514,25.23,18 t="128"
+           text @95.23,514,49.58,18 t="projects"
+          text @168.81,514,96.96,18 lb="2,410 followers"
+           text @168.81,514,37.13,18 t="2,410"
+           text @209.94,514,55.82,18 t="followers"
+          text @289.76,514,84.75,18 lb="311 following"
+           text @289.76,514,25.23,18 t="311"
+           text @318.99,514,55.52,18 t="following"
+      generic #sf-profile:code @41,569,378,36
+       button #sf-profile:code:header @41,569,378,36 lb="Code" tab
+        image #sf-profile:code:header:chevron @53,580,14,14 deco
+        text @75,579,332,16 t="Code"
+       generic #sf-profile:code:wrap @41,605,378,0

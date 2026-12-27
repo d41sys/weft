@@ -602,7 +602,10 @@ impl<S: 'static> RichTextToolbar<S> {
             self.items.into_iter().partition(|(a, _)| !a.is_block());
         for (n, group) in [inline, block].into_iter().enumerate() {
             if n == 1 && !group.is_empty() {
-                bar = bar.child(Divider::vertical().inset(6.0).build(cx));
+                // The line (16 px) and its room are as high as a button, so the bar is no
+                // higher than its buttons ask for.
+                let inset = (self.size.height() - 16.0) * 0.5;
+                bar = bar.child(Divider::vertical().inset(inset).build(cx));
             }
             for (action, label) in group {
                 let mut b = IconButton::new(

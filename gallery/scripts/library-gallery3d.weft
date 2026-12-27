@@ -1,0 +1,154 @@
+# Pictures and things in space: rings, rows and walls, a cube, a card, a coin and dice, and the
+# toys that swing. What moves for ever is left moving; the pictures of it are taken at a tick.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/library-gallery3d.weft
+
+size 1100 900
+scale 1
+a11y on
+
+press nav:group:motion
+settle
+press nav:/motion/ring3d
+settle
+expect page-ring3d w > 600
+focus ring
+key ArrowRight
+tick 90
+snapshot library-ring3d-turning-light
+settle
+snapshot library-ring3d-light
+dark on
+settle
+snapshot library-ring3d-dark
+dark off
+settle
+
+press nav:/motion/cover-flow
+settle
+focus flow
+key ArrowRight
+tick 90
+snapshot library-cover-flow-turning-light
+settle
+snapshot library-cover-flow-light
+
+press nav:/motion/helix3d
+settle
+focus helix
+key ArrowUp
+settle
+snapshot library-helix3d-light
+
+press nav:/motion/corridor
+settle
+focus hall
+key ArrowUp
+settle
+snapshot library-corridor-light
+dark on
+settle
+snapshot library-corridor-dark
+dark off
+settle
+
+press nav:/motion/wall3d
+tick 500
+snapshot library-wall3d-light
+
+press nav:/motion/panorama-view
+settle
+focus pan
+key ArrowRight
+settle
+snapshot library-panorama-view-light
+
+press nav:/motion/cube3d
+settle
+snapshot library-cube3d-light
+focus cube
+key ArrowRight
+tick 110
+snapshot library-cube3d-turning-light
+settle
+key ArrowUp
+tick 110
+snapshot library-cube3d-tipping-light
+settle
+key ArrowDown
+settle
+key ArrowLeft
+tick 110
+snapshot library-cube3d-back-turn-light
+settle
+dark on
+settle
+snapshot library-cube3d-dark
+dark off
+settle
+
+press nav:/motion/coin3d
+settle
+snapshot library-coin3d-light
+press coin
+tick 300
+snapshot library-coin3d-air-light
+tick 2000
+settle
+snapshot library-coin3d-landed-light
+
+press nav:/motion/dice3d
+settle
+press dice
+tick 350
+snapshot library-dice3d-air-light
+tick 2000
+settle
+snapshot library-dice3d-light
+dark on
+settle
+snapshot library-dice3d-dark
+dark off
+settle
+
+press nav:group:page-sections
+settle
+press nav:/page-sections/logo-rotator
+tick 2200
+snapshot library-logo-rotator-light
+
+press nav:group:media
+settle
+press nav:/media/hotspots
+settle
+press spots:pin:0
+settle
+snapshot library-hotspots-light
+dark on
+settle
+snapshot library-hotspots-dark
+dark off
+key Escape
+settle
+
+press nav:/motion/pull-cord
+settle
+press lamp
+tick 120
+snapshot library-pull-cord-swinging-light
+settle
+snapshot library-pull-cord-light
+
+press nav:/motion/orbits
+tick 800
+snapshot library-orbits-light
+
+press nav:group:status
+settle
+press nav:/status/cradle
+tick 250
+snapshot library-cradle-light
+
+press nav:/status/bounce-loader
+tick 300
+snapshot library-bounce-loader-light

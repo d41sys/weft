@@ -1,0 +1,108 @@
+generic @0,0,460,1100 hov
+ generic #content @12,12,436,1076 hov
+  generic #top-bar @12,12,436,36
+   button #nav-toggle @12,12,36,36 lb="Components" tab
+    image @22,22,16,16 deco
+   text #top-bar-title @56,21,246,18 t="Chat & AI / AgentSteps"
+   radiogroup #theme @310,14,94,32 lb="Appearance"
+    radio #theme:0 @314,18,28,24 lb="Light" ck=false tab
+     image @322,24,12,12 deco
+    radio #theme:1 @343,18,28,24 lb="Dark" ck=false tab
+     image @351,24,12,12 deco
+    radio #theme:2 @372,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @372,18,28,24
+     image @380,24,12,12 deco
+   button #style-toggle @412,12,36,36 lb="Style" ck=false tab
+    image @422,22,16,16 deco
+  generic #content-scroll @12,60,436,1028 hov sc=0,0,0,0 end
+   generic #content-top @12,60,436,0
+   generic @12,60,436,522 hov
+    generic #page-agent-steps @20,68,420,506
+     generic @20,68,420,92
+      heading @20,68,420,34 t="AgentSteps"
+      text @20,110,420,22 t="A run as steps that settle, with retry."
+      generic @20,140,420,20
+       generic @20,140,68.38,20
+        text @29,143.5,50.38,13 t="Chat & AI"
+       text @96.38,142,136,16 t="weft_kit::AgentSteps"
+     generic #sf-run @20,184,420,390
+      generic @41,205,378,42
+       heading @41,205,378,22 t="A run"
+       text @41,229,378,18 t="Steps settle one by one; a failed one can be run again."
+      generic @41,259,378,246
+       generic @41,259,378,246
+        group #run @41,259,378,216 lb="Update the price table"
+         generic @42,260,376,42
+          button #run:head @46,264,368,34 lb="Update the price table 3/4" tab
+           generic @58,272,18,18
+            progressbar #run:overall:running @60,274,14,14 lb=""
+             generic @65.6,274,2.8,2.8
+             generic @69.56,275.64,2.8,2.8
+             generic @71.2,279.6,2.8,2.8
+             generic @69.56,283.56,2.8,2.8
+             generic @65.6,285.2,2.8,2.8
+             generic @61.64,283.56,2.8,2.8
+             generic @60,279.6,2.8,2.8
+             generic @61.64,275.64,2.8,2.8
+           text @88,272,258.6,18 t="Update the price table"
+           text @358.6,273,17.4,16 t="3/4"
+           image @388,274,14,14 deco
+         generic #run:body:wrap @42,302,376,172
+          list #run:body:body @42,302,376,172
+           listitem #run:0 @58,302,344,50 lb="Read the pricing config"
+            generic @58,302,18,50
+             generic @58,302,18,18
+              generic @58,302,18,18
+               image #run:0:done @59,303,16,16 deco trim_end=1 trim_start=0
+             generic @66.5,322,1,30
+            generic @88,302,314,50
+             generic @88,302,314,18
+              text @88,302,275.7,18 t="Read the pricing config"
+              text @375.7,302,26.3,18 t="0.4 s"
+             generic #run:0:detail @88,324,314,16
+              text @88,324,314,16 t="3 plans, 2 periods"
+           listitem #run:1 @58,352,344,30 lb="Edit the table"
+            generic @58,352,18,30
+             generic @58,352,18,18
+              generic @58,352,18,18
+               image #run:1:done @59,353,16,16 deco trim_end=1 trim_start=0
+             generic @66.5,372,1,10
+            generic @88,352,314,30
+             generic @88,352,314,18
+              text @88,352,275.7,18 t="Edit the table"
+              text @375.7,352,26.3,18 t="2.1 s"
+           listitem #run:2 @58,382,344,50 lb="Run the checks"
+            generic @58,382,18,50
+             generic @58,382,18,18
+              generic @58,382,18,18
+               image #run:2:done @59,383,16,16 deco trim_end=1 trim_start=0
+             generic @66.5,402,1,30
+            generic @88,382,314,50
+             generic @88,382,314,18
+              text @88,382,286.03,18 t="Run the checks"
+              text @386.03,382,15.97,18 t="8 s"
+             generic #run:2:detail @88,404,314,16
+              text @88,404,314,16 t="All 42 checks pass"
+           listitem #run:3 @58,432,344,30 lb="Write the summary"
+            generic @58,432,18,30
+             generic @58,432,18,18
+              generic @58,432,18,18
+               progressbar #run:3:running @60,434,14,14 lb=""
+                generic @65.6,434,2.8,2.8
+                generic @69.56,435.64,2.8,2.8
+                generic @71.2,439.6,2.8,2.8
+                generic @69.56,443.56,2.8,2.8
+                generic @65.6,445.2,2.8,2.8
+                generic @61.64,443.56,2.8,2.8
+                generic @60,439.6,2.8,2.8
+                generic @61.64,435.64,2.8,2.8
+            generic @88,432,314,30
+             generic @88,432,314,18
+              text @88,432,302,18 t="Write the summary"
+              text @402,432,0,18 t=""
+        text #agent-steps-note @41,487,378,18 t="Checks run again"
+      generic #sf-run:code @41,517,378,36
+       button #sf-run:code:header @41,517,378,36 lb="Code" tab
+        image #sf-run:code:header:chevron @53,528,14,14 deco
+        text @75,527,332,16 t="Code"
+       generic #sf-run:code:wrap @41,553,378,0

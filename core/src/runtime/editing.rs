@@ -277,7 +277,7 @@ impl RuntimeCore {
                     )
             }
             None => match command {
-                EditCommand::Copy => self.copy_selected(false),
+                EditCommand::Copy => self.copy_selection(),
                 EditCommand::SelectAll => self.select_all_content(),
                 EditCommand::Paste => self.paste_outside_fields(None),
                 _ => false,
@@ -613,7 +613,7 @@ impl RuntimeCore {
         }
         if let Some(h) = link.filter(|_| mark.is_link()) {
             let url = mark.payload.clone();
-            self.act(|s, a| h(s, a, &url));
+            self.act(|s, a| h.run(s, a, &url));
         }
     }
 

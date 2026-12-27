@@ -33,7 +33,7 @@ struct GO {
 
 fn atlas_texel(in: GO) -> vec4<f32> {
     let dim = vec2<i32>(textureDimensions(atlas));
-    let rel = vec2<i32>(floor(in.pos.xy - in.gpos.xy));
+    let rel = vec2<i32>(floor(here(in.pos) - in.gpos.xy));
     let t = vec2<i32>(i32(in.mt.x), i32(in.mt.y)) + rel;
     if t.x < 0 || t.y < 0 || t.x >= dim.x || t.y >= dim.y {
         return vec4<f32>(0.0);
@@ -64,11 +64,11 @@ fn atlas_texel(in: GO) -> vec4<f32> {
     if a > 0.0 {
         a = pow(a, mix(1.0, 0.72, lum));
     }
-    let alpha = a * in.color.a * clip_cov(in.pos.xy, in.mt.z);
+    let alpha = a * in.color.a * clip_cov(here(in.pos), in.mt.z);
     return vec4<f32>(in.color.rgb * alpha, alpha);
 }
 
 // Colour glyphs (emoji): premultiplied RGBA, only the opacity applies.
 @fragment fn fs_color(in: GO) -> @location(0) vec4<f32> {
-    return to_frame_space(atlas_texel(in)) * (in.color.a * clip_cov(in.pos.xy, in.mt.z));
+    return to_frame_space(atlas_texel(in)) * (in.color.a * clip_cov(here(in.pos), in.mt.z));
 }

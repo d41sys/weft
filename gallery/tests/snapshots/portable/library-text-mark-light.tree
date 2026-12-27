@@ -1,0 +1,359 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,736
+   navigation #nav @21,133,230,1482 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,440
+     generic #nav:group:animated-text:body @21,275,230,440
+      link #nav:/animated-text/text-reveal @21,275,230,32 lb="TextReveal" tab
+       text @47,283,194,16 t="TextReveal"
+      link #nav:/animated-text/text-swap @21,309,230,32 lb="TextSwap" tab
+       text @47,317,194,16 t="TextSwap"
+      link #nav:/animated-text/rotating-word @21,343,230,32 lb="RotatingWord" tab
+       text @47,351,194,16 t="RotatingWord"
+      link #nav:/animated-text/type-fx @21,377,230,32 lb="TypeFx" tab
+       text @47,385,194,16 t="TypeFx"
+      link #nav:/animated-text/letter-fx @21,411,230,32 lb="LetterFx" tab
+       text @47,419,194,16 t="LetterFx"
+      link #nav:/animated-text/shine-fx @21,445,230,32 lb="ShineFx" tab
+       text @47,453,194,16 t="ShineFx"
+      link #nav:/animated-text/glitch-fx @21,479,230,32 lb="GlitchFx" tab
+       text @47,487,194,16 t="GlitchFx"
+      link #nav:/animated-text/reading-text @21,513,230,32 lb="ReadingText" tab
+       text @47,521,194,16 t="ReadingText"
+      link #nav:/animated-text/near-text @21,547,230,32 lb="NearText" tab
+       text @47,555,194,16 t="NearText"
+      link #nav:/animated-text/text-mark @21,581,230,32 lb="TextMark" tab
+       text @47,589,194,16 t="TextMark"
+      link #nav:/animated-text/curved-text @21,615,230,32 lb="CurvedText" tab
+       text @47,623,194,16 t="CurvedText"
+      link #nav:/animated-text/decor-text @21,649,230,32 lb="DecorText" tab
+       text @47,657,194,16 t="DecorText"
+      link #nav:/animated-text/fit-text @21,683,230,32 lb="FitText" tab
+       text @47,691,194,16 t="FitText"
+    button #nav:group:buttons @21,717,230,32 lb="Buttons" tab
+     text @31,725,188,16 t="Buttons"
+     image @227,726,14,14 deco
+    generic #nav:group:buttons:wrap @21,751,230,0
+    button #nav:group:navigation @21,753,230,32 lb="Navigation" tab
+     text @31,761,188,16 t="Navigation"
+     image @227,762,14,14 deco
+    generic #nav:group:navigation:wrap @21,787,230,0
+    button #nav:group:overlays @21,789,230,32 lb="Menus & overlays" tab
+     text @31,797,188,16 t="Menus & overlays"
+     image @227,798,14,14 deco
+    generic #nav:group:overlays:wrap @21,823,230,0
+    button #nav:group:status @21,825,230,32 lb="Status & feedback" tab
+     text @31,833,188,16 t="Status & feedback"
+     image @227,834,14,14 deco
+    generic #nav:group:status:wrap @21,859,230,0
+    button #nav:group:text-fields @21,861,230,32 lb="Forms & text fields" tab
+     text @31,869,188,16 t="Forms & text fields"
+     image @227,870,14,14 deco
+    generic #nav:group:text-fields:wrap @21,895,230,0
+    button #nav:group:choices @21,897,230,32 lb="Choices" tab
+     text @31,905,188,16 t="Choices"
+     image @227,906,14,14 deco
+    generic #nav:group:choices:wrap @21,931,230,0
+    button #nav:group:dates @21,933,230,32 lb="Dates & time" tab
+     text @31,941,188,16 t="Dates & time"
+     image @227,942,14,14 deco
+    generic #nav:group:dates:wrap @21,967,230,0
+    button #nav:group:sliders @21,969,230,32 lb="Sliders & dials" tab
+     text @31,977,188,16 t="Sliders & dials"
+     image @227,978,14,14 deco
+    generic #nav:group:sliders:wrap @21,1003,230,0
+    button #nav:group:colour @21,1005,230,32 lb="Colour" tab
+     text @31,1013,188,16 t="Colour"
+     image @227,1014,14,14 deco
+    generic #nav:group:colour:wrap @21,1039,230,0
+    button #nav:group:lists @21,1041,230,32 lb="Lists & tables" tab
+     text @31,1049,188,16 t="Lists & tables"
+     image @227,1050,14,14 deco
+    generic #nav:group:lists:wrap @21,1075,230,0
+    button #nav:group:figures @21,1077,230,32 lb="Figures & meters" tab
+     text @31,1085,188,16 t="Figures & meters"
+     image @227,1086,14,14 deco
+    generic #nav:group:figures:wrap @21,1111,230,0
+    button #nav:group:charts @21,1113,230,32 lb="Charts" tab
+     text @31,1121,188,16 t="Charts"
+     image @227,1122,14,14 deco
+    generic #nav:group:charts:wrap @21,1147,230,0
+    button #nav:group:media @21,1149,230,32 lb="Media & files" tab
+     text @31,1157,188,16 t="Media & files"
+     image @227,1158,14,14 deco
+    generic #nav:group:media:wrap @21,1183,230,0
+    button #nav:group:people @21,1185,230,32 lb="People & social" tab
+     text @31,1193,188,16 t="People & social"
+     image @227,1194,14,14 deco
+    generic #nav:group:people:wrap @21,1219,230,0
+    button #nav:group:chat-ai @21,1221,230,32 lb="Chat & AI" tab
+     text @31,1229,188,16 t="Chat & AI"
+     image @227,1230,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,1255,230,0
+    button #nav:group:developer @21,1257,230,32 lb="Developer tools" tab
+     text @31,1265,188,16 t="Developer tools"
+     image @227,1266,14,14 deco
+    generic #nav:group:developer:wrap @21,1291,230,0
+    button #nav:group:editors @21,1293,230,32 lb="Editors & maps" tab
+     text @31,1301,188,16 t="Editors & maps"
+     image @227,1302,14,14 deco
+    generic #nav:group:editors:wrap @21,1327,230,0
+    button #nav:group:commerce @21,1329,230,32 lb="Commerce" tab
+     text @31,1337,188,16 t="Commerce"
+     image @227,1338,14,14 deco
+    generic #nav:group:commerce:wrap @21,1363,230,0
+    button #nav:group:page-sections @21,1365,230,32 lb="Page sections" tab
+     text @31,1373,188,16 t="Page sections"
+     image @227,1374,14,14 deco
+    generic #nav:group:page-sections:wrap @21,1399,230,0
+    button #nav:group:app-screens @21,1401,230,32 lb="App screens" tab
+     text @31,1409,188,16 t="App screens"
+     image @227,1410,14,14 deco
+    generic #nav:group:app-screens:wrap @21,1435,230,0
+    button #nav:group:devices @21,1437,230,32 lb="Devices" tab
+     text @31,1445,188,16 t="Devices"
+     image @227,1446,14,14 deco
+    generic #nav:group:devices:wrap @21,1471,230,0
+    button #nav:group:scrolling @21,1473,230,32 lb="Scrolling" tab
+     text @31,1481,188,16 t="Scrolling"
+     image @227,1482,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1507,230,0
+    button #nav:group:motion @21,1509,230,32 lb="Motion & 3D" tab
+     text @31,1517,188,16 t="Motion & 3D"
+     image @227,1518,14,14 deco
+    generic #nav:group:motion:wrap @21,1543,230,0
+    button #nav:group:effects @21,1545,230,32 lb="Effects" tab
+     text @31,1553,188,16 t="Effects"
+     image @227,1554,14,14 deco
+    generic #nav:group:effects:wrap @21,1579,230,0
+    button #nav:group:engine @21,1581,230,32 lb="Engine" tab
+     text @31,1589,188,16 t="Engine"
+     image @227,1590,14,14 deco
+    generic #nav:group:engine:wrap @21,1615,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Animated text / TextMark"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,29.6
+   generic #content-top @272,60,816,0
+   generic @272,60,816,857.6
+    generic #page-text-mark @280,68,800,841.6
+     generic @280,68,800,92
+      heading @280,68,800,34 t="TextMark"
+      text @280,110,800,22 t="A phrase underlined, circled or highlighted, drawn in as a stroke."
+      generic @280,140,800,20
+       generic @280,140,90.96,20
+        text @289,143,72.96,14 t="Animated text"
+       text @378.96,142,94.85,16 t="weft_kit::TextMark"
+     generic #mark-basic @280,184,800,329
+      generic @301,205,758,42
+       heading @301,205,758,22 t="By hand, in a sentence"
+       text @301,229,758,18 t="The mark draws itself in when asked again."
+      generic @301,259,758,185
+       generic @301,259,758,185
+        generic @301,259,758,36
+         button #mark-kind-0 @301,259,92.35,36 lb="Underline" tab
+          text @317,269,60.35,16 t="Underline"
+         button #mark-kind-1 @401.35,259,78,36 lb="Double" tab
+          text @418.35,269,44,16 t="Double"
+         button #mark-kind-2 @487.36,259,68.47,36 lb="Wavy" tab
+          text @504.36,269,34.47,16 t="Wavy"
+         button #mark-kind-3 @563.83,259,89.68,36 lb="Highlight" tab
+          text @580.83,269,55.68,16 t="Highlight"
+         button #mark-kind-4 @661.51,259,69.84,36 lb="Strike" tab
+          text @678.51,269,35.84,16 t="Strike"
+         button #mark-kind-5 @739.35,259,70,36 lb="Circle" tab
+          text @756.35,269,36,16 t="Circle"
+         button #mark-kind-6 @817.35,259,57.35,36 lb="Box" tab
+          text @834.35,269,23.35,16 t="Box"
+         button #mark-kind-7 @882.71,259,81.43,36 lb="Bracket" tab
+          text @899.71,269,47.43,16 t="Bracket"
+         button #mark-kind-8 @972.14,259,70.17,36 lb="Cross" tab
+          text @989.14,269,36.17,16 t="Cross"
+        generic @301,311,758,47
+         text #mark-one @301,319,758,31 lb="A plan worth keeping is read twice before anyone builds it."
+          generic @301,319,24.94,31
+           text @304.5,319,17.94,31 t="A"
+          generic @325.94,319,59.18,31
+           text @329.44,319,52.18,31 t="plan"
+          generic @385.12,319,77.47,31
+           text @388.62,319,70.47,31 t="worth"
+          generic @462.59,319,104.53,31
+           text @466.09,319,97.53,31 t="keeping"
+          generic @567.11,319,27.02,31
+           text @570.61,319,20.02,31 t="is"
+          generic @594.13,319,63.53,31
+           text @597.63,319,56.53,31 t="read"
+           generic @597.63,319,60.03,31
+            image #mark-one:mark:1:0 @597.63,319,60.03,31 deco trim_end=1 trim_start=0
+          generic @657.67,319,75.8,31
+           text @661.17,319,68.8,31 t="twice"
+           generic @657.67,319,72.3,31
+            image #mark-one:mark:1:1 @657.67,319,72.3,31 deco trim_end=1 trim_start=0
+          generic @733.46,319,87.04,31
+           text @736.96,319,80.04,31 t="before"
+          generic @820.51,319,96.79,31
+           text @824.01,319,89.79,31 t="anyone"
+          generic @917.3,319,80.53,31
+           text @920.8,319,73.53,31 t="builds"
+          generic @997.83,319,29.29,31
+           text @1001.33,319,22.29,31 t="it."
+        generic @301,374,758,36
+         button #mark-draw @301,374,115.06,36 lb="Draw it again" tab
+          text @318,384,81.06,16 t="Draw it again"
+        text #mark-note @301,426,758,18 t="Drawn: Underline"
+      generic #mark-basic:code @301,456,758,36
+       button #mark-basic:code:header @301,456,758,36 lb="Code" tab
+        image #mark-basic:code:header:chevron @313,467,14,14 deco
+        text @335,466,712,16 t="Code"
+       generic #mark-basic:code:wrap @301,492,758,0
+     generic #mark-clean @280,537,800,169.6
+      generic @301,558,758,22
+       heading @301,558,758,22 t="Clean lines"
+      generic @301,592,758,93.6
+       generic @301,592,758,93.6
+        text #mark-clean-0 @313,592,109.45,39.2 lb="Underline"
+         generic @313,592,109.45,26
+          text @316,592,103.45,26 t="Underline"
+          generic @316,592,103.45,26
+           image #mark-clean-0:mark:0:0 @316,592,103.45,26 deco trim_end=1 trim_start=0
+        text #mark-clean-1 @458.45,592,81.25,39.2 lb="Double"
+         generic @458.45,596.84,81.25,26
+          text @461.45,596.84,75.25,26 t="Double"
+          generic @461.45,596.84,75.25,30.84
+           image #mark-clean-1:mark:0:0 @461.45,596.84,75.25,30.84 deco trim_end=1 trim_start=0
+        text #mark-clean-2 @575.7,592,65.35,39.2 lb="Wavy"
+         generic @575.7,596.84,65.35,26
+          text @578.7,596.84,59.35,26 t="Wavy"
+          generic @578.7,596.84,59.35,30.84
+           image #mark-clean-2:mark:0:0 @578.7,596.84,59.35,30.84 deco trim_end=1 trim_start=0
+        text #mark-clean-3 @677.05,592,101.91,39.2 lb="Highlight"
+         generic @677.05,592,101.91,26
+          generic @680.05,592,95.91,26
+           image #mark-clean-3:mark:0:0 @680.05,592,95.91,26 deco trim_end=1 trim_start=0
+          text @680.05,592,95.91,26 t="Highlight"
+        text #mark-clean-4 @814.95,592,67.75,39.2 lb="Strike"
+         generic @814.95,592,67.75,26
+          text @817.95,592,61.75,26 t="Strike"
+          generic @817.95,592,61.75,26
+           image #mark-clean-4:mark:0:0 @817.95,592,61.75,26 deco trim_end=1 trim_start=0
+        text #mark-clean-5 @918.7,592,90,39.2 lb="Circle"
+         generic @918.7,598.6,90,26
+          text @932.8,598.6,61.8,26 t="Circle"
+          generic @920.7,592,86,39.2
+           image #mark-clean-5:mark:0:0 @920.7,592,86,39.2 deco trim_end=1 trim_start=0
+        text #mark-clean-6 @313,655.2,54.95,30.4 lb="Box"
+         generic @313,657.4,54.95,26
+          text @320.5,657.4,39.95,26 t="Box"
+          generic @315,655.2,50.95,30.4
+           image #mark-clean-6:mark:0:0 @315,655.2,50.95,30.4 deco trim_end=1 trim_start=0
+        text #mark-clean-7 @403.95,655.2,100.69,30.4 lb="Bracket"
+         generic @403.95,656.3,100.69,26
+          text @413.65,656.3,81.29,26 t="Bracket"
+          generic @405.95,655.2,96.69,28.2
+           image #mark-clean-7:mark:0:0 @405.95,655.2,96.69,28.2 deco trim_end=1 trim_start=0
+        text #mark-clean-8 @540.64,655.2,68.23,30.4 lb="Cross"
+         generic @540.64,655.2,68.23,26
+          text @543.74,655.2,62.03,26 t="Cross"
+          generic @542.64,655.2,64.23,26
+           image #mark-clean-8:mark:0:0 @542.64,655.2,64.23,26 deco trim_end=1 trim_start=0
+     generic #mark-wrapped @280,730.6,800,179
+      generic @301,751.6,758,22
+       heading @301,751.6,758,22 t="A phrase that wraps"
+      generic @301,785.6,758,73
+       generic @301,785.6,360,73
+        text #mark-wrap @301,785.6,360,73 lb="Here is a phrase long enough to run over onto the next line and the sentence goes on."
+         generic @301,785.6,45.84,21
+          text @303.5,785.6,40.84,21 t="Here"
+         generic @346.84,785.6,18.86,21
+          text @349.34,785.6,13.86,21 t="is"
+         generic @365.7,785.6,15.34,21
+          generic @368.2,785.6,12.84,21
+           image #mark-wrap:mark:0:0 @368.2,785.6,12.84,21 deco trim_end=1 trim_start=0
+          text @368.2,785.6,10.34,21 t="a"
+         generic @381.04,785.6,65.1,21
+          generic @381.04,785.6,65.1,21
+           image #mark-wrap:mark:0:1 @381.04,785.6,65.1,21 deco trim_end=1 trim_start=0
+          text @383.54,785.6,60.1,21 t="phrase"
+         generic @446.14,785.6,42.94,21
+          generic @446.14,785.6,42.94,21
+           image #mark-wrap:mark:0:2 @446.14,785.6,42.94,21 deco trim_end=1 trim_start=0
+          text @448.64,785.6,37.94,21 t="long"
+         generic @489.08,785.6,70.92,21
+          generic @489.08,785.6,70.92,21
+           image #mark-wrap:mark:0:3 @489.08,785.6,70.92,21 deco trim_end=1 trim_start=0
+          text @491.58,785.6,65.92,21 t="enough"
+         generic @560,785.6,22.14,21
+          generic @560,785.6,22.14,21
+           image #mark-wrap:mark:0:4 @560,785.6,22.14,21 deco trim_end=1 trim_start=0
+          text @562.5,785.6,17.14,21 t="to"
+         generic @582.14,785.6,34.18,21
+          generic @582.14,785.6,34.18,21
+           image #mark-wrap:mark:0:5 @582.14,785.6,34.18,21 deco trim_end=1 trim_start=0
+          text @584.64,785.6,29.18,21 t="run"
+         generic @616.32,785.6,43.65,21
+          generic @616.32,785.6,43.65,21
+           image #mark-wrap:mark:0:6 @616.32,785.6,43.65,21 deco trim_end=1 trim_start=0
+          text @618.82,785.6,38.65,21 t="over"
+         generic @301,811.6,44.11,21
+          generic @301,811.6,44.11,21
+           image #mark-wrap:mark:0:7 @301,811.6,44.11,21 deco trim_end=1 trim_start=0
+          text @303.5,811.6,39.11,21 t="onto"
+         generic @345.11,811.6,33.05,21
+          generic @345.11,811.6,33.05,21
+           image #mark-wrap:mark:0:8 @345.11,811.6,33.05,21 deco trim_end=1 trim_start=0
+          text @347.61,811.6,28.05,21 t="the"
+         generic @378.17,811.6,43.16,21
+          generic @378.17,811.6,43.16,21
+           image #mark-wrap:mark:0:9 @378.17,811.6,43.16,21 deco trim_end=1 trim_start=0
+          text @380.67,811.6,38.16,21 t="next"
+         generic @421.33,811.6,36.08,21
+          generic @421.33,811.6,33.58,21
+           image #mark-wrap:mark:0:10 @421.33,811.6,33.58,21 deco trim_end=1 trim_start=0
+          text @423.83,811.6,31.08,21 t="line"
+         generic @457.41,811.6,36.76,21
+          text @459.91,811.6,31.76,21 t="and"
+         generic @494.17,811.6,32.03,21
+          text @496.67,811.6,27.03,21 t="the"
+         generic @526.2,811.6,83.25,21
+          text @528.7,811.6,78.25,21 t="sentence"
+         generic @609.45,811.6,46.83,21
+          text @611.95,811.6,41.83,21 t="goes"
+         generic @301,837.6,31.61,21
+          text @303.5,837.6,26.61,21 t="on."
+      generic @301,870.6,758,18
+       generic @301,870.6,758,18
+        text @301,870.6,7.31,18 t="•"
+        text @316.31,870.6,742.69,18 t="Line marks follow the phrase; loops, frames and brackets keep it whole."

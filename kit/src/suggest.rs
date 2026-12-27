@@ -7,8 +7,8 @@ use std::ops::Range;
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Cross, Cx, El, FieldSelection, Key, KeyEvent, Mark, Placement, Popup,
-    Role, Side, col, list, overlay, text,
+    Act, Builtin, Cross, Cx, El, FieldList, FieldSelection, Key, ListAsk, Mark, Placement, Role,
+    Side, col, list, overlay, text,
 };
 
 use crate::look::Handler;
@@ -17,8 +17,7 @@ use crate::option_row::{OptionRow, menu_inset, menu_surface};
 /// How tall a row of the list is, in px.
 const ROW_H: f32 = 32.0;
 
-/// How many rows a page key moves over, and how many rows the list shows before it scrolls.
-const PAGE: usize = 6;
+/// How many rows the list shows before it scrolls.
 const SHOWN_ROWS: usize = 8;
 
 /// A character that starts a word of suggestions.
@@ -406,40 +405,26 @@ impl<S: 'static> Suggest<S> {
             })
         };
 
+        let popup_key = format!("{list_key}:popup");
+        let row_key = list_key.clone();
+        let mut walk = FieldList::new(fkey.clone(), popup_key.clone(), n, move |i| {
+            format!("{row_key}:{i}")
+        })
+        .lit(Some(active))
+        .virtual_rows(list_key.clone())
+        .tab_takes();
         if let Some(h) = &emit {
-            let (keys, take, key) = (Rc::clone(h), Rc::clone(&take), list_key.clone());
-            field = field.on_key_with(move |s, a: &mut Act, ev: &KeyEvent| {
-                let m = ev.mods;
-                let plain = !(m.cmd || m.ctrl || m.alt || m.shift);
-                let to = match ev.key.as_str() {
-                    "ArrowDown" if plain && n > 0 => Some((active + 1) % n),
-                    "ArrowUp" if plain && n > 0 => Some((active + n - 1) % n),
-                    "n" | "N" if m.ctrl && !(m.cmd || m.alt) && n > 0 => Some((active + 1) % n),
-                    "p" | "P" if m.ctrl && !(m.cmd || m.alt) && n > 0 => Some((active + n - 1) % n),
-                    "Home" if plain && n > 0 => Some(0),
-                    "End" if plain && n > 0 => Some(n - 1),
-                    "PageDown" if plain && n > 0 => Some((active + PAGE).min(n - 1)),
-                    "PageUp" if plain && n > 0 => Some(active.saturating_sub(PAGE)),
-                    _ => None,
-                };
-                if let Some(to) = to {
-                    keys(s, a, SuggestEvent::Active(to));
-                    a.scroll_to_row(key.clone(), to, Align::Stretch);
-                    return true;
+            let h = Rc::clone(h);
+            walk = walk.on_ask(move |s, a, ask| {
+                match ask {
+                    ListAsk::Light(i) => h(s, a, SuggestEvent::Active(i)),
+                    ListAsk::Take(i) => take(s, a, i),
+                    ListAsk::Close => h(s, a, SuggestEvent::Dismiss { start }),
                 }
-                match ev.key.as_str() {
-                    "Enter" | "Tab" if plain && n > 0 => {
-                        take(s, a, active);
-                        true
-                    }
-                    "Escape" if plain => {
-                        keys(s, a, SuggestEvent::Dismiss { start });
-                        true
-                    }
-                    _ => false,
-                }
+                true
             });
         }
+        field = walk.field(field).expanded(true);
 
         let t = cx.theme().clone();
         let rows_h = (n.clamp(1, SHOWN_ROWS) as f32) * ROW_H;
@@ -452,7 +437,7 @@ impl<S: 'static> Suggest<S> {
                 .font_size(t.text.select)
                 .color(t.colors.text_muted)
         } else {
-            let (hits, take, emit) = (Rc::clone(&hits), Rc::clone(&take), emit.clone());
+            let hits = Rc::clone(&hits);
             let row_key = list_key.clone();
             list(
                 list_key.clone(),
@@ -462,7 +447,7 @@ impl<S: 'static> Suggest<S> {
                     move |i| format!("{row_key}:{i}")
                 },
                 move |_: &S, cx: &Cx, i| {
-                    suggestion_row(cx, &hits[i], i, i == active, &row_key, &take, &emit)
+                    walk.row(i, suggestion_row(cx, &hits[i], i, i == active, &row_key))
                 },
             )
             .estimate(|_| ROW_H)
@@ -473,14 +458,6 @@ impl<S: 'static> Suggest<S> {
             .h(rows_h)
             .scroll_y()
             .child(body);
-        let popup_key = format!("{list_key}:popup");
-        field = field
-            .expanded(true)
-            .has_popup(Popup::ListBox)
-            .controls(popup_key.clone());
-        if n > 0 {
-            field = field.active_descendant(format!("{list_key}:{active}"));
-        }
         let mut pop = menu_surface(&t, overlay())
             .hover_group()
             .key(popup_key)
@@ -501,15 +478,7 @@ impl<S: 'static> Suggest<S> {
     }
 }
 
-fn suggestion_row<S: 'static>(
-    cx: &Cx,
-    hit: &Hit,
-    i: usize,
-    lit: bool,
-    list_key: &str,
-    take: &Handler<S, usize>,
-    emit: &Option<Handler<S, SuggestEvent>>,
-) -> El<S> {
+fn suggestion_row<S: 'static>(cx: &Cx, hit: &Hit, i: usize, lit: bool, list_key: &str) -> El<S> {
     let name = match &hit.item.detail {
         Some(d) => format!("{}, {d}", hit.item.label),
         None => hit.item.label.clone(),
@@ -525,19 +494,7 @@ fn suggestion_row<S: 'static>(
     if let Some(d) = &hit.item.detail {
         item = item.hint(d.clone());
     }
-    if let Some(h) = emit {
-        let over = Rc::clone(h);
-        item = item.on_hover(move |s, a, on| {
-            if on {
-                over(s, a, SuggestEvent::Active(i));
-            }
-        });
-    }
-    let pick = Rc::clone(take);
-    item.on_press(move |s, a| pick(s, a, i))
-        .build(cx)
-        .label(name)
-        .h(ROW_H)
+    item.build(cx).label(name).h(ROW_H)
 }
 
 #[cfg(test)]

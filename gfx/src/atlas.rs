@@ -586,7 +586,10 @@ impl Images {
         if w == 0 || h == 0 || w > gpu.max_dim || h > gpu.max_dim {
             return false;
         }
-        let imported = img.native.as_ref().and_then(|n| n.import(device, queue));
+        let imported = img
+            .native
+            .as_ref()
+            .and_then(|n| n.import(&gpu.renderer, device, queue));
         let (texture, own, bgra) = if let Some(t) = imported {
             (t, false, false)
         } else {

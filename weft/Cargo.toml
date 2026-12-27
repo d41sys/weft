@@ -10,6 +10,7 @@ default = []
 kit = ["dep:weft-kit"]
 md = ["dep:weft-md"]
 media = ["weft-core/media"]
+hot-reload = ["weft-core/hot-reload"]
 full = ["kit", "md", "media"]
 
 [dependencies]

@@ -3,10 +3,10 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Cx, El, Key, Role, row, text};
+use weft::{Act, Align, Builtin, Cx, El, Key, Role, el, row, text};
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
-use crate::look::Handler;
+use crate::look::{Handler, hover, selection_mark};
 
 /// One slot produced by [`page_slots`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -150,12 +150,24 @@ impl<S: 'static> Pagination<S> {
                 Slot::Page(n) => {
                     let active = n == current;
                     let mut p = Button::new(format!("{}:p{n}", self.key), n.to_string())
-                        .variant(if active {
-                            ButtonVariant::Outline
-                        } else {
-                            ButtonVariant::Ghost
-                        })
+                        .variant(ButtonVariant::Ghost)
                         .size(ButtonSize::Small);
+                    if active {
+                        // One pill on the screen: it slides to the page that is chosen. Its
+                        // fill is a wash, so the numbers it passes over still read.
+                        p = p.mark(selection_mark(
+                            format!("{}:mark", self.key),
+                            el().key(format!("{}:pill", self.key))
+                                .absolute()
+                                .left(0.0)
+                                .top(0.0)
+                                .right(0.0)
+                                .bottom(0.0)
+                                .radius(ButtonSize::Small.radius(t))
+                                .fill(hover(t))
+                                .border(1.0, c.line),
+                        ));
+                    }
                     if let Some(cb) = &self.on_change
                         && !active
                     {

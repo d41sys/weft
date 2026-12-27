@@ -11,6 +11,7 @@ use weft::{
 use crate::card::{CardStyle, card_frame};
 use crate::chart_parts::{ChartBase, LegendEntry, chart_builders};
 use crate::choice::{Tone, roving_keys, roving_stop};
+use crate::data_theme::DataTheme;
 use crate::line_chart::{LineChart, LineSeries};
 use crate::look::{
     Handler, Press, Pressing, gentle, held, held_surface, hover, hover_selected, hover_surface,
@@ -573,21 +574,24 @@ impl<S: 'static> Treemap<S> {
 
         let no_data = self.tiles.is_empty();
         let height = self.height;
-        self.base.frame(
-            cx,
-            self.key,
-            self.label,
-            Role::Group,
-            no_data,
-            height,
-            move || {
-                col()
-                    .w_full()
-                    .gap(t.spacing.s2)
-                    .child(row().w_full().justify(Justify::Center).child(canvas))
-                    .child(footer)
-            },
-        )
+        self.base
+            .frame(
+                cx,
+                self.key,
+                self.label,
+                Role::Group,
+                no_data,
+                height,
+                move || {
+                    col()
+                        .w_full()
+                        .gap(t.spacing.s2)
+                        .child(row().w_full().justify(Justify::Center).child(canvas))
+                        .child(footer)
+                },
+            )
+            // No wider than the tiles in its padding and line, so the gaps round them are equal.
+            .max_w(self.width + 2.0 * (t.spacing.s3 + 1.0))
     }
 }
 
@@ -900,12 +904,12 @@ impl<S: 'static> DivergingBars<S> {
             let (neg, pos) = (item.value < -1e-6, item.value > 1e-6);
             let val_txt = fmt_signed_unit(item.value, &self.unit);
             let bar = |color: Color, from: f32| {
-                el().w(0.0)
-                    .min_w(3.0)
-                    .grow(frac)
-                    .h(14.0)
+                // Strongest at its tip, away from the middle it slips in from.
+                let bar = el().w(0.0).min_w(3.0).grow(frac).h(14.0);
+                DataTheme::current()
+                    .bar(t, bar, color, if from < 0.0 { 90.0 } else { 270.0 })
                     .radius(t.radii.small.min(3.0))
-                    .fill(color.with_alpha(if is_sel { 1.0 } else { 0.82 }))
+                    .opacity(if is_sel { 1.0 } else { 0.88 })
                     .animate(gentle(t))
                     .enter(mark_in(t, i, from, 0.0))
             };

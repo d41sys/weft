@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Makes the two files of the gallery's Media page: gallery/assets/sample.mp4 (a second and a half
-# of generated test pattern, 12 frames, H.264, with a quiet tone and a caption track) and
-# gallery/assets/tone.wav (a short falling beep for the page's UI sound). Both are generated, not
+# Makes gallery/assets/sample.mp4 (the clip of the gallery's Captions and microphone page: a second
+# and a half of generated test pattern, 12 frames, H.264, with a quiet tone and a caption track)
+# and gallery/assets/tone.wav (a short falling beep for platform/tests/media_mac.rs). Both are generated, not
 # recorded or copied from anywhere. Needs ffmpeg with libx264 and Python 3; the output is
 # checked in, so nobody needs to run this to build.
 set -euo pipefail

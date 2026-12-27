@@ -31,6 +31,7 @@ pub(crate) struct VideoSpec {
 ///     .radius(8.0)
 ///     .label("The beach, at dusk");
 /// ```
+#[track_caller]
 pub fn video<S>(video: &Video) -> El<S> {
     let mut e: El<S> = el()
         .role(Role::Video)

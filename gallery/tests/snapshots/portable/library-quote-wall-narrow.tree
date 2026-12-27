@@ -1,0 +1,293 @@
+generic @0,0,460,1100 hov
+ generic #content @12,12,436,1076 hov
+  generic #top-bar @12,12,436,36
+   button #nav-toggle @12,12,36,36 lb="Components" tab
+    image @22,22,16,16 deco
+   text #top-bar-title @56,21,246,18 t="Page sections / QuoteWall"
+   radiogroup #theme @310,14,94,32 lb="Appearance"
+    radio #theme:0 @314,18,28,24 lb="Light" ck=false tab
+     image @322,24,12,12 deco
+    radio #theme:1 @343,18,28,24 lb="Dark" ck=false tab
+     image @351,24,12,12 deco
+    radio #theme:2 @372,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @372,18,28,24
+     image @380,24,12,12 deco
+   button #style-toggle @412,12,36,36 lb="Style" ck=false tab
+    image @422,22,16,16 deco
+  generic #content-scroll @12,60,436,1028 hov sc=0,0,0,0 end
+   generic #content-top @12,60,436,0
+   generic @12,60,436,674 hov
+    generic #page-quote-wall @20,68,420,658
+     generic @20,68,420,92
+      heading @20,68,420,34 t="QuoteWall"
+      text @20,110,420,22 t="Columns of quotes that drift and hold still when pointed at."
+      generic @20,140,420,20
+       generic @20,140,91.9,20
+        text @29,143,73.9,14 t="Page sections"
+       text @119.9,142,99.18,16 t="weft_kit::QuoteWall"
+     generic #sf-wall @20,184,420,542
+      generic @41,205,378,60
+       heading @41,205,378,22 t="Columns that drift"
+       text @41,229,378,36 t="Each column moves at its own pace and holds still under the pointer."
+      generic @41,277,378,380
+       group #wall @41,277,378,380 lb="Customer quotes"
+        generic @41,277,378,380
+         generic #wall:column:0 @41,277,378,380 sc=0,0,0,1716
+          generic @41,277,378,2096
+           generic @41,189.7,378,1042
+            group #wall:column:0:card0 @41,189.7,378,172 lb="Nora Lindqvist"
+             generic @66,214.7,78,14
+              generic @66,214.7,78,14
+               image @66,214.7,14,14 deco trim_end=1 trim_start=0
+               image @82,214.7,14,14 deco trim_end=1 trim_start=0
+               image @98,214.7,14,14 deco trim_end=1 trim_start=0
+               image @114,214.7,14,14 deco trim_end=1 trim_start=0
+               image @130,214.7,14,14 deco trim_end=1 trim_start=0
+              generic @66,214.7,80,14
+               generic @66,214.7,80,14
+                image @66,214.7,14,14 deco trim_end=1 trim_start=0
+                image @82,214.7,14,14 deco trim_end=1 trim_start=0
+                image @98,214.7,14,14 deco trim_end=1 trim_start=0
+                image @114,214.7,14,14 deco trim_end=1 trim_start=0
+                image @130,214.7,14,14 deco trim_end=1 trim_start=0
+             text @66,244.7,328,40 t="We moved our whole planning week into it and nobody asked to move back."
+             generic @66,300.7,328,36
+              image @66,300.7,36,36 lb="Nora Lindqvist"
+               generic @66,300.7,36,36
+                text @74.94,310.7,18.12,16 t="NL"
+              generic @114,301.7,170.12,34
+               text @114,301.7,170.12,18 t="Nora Lindqvist"
+               text @114,319.7,170.12,16 t="Head of operations, Harbor Labs"
+            group #wall:column:0:card1 @41,373.7,378,172 lb="Sam Okafor"
+             generic @66,398.7,78,14
+              generic @66,398.7,78,14
+               image @66,398.7,14,14 deco trim_end=1 trim_start=0
+               image @82,398.7,14,14 deco trim_end=1 trim_start=0
+               image @98,398.7,14,14 deco trim_end=1 trim_start=0
+               image @114,398.7,14,14 deco trim_end=1 trim_start=0
+               image @130,398.7,14,14 deco trim_end=1 trim_start=0
+              generic @66,398.7,80,14
+               generic @66,398.7,80,14
+                image @66,398.7,14,14 deco trim_end=1 trim_start=0
+                image @82,398.7,14,14 deco trim_end=1 trim_start=0
+                image @98,398.7,14,14 deco trim_end=1 trim_start=0
+                image @114,398.7,14,14 deco trim_end=1 trim_start=0
+                image @130,398.7,14,14 deco trim_end=1 trim_start=0
+             text @66,428.7,328,40 t="The first tool our support team learned without a training session."
+             generic @66,484.7,328,36
+              image @66,484.7,36,36 lb="Sam Okafor"
+               generic @66,484.7,36,36
+                text @74.29,494.7,19.41,16 t="SO"
+              generic @114,485.7,120.96,34
+               text @114,485.7,120.96,18 t="Sam Okafor"
+               text @114,503.7,120.96,16 t="Support lead, Fieldnote"
+            group #wall:column:0:card2 @41,557.7,378,172 lb="Priya Raman"
+             generic @66,582.7,78,14
+              generic @66,582.7,78,14
+               image @66,582.7,14,14 deco trim_end=1 trim_start=0
+               image @82,582.7,14,14 deco trim_end=1 trim_start=0
+               image @98,582.7,14,14 deco trim_end=1 trim_start=0
+               image @114,582.7,14,14 deco trim_end=1 trim_start=0
+               image @130,582.7,14,14 deco trim_end=1 trim_start=0
+              generic @66,582.7,64,14
+               generic @66,582.7,64,14
+                image @66,582.7,14,14 deco trim_end=1 trim_start=0
+                image @82,582.7,14,14 deco trim_end=1 trim_start=0
+                image @98,582.7,14,14 deco trim_end=1 trim_start=0
+                image @114,582.7,14,14 deco trim_end=1 trim_start=0
+                image @130,582.7,14,14 deco trim_end=1 trim_start=0
+             text @66,612.7,328,40 t="Fast on an old laptop. That is the whole review, and it is enough."
+             generic @66,668.7,328,36
+              image @66,668.7,36,36 lb="Priya Raman"
+               generic @66,668.7,36,36
+                text @75.13,678.7,17.75,16 t="PR"
+              generic @114,669.7,114.01,34
+               text @114,669.7,114.01,18 t="Priya Raman"
+               text @114,687.7,114.01,16 t="Independent designer"
+            group #wall:column:0:card3 @41,741.7,378,172 lb="Marco Bianchi"
+             generic @66,766.7,78,14
+              generic @66,766.7,78,14
+               image @66,766.7,14,14 deco trim_end=1 trim_start=0
+               image @82,766.7,14,14 deco trim_end=1 trim_start=0
+               image @98,766.7,14,14 deco trim_end=1 trim_start=0
+               image @114,766.7,14,14 deco trim_end=1 trim_start=0
+               image @130,766.7,14,14 deco trim_end=1 trim_start=0
+              generic @66,766.7,80,14
+               generic @66,766.7,80,14
+                image @66,766.7,14,14 deco trim_end=1 trim_start=0
+                image @82,766.7,14,14 deco trim_end=1 trim_start=0
+                image @98,766.7,14,14 deco trim_end=1 trim_start=0
+                image @114,766.7,14,14 deco trim_end=1 trim_start=0
+                image @130,766.7,14,14 deco trim_end=1 trim_start=0
+             text @66,796.7,328,40 t="Our month end close went from four days to an afternoon."
+             generic @66,852.7,328,36
+              image @66,852.7,36,36 lb="Marco Bianchi"
+               generic @66,852.7,36,36
+                text @73.18,862.7,21.64,16 t="MB"
+              generic @114,853.7,117.22,34
+               text @114,853.7,117.22,18 t="Marco Bianchi"
+               text @114,871.7,117.22,16 t="Finance, Orchard & Co"
+            group #wall:column:0:card4 @41,925.7,378,122 lb="Hana Sato"
+             text @66,950.7,328,20 t="I stopped keeping a second list on paper."
+             generic @66,986.7,328,36
+              image @66,986.7,36,36 lb="Hana Sato"
+               generic @66,986.7,36,36
+                text @74.45,996.7,19.1,16 t="HS"
+              generic @114,987.7,64.15,34
+               text @114,987.7,64.15,18 t="Hana Sato"
+               text @114,1005.7,64.15,16 t="Producer"
+            group #wall:column:0:card5 @41,1059.7,378,172 lb="Lena Fischer"
+             generic @66,1084.7,78,14
+              generic @66,1084.7,78,14
+               image @66,1084.7,14,14 deco trim_end=1 trim_start=0
+               image @82,1084.7,14,14 deco trim_end=1 trim_start=0
+               image @98,1084.7,14,14 deco trim_end=1 trim_start=0
+               image @114,1084.7,14,14 deco trim_end=1 trim_start=0
+               image @130,1084.7,14,14 deco trim_end=1 trim_start=0
+              generic @66,1084.7,64,14
+               generic @66,1084.7,64,14
+                image @66,1084.7,14,14 deco trim_end=1 trim_start=0
+                image @82,1084.7,14,14 deco trim_end=1 trim_start=0
+                image @98,1084.7,14,14 deco trim_end=1 trim_start=0
+                image @114,1084.7,14,14 deco trim_end=1 trim_start=0
+                image @130,1084.7,14,14 deco trim_end=1 trim_start=0
+             text @66,1114.7,328,40 t="Clear enough that new hires find things on their own, which saves me an hour a day."
+             generic @66,1170.7,328,36
+              image @66,1170.7,36,36 lb="Lena Fischer"
+               generic @66,1170.7,36,36
+                text @76.11,1180.7,15.78,16 t="LF"
+              generic @114,1171.7,82.04,34
+               text @114,1171.7,82.04,18 t="Lena Fischer"
+               text @114,1189.7,82.04,16 t="Studio manager"
+           generic @41,1243.7,378,1042
+            group #wall:column:0:copy0 @41,1243.7,378,172 lb="Nora Lindqvist"
+             generic @66,1268.7,78,14
+              generic @66,1268.7,78,14
+               image @66,1268.7,14,14 deco trim_end=1 trim_start=0
+               image @82,1268.7,14,14 deco trim_end=1 trim_start=0
+               image @98,1268.7,14,14 deco trim_end=1 trim_start=0
+               image @114,1268.7,14,14 deco trim_end=1 trim_start=0
+               image @130,1268.7,14,14 deco trim_end=1 trim_start=0
+              generic @66,1268.7,80,14
+               generic @66,1268.7,80,14
+                image @66,1268.7,14,14 deco trim_end=1 trim_start=0
+                image @82,1268.7,14,14 deco trim_end=1 trim_start=0
+                image @98,1268.7,14,14 deco trim_end=1 trim_start=0
+                image @114,1268.7,14,14 deco trim_end=1 trim_start=0
+                image @130,1268.7,14,14 deco trim_end=1 trim_start=0
+             text @66,1298.7,328,40 t="We moved our whole planning week into it and nobody asked to move back."
+             generic @66,1354.7,328,36
+              image @66,1354.7,36,36 lb="Nora Lindqvist"
+               generic @66,1354.7,36,36
+                text @74.94,1364.7,18.12,16 t="NL"
+              generic @114,1355.7,170.12,34
+               text @114,1355.7,170.12,18 t="Nora Lindqvist"
+               text @114,1373.7,170.12,16 t="Head of operations, Harbor Labs"
+            group #wall:column:0:copy1 @41,1427.7,378,172 lb="Sam Okafor"
+             generic @66,1452.7,78,14
+              generic @66,1452.7,78,14
+               image @66,1452.7,14,14 deco trim_end=1 trim_start=0
+               image @82,1452.7,14,14 deco trim_end=1 trim_start=0
+               image @98,1452.7,14,14 deco trim_end=1 trim_start=0
+               image @114,1452.7,14,14 deco trim_end=1 trim_start=0
+               image @130,1452.7,14,14 deco trim_end=1 trim_start=0
+              generic @66,1452.7,80,14
+               generic @66,1452.7,80,14
+                image @66,1452.7,14,14 deco trim_end=1 trim_start=0
+                image @82,1452.7,14,14 deco trim_end=1 trim_start=0
+                image @98,1452.7,14,14 deco trim_end=1 trim_start=0
+                image @114,1452.7,14,14 deco trim_end=1 trim_start=0
+                image @130,1452.7,14,14 deco trim_end=1 trim_start=0
+             text @66,1482.7,328,40 t="The first tool our support team learned without a training session."
+             generic @66,1538.7,328,36
+              image @66,1538.7,36,36 lb="Sam Okafor"
+               generic @66,1538.7,36,36
+                text @74.29,1548.7,19.41,16 t="SO"
+              generic @114,1539.7,120.96,34
+               text @114,1539.7,120.96,18 t="Sam Okafor"
+               text @114,1557.7,120.96,16 t="Support lead, Fieldnote"
+            group #wall:column:0:copy2 @41,1611.7,378,172 lb="Priya Raman"
+             generic @66,1636.7,78,14
+              generic @66,1636.7,78,14
+               image @66,1636.7,14,14 deco trim_end=1 trim_start=0
+               image @82,1636.7,14,14 deco trim_end=1 trim_start=0
+               image @98,1636.7,14,14 deco trim_end=1 trim_start=0
+               image @114,1636.7,14,14 deco trim_end=1 trim_start=0
+               image @130,1636.7,14,14 deco trim_end=1 trim_start=0
+              generic @66,1636.7,64,14
+               generic @66,1636.7,64,14
+                image @66,1636.7,14,14 deco trim_end=1 trim_start=0
+                image @82,1636.7,14,14 deco trim_end=1 trim_start=0
+                image @98,1636.7,14,14 deco trim_end=1 trim_start=0
+                image @114,1636.7,14,14 deco trim_end=1 trim_start=0
+                image @130,1636.7,14,14 deco trim_end=1 trim_start=0
+             text @66,1666.7,328,40 t="Fast on an old laptop. That is the whole review, and it is enough."
+             generic @66,1722.7,328,36
+              image @66,1722.7,36,36 lb="Priya Raman"
+               generic @66,1722.7,36,36
+                text @75.13,1732.7,17.75,16 t="PR"
+              generic @114,1723.7,114.01,34
+               text @114,1723.7,114.01,18 t="Priya Raman"
+               text @114,1741.7,114.01,16 t="Independent designer"
+            group #wall:column:0:copy3 @41,1795.7,378,172 lb="Marco Bianchi"
+             generic @66,1820.7,78,14
+              generic @66,1820.7,78,14
+               image @66,1820.7,14,14 deco trim_end=1 trim_start=0
+               image @82,1820.7,14,14 deco trim_end=1 trim_start=0
+               image @98,1820.7,14,14 deco trim_end=1 trim_start=0
+               image @114,1820.7,14,14 deco trim_end=1 trim_start=0
+               image @130,1820.7,14,14 deco trim_end=1 trim_start=0
+              generic @66,1820.7,80,14
+               generic @66,1820.7,80,14
+                image @66,1820.7,14,14 deco trim_end=1 trim_start=0
+                image @82,1820.7,14,14 deco trim_end=1 trim_start=0
+                image @98,1820.7,14,14 deco trim_end=1 trim_start=0
+                image @114,1820.7,14,14 deco trim_end=1 trim_start=0
+                image @130,1820.7,14,14 deco trim_end=1 trim_start=0
+             text @66,1850.7,328,40 t="Our month end close went from four days to an afternoon."
+             generic @66,1906.7,328,36
+              image @66,1906.7,36,36 lb="Marco Bianchi"
+               generic @66,1906.7,36,36
+                text @73.18,1916.7,21.64,16 t="MB"
+              generic @114,1907.7,117.22,34
+               text @114,1907.7,117.22,18 t="Marco Bianchi"
+               text @114,1925.7,117.22,16 t="Finance, Orchard & Co"
+            group #wall:column:0:copy4 @41,1979.7,378,122 lb="Hana Sato"
+             text @66,2004.7,328,20 t="I stopped keeping a second list on paper."
+             generic @66,2040.7,328,36
+              image @66,2040.7,36,36 lb="Hana Sato"
+               generic @66,2040.7,36,36
+                text @74.45,2050.7,19.1,16 t="HS"
+              generic @114,2041.7,64.15,34
+               text @114,2041.7,64.15,18 t="Hana Sato"
+               text @114,2059.7,64.15,16 t="Producer"
+            group #wall:column:0:copy5 @41,2113.7,378,172 lb="Lena Fischer"
+             generic @66,2138.7,78,14
+              generic @66,2138.7,78,14
+               image @66,2138.7,14,14 deco trim_end=1 trim_start=0
+               image @82,2138.7,14,14 deco trim_end=1 trim_start=0
+               image @98,2138.7,14,14 deco trim_end=1 trim_start=0
+               image @114,2138.7,14,14 deco trim_end=1 trim_start=0
+               image @130,2138.7,14,14 deco trim_end=1 trim_start=0
+              generic @66,2138.7,64,14
+               generic @66,2138.7,64,14
+                image @66,2138.7,14,14 deco trim_end=1 trim_start=0
+                image @82,2138.7,14,14 deco trim_end=1 trim_start=0
+                image @98,2138.7,14,14 deco trim_end=1 trim_start=0
+                image @114,2138.7,14,14 deco trim_end=1 trim_start=0
+                image @130,2138.7,14,14 deco trim_end=1 trim_start=0
+             text @66,2168.7,328,40 t="Clear enough that new hires find things on their own, which saves me an hour a day."
+             generic @66,2224.7,328,36
+              image @66,2224.7,36,36 lb="Lena Fischer"
+               generic @66,2224.7,36,36
+                text @76.11,2234.7,15.78,16 t="LF"
+              generic @114,2225.7,82.04,34
+               text @114,2225.7,82.04,18 t="Lena Fischer"
+               text @114,2243.7,82.04,16 t="Studio manager"
+        generic @41,277,378,40
+        generic @41,617,378,40
+      generic #sf-wall:code @41,669,378,36
+       button #sf-wall:code:header @41,669,378,36 lb="Code" tab
+        image #sf-wall:code:header:chevron @53,680,14,14 deco
+        text @75,679,332,16 t="Code"
+       generic #sf-wall:code:wrap @41,705,378,0

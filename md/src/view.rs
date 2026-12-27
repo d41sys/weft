@@ -1,6 +1,7 @@
 //! Blocks to elements. Every look comes from the theme: the spacing between blocks, the size of
 //! a heading, the bar of a quote, the marks of a list, the surface of code.
 
+use std::cell::RefCell;
 use std::collections::HashMap;
 use std::ops::Range;
 use std::rc::Rc;
@@ -24,8 +25,24 @@ const FAVICON: f32 = 14.0;
 /// The small pictures that are shown before links, by the address of the link.
 pub(crate) type Favicons = HashMap<Rc<str>, Picture>;
 
-/// Handler invoked when a link is clicked.
-pub(crate) type LinkHandler<S> = Rc<dyn Fn(&mut S, &mut Act, &str)>;
+/// What a link does when it is clicked.
+pub(crate) enum LinkHandler<S> {
+    /// `Act::open_link`.
+    Open,
+    App(Rc<AppLink<S>>),
+}
+
+pub(crate) type AppLink<S> = dyn Fn(&mut S, &mut Act, &str);
+
+impl<S> Clone for LinkHandler<S> {
+    fn clone(&self) -> Self {
+        match self {
+            LinkHandler::Open => LinkHandler::Open,
+            LinkHandler::App(h) => LinkHandler::App(Rc::clone(h)),
+        }
+    }
+}
+
 /// Handler invoked when the pointer enters or leaves a link.
 pub(crate) type LinkHoverHandler<S> = Rc<dyn Fn(&mut S, &mut Act, Option<&LinkHover>)>;
 /// Handler invoked when a task checkbox is toggled.
@@ -52,6 +69,9 @@ pub(crate) struct Opts<S> {
     /// A word too long for its line is broken to fit.
     pub break_words: bool,
     pub style: MdStyle,
+    /// The key of the copy button of code that was last pressed, while it still says it
+    /// copied.
+    pub copied: Rc<RefCell<String>>,
 }
 
 /// What pressing the box of a task list item asks for: where its mark is in the message's text,
@@ -80,6 +100,7 @@ impl<S> Clone for Opts<S> {
             readable_width: self.readable_width,
             break_words: self.break_words,
             style: self.style,
+            copied: Rc::clone(&self.copied),
         }
     }
 }
@@ -103,10 +124,13 @@ pub(crate) struct Words {
 
 impl Words {
     pub fn of(cx: &weft::Cx) -> Words {
+        Words::new(cx.strings(), cx.formats().clone())
+    }
+
+    pub fn new(strings: &weft::Strings, formats: weft::Formats) -> Words {
         use weft::strings::key;
-        let strings = cx.strings();
         Words {
-            formats: cx.formats().clone(),
+            formats,
             copy: strings.get(key::CODE_COPY).to_string(),
             copy_code: strings.get(key::CODE_COPY_NAME).to_string(),
             code: strings.get(key::CODE).to_string(),
@@ -299,10 +323,13 @@ pub(crate) fn runs_el<S: 'static>(
         e = e.break_words(false);
     }
     if has_link(runs) {
-        if let Some(h) = &cx.opts.on_link {
-            let h = Rc::clone(h);
-            e = e.on_link(move |s: &mut S, a: &mut Act, url: &str| h(s, a, url));
-        }
+        e = match cx.opts.on_link.clone() {
+            Some(LinkHandler::App(h)) => {
+                e.on_link(move |s: &mut S, a: &mut Act, url: &str| h(s, a, url))
+            }
+            Some(LinkHandler::Open) => e.open_links(),
+            None => e,
+        };
         if let Some(h) = &cx.opts.on_link_hover {
             let h = Rc::clone(h);
             e = e.on_link_hover(move |s: &mut S, a: &mut Act, l: Option<&LinkHover>| h(s, a, l));
@@ -418,11 +445,14 @@ fn picture_block<S: 'static>(i: &ImageBlock, key: String, cx: &Ctx<S>) -> El<S> 
     }
     match (&i.link, &cx.opts.on_link) {
         (Some(url), Some(h)) => {
-            let (url, h) = (Rc::clone(url), Rc::clone(h));
+            let (url, h) = (Rc::clone(url), h.clone());
             pic.cursor(Cursor::Pointer)
                 .focusable()
                 .focus_ring(t.colors.focus_ring)
-                .on_press_with(move |s: &mut S, a: &mut Act| h(s, a, url.as_ref()))
+                .on_press_with(move |s: &mut S, a: &mut Act| match &h {
+                    LinkHandler::App(h) => h(s, a, url.as_ref()),
+                    LinkHandler::Open => a.open_link(url.as_ref()),
+                })
         }
         _ => pic,
     }
@@ -578,6 +608,17 @@ pub(crate) fn as_body<S: 'static>(e: El<S>, key: &str) -> El<S> {
     e.key(format!("{key}/body")).w(0.0).grow(1.0)
 }
 
+/// What a copy says for the mark of item `i` of a list with `depth` containers around it: `- `,
+/// `1. `, `- [x] `, further in for a list in a list.
+pub(crate) fn item_mark(item: &Item, start: Option<u64>, i: usize, depth: usize) -> String {
+    let inset = "  ".repeat(depth);
+    match (item.task, start) {
+        (Some(done), _) => format!("{inset}- [{}] ", if done { 'x' } else { ' ' }),
+        (None, Some(n)) => format!("{inset}{}. ", n + i as u64),
+        (None, None) => format!("{inset}- "),
+    }
+}
+
 /// One item: its mark and its blocks, `body`.
 fn list_item<S: 'static>(
     item: &Item,
@@ -609,17 +650,11 @@ fn list_item<S: 'static>(
             .text_align(TextAlign::Center)
             .unselectable(),
     };
-    // What a copy says for the mark: `- `, `1. `, `- [x] `, further in for a list in a list.
-    let said = match (item.task, start) {
-        (Some(done), _) => format!("- [{}] ", if done { 'x' } else { ' ' }),
-        (None, Some(n)) => format!("{}. ", n + i as u64),
-        (None, None) => "- ".to_string(),
-    };
     let mut r = row()
         .key(ik)
         .role(Role::ListItem)
         .gap(t.spacing.s2)
-        .copy_prefix(format!("{}{said}", "  ".repeat(cx.depth)))
+        .copy_prefix(item_mark(item, start, i, cx.depth))
         .copy_after(CopySep::Line)
         .child(col().w(width).shrink(0.0).align(Align::Stretch).child(mark))
         .child(body);
@@ -692,7 +727,8 @@ fn task_box<S: 'static>(done: bool, at: Option<&Range<usize>>, key: String, cx: 
         b.fill(c.accent)
             .child(icon(Builtin::Check).size(12.0).color(c.on_accent).el::<S>())
     } else {
-        b.border(1.5, c.line_strong)
+        // The line is all there is to see of an empty box: 3:1 from the page.
+        b.border(1.5, c.text_faint)
     };
     // In the middle of the marker column, where the bullet of the other items is.
     col()

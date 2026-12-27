@@ -1,0 +1,322 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,770
+   navigation #nav @21,133,230,1516 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
+     image @227,502,14,14 deco
+    generic #nav:group:dates:wrap @21,527,230,0
+    button #nav:group:sliders @21,529,230,32 lb="Sliders & dials" tab
+     text @31,537,188,16 t="Sliders & dials"
+     image @227,538,14,14 deco
+    generic #nav:group:sliders:wrap @21,563,230,0
+    button #nav:group:colour @21,565,230,32 lb="Colour" tab
+     text @31,573,188,16 t="Colour"
+     image @227,574,14,14 deco
+    generic #nav:group:colour:wrap @21,599,230,0
+    button #nav:group:lists @21,601,230,32 lb="Lists & tables" tab
+     text @31,609,188,16 t="Lists & tables"
+     image @227,610,14,14 deco
+    generic #nav:group:lists:wrap @21,635,230,0
+    button #nav:group:figures @21,637,230,32 lb="Figures & meters" tab
+     text @31,645,188,16 t="Figures & meters"
+     image @227,646,14,14 deco
+    generic #nav:group:figures:wrap @21,671,230,474
+     generic #nav:group:figures:body @21,671,230,474
+      link #nav:/figures/stat-card @21,671,230,32 lb="StatCard" tab
+       text @47,679,194,16 t="StatCard"
+      link #nav:/figures/stat-number @21,705,230,32 lb="StatNumber" tab
+       text @47,713,194,16 t="StatNumber"
+      link #nav:/figures/stats-band @21,739,230,32 lb="StatsBand" tab
+       text @47,747,194,16 t="StatsBand"
+      link #nav:/figures/metric-grid @21,773,230,32 lb="MetricGrid" tab
+       text @47,781,194,16 t="MetricGrid"
+      link #nav:/figures/gauge @21,807,230,32 lb="Gauge" tab
+       text @47,815,194,16 t="Gauge"
+      link #nav:/figures/linear-gauge @21,841,230,32 lb="LinearGauge" tab
+       text @47,849,194,16 t="LinearGauge"
+      link #nav:/figures/usage-meter @21,875,230,32 lb="UsageMeter" tab
+       text @47,883,194,16 t="UsageMeter"
+      link #nav:/figures/category-bar @21,909,230,32 lb="CategoryBar" tab
+       text @47,917,194,16 t="CategoryBar"
+      link #nav:/figures/breakdown-list @21,943,230,32 lb="BreakdownList" tab
+       text @47,951,194,16 t="BreakdownList"
+      link #nav:/figures/delta-bar @21,977,230,32 lb="DeltaBar" tab
+       text @47,985,194,16 t="DeltaBar"
+      link #nav:/figures/sparkline @21,1011,230,32 lb="Sparkline" tab
+       text @47,1019,194,16 t="Sparkline"
+      link #nav:/figures/tracker @21,1045,230,32 lb="Tracker" tab
+       text @47,1053,194,16 t="Tracker"
+      link #nav:/figures/level-meter @21,1079,230,32 lb="LevelMeter" tab
+       text @47,1087,194,16 t="LevelMeter"
+      link #nav:/figures/peak-meter @21,1113,230,32 lb="PeakMeter" tab
+       text @47,1121,194,16 t="PeakMeter"
+    button #nav:group:charts @21,1147,230,32 lb="Charts" tab
+     text @31,1155,188,16 t="Charts"
+     image @227,1156,14,14 deco
+    generic #nav:group:charts:wrap @21,1181,230,0
+    button #nav:group:media @21,1183,230,32 lb="Media & files" tab
+     text @31,1191,188,16 t="Media & files"
+     image @227,1192,14,14 deco
+    generic #nav:group:media:wrap @21,1217,230,0
+    button #nav:group:people @21,1219,230,32 lb="People & social" tab
+     text @31,1227,188,16 t="People & social"
+     image @227,1228,14,14 deco
+    generic #nav:group:people:wrap @21,1253,230,0
+    button #nav:group:chat-ai @21,1255,230,32 lb="Chat & AI" tab
+     text @31,1263,188,16 t="Chat & AI"
+     image @227,1264,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,1289,230,0
+    button #nav:group:developer @21,1291,230,32 lb="Developer tools" tab
+     text @31,1299,188,16 t="Developer tools"
+     image @227,1300,14,14 deco
+    generic #nav:group:developer:wrap @21,1325,230,0
+    button #nav:group:editors @21,1327,230,32 lb="Editors & maps" tab
+     text @31,1335,188,16 t="Editors & maps"
+     image @227,1336,14,14 deco
+    generic #nav:group:editors:wrap @21,1361,230,0
+    button #nav:group:commerce @21,1363,230,32 lb="Commerce" tab
+     text @31,1371,188,16 t="Commerce"
+     image @227,1372,14,14 deco
+    generic #nav:group:commerce:wrap @21,1397,230,0
+    button #nav:group:page-sections @21,1399,230,32 lb="Page sections" tab
+     text @31,1407,188,16 t="Page sections"
+     image @227,1408,14,14 deco
+    generic #nav:group:page-sections:wrap @21,1433,230,0
+    button #nav:group:app-screens @21,1435,230,32 lb="App screens" tab
+     text @31,1443,188,16 t="App screens"
+     image @227,1444,14,14 deco
+    generic #nav:group:app-screens:wrap @21,1469,230,0
+    button #nav:group:devices @21,1471,230,32 lb="Devices" tab
+     text @31,1479,188,16 t="Devices"
+     image @227,1480,14,14 deco
+    generic #nav:group:devices:wrap @21,1505,230,0
+    button #nav:group:scrolling @21,1507,230,32 lb="Scrolling" tab
+     text @31,1515,188,16 t="Scrolling"
+     image @227,1516,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1541,230,0
+    button #nav:group:motion @21,1543,230,32 lb="Motion & 3D" tab
+     text @31,1551,188,16 t="Motion & 3D"
+     image @227,1552,14,14 deco
+    generic #nav:group:motion:wrap @21,1577,230,0
+    button #nav:group:effects @21,1579,230,32 lb="Effects" tab
+     text @31,1587,188,16 t="Effects"
+     image @227,1588,14,14 deco
+    generic #nav:group:effects:wrap @21,1613,230,0
+    button #nav:group:engine @21,1615,230,32 lb="Engine" tab
+     text @31,1623,188,16 t="Engine"
+     image @227,1624,14,14 deco
+    generic #nav:group:engine:wrap @21,1649,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Figures & meters / LinearGauge"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,791
+    generic #page-linear-gauge @280,68,800,775
+     generic @280,68,800,92
+      heading @280,68,800,34 t="LinearGauge"
+      text @280,110,800,22 t="A value on a straight bar with thresholds, for CPU, memory, quota or storage."
+      generic @280,140,800,20
+       generic @280,140,109.28,20
+        text @289,143.5,91.28,13 t="Figures & meters"
+       text @397.28,142,142.8,16 t="weft_kit::LinearGauge"
+     generic #linear-gauge-live @280,184,800,213
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Thresholds"
+       text @301,229,758,18 t="Past 70 % the ticks turn warning, past 90 % danger."
+      generic @301,259,758,69
+       generic @301,259,758,69
+        progressbar #linear-gauge-demo @301,259,758,29 lb="Cache quota"
+         generic @301,259,758,16
+          text @301,259,737.6,16 t="Cache quota"
+          text @1038.6,260.5,20.4,13 t="10%"
+         generic @301,281,758,7
+          generic @301,281,75.8,7
+          generic @376.8,281,682.2,7
+        generic @301,300,320,28
+         generic @301,312,320,4
+         generic #linear-gauge-value:fill @301,312,30,4
+         slider #linear-gauge-value @331,304,20,20 lb="Cache quota" foc tab
+         generic @351,314,270,0
+      generic #linear-gauge-live:code @301,340,758,36
+       button #linear-gauge-live:code:header @301,340,758,36 lb="Code" tab
+        image #linear-gauge-live:code:header:chevron @313,351,14,14 deco
+        text @335,350,712,16 t="Code"
+       generic #linear-gauge-live:code:wrap @301,376,758,0
+     generic #linear-gauge-variants @280,421,800,422
+      generic @301,442,758,22
+       heading @301,442,758,22 t="Ticks, segments and labels"
+      generic @301,476,758,268
+       generic @301,476,758,268
+        progressbar @301,476,758,29 lb="CPU budget"
+         generic @301,476,758,16
+          text @301,476,710.4,16 t="CPU budget"
+          text @1011.4,477.5,47.6,13 t="2.39 ms"
+         generic @301,498,758,7
+          generic @301,498,318.36,7
+          generic @619.36,498,439.64,7
+        progressbar @301,517,758,29 lb="Memory pressure"
+         generic @301,517,758,16
+          text @301,517,717.2,16 t="Memory pressure"
+          text @1018.2,518.5,40.8,13 t="56 MiB"
+         generic @301,539,758,7
+          generic @301,539,60.42,7
+          generic @364.42,539,60.42,7
+          generic @427.83,539,60.42,7
+          generic @491.25,539,60.42,7
+          generic @554.67,539,60.42,7
+          generic @618.08,539,60.42,7
+          generic @681.5,539,60.42,7
+          generic @744.92,539,60.42,7
+          generic @808.33,539,60.42,7
+          generic @871.75,539,60.42,7
+          generic @935.17,539,60.42,7
+          generic @998.58,539,60.42,7
+        progressbar @301,558,758,63 lb="Upload"
+         generic @301,558,758,16
+          text @301,558,737.6,16 t="Upload"
+          text @1038.6,559.5,20.4,13 t="55%"
+         generic @301,580,758,41
+          generic @301,580,758,24
+           generic @301,580,2,24
+           generic @333.87,580,2,24
+           generic @366.74,580,2,24
+           generic @399.61,580,2,24
+           generic @432.48,580,2,24
+           generic @465.35,580,2,24
+           generic @498.22,580,2,24
+           generic @531.09,580,2,24
+           generic @563.96,580,2,24
+           generic @596.83,580,2,24
+           generic @629.7,580,2,24
+           generic @662.57,580,2,24
+           generic @695.43,580,2,24
+           generic @728.3,580,2,24
+           generic @761.17,580,2,24
+           generic @794.04,580,2,24
+           generic @826.91,580,2,24
+           generic @859.78,580,2,24
+           generic @892.65,580,2,24
+           generic @925.52,580,2,24
+           generic @958.39,580,2,24
+           generic @991.26,580,2,24
+           generic @1024.13,580,2,24
+           generic @1057,580,2,24
+          generic @301,608,758,13
+           text @301,608,17.24,13 t="0%"
+           text @478.27,608,23.81,13 t="25%"
+           text @662.11,608,24.1,13 t="50%"
+           text @846.24,608,23.33,13 t="75%"
+           text @1029.6,608,29.4,13 t="100%"
+        progressbar @301,633,758,63 lb="Health"
+         generic @301,633,758,16
+          text @301,633,737.6,16 t="Health"
+          text @1038.6,634.5,20.4,13 t="66%"
+         generic @301,655,758,41
+          generic @301,655,758,13
+           text @301,655,24.27,13 t="Poor"
+           text @668.45,655,19.15,13 t="Fair"
+           text @1030.77,655,28.23,13 t="Good"
+          generic @301,672,758,24
+           generic @301,672,2,24
+           generic @327.07,672,2,24
+           generic @353.14,672,2,24
+           generic @379.21,672,2,24
+           generic @405.28,672,2,24
+           generic @431.34,672,2,24
+           generic @457.41,672,2,24
+           generic @483.48,672,2,24
+           generic @509.55,672,2,24
+           generic @535.62,672,2,24
+           generic @561.69,672,2,24
+           generic @587.76,672,2,24
+           generic @613.83,672,2,24
+           generic @639.9,672,2,24
+           generic @665.97,672,2,24
+           generic @692.03,672,2,24
+           generic @718.1,672,2,24
+           generic @744.17,672,2,24
+           generic @770.24,672,2,24
+           generic @796.31,672,2,24
+           generic @822.38,672,2,24
+           generic @848.45,672,2,24
+           generic @874.52,672,2,24
+           generic @900.59,672,2,24
+           generic @926.66,672,2,24
+           generic @952.72,672,2,24
+           generic @978.79,672,2,24
+           generic @1004.86,672,2,24
+           generic @1030.93,672,2,24
+           generic @1057,672,2,24
+        text @301,708,758,16 t="bar_only(true): the track alone"
+        progressbar @301,736,758,8 lb="Disk"
+         generic @301,736,234.98,8
+         generic @535.98,736,523.02,8
+      generic @301,756,758,18
+       generic @301,756,758,18
+        text @301,756,6.06,18 t="•"
+        text @315.06,756,743.94,18 t="Labels are written along ticks, so they need ticks(n)."
+      generic #linear-gauge-variants:code @301,786,758,36
+       button #linear-gauge-variants:code:header @301,786,758,36 lb="Code" tab
+        image #linear-gauge-variants:code:header:chevron @313,797,14,14 deco
+        text @335,796,712,16 t="Code"
+       generic #linear-gauge-variants:code:wrap @301,822,758,0

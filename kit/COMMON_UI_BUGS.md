@@ -1,6 +1,6 @@
 # Weft Kit — Common UI Bugs & Design-System Invariants
 
-Check this list before adding or modifying any `weft-kit` component or `kit-gallery` page.
+Check this list before adding or modifying any `weft-kit` component or `weft-gallery` page.
 Every rule here has a structural helper in `kit/src/look.rs` or an automated check in `kit/tests/design_system.rs`. Prefer the structural helper over repeating inline styling.
 
 ---
@@ -44,7 +44,7 @@ Examples:
 **Rule:**
 - Transparent / ghost controls and nested rows MUST use translucent veils: `hover(t)`, `held(t)`, `selected_fill(t)`, `hover_selected(t)`.
 - Opaque controls (`c.raised`, `c.sunken`, cards, tiles, chips) MUST use surface-shifted fills: `hover_surface(t, base)` and `held_surface(t, base)`.
-- Never write `.hover_fill(c.overlay)` or `.hover_fill(c.sunken)` in `kit/src/` or `kit/gallery/`.
+- Never write `.hover_fill(c.overlay)` or `.hover_fill(c.sunken)` in `kit/src/` or `gallery/src/pages/` (its `engine` pages aside).
 
 ---
 

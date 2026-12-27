@@ -1,0 +1,452 @@
+generic @0,0,1100,900 hov
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,2364
+   navigation #nav @21,133,230,3110 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
+     image @227,502,14,14 deco
+    generic #nav:group:dates:wrap @21,527,230,0
+    button #nav:group:sliders @21,529,230,32 lb="Sliders & dials" tab
+     text @31,537,188,16 t="Sliders & dials"
+     image @227,538,14,14 deco
+    generic #nav:group:sliders:wrap @21,563,230,644
+     generic #nav:group:sliders:body @21,563,230,644
+      link #nav:/sliders/slider @21,563,230,32 lb="Slider" tab
+       text @47,571,194,16 t="Slider"
+      link #nav:/sliders/range-slider @21,597,230,32 lb="RangeSlider" tab
+       text @47,605,194,16 t="RangeSlider"
+      link #nav:/sliders/histogram-slider @21,631,230,32 lb="HistogramSlider" tab
+       text @47,639,194,16 t="HistogramSlider"
+      link #nav:/sliders/step-slider @21,665,230,32 lb="StepSlider" tab
+       text @47,673,194,16 t="StepSlider"
+      link #nav:/sliders/balance-slider @21,699,230,32 lb="BalanceSlider" tab
+       text @47,707,194,16 t="BalanceSlider"
+      link #nav:/sliders/scrub-slider @21,733,230,32 lb="ScrubSlider" tab
+       text @47,741,194,16 t="ScrubSlider"
+      link #nav:/sliders/wave-slider @21,767,230,32 lb="WaveSlider" tab
+       text @47,775,194,16 t="WaveSlider"
+      link #nav:/sliders/ruler-slider @21,801,230,32 lb="RulerSlider" tab
+       text @47,809,194,16 t="RulerSlider"
+      link #nav:/sliders/rotation-ruler @21,835,230,32 lb="RotationRuler" tab
+       text @47,843,194,16 t="RotationRuler"
+      link #nav:/sliders/vertical-fader @21,869,230,32 lb="VerticalFader" tab
+       text @47,877,194,16 t="VerticalFader"
+      link #nav:/sliders/equalizer @21,903,230,32 lb="Equalizer" tab
+       text @47,911,194,16 t="Equalizer"
+      link #nav:/sliders/knob @21,937,230,32 lb="Knob" tab
+       text @47,945,194,16 t="Knob"
+      link #nav:/sliders/angle-slider @21,971,230,32 lb="AngleSlider" tab
+       text @47,979,194,16 t="AngleSlider"
+      link #nav:/sliders/arc-slider @21,1005,230,32 lb="ArcSlider" tab
+       text @47,1013,194,16 t="ArcSlider"
+      link #nav:/sliders/thermostat @21,1039,230,32 lb="Thermostat" tab
+       text @47,1047,194,16 t="Thermostat"
+      link #nav:/sliders/compass @21,1073,230,32 lb="Compass" tab
+       text @47,1081,194,16 t="Compass"
+      link #nav:/sliders/xy-pad @21,1107,230,32 lb="XyPad" tab
+       text @47,1115,194,16 t="XyPad"
+      link #nav:/sliders/joy-pad @21,1141,230,32 lb="JoyPad" tab
+       text @47,1149,194,16 t="JoyPad"
+      link #nav:/sliders/curve-editor @21,1175,230,32 lb="CurveEditor" tab
+       text @47,1183,194,16 t="CurveEditor"
+    button #nav:group:colour @21,1209,230,32 lb="Colour" tab
+     text @31,1217,188,16 t="Colour"
+     image @227,1218,14,14 deco
+    generic #nav:group:colour:wrap @21,1243,230,0
+    button #nav:group:lists @21,1245,230,32 lb="Lists & tables" tab
+     text @31,1253,188,16 t="Lists & tables"
+     image @227,1254,14,14 deco
+    generic #nav:group:lists:wrap @21,1279,230,0
+    button #nav:group:figures @21,1281,230,32 lb="Figures & meters" tab
+     text @31,1289,188,16 t="Figures & meters"
+     image @227,1290,14,14 deco
+    generic #nav:group:figures:wrap @21,1315,230,474
+     generic #nav:group:figures:body @21,1315,230,474
+      link #nav:/figures/stat-card @21,1315,230,32 lb="StatCard" tab
+       text @47,1323,194,16 t="StatCard"
+      link #nav:/figures/stat-number @21,1349,230,32 lb="StatNumber" tab
+       text @47,1357,194,16 t="StatNumber"
+      link #nav:/figures/stats-band @21,1383,230,32 lb="StatsBand" tab
+       text @47,1391,194,16 t="StatsBand"
+      link #nav:/figures/metric-grid @21,1417,230,32 lb="MetricGrid" tab
+       text @47,1425,194,16 t="MetricGrid"
+      link #nav:/figures/gauge @21,1451,230,32 lb="Gauge" tab
+       text @47,1459,194,16 t="Gauge"
+      link #nav:/figures/linear-gauge @21,1485,230,32 lb="LinearGauge" tab
+       text @47,1493,194,16 t="LinearGauge"
+      link #nav:/figures/usage-meter @21,1519,230,32 lb="UsageMeter" tab
+       text @47,1527,194,16 t="UsageMeter"
+      link #nav:/figures/category-bar @21,1553,230,32 lb="CategoryBar" tab
+       text @47,1561,194,16 t="CategoryBar"
+      link #nav:/figures/breakdown-list @21,1587,230,32 lb="BreakdownList" tab
+       text @47,1595,194,16 t="BreakdownList"
+      link #nav:/figures/delta-bar @21,1621,230,32 lb="DeltaBar" tab
+       text @47,1629,194,16 t="DeltaBar"
+      link #nav:/figures/sparkline @21,1655,230,32 lb="Sparkline" tab
+       text @47,1663,194,16 t="Sparkline"
+      link #nav:/figures/tracker @21,1689,230,32 lb="Tracker" tab
+       text @47,1697,194,16 t="Tracker"
+      link #nav:/figures/level-meter @21,1723,230,32 lb="LevelMeter" tab
+       text @47,1731,194,16 t="LevelMeter"
+      link #nav:/figures/peak-meter @21,1757,230,32 lb="PeakMeter" tab
+       text @47,1765,194,16 t="PeakMeter"
+    button #nav:group:charts @21,1791,230,32 lb="Charts" tab
+     text @31,1799,188,16 t="Charts"
+     image @227,1800,14,14 deco
+    generic #nav:group:charts:wrap @21,1825,230,0
+    button #nav:group:media @21,1827,230,32 lb="Media & files" tab
+     text @31,1835,188,16 t="Media & files"
+     image @227,1836,14,14 deco
+    generic #nav:group:media:wrap @21,1861,230,950
+     generic #nav:group:media:body @21,1861,230,950
+      link #nav:/media/media @21,1861,230,32 lb="Media" tab
+       text @47,1869,194,16 t="Media"
+      link #nav:/media/image-zoom @21,1895,230,32 lb="ImageZoom" tab
+       text @47,1903,194,16 t="ImageZoom"
+      link #nav:/media/photo-viewer @21,1929,230,32 lb="PhotoViewer" tab
+       text @47,1937,194,16 t="PhotoViewer"
+      link #nav:/media/magnifier @21,1963,230,32 lb="Magnifier" tab
+       text @47,1971,194,16 t="Magnifier"
+      link #nav:/media/compare-image @21,1997,230,32 lb="CompareImage" tab
+       text @47,2005,194,16 t="CompareImage"
+      link #nav:/media/image-cropper @21,2031,230,32 lb="ImageCropper" tab
+       text @47,2039,194,16 t="ImageCropper"
+      link #nav:/media/hotspots @21,2065,230,32 lb="Hotspots" tab
+       text @47,2073,194,16 t="Hotspots"
+      link #nav:/media/iso-scene @21,2099,230,32 lb="IsoScene" tab
+       text @47,2107,194,16 t="IsoScene"
+      link #nav:/media/og-card @21,2133,230,32 lb="OgCard" tab
+       text @47,2141,194,16 t="OgCard"
+      link #nav:/media/media-players @21,2167,230,32 lb="MediaPlayers" tab
+       text @47,2175,194,16 t="MediaPlayers"
+      link #nav:/media/timeline-scrubber @21,2201,230,32 lb="TimelineScrubber" tab
+       text @47,2209,194,16 t="TimelineScrubber"
+      link #nav:/media/trim-slider @21,2235,230,32 lb="TrimSlider" tab
+       text @47,2243,194,16 t="TrimSlider"
+      link #nav:/media/scrubber @21,2269,230,32 lb="Scrubber" tab
+       text @47,2277,194,16 t="Scrubber"
+      link #nav:/media/waveform @21,2303,230,32 lb="Waveform" tab
+       text @47,2311,194,16 t="Waveform"
+      link #nav:/media/media-library @21,2337,230,32 lb="MediaLibrary" tab
+       text @47,2345,194,16 t="MediaLibrary"
+      link #nav:/media/media-upload @21,2371,230,32 lb="MediaUpload" tab
+       text @47,2379,194,16 t="MediaUpload"
+      link #nav:/media/file-dropzone @21,2405,230,32 lb="FileDropzone" tab
+       text @47,2413,194,16 t="FileDropzone"
+      link #nav:/media/avatar-upload @21,2439,230,32 lb="AvatarUpload" tab
+       text @47,2447,194,16 t="AvatarUpload"
+      link #nav:/media/upload-queue @21,2473,230,32 lb="UploadQueue" tab
+       text @47,2481,194,16 t="UploadQueue"
+      link #nav:/media/file-card @21,2507,230,32 lb="FileCard" tab
+       text @47,2515,194,16 t="FileCard"
+      link #nav:/media/file-icon @21,2541,230,32 lb="FileIcon" tab
+       text @47,2549,194,16 t="FileIcon"
+      link #nav:/media/attachment-list @21,2575,230,32 lb="Attachments" tab
+       text @47,2583,194,16 t="Attachments"
+      link #nav:/media/folder-card @21,2609,230,32 lb="FolderCard" tab
+       text @47,2617,194,16 t="FolderCard"
+      link #nav:/media/card-folder @21,2643,230,32 lb="CardFolder" tab
+       text @47,2651,194,16 t="CardFolder"
+      link #nav:/media/qr-code @21,2677,230,32 lb="QrCode" tab
+       text @47,2685,194,16 t="QrCode"
+      link #nav:/media/matrix-code @21,2711,230,32 lb="MatrixCode" tab
+       text @47,2719,194,16 t="MatrixCode"
+      link #nav:/media/barcode @21,2745,230,32 lb="Barcode" tab
+       text @47,2753,194,16 t="Barcode"
+      link #nav:/media/barcode-label @21,2779,230,32 lb="BarcodeLabel" tab
+       text @47,2787,194,16 t="BarcodeLabel"
+    button #nav:group:people @21,2813,230,32 lb="People & social" tab
+     text @31,2821,188,16 t="People & social"
+     image @227,2822,14,14 deco
+    generic #nav:group:people:wrap @21,2847,230,0
+    button #nav:group:chat-ai @21,2849,230,32 lb="Chat & AI" tab
+     text @31,2857,188,16 t="Chat & AI"
+     image @227,2858,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,2883,230,0
+    button #nav:group:developer @21,2885,230,32 lb="Developer tools" tab
+     text @31,2893,188,16 t="Developer tools"
+     image @227,2894,14,14 deco
+    generic #nav:group:developer:wrap @21,2919,230,0
+    button #nav:group:editors @21,2921,230,32 lb="Editors & maps" tab
+     text @31,2929,188,16 t="Editors & maps"
+     image @227,2930,14,14 deco
+    generic #nav:group:editors:wrap @21,2955,230,0
+    button #nav:group:commerce @21,2957,230,32 lb="Commerce" tab
+     text @31,2965,188,16 t="Commerce"
+     image @227,2966,14,14 deco
+    generic #nav:group:commerce:wrap @21,2991,230,0
+    button #nav:group:page-sections @21,2993,230,32 lb="Page sections" tab
+     text @31,3001,188,16 t="Page sections"
+     image @227,3002,14,14 deco
+    generic #nav:group:page-sections:wrap @21,3027,230,0
+    button #nav:group:app-screens @21,3029,230,32 lb="App screens" tab
+     text @31,3037,188,16 t="App screens"
+     image @227,3038,14,14 deco
+    generic #nav:group:app-screens:wrap @21,3063,230,0
+    button #nav:group:devices @21,3065,230,32 lb="Devices" tab
+     text @31,3073,188,16 t="Devices"
+     image @227,3074,14,14 deco
+    generic #nav:group:devices:wrap @21,3099,230,0
+    button #nav:group:scrolling @21,3101,230,32 lb="Scrolling" tab
+     text @31,3109,188,16 t="Scrolling"
+     image @227,3110,14,14 deco
+    generic #nav:group:scrolling:wrap @21,3135,230,0
+    button #nav:group:motion @21,3137,230,32 lb="Motion & 3D" tab
+     text @31,3145,188,16 t="Motion & 3D"
+     image @227,3146,14,14 deco
+    generic #nav:group:motion:wrap @21,3171,230,0
+    button #nav:group:effects @21,3173,230,32 lb="Effects" tab
+     text @31,3181,188,16 t="Effects"
+     image @227,3182,14,14 deco
+    generic #nav:group:effects:wrap @21,3207,230,0
+    button #nav:group:engine @21,3209,230,32 lb="Engine" tab
+     text @31,3217,188,16 t="Engine"
+     image @227,3218,14,14 deco
+    generic #nav:group:engine:wrap @21,3243,230,0
+ generic #content @272,12,816,876 hov
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Media & files / TrimSlider"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,452 hov
+    generic #page-trim-slider @280,68,800,436 hov
+     generic @280,68,800,92
+      heading @280,68,800,34 t="TrimSlider"
+      text @280,110,800,22 t="Two ends over a waveform or frames."
+      generic @280,140,800,20
+       generic @280,140,85.5,20
+        text @289,143,67.5,14 t="Media & files"
+       text @373.5,142,98.87,16 t="weft_kit::TrimSlider"
+     generic #trim-example @280,184,800,320 hov
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Sound and film"
+       text @301,229,758,18 t="Two ends over a waveform or over frames, with a shortest part that can be kept."
+      generic @301,259,758,176 hov
+       generic @301,259,758,176 hov
+        generic @301,259,500,176 hov
+         generic #clip @301,259,500,80
+          generic @301,259,500,56
+           generic @315,259,472,56
+            generic @315,259,472,56
+            generic @315,259,472,56
+             generic @319,278.3,1.88,17.39
+             generic @322.88,280,1.88,14
+             generic @326.77,273.86,1.88,26.27
+             generic @330.65,275.27,1.88,23.46
+             generic @334.53,270.89,1.88,32.22
+             generic @338.42,271.59,1.88,30.82
+             generic @342.3,268.54,1.88,36.92
+             generic @346.18,270.07,1.88,33.85
+             generic @350.07,269.11,1.88,35.79
+             generic @353.95,270.96,1.88,32.08
+             generic @357.83,272.3,1.88,29.41
+             generic @361.72,273.92,1.88,26.16
+             generic @365.6,277.2,1.88,19.61
+             generic @369.48,278.16,1.88,17.67
+             generic @373.37,282.54,1.88,8.92
+             generic @377.25,278.2,1.88,17.61
+             generic @381.13,279.26,1.88,15.48
+             generic @385.02,275.3,1.88,23.4
+             generic @388.9,276.07,1.88,21.86
+             generic @392.78,273.63,1.88,26.74
+             generic @396.67,274.48,1.88,25.04
+             generic @400.55,274.11,1.88,25.78
+             generic @404.43,274.58,1.88,24.85
+             generic @408.32,276.3,1.88,21.41
+             generic @412.2,276.05,1.88,21.9
+             generic @416.08,279.36,1.88,15.29
+             generic @419.97,278.34,1.88,17.31
+             generic @423.85,282.35,1.88,9.3
+             generic @427.73,279.66,1.88,14.68
+             generic @431.62,282.03,1.88,9.95
+             generic @435.5,278.87,1.88,16.25
+             generic @439.38,280.2,1.88,13.6
+             generic @443.27,278.63,1.88,16.74
+             generic @447.15,279.15,1.88,15.7
+             generic @451.03,279.51,1.88,14.98
+             generic @454.92,278.9,1.88,16.2
+             generic @458.8,281.04,1.88,11.92
+             generic @462.68,279.32,1.88,15.37
+             generic @466.57,282.64,1.88,8.72
+             generic @470.45,280.2,1.88,13.6
+             generic @474.33,283.18,1.88,7.63
+             generic @478.22,279.78,1.88,14.45
+             generic @482.1,282.03,1.88,9.94
+             generic @485.98,279.62,1.88,14.77
+             generic @489.87,280.82,1.88,12.37
+             generic @493.75,280.02,1.88,13.97
+             generic @497.63,279.76,1.88,14.48
+             generic @501.52,280.75,1.88,12.5
+             generic @505.4,279.04,1.88,15.92
+             generic @509.28,281.55,1.88,10.89
+             generic @513.17,278.85,1.88,16.3
+             generic @517.05,282.25,1.88,9.5
+             generic @520.93,278.87,1.88,16.26
+             generic @524.82,281.38,1.88,11.23
+             generic @528.7,278.33,1.88,17.33
+             generic @532.58,280.61,1.88,12.78
+             generic @536.47,279.06,1.88,15.89
+             generic @540.35,280.14,1.88,13.73
+             generic @544.23,279.73,1.88,14.53
+             generic @548.12,277.64,1.88,18.71
+             generic @552,278.92,1.88,16.16
+             generic @555.88,275.5,1.88,22.99
+             generic @559.77,278.12,1.88,17.76
+             generic @563.65,274.33,1.88,25.34
+             generic @567.53,277.02,1.88,19.95
+             generic @571.42,273.38,1.88,27.25
+             generic @575.3,275.85,1.88,22.31
+             generic @579.18,273.46,1.88,27.09
+             generic @583.07,276.2,1.88,21.61
+             generic @586.95,275.77,1.88,22.45
+             generic @590.83,278.31,1.88,17.37
+             generic @594.72,280.05,1.88,13.91
+             generic @598.6,277.3,1.88,19.39
+             generic @602.48,278.65,1.88,16.7
+             generic @606.37,273.29,1.88,27.41
+             generic @610.25,275.58,1.88,22.85
+             generic @614.13,270.74,1.88,32.51
+             generic @618.02,272.09,1.88,29.82
+             generic @621.9,268.53,1.88,36.94
+             generic @625.78,270.44,1.88,33.13
+             generic @629.67,268.66,1.88,36.68
+             generic @633.55,271.17,1.88,31.65
+             generic @637.43,271.69,1.88,30.62
+             generic @641.32,274.28,1.88,25.44
+             generic @645.2,277,1.88,20.01
+             generic @649.08,279.14,1.88,15.72
+             generic @652.97,281.71,1.88,10.58
+             generic @656.85,275.41,1.88,23.18
+             generic @660.73,276.68,1.88,20.64
+             generic @664.62,272.15,1.88,29.71
+             generic @668.5,272.39,1.88,29.22
+             generic @672.38,269.1,1.88,35.79
+             generic @676.27,270.15,1.88,33.7
+             generic @680.15,268.91,1.88,36.17
+             generic @684.03,270.35,1.88,33.31
+             generic @687.92,271.45,1.88,31.11
+             generic @691.8,272.8,1.88,28.4
+             generic @695.68,275.93,1.88,22.15
+             generic @699.57,276.81,1.88,20.37
+             generic @703.45,281.15,1.88,11.7
+             generic @707.33,279.39,1.88,15.21
+             generic @711.22,280.43,1.88,13.13
+             generic @715.1,276.35,1.88,21.29
+             generic @718.98,276.87,1.88,20.26
+             generic @722.87,274.24,1.88,25.51
+             generic @726.75,274.83,1.88,24.34
+             generic @730.63,274.26,1.88,25.48
+             generic @734.52,274.51,1.88,24.97
+             generic @738.4,276.07,1.88,21.87
+             generic @742.28,275.7,1.88,22.61
+             generic @746.17,278.9,1.88,16.2
+             generic @750.05,277.85,1.88,18.29
+             generic @753.93,281.84,1.88,10.32
+             generic @757.82,279.25,1.88,15.5
+             generic @761.7,282.47,1.88,9.07
+             generic @765.58,279.23,1.88,15.54
+             generic @769.47,280.51,1.88,12.98
+             generic @773.35,278.82,1.88,16.36
+             generic @777.23,279.32,1.88,15.37
+             generic @781.12,279.55,1.88,14.89
+            generic @315,259,94.4,56
+            generic @653.27,259,133.73,56
+            generic @409.4,259,243.87,3
+            generic @409.4,312,243.87,3
+            generic @479.2,263,2,48
+            slider #clip:start @395.4,259,14,56 lb="Clip start" tab
+             generic @401.4,278,2,18
+            slider #clip:end @653.27,259,14,56 lb="Clip end" foc tab
+             generic @659.27,278,2,18
+          generic @315,323,472,16
+           text @315,323,28.78,16 t="0:12"
+           text @536.64,323,28.72,16 t="0:31"
+           text @758.22,323,28.78,16 t="0:43"
+         generic #cut @301,355,500,80 hov
+          generic @301,355,500,56 hov
+           generic @315,355,472,56 hov
+            generic @315,355,472,56
+            generic @315,355,472,56
+             image @315,355,59,56
+             image @374,355,59,56
+             image @433,355,59,56
+             image @492,355,59,56
+             image @551,355,59,56
+             image @610,355,59,56
+             image @669,355,59,56
+             image @728,355,59,56
+            generic @315,355,78.67,56
+            generic @669,355,118,56
+            generic @393.67,355,275.33,3
+            generic @393.67,408,275.33,3 hov
+            slider #cut:start @379.67,355,14,56 lb="Film start" tab
+             generic @385.67,374,2,18
+            slider #cut:end @669,355,14,56 lb="Film end" tab
+             generic @675,374,2,18
+          generic @315,419,472,16
+           text @315,419,30.7,16 t="2.0 s"
+           text @535.53,419,30.94,16 t="7.0 s"
+           text @756.3,419,30.7,16 t="9.0 s"
+      generic #trim-example:code @301,447,758,36
+       button #trim-example:code:header @301,447,758,36 lb="Code" tab
+        image #trim-example:code:header:chevron @313,458,14,14 deco
+        text @335,457,712,16 t="Code"
+       generic #trim-example:code:wrap @301,483,758,0

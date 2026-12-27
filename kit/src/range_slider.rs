@@ -67,6 +67,11 @@ impl RangeSliderModel {
         self.end
     }
 
+    /// Whether the pointer holds a thumb.
+    pub(crate) fn dragging(&self) -> bool {
+        self.active.is_some()
+    }
+
     /// Sets both bounds (normalized so `start <= end`).
     pub fn set(&mut self, start: f64, end: f64) {
         if start <= end {

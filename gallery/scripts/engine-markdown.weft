@@ -1,0 +1,85 @@
+# The Markdown page: a long document with every kind of block, as elements. Headings step
+# down, lists nest and count, tasks are checkboxes, quotes have a bar, code is coloured by
+# language with a strip and a copy button, tables fit their room, and links call the page.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/engine-markdown.weft
+# The page is far taller than the default window, so the window is made tall enough for all,
+# styles included.
+size 1140 3348
+press nav:group:engine
+settle
+press nav:/engine/engine-markdown
+settle
+expect page-engine-markdown w = 840
+
+# Blocks of the document, by their place in it.
+expect doc/b1 text = Markdown as elements
+expect doc/b2 text contains hard break right here:
+expect doc/b2/link-0 url = https://example.org/docs
+expect doc/b3 text = Lists
+
+# A heading is bigger than the one under it, and than the body.
+expect doc/b1 h > 30
+expect doc/b3 h < 30
+
+# Code: a strip with the language, a button, and the text coloured.
+expect doc/b9/label text = rust
+expect doc/b10/label text = python
+expect doc/b11/label text = json
+expect doc/b12/label text = diff
+expect doc/b13/label text = text
+
+# A table: the box is as wide as its columns, and holds a header and rows.
+expect doc/b15/box w < 856
+expect doc/b15/r0c0/t text = Name
+expect doc/b15/r3c0/t text = gamma
+
+# The same short text in two styles. The default has a bar, a line round the code, its strip
+# above it and a grid; the other a soft panel, no line, a strip that is there only while the
+# pointer is over it, and one line under the header of the table.
+expect plain/b1/bar w < 6
+expect-missing soft/b1/bar
+expect plain/b2/strip h = 32
+expect plain/b2/label text = rust
+expect soft/b2/strip y > 48
+expect soft/b3/r0c0/rule h = 1
+expect-missing plain/b3/r0c0/rule
+
+# The same text with the theme's prose and with prose tokens of its own: the heading takes its
+# margin, the rule its margin round the line, the cells their own type and room.
+expect prose-default/b1 h = 34
+expect prose-set/b1 h = 42
+expect prose-default/b5 h = 1
+expect prose-set/b5 h = 17
+expect prose-set/b5/line h = 1
+expect-missing prose-default/b5/line
+expect prose-default/b7/r1c0/t h = 18
+expect prose-set/b7/r1c0/t h = 16
+
+settle
+snapshot engine-markdown-light
+
+# A link calls the page's hook.
+expect md-link-log text = No link followed yet.
+press doc/b2/link-0
+expect md-link-log text = Followed https://example.org/docs
+
+# A link in the other copy calls the same hook.
+press soft/b4/link-0
+expect md-link-log text = Followed https://example.org/styled
+
+# Copy puts the whole code block on the clipboard.
+press doc/b11/copy
+expect-clipboard { "name": "weft", "version": "0.1.0", "private": true, "tags": ["gpu", "ui"] }
+
+# The pointer over the soft copy's code shows the strip that was not there.
+move 840 2458
+settle
+expect soft/b2 hovered = true
+snapshot engine-markdown-hover-light
+move 45 53
+
+dark on
+settle
+settle
+snapshot engine-markdown-dark

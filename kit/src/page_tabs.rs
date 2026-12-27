@@ -3,11 +3,12 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Cx, El, Key, Role, row};
+use weft::{Act, Align, Builtin, Cx, El, Key, Role, col, el, row};
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::choice::Tone;
-use crate::segment_track::{Segment, SegmentTrack};
+use crate::divider::Divider;
+use crate::segment_track::{Segment, SegmentTrack, SegmentedVariant};
 use crate::tag::{Tag, TagSize};
 
 /// One tab of [`PageTabs`]: the page it goes to and its words.
@@ -78,6 +79,12 @@ pub enum PageTabsLook {
     Tabs,
     /// Segments on a sunken track, for a page's views in a toolbar.
     Segmented,
+    /// Underlined link tabs over a hairline baseline with a sliding accent bar.
+    Underline,
+    /// Capsule pill link tabs with a soft active fill.
+    Pill,
+    /// Stacked vertical navigation rail with a leading accent bar.
+    Rail,
 }
 
 /// The tab pressed while its page is on its way, kept in the app's state.
@@ -246,10 +253,22 @@ impl<S: 'static> PageTabs<S> {
                 }
                 r
             }
-            PageTabsLook::Segmented => {
+            PageTabsLook::Segmented
+            | PageTabsLook::Underline
+            | PageTabsLook::Pill
+            | PageTabsLook::Rail => {
+                let (seg_var, vertical) = match self.look {
+                    PageTabsLook::Segmented => (SegmentedVariant::Track, false),
+                    PageTabsLook::Underline => (SegmentedVariant::Underline, false),
+                    PageTabsLook::Pill => (SegmentedVariant::Pill, false),
+                    PageTabsLook::Rail => (SegmentedVariant::Underline, true),
+                    PageTabsLook::Tabs => unreachable!(),
+                };
                 let mut track = SegmentTrack::new(format!("{key}:track"), self.label.clone())
                     .role(Role::Group)
                     .size(self.size)
+                    .variant(seg_var)
+                    .vertical(vertical)
                     .equal(false)
                     .selected(chosen);
                 for tab in &self.tabs {
@@ -270,21 +289,40 @@ impl<S: 'static> PageTabs<S> {
                 let presses: Vec<_> = self.tabs.iter().map(press).collect();
                 let mut presses = presses.into_iter().map(Some).collect::<Vec<_>>();
                 let disabled: Vec<bool> = self.tabs.iter().map(|t| t.disabled).collect();
-                track.build_with(cx, |i, el| {
-                    let el = finish(i, el);
+                let built = track.build_with(cx, |i, item| {
+                    let item = finish(i, item);
                     match presses.get_mut(i).and_then(Option::take) {
-                        Some(p) if !disabled[i] => el.on_press_with(p),
-                        _ => el,
+                        Some(p) if !disabled[i] => item.on_press_with(p),
+                        _ => item,
                     }
-                })
+                });
+                if self.look == PageTabsLook::Underline {
+                    col()
+                        .gap(0.0)
+                        .child(built)
+                        .child(Divider::horizontal().build(cx))
+                } else if self.look == PageTabsLook::Rail {
+                    el().w_full().child(built)
+                } else {
+                    built
+                }
             }
         };
-        row()
-            .key(self.key)
-            .role(Role::Navigation)
-            .label(self.label)
-            .busy(busy)
-            .scroll_x()
-            .child(strip)
+        if self.look == PageTabsLook::Rail {
+            col()
+                .key(self.key)
+                .role(Role::Navigation)
+                .label(self.label)
+                .busy(busy)
+                .child(strip)
+        } else {
+            row()
+                .key(self.key)
+                .role(Role::Navigation)
+                .label(self.label)
+                .busy(busy)
+                .scroll_x()
+                .child(strip)
+        }
     }
 }

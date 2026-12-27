@@ -13,7 +13,7 @@ use crate::choice::Tone;
 use crate::disclosure::{Disclosure, DisclosureSize};
 use crate::divider::Divider;
 use crate::input_shell::{InputShell, InputSize};
-use crate::look::{eased_width, expand_body, held, hover, quick, selected_fill};
+use crate::look::{eased_width, expand_body, held, hover, quick, selected_fill, tone_ink};
 use crate::status_indicator::{StatusIndicator, StatusSize};
 use crate::tag::Tag;
 
@@ -447,7 +447,11 @@ impl<S: 'static> Sidebar<S> {
             item = item.child(
                 icon(g)
                     .size(16.0)
-                    .color(if on { c.text_strong } else { c.text_muted })
+                    .color(if on {
+                        tone_ink(t, Tone::Accent)
+                    } else {
+                        c.text_muted
+                    })
                     .el()
                     .shrink(0.0),
             );
@@ -525,7 +529,11 @@ impl<S: 'static> Sidebar<S> {
                         } else {
                             t.text.weight.medium
                         })
-                        .color(c.text_strong),
+                        .color(if on {
+                            tone_ink(t, Tone::Accent)
+                        } else {
+                            c.text_body
+                        }),
                 );
                 if let Some(sub) = &r.subtitle {
                     words = words.child(

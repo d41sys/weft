@@ -15,11 +15,13 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
 
+use web_time::Instant;
 use weft_base::Rect;
 use winit::dpi::{LogicalPosition, LogicalSize};
 use winit::event::Ime;
 use winit::window::{Window, WindowId};
 
+use crate::arrival::Arrival;
 use crate::scene::Scene;
 
 /// A window's input as the host names it.
@@ -31,8 +33,8 @@ struct Client {
     window: Arc<Window>,
     /// The input method is on for the window.
     enabled: Cell<bool>,
-    /// Text came in since the host last drew.
-    activity: Cell<bool>,
+    /// When text came in that the host has not drawn yet.
+    activity: Arrival,
     /// The input method has text marked that it did not end.
     composing: Cell<bool>,
     /// The soft keyboard's document and the field's, kept the same (Android).
@@ -58,7 +60,7 @@ pub(crate) fn install(window: &Arc<Window>, scene: Rc<RefCell<dyn Scene>>) -> Op
         scene,
         window: Arc::clone(window),
         enabled: Cell::new(false),
-        activity: Cell::new(false),
+        activity: Arrival::default(),
         composing: Cell::new(false),
         #[cfg(target_os = "android")]
         link: RefCell::default(),
@@ -122,7 +124,7 @@ pub(crate) fn sync(view: View) -> bool {
             crate::mobile::android::write_text_state(&back);
             *seen = Some(back);
         }
-        c.activity.set(true);
+        c.activity.note();
         return true;
     }
     if let Some(now) = link.sync_field(&mut doc) {
@@ -132,9 +134,9 @@ pub(crate) fn sync(view: View) -> bool {
     false
 }
 
-/// Whether text came in since this was last asked.
-pub(crate) fn take_activity(view: View) -> bool {
-    client(view).is_some_and(|c| c.activity.replace(false))
+/// When text came in, if it did since this was last asked.
+pub(crate) fn take_activity(view: View) -> Option<Instant> {
+    client(view)?.activity.take()
 }
 
 /// The scene dropped the marked text (a press moved the caret): the input method drops what it
@@ -205,7 +207,7 @@ pub(crate) fn event(view: View, ime: &Ime) -> bool {
             scene.ime_unmark();
         }
     }
-    c.activity.set(true);
+    c.activity.note();
     true
 }
 

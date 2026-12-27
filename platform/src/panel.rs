@@ -180,7 +180,9 @@ impl WindowOptions {
     }
 
     /// The content runs under the title bar, and the window's buttons float over it: the scene
-    /// leaves them room (`Inset`).
+    /// leaves them room (`Inset`), and says which part of itself moves the window
+    /// (`Scene::drag_region_at`). A press on the rest is the scene's, also in the title bar's
+    /// height.
     pub fn full_size_content(mut self) -> WindowOptions {
         self.title_bar = TitleBar::FullSize;
         self

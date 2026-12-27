@@ -2,8 +2,9 @@
 //! or the focus for its menu (`El::on_context_menu`). What has no handler of its own gets the
 //! menu of its kind, which the runtime keeps open itself: a text field's (the spelling
 //! suggestions for the word it is on, then Cut, Copy, Paste and Select All), a link's (Open
-//! Link, Copy Link), a picture's (Copy Image, Save Image) and selected text's (Copy, and Look Up
-//! and Share where the system has them).
+//! Link, Copy Link), a picture's (Copy Image, Save Image) and selected text's (Copy, what the
+//! element it is in adds with `El::selection_action`, and Look Up and Share where the system has
+//! them).
 
 use std::ops::Range;
 use std::rc::Rc;
@@ -17,7 +18,7 @@ use crate::el::{ContextEvent, KeyEvent, RawEl};
 use crate::field::Intent;
 use crate::image::Picture;
 use crate::keep::NodeId;
-use crate::popup::{Opens, RawMenuItem, menu_at_raw};
+use crate::popup::{MenuAt, PlainLook, RawMenuItem, menu_el};
 use crate::rich::LinkHandler;
 use crate::strings::key;
 use crate::trace::Why;
@@ -46,11 +47,15 @@ pub(super) enum Target {
     /// A link: its address, and what the paragraph does with a press on a link.
     Link {
         url: String,
-        open: Option<LinkHandler>,
+        open: LinkHandler,
     },
     Picture(Picture),
-    /// Selected text outside a field.
-    Text(String),
+    /// Selected text outside a field, and the element whose `selection_action` is for it, with
+    /// the name of that.
+    Text {
+        text: String,
+        action: Option<(NodeId, String)>,
+    },
 }
 
 /// The menu the runtime opened, and where.
@@ -64,6 +69,14 @@ impl AutoMenu {
     pub(super) fn field(&self) -> Option<NodeId> {
         match &self.target {
             Target::Field { id, .. } => Some(*id),
+            _ => None,
+        }
+    }
+
+    /// The element whose `selection_action` the menu has.
+    pub(super) fn action_of(&self) -> Option<NodeId> {
+        match &self.target {
+            Target::Text { action, .. } => action.as_ref().map(|(id, _)| *id),
             _ => None,
         }
     }
@@ -85,9 +98,14 @@ impl RuntimeCore {
     /// element under the point takes the focus and the innermost element with
     /// `on_context_menu` is asked for its menu. A text field that has no such element around
     /// it opens its menu of Cut, Copy, Paste and Select All, after the caret has gone to the
-    /// point when the point is outside the selection. True when a handler ran or a menu opened.
+    /// point when the point is outside the selection. Selected text under the point opens its own
+    /// menu when an element nearer to it than any handler adds an item to that
+    /// (`selection_action`). True when a handler ran or a menu opened.
     pub fn context_click(&mut self, x: f32, y: f32) -> bool {
         self.note(Why::Input);
+        if self.inspect_press(weft_base::Point::new(x, y)) {
+            return true;
+        }
         let done = self.secondary(x, y);
         self.settle_focus();
         done
@@ -171,6 +189,13 @@ impl RuntimeCore {
             self.act(|s, a| h(s, a, &mark, p));
             return true;
         }
+        // Selected text an element adds an item for, nearer than any handler.
+        if let action @ Some(_) = self.selection_action_over(&path)
+            && let Some(text) = self.selection_under(&path, p)
+        {
+            self.open_auto_menu(Target::Text { text, action }, p);
+            return true;
+        }
         let handler = path
             .iter()
             .rev()
@@ -210,7 +235,7 @@ impl RuntimeCore {
     /// then a link, then a picture.
     fn open_other_menu(&mut self, path: &[usize], p: Point) -> bool {
         let target = if let Some(text) = self.selection_under(path, p) {
-            Target::Text(text)
+            Target::Text { text, action: None }
         } else if let Some(t) = self.link_target(path.iter().rev().copied()) {
             t
         } else if let Some(t) = self.picture_target(path.iter().rev().copied()) {
@@ -244,7 +269,7 @@ impl RuntimeCore {
         let n = &self.nodes[i].props;
         Some(Target::Link {
             url: n.link.as_ref()?.url.clone(),
-            open: n.on_link.clone(),
+            open: n.on_link.clone().unwrap_or(LinkHandler::Open),
         })
     }
 
@@ -383,15 +408,21 @@ impl RuntimeCore {
             ),
             Target::Link { url, open } => (OTHER_KEY, key::LINK_MENU, link_items(&cx, url, open)),
             Target::Picture(picture) => (OTHER_KEY, key::IMAGE, picture_items(&cx, picture)),
-            Target::Text(text) => (OTHER_KEY, key::TEXT_MENU, self.text_items(&cx, text)),
+            Target::Text { text, action } => (
+                OTHER_KEY,
+                key::TEXT_MENU,
+                self.text_items(&cx, text, action.as_ref()),
+            ),
         };
-        let mut raw = menu_at_raw(
+        let mut raw = menu_el::<()>(
             &cx,
+            &PlainLook,
             menu_key.into(),
-            Opens::At(m.at),
+            MenuAt::Point(m.at),
             items,
             Rc::new(|_, a| a.close_context_menu()),
-        );
+        )
+        .into_raw();
         raw.props.label = Some(cx.text(name).to_string());
         Some(raw)
     }
@@ -441,13 +472,25 @@ impl RuntimeCore {
         Some(items)
     }
 
-    /// The items of the menu of selected text: Copy, and, where the system has them, Look Up and
-    /// Share.
-    fn text_items(&self, cx: &Cx, text: &str) -> Vec<RawMenuItem> {
+    /// The items of the menu of selected text: Copy, the one of the element `action`, and, where
+    /// the system has them, Look Up and Share.
+    fn text_items(
+        &self,
+        cx: &Cx,
+        text: &str,
+        action: Option<&(NodeId, String)>,
+    ) -> Vec<RawMenuItem> {
         let mut items = vec![
             RawMenuItem::new(cx.text(key::EDIT_COPY))
                 .on_press_raw(Rc::new(|_, a| a.copy_selection())),
         ];
+        if let Some((id, label)) = action {
+            let id = *id;
+            items.push(
+                RawMenuItem::new(label.as_str())
+                    .on_press_raw(Rc::new(move |_, a| a.run_selection_action(id))),
+            );
+        }
         let (look_up, share) = self.text_services();
         if look_up || share {
             items.push(RawMenuItem::separator());
@@ -522,18 +565,14 @@ impl RuntimeCore {
 }
 
 /// The items of the menu of a link: Open Link, which does what a press on the link does (the
-/// paragraph's `on_link`, else the system opens it), and Copy Link.
-fn link_items(cx: &Cx, url: &str, open: &Option<LinkHandler>) -> Vec<RawMenuItem> {
+/// paragraph's `on_link`, else [`Act::open_link`](crate::Act::open_link)), and Copy Link.
+fn link_items(cx: &Cx, url: &str, open: &LinkHandler) -> Vec<RawMenuItem> {
     let (to_open, to_copy) = (url.to_string(), url.to_string());
     let handler = open.clone();
-    let openable = handler.is_some() || weft_platform::url_is_openable(url);
     vec![
         RawMenuItem::new(cx.text(key::OPEN_LINK))
-            .disabled(!openable)
-            .on_press_raw(Rc::new(move |s, a| match &handler {
-                Some(h) => h(s, a, &to_open),
-                None => a.open_url(to_open.clone()),
-            })),
+            .disabled(!open.takes(url))
+            .on_press_raw(Rc::new(move |s, a| handler.run(s, a, &to_open))),
         RawMenuItem::new(cx.text(key::COPY_LINK))
             .on_press_raw(Rc::new(move |_, a| a.copy(to_copy.clone()))),
     ]

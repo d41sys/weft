@@ -21,6 +21,9 @@ pub struct FormModel {
     errors: Vec<FormErrorItem>,
     pending: bool,
     sends: u32,
+    /// For each field a send refused, which send it last was: its control shakes when that
+    /// number changes, and only then.
+    refused: Vec<(String, u32)>,
 }
 
 impl FormModel {
@@ -70,7 +73,18 @@ impl FormModel {
     /// pending, and the errors show as a failed check's would.
     pub fn fail(&mut self, errors: impl IntoIterator<Item = FormErrorItem>) {
         self.pending = false;
-        self.errors = errors.into_iter().collect();
+        self.refuse(errors.into_iter().collect());
+    }
+
+    /// Takes the errors of the send just made.
+    fn refuse(&mut self, errors: Vec<FormErrorItem>) {
+        for e in &errors {
+            match self.refused.iter_mut().find(|(id, _)| *id == e.field_id) {
+                Some((_, send)) => *send = self.sends,
+                None => self.refused.push((e.field_id.clone(), self.sends)),
+            }
+        }
+        self.errors = errors;
     }
 
     /// Clears the error of the field whose control is `id`, once the person has changed it.
@@ -153,10 +167,13 @@ impl<S: 'static> FormField<S> {
         self
     }
 
-    pub(crate) fn render(self, cx: &Cx, error: Option<&str>) -> El<S> {
+    pub(crate) fn render(self, cx: &Cx, error: Option<&str>, attempt: u64) -> El<S> {
         let mut f = Field::new(format!("{}:field", self.id), self.label, self.control)
             .required(self.required)
             .error(error);
+        if attempt > 0 {
+            f = f.attempt(attempt);
+        }
         if let Some(h) = self.help {
             f = f.help(h);
         }
@@ -238,6 +255,7 @@ pub struct Form<S> {
     columns: usize,
     items: Vec<Item<S>>,
     errors: Vec<FormErrorItem>,
+    refused: Vec<(String, u32)>,
     pending: bool,
     error_title: Option<String>,
     get: Option<fn(&mut S) -> &mut FormModel>,
@@ -255,6 +273,7 @@ impl<S: 'static> Form<S> {
             columns: 1,
             items: Vec::new(),
             errors: Vec::new(),
+            refused: Vec::new(),
             pending: false,
             error_title: None,
             get: None,
@@ -266,6 +285,7 @@ impl<S: 'static> Form<S> {
     /// Shows and changes the model `get` finds in the state.
     pub fn bind(mut self, model: &FormModel, get: fn(&mut S) -> &mut FormModel) -> Self {
         self.errors = model.errors.clone();
+        self.refused.clone_from(&model.refused);
         self.pending |= model.pending;
         self.get = Some(get);
         self
@@ -356,6 +376,7 @@ impl<S: 'static> Form<S> {
         }
         form = form.child(summary.build(cx));
         let errors = self.errors;
+        let refused = self.refused;
         let cells: Vec<(El<S>, usize)> = self
             .items
             .into_iter()
@@ -367,11 +388,12 @@ impl<S: 'static> Form<S> {
                         .iter()
                         .find(|e| e.field_id == f.id)
                         .map(|e| e.message.clone());
-                    (f.render(cx, error.as_deref()), span)
+                    let attempt = attempt_of(&refused, &f.id);
+                    (f.render(cx, error.as_deref(), attempt), span)
                 }
                 Item::Fieldset(set) => {
                     let span = set.span;
-                    (set.render(cx, &errors), span)
+                    (set.render(cx, &errors, &refused), span)
                 }
             })
             .collect();
@@ -387,6 +409,14 @@ impl<S: 'static> Form<S> {
         }
         form
     }
+}
+
+/// The number the control of field `id` shakes on: the last send that refused it.
+pub(crate) fn attempt_of(refused: &[(String, u32)], id: &str) -> u64 {
+    refused
+        .iter()
+        .find(|(field, _)| field == id)
+        .map_or(0, |(_, send)| u64::from(*send))
 }
 
 /// Sends the form: runs the checks into the model, then focuses the first wrong field or turns
@@ -417,7 +447,7 @@ fn submit<S>(
     if let Some(first) = errors.first() {
         a.focus(first.field_id.clone());
         model.sends += 1;
-        model.errors = errors;
+        model.refuse(errors);
         return;
     }
     model.begin();

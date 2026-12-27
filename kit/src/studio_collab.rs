@@ -21,7 +21,7 @@ use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::effects::FRAME;
 use crate::look::{
-    Action, Handler, Press, Pressing, control_border, dialog_enter, dialog_exit, pressable, quick,
+    Action, Handler, Press, Pressing, dialog_enter, dialog_exit, mark_border, pressable, quick,
     scrim_for, slip_spring, tone_color, tone_ink, tone_tint,
 };
 use crate::progress::ProgressBar;
@@ -2342,85 +2342,82 @@ impl<S: 'static> MediaLibrary<S> {
                             let is_sel = self.selected.contains(&aid);
                             let tone = asset.tone.unwrap_or_else(|| asset.kind.tone());
 
-                            let mut card =
-                                Card::new()
-                                    .key(format!("{k}:asset-{aid}"))
-                                    .style(CardStyle::Sunken)
-                                    .pad(8.0)
-                                    .selected(is_sel)
-                                    .child(
-                                        el().w_full()
-                                            .h(64.0)
-                                            .radius(t.radii.small)
-                                            .clip()
-                                            .child(vector_art_banner(
-                                                cx,
-                                                180.0,
-                                                64.0,
-                                                tone,
-                                                idx,
-                                                Some(asset.kind.icon()),
-                                            ))
-                                            .child(
-                                                el().absolute()
-                                                    .right(6.0)
-                                                    .top(6.0)
-                                                    .size(18.0, 18.0)
-                                                    .radius(t.radii.pill)
-                                                    .fill(if is_sel {
-                                                        c.accent
-                                                    } else {
-                                                        c.raised.with_alpha(0.86)
-                                                    })
-                                                    .border(
-                                                        1.0,
-                                                        if is_sel {
-                                                            c.accent
-                                                        } else {
-                                                            control_border(t)
-                                                        },
-                                                    )
-                                                    .center()
-                                                    .child(if is_sel {
-                                                        icon(Builtin::Check)
-                                                            .size(11.0)
-                                                            .color(c.on_accent)
-                                                            .el()
-                                                    } else {
-                                                        el().size(0.0, 0.0)
-                                                    }),
-                                            ),
-                                    )
-                                    .child(
-                                        text(asset.name.clone())
-                                            .font_size(t.text.sm.size)
-                                            .weight(t.text.weight.medium)
-                                            .color(c.text_strong)
+                            let mut card = Card::new()
+                                .key(format!("{k}:asset-{aid}"))
+                                .style(CardStyle::Sunken)
+                                .pad(8.0)
+                                .selected(is_sel)
+                                .child(
+                                    el().w_full()
+                                        .h(64.0)
+                                        .radius(t.radii.small)
+                                        .clip()
+                                        .child(vector_art_banner(
+                                            cx,
+                                            180.0,
+                                            64.0,
+                                            tone,
+                                            idx,
+                                            Some(asset.kind.icon()),
+                                        ))
+                                        .child(
+                                            el().absolute()
+                                                .right(6.0)
+                                                .top(6.0)
+                                                .size(18.0, 18.0)
+                                                .radius(t.radii.pill)
+                                                .fill(if is_sel {
+                                                    c.accent
+                                                } else {
+                                                    c.raised.with_alpha(0.86)
+                                                })
+                                                .border(
+                                                    1.0,
+                                                    if is_sel { c.accent } else { mark_border(t) },
+                                                )
+                                                .center()
+                                                .child(if is_sel {
+                                                    icon(Builtin::Check)
+                                                        .size(11.0)
+                                                        .color(c.on_accent)
+                                                        .el()
+                                                } else {
+                                                    el().size(0.0, 0.0)
+                                                }),
+                                        ),
+                                )
+                                .child(
+                                    text(asset.name.clone())
+                                        .font_size(t.text.sm.size)
+                                        .weight(t.text.weight.medium)
+                                        .color(c.text_strong)
+                                        .max_lines(1),
+                                )
+                                .child(
+                                    row()
+                                        .w_full()
+                                        .align(Align::Center)
+                                        .gap(6.0)
+                                        .child(
+                                            text(
+                                                asset.dimensions.clone().unwrap_or_else(|| {
+                                                    asset.kind.label().to_string()
+                                                }),
+                                            )
+                                            .grow(1.0)
+                                            .font_size(t.text.xs.size)
+                                            .family(Family::Mono)
+                                            .color(c.text_muted)
                                             .max_lines(1),
-                                    )
-                                    .child(
-                                        row()
-                                            .w_full()
-                                            .align(Align::Center)
-                                            .gap(6.0)
-                                            .child(
-                                                text(asset.dimensions.clone().unwrap_or_else(
-                                                    || asset.kind.label().to_string(),
-                                                ))
-                                                .grow(1.0)
+                                        )
+                                        .child(
+                                            text(asset.size.clone())
                                                 .font_size(t.text.xs.size)
                                                 .family(Family::Mono)
                                                 .color(c.text_muted)
-                                                .max_lines(1),
-                                            )
-                                            .child(
-                                                text(asset.size.clone())
-                                                    .font_size(t.text.xs.size)
-                                                    .family(Family::Mono)
-                                                    .color(c.text_muted)
-                                                    .shrink(0.0),
-                                            ),
-                                    );
+                                                .shrink(0.0),
+                                        ),
+                                );
 
                             if let Some(ref on_sel) = self.on_toggle_select {
                                 let f = Rc::clone(on_sel);
@@ -2456,7 +2453,7 @@ impl<S: 'static> MediaLibrary<S> {
                                 el().size(16.0, 16.0)
                                     .radius(t.radii.small)
                                     .fill(if is_sel { c.accent } else { c.raised })
-                                    .border(1.0, if is_sel { c.accent } else { control_border(t) })
+                                    .border(1.0, if is_sel { c.accent } else { mark_border(t) })
                                     .center()
                                     .shrink(0.0)
                                     .child(if is_sel {

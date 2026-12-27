@@ -233,7 +233,7 @@ impl<S: 'static> NotificationCenter<S> {
             .filter(|i| self.filter == NotifFilter::All || i.unread)
             .collect();
 
-        let mut list = col().w_full();
+        let mut list = col().w_full().hover_group();
         if shown.is_empty() {
             list = list.child(
                 row().w_full().h(76.0).center().child(
@@ -1250,7 +1250,7 @@ impl<S: 'static> NavigationRail<S> {
                         .el(),
                 );
                 if let Some(cnt) = it.badge.filter(|&n| n > 0) {
-                    let count = corner_count(cx, cnt, TagSize::XSmall, c.raised);
+                    let count = corner_count(cx, it.id.to_string(), cnt, TagSize::XSmall, c.raised);
                     tile = tile.child(count.end(-5.0).top(-6.0));
                 }
                 if let Some(cb) = &self.on_select {
@@ -1319,7 +1319,7 @@ impl<S: 'static> NavigationRail<S> {
             if let Some(n) = it.badge.filter(|&n| n > 0) {
                 // A corner badge: it starts at the middle of the icon and rides over its top
                 // right corner.
-                let count = corner_count(cx, n, TagSize::Small, c.sunken);
+                let count = corner_count(cx, it.id.to_string(), n, TagSize::Small, c.sunken);
                 glyph = glyph.child(count.left(10.0).top(-8.0));
             }
             let mut tile = col()
@@ -1585,6 +1585,7 @@ impl<S: 'static> AnchorToc<S> {
             .key(self.key.clone())
             .role(Role::Navigation)
             .label(self.label.unwrap_or_else(|| "On this page".into()))
+            .hover_group()
             .w_full()
             .gap(2.0);
         for h in self.headings {

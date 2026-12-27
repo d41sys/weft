@@ -1,0 +1,70 @@
+# Things that come apart and backgrounds that live. A dissolve is caught half way; the backdrops
+# are paused.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/library-dissolves.weft
+
+size 1100 1400
+scale 1
+a11y on
+
+press nav:group:effects
+settle
+press nav:/effects/dissolve
+settle
+expect page-dissolve w > 600
+press dissolve-all
+tick 330
+snapshot library-dissolve-half-light
+settle
+press dissolve-back
+settle
+dark on
+settle
+press dissolve-all
+tick 330
+snapshot library-dissolve-half-dark
+settle
+press dissolve-back
+settle
+dark off
+settle
+
+press nav:/effects/picture-fx
+settle
+press picture-fx-play
+settle
+snapshot library-picture-fx-light
+dark on
+settle
+snapshot library-picture-fx-dark
+dark off
+settle
+
+press nav:/effects/live-backdrop
+settle
+snapshot library-live-backdrop-light
+press live-backdrop-kind-8
+settle
+expect live-backdrop-kind-8 checked = true
+dark on
+settle
+snapshot library-live-backdrop-dark
+dark off
+settle
+
+press nav:/effects/plasma-bar
+settle
+snapshot library-plasma-bar-light
+dark on
+settle
+snapshot library-plasma-bar-dark
+dark off
+settle
+
+press nav:/effects/letter-backdrop
+settle
+snapshot library-letter-backdrop-light
+press letter-backdrop-kind-2
+dark on
+settle
+snapshot library-letter-backdrop-dark

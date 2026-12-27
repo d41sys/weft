@@ -1,12 +1,17 @@
 //! A labelled field: a name over a control, and under it a help line or, when the answer is not
 //! accepted, the reason.
 
-use weft::{Align, Cx, El, Key, Role, col, row, text};
+use weft::{Align, Cx, Edges, El, Key, Role, col, row, text};
+
+use crate::look::{collapse_exit, eased_height, reveal_slip};
 
 /// A name, a control, and a line under it. With an error the line is the error, in the danger
 /// colour, and the control is marked invalid; otherwise it is the help. Tools are told the
 /// line as the control's description, and that the control is invalid or required. All the
 /// words are the app's.
+///
+/// The line comes and goes with motion, and what is under the field moves with it. Count the
+/// refusals in [`Field::attempt`] to shake the control at each one.
 pub struct Field<S> {
     key: Key,
     label: String,
@@ -14,6 +19,7 @@ pub struct Field<S> {
     help: Option<String>,
     error: Option<String>,
     required: bool,
+    attempt: Option<u64>,
 }
 
 impl<S: 'static> Field<S> {
@@ -26,6 +32,7 @@ impl<S: 'static> Field<S> {
             help: None,
             error: None,
             required: false,
+            attempt: None,
         }
     }
 
@@ -47,6 +54,13 @@ impl<S: 'static> Field<S> {
         self
     }
 
+    /// How many times the answer has been refused: the control shakes once each time the
+    /// number goes up while there is an [`Field::error`].
+    pub fn attempt(mut self, n: u64) -> Self {
+        self.attempt = Some(n);
+        self
+    }
+
     /// Builds the labelled field element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
@@ -62,6 +76,9 @@ impl<S: 'static> Field<S> {
             .required(self.required);
         if let Some(words) = &said {
             control = control.describe(words.clone());
+        }
+        if let Some(n) = self.attempt {
+            control = control.shake(n);
         }
         if self.error.is_some() {
             control = control.described_by(format!("{key}:error"));
@@ -84,30 +101,40 @@ impl<S: 'static> Field<S> {
                     .a11y_hidden(true),
             );
         }
-        let mut out = col()
+        // An error that appears is told at once.
+        let line = if let Some(error) = self.error {
+            Some(
+                text(error)
+                    .key(format!("{key}:error"))
+                    .role(Role::Alert)
+                    .color(c.danger),
+            )
+        } else {
+            self.help
+                .map(|help| text(help).key(format!("{key}:help")).color(c.text_muted))
+        };
+        let line = line.map(|line| {
+            line.font_size(t.text.sm.size)
+                .margin_edges(Edges {
+                    top: t.spacing.s1,
+                    ..Edges::default()
+                })
+                .enter(reveal_slip(-4.0))
+                .exit(collapse_exit(t))
+        });
+        // The line under the control eases the room it takes, so the form below it moves and
+        // does not jump.
+        let under = eased_height(col().key(format!("{key}:note")).w_full().clip());
+        let under = match line {
+            Some(line) => under.child(line),
+            None => under,
+        };
+        col()
             .key(key.clone())
             .role(Role::Group)
             .label(self.label)
             .gap(t.spacing.s1)
             .child(name)
-            .child(control);
-        if let Some(error) = self.error {
-            // An error that appears is told at once.
-            out = out.child(
-                text(error)
-                    .key(format!("{key}:error"))
-                    .role(Role::Alert)
-                    .font_size(t.text.sm.size)
-                    .color(c.danger),
-            );
-        } else if let Some(help) = self.help {
-            out = out.child(
-                text(help)
-                    .key(format!("{key}:help"))
-                    .font_size(t.text.sm.size)
-                    .color(c.text_muted),
-            );
-        }
-        out
+            .child(col().child(control).child(under))
     }
 }

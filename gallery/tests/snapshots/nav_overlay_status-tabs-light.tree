@@ -1,0 +1,391 @@
+generic @0,0,1100,900 hov
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,974
+   navigation #nav @21,133,230,1720 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,678
+     generic #nav:group:navigation:body @21,347,230,678
+      link #nav:/navigation/nav @21,347,230,32 lb="Nav" tab
+       text @47,355,194,16 t="Nav"
+      link #nav:/navigation/sidebar @21,381,230,32 lb="Sidebar" tab
+       text @47,389,194,16 t="Sidebar"
+      link #nav:/navigation/navigation-rail @21,415,230,32 lb="NavigationRail" tab
+       text @47,423,194,16 t="NavigationRail"
+      link #nav:/navigation/nav-icon @21,449,230,32 lb="NavIcon" tab
+       text @47,457,194,16 t="NavIcon"
+      link #nav:/navigation/header-menu @21,483,230,32 lb="HeaderMenu" tab
+       text @47,491,194,16 t="HeaderMenu"
+      link #nav:/navigation/mega-menu @21,517,230,32 lb="MegaMenu" tab
+       text @47,525,194,16 t="MegaMenu"
+      link #nav:/navigation/menubar @21,551,230,32 lb="Menubar" tab
+       text @47,559,194,16 t="Menubar"
+      link #nav:/navigation/breadcrumbs @21,585,230,32 lb="Breadcrumbs" tab
+       text @47,593,194,16 t="Breadcrumbs"
+      link #nav:/navigation/pagination @21,619,230,32 lb="Pagination" tab
+       text @47,627,194,16 t="Pagination"
+      link #nav:/navigation/tabs @21,653,230,32 lb="Tabs" tab
+       text @47,661,194,16 t="Tabs"
+      link #nav:/navigation/page-tabs @21,687,230,32 lb="PageTabs" tab
+       text @47,695,194,16 t="PageTabs"
+      link #nav:/navigation/tab-bar @21,721,230,32 lb="TabBar" tab
+       text @47,729,194,16 t="TabBar"
+      link #nav:/navigation/tab-groups @21,755,230,32 lb="TabGroups" tab
+       text @47,763,194,16 t="TabGroups"
+      link #nav:/navigation/steps @21,789,230,32 lb="Steps" tab
+       text @47,797,194,16 t="Steps"
+      link #nav:/navigation/heading-nav @21,823,230,32 lb="HeadingNav" tab
+       text @47,831,194,16 t="HeadingNav"
+      link #nav:/navigation/arrow @21,857,230,32 lb="Arrow" tab
+       text @47,865,194,16 t="Arrow"
+      link #nav:/navigation/toolbar @21,891,230,32 lb="Toolbar" tab
+       text @47,899,194,16 t="Toolbar"
+      link #nav:/navigation/expandable-toolbar @21,925,230,32 lb="ExpandableToolbar" tab
+       text @47,933,194,16 t="ExpandableToolbar"
+      link #nav:/navigation/action-bar @21,959,230,32 lb="ActionBar" tab
+       text @47,967,194,16 t="ActionBar"
+      link #nav:/navigation/dock @21,993,230,32 lb="Dock" tab
+       text @47,1001,194,16 t="Dock"
+    button #nav:group:overlays @21,1027,230,32 lb="Menus & overlays" tab
+     text @31,1035,188,16 t="Menus & overlays"
+     image @227,1036,14,14 deco
+    generic #nav:group:overlays:wrap @21,1061,230,0
+    button #nav:group:status @21,1063,230,32 lb="Status & feedback" tab
+     text @31,1071,188,16 t="Status & feedback"
+     image @227,1072,14,14 deco
+    generic #nav:group:status:wrap @21,1097,230,0
+    button #nav:group:text-fields @21,1099,230,32 lb="Forms & text fields" tab
+     text @31,1107,188,16 t="Forms & text fields"
+     image @227,1108,14,14 deco
+    generic #nav:group:text-fields:wrap @21,1133,230,0
+    button #nav:group:choices @21,1135,230,32 lb="Choices" tab
+     text @31,1143,188,16 t="Choices"
+     image @227,1144,14,14 deco
+    generic #nav:group:choices:wrap @21,1169,230,0
+    button #nav:group:dates @21,1171,230,32 lb="Dates & time" tab
+     text @31,1179,188,16 t="Dates & time"
+     image @227,1180,14,14 deco
+    generic #nav:group:dates:wrap @21,1205,230,0
+    button #nav:group:sliders @21,1207,230,32 lb="Sliders & dials" tab
+     text @31,1215,188,16 t="Sliders & dials"
+     image @227,1216,14,14 deco
+    generic #nav:group:sliders:wrap @21,1241,230,0
+    button #nav:group:colour @21,1243,230,32 lb="Colour" tab
+     text @31,1251,188,16 t="Colour"
+     image @227,1252,14,14 deco
+    generic #nav:group:colour:wrap @21,1277,230,0
+    button #nav:group:lists @21,1279,230,32 lb="Lists & tables" tab
+     text @31,1287,188,16 t="Lists & tables"
+     image @227,1288,14,14 deco
+    generic #nav:group:lists:wrap @21,1313,230,0
+    button #nav:group:figures @21,1315,230,32 lb="Figures & meters" tab
+     text @31,1323,188,16 t="Figures & meters"
+     image @227,1324,14,14 deco
+    generic #nav:group:figures:wrap @21,1349,230,0
+    button #nav:group:charts @21,1351,230,32 lb="Charts" tab
+     text @31,1359,188,16 t="Charts"
+     image @227,1360,14,14 deco
+    generic #nav:group:charts:wrap @21,1385,230,0
+    button #nav:group:media @21,1387,230,32 lb="Media & files" tab
+     text @31,1395,188,16 t="Media & files"
+     image @227,1396,14,14 deco
+    generic #nav:group:media:wrap @21,1421,230,0
+    button #nav:group:people @21,1423,230,32 lb="People & social" tab
+     text @31,1431,188,16 t="People & social"
+     image @227,1432,14,14 deco
+    generic #nav:group:people:wrap @21,1457,230,0
+    button #nav:group:chat-ai @21,1459,230,32 lb="Chat & AI" tab
+     text @31,1467,188,16 t="Chat & AI"
+     image @227,1468,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,1493,230,0
+    button #nav:group:developer @21,1495,230,32 lb="Developer tools" tab
+     text @31,1503,188,16 t="Developer tools"
+     image @227,1504,14,14 deco
+    generic #nav:group:developer:wrap @21,1529,230,0
+    button #nav:group:editors @21,1531,230,32 lb="Editors & maps" tab
+     text @31,1539,188,16 t="Editors & maps"
+     image @227,1540,14,14 deco
+    generic #nav:group:editors:wrap @21,1565,230,0
+    button #nav:group:commerce @21,1567,230,32 lb="Commerce" tab
+     text @31,1575,188,16 t="Commerce"
+     image @227,1576,14,14 deco
+    generic #nav:group:commerce:wrap @21,1601,230,0
+    button #nav:group:page-sections @21,1603,230,32 lb="Page sections" tab
+     text @31,1611,188,16 t="Page sections"
+     image @227,1612,14,14 deco
+    generic #nav:group:page-sections:wrap @21,1637,230,0
+    button #nav:group:app-screens @21,1639,230,32 lb="App screens" tab
+     text @31,1647,188,16 t="App screens"
+     image @227,1648,14,14 deco
+    generic #nav:group:app-screens:wrap @21,1673,230,0
+    button #nav:group:devices @21,1675,230,32 lb="Devices" tab
+     text @31,1683,188,16 t="Devices"
+     image @227,1684,14,14 deco
+    generic #nav:group:devices:wrap @21,1709,230,0
+    button #nav:group:scrolling @21,1711,230,32 lb="Scrolling" tab
+     text @31,1719,188,16 t="Scrolling"
+     image @227,1720,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1745,230,0
+    button #nav:group:motion @21,1747,230,32 lb="Motion & 3D" tab
+     text @31,1755,188,16 t="Motion & 3D"
+     image @227,1756,14,14 deco
+    generic #nav:group:motion:wrap @21,1781,230,0
+    button #nav:group:effects @21,1783,230,32 lb="Effects" tab
+     text @31,1791,188,16 t="Effects"
+     image @227,1792,14,14 deco
+    generic #nav:group:effects:wrap @21,1817,230,0
+    button #nav:group:engine @21,1819,230,32 lb="Engine" tab
+     text @31,1827,188,16 t="Engine"
+     image @227,1828,14,14 deco
+    generic #nav:group:engine:wrap @21,1853,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Navigation / Tabs"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,695
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1523
+    generic #page-tabs @280,68,800,1507
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Tabs"
+      text @280,110,800,22 t="A strip of tabs over the panel each one opens, underlined or on a pill track, side by side or stacked."
+      generic @280,140,800,20
+       generic @280,140,75.3,20
+        text @289,143.5,57.3,13 t="Navigation"
+       text @363.3,142,95.2,16 t="weft_kit::Tabs"
+     generic #tabs-underline @280,184,800,311
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Underline"
+       text @301,229,758,18 t="Left and Right walk the tabs and open the one they reach."
+      generic @301,259,758,137
+       generic @301,259,758,137
+        generic @301,259,758,35
+         tablist #tabs-basic @301,259,758,34 lb="Project"
+          tab #tabs-basic:0 @301,259,81.91,34 lb="Overview"
+           generic @301,263,81.91,24
+            text @301,263,81.91,24 t="Overview"
+           generic @301,291,81.91,2
+          tab #tabs-basic:1 @386.91,259,70.84,34 lb="Activity"
+           generic @386.91,263,70.84,24
+            text @386.91,263,70.84,24 t="Activity"
+           generic @386.91,291,70.84,2
+          tab #tabs-basic:2 @461.75,259,76.82,34 lb="Settings" tab
+           generic @461.75,263,76.82,24
+            text @461.75,263,76.82,24 t="Settings"
+           generic #tabs-basic:2:bar @461.75,291,76.82,2
+         generic @301,293,758,1
+        tabpanel #tabs-basic:panel @301,306,758,60 lb="2"
+         generic #tabs-basic:panel:2 @301,306,758,60
+          generic @301,306,758,60
+           text @322,327,716,18 t="What Settings shows."
+        text #tabs-note @301,378,758,18 t="Open: Settings"
+      generic @301,408,758,18
+       generic @301,408,758,18
+        text @301,408,6.06,18 t="•"
+        text @315.06,408,743.94,18 t="A tab is keyed <key>:<id> (its place without an id); Tabs::panel ties the content to it for tools."
+      generic #tabs-underline:code @301,438,758,36
+       button #tabs-underline:code:header @301,438,758,36 lb="Code" tab
+        image #tabs-underline:code:header:chevron @313,449,14,14 deco
+        text @335,448,712,16 t="Code"
+       generic #tabs-underline:code:wrap @301,474,758,0
+     generic #tabs-pill-example @280,519,800,190
+      generic @301,540,758,22
+       heading @301,540,758,22 t="Pill"
+      generic @301,574,758,36
+       tablist #tabs-pill @301,574,758,36 lb="Period"
+        tab #tabs-pill:0 @305,578,49.73,28 lb="Day"
+         text @318,584,23.73,16 t="Day"
+        tab #tabs-pill:1 @355.73,578,60.78,28 lb="Week" tab
+         generic #tabs-pill:pill:1 @355.73,578,60.78,28
+         text @368.73,584,34.78,16 t="Week"
+        tab #tabs-pill:2 @417.51,578,65.56,28 lb="Month"
+         text @430.51,584,39.56,16 t="Month"
+        tab #tabs-pill:3 @484.08,578,73.72,28 lb="Quarter" dis
+         text @497.08,584,47.72,16 t="Quarter" dis
+      generic @301,622,758,18
+       generic @301,622,758,18
+        text @301,622,6.06,18 t="•"
+        text @315.06,622,743.94,18 t="Disabled tabs are skipped by the keys."
+      generic #tabs-pill-example:code @301,652,758,36
+       button #tabs-pill-example:code:header @301,652,758,36 lb="Code" tab
+        image #tabs-pill-example:code:header:chevron @313,663,14,14 deco
+        text @335,662,712,16 t="Code"
+       generic #tabs-pill-example:code:wrap @301,688,758,0
+     generic #tabs-vertical @280,733,800,246
+      generic @301,754,758,22
+       heading @301,754,758,22 t="Vertical"
+      generic @301,788,758,92
+       generic @301,788,758,92
+        generic @301,788,90.51,92
+         tablist #tabs-side @301,788,81.51,92 lb="Settings"
+          tab #tabs-side:0 @301,788,81.51,28 lb="Profile" tab
+           generic #tabs-side:0:bar @301,790,2,24
+           generic @307,790,75.51,24
+            text @307,790,75.51,24 t="Profile"
+          tab #tabs-side:1 @301,820,81.51,28 lb="Security"
+           generic @301,822,2,24
+           generic @307,822,75.51,24
+            text @307,822,75.51,24 t="Security"
+          tab #tabs-side:2 @301,852,81.51,28 lb="Billing"
+           generic @301,854,2,24
+           generic @307,854,75.51,24
+            text @307,854,75.51,24 t="Billing"
+         generic @390.51,788,1,92
+        tabpanel #tabs-side:panel @403.51,788,655.49,60 lb="0"
+         generic #tabs-side:panel:0 @403.51,788,655.49,60
+          generic @403.51,788,655.49,60
+           text @424.51,809,613.49,18 t="The profile settings."
+      generic @301,892,758,18
+       generic @301,892,758,18
+        text @301,892,6.06,18 t="•"
+        text @315.06,892,743.94,18 t="Stacked, Up and Down walk them."
+      generic #tabs-vertical:code @301,922,758,36
+       button #tabs-vertical:code:header @301,922,758,36 lb="Code" tab
+        image #tabs-vertical:code:header:chevron @313,933,14,14 deco
+        text @335,932,712,16 t="Code"
+       generic #tabs-vertical:code:wrap @301,958,758,0
+     generic #tabs-files-example @280,1003,800,239
+      generic @301,1024,758,42
+       heading @301,1024,758,22 t="Closable, pinned and reordered"
+       text @301,1048,758,18 t="Tabs with icons that close, a pinned one, drag or Alt and the arrows to reorder, and a menu when they overflow."
+      generic @301,1078,758,65
+       generic @301,1078,758,65
+        generic @301,1078,420,35
+         generic @301,1078,420,34
+          tablist #tabs-files @301,1078,420,34 lb="Open files" sc=0,0,0,0 end
+           tab #tabs-files:main.rs @301,1078,101.81,34 lb="main.rs" tab
+            generic @301,1080,101.81,28
+             status @309,1088,12,12 lb="Status"
+              generic @309,1088,12,12
+               generic @312,1091,6,6
+             image @329,1088,12,12 deco
+             text @341,1082,61.81,24 t="main.rs"
+            generic @301,1110,101.81,2
+           tab #tabs-files:theme.rs @406.81,1078,114.38,34 lb="theme.rs" tab
+            generic @406.81,1080,114.38,28
+             image @414.81,1088,12,12 deco
+             text @426.81,1082,68.38,24 t="theme.rs"
+             button #tabs-files:theme.rs:close @495.18,1082,24,24 lb="Close theme.rs" tab
+              image @500.18,1087,14,14 deco
+            generic #tabs-files:theme.rs:bar @406.81,1110,114.38,2
+           tab #tabs-files:README.md @525.18,1078,135.71,34 lb="README.md" tab
+            generic @525.18,1080,135.71,28
+             image @533.18,1088,12,12 deco
+             text @545.18,1082,89.71,24 t="README.md"
+             button #tabs-files:README.md:close @634.89,1082,24,24 lb="Close README.md" tab
+              image @639.89,1087,14,14 deco
+            generic @525.18,1110,135.71,2
+         generic @301,1112,420,1
+        text #tabs-files-note @301,1125,758,18 t="Closed button.rs"
+      generic @301,1155,758,18
+       generic @301,1155,758,18
+        text @301,1155,6.06,18 t="•"
+        text @315.06,1155,743.94,18 t="A close button is keyed <tab>:close."
+      generic #tabs-files-example:code @301,1185,758,36
+       button #tabs-files-example:code:header @301,1185,758,36 lb="Code" tab
+        image #tabs-files-example:code:header:chevron @313,1196,14,14 deco
+        text @335,1195,712,16 t="Code"
+       generic #tabs-files-example:code:wrap @301,1221,758,0
+     generic #tabs-variants @280,1266,800,309
+      generic @301,1287,758,42
+       heading @301,1287,758,22 t="Enclosed, soft, solid & boxed"
+       text @301,1311,758,18 t="Additional tab variants: Enclosed folder tabs, Soft tinted wash, Solid accent pill, and Boxed outline."
+      generic @301,1341,758,165
+       generic @301,1341,758,165
+        generic @301,1341,758,31
+         tablist #tabs-var-enclosed @301,1341,758,30 lb="enclosed"
+          tab #tabs-var-enclosed:0 @301,1341,93.91,30 lb="Overview"
+           generic @301,1343,93.91,24
+            image @309,1349,12,12 deco
+            text @321,1343,73.91,24 t="Overview"
+          tab #tabs-var-enclosed:1 @398.91,1341,82.85,30 lb="Issues"
+           generic @398.91,1343,82.85,24
+            text @398.91,1343,55.53,24 t="Issues"
+            generic @454.43,1347,19.32,16
+             text @460.43,1348.5,7.32,13 t="4"
+          tab #tabs-var-enclosed:2 @485.75,1341,78.82,30 lb="Settings" tab
+           generic @485.75,1343,78.82,26
+            text @486.75,1344,76.82,24 t="Settings"
+         generic @301,1371,758,1
+        tablist #tabs-var-soft @301,1384,758,32 lb="soft"
+         tab #tabs-var-soft:0 @301,1384,93.91,32 lb="Overview"
+          generic @301,1388,93.91,24
+           image @309,1394,12,12 deco
+           text @321,1388,73.91,24 t="Overview"
+         tab #tabs-var-soft:1 @398.91,1384,82.85,32 lb="Issues"
+          generic @398.91,1388,82.85,24
+           text @398.91,1388,55.53,24 t="Issues"
+           generic @454.43,1392,19.32,16
+            text @460.43,1393.5,7.32,13 t="4"
+         tab #tabs-var-soft:2 @485.75,1384,76.82,32 lb="Settings" tab
+          generic @485.75,1388,76.82,24
+           text @485.75,1388,76.82,24 t="Settings"
+        tablist #tabs-var-solid @301,1428,758,32 lb="solid"
+         tab #tabs-var-solid:0 @301,1428,93.91,32 lb="Overview"
+          generic @301,1432,93.91,24
+           image @309,1438,12,12 deco
+           text @321,1432,73.91,24 t="Overview"
+         tab #tabs-var-solid:1 @398.91,1428,82.85,32 lb="Issues"
+          generic @398.91,1432,82.85,24
+           text @398.91,1432,55.53,24 t="Issues"
+           generic @454.43,1436,19.32,16
+            text @460.43,1437.5,7.32,13 t="4"
+         tab #tabs-var-solid:2 @485.75,1428,76.82,32 lb="Settings" tab
+          generic @485.75,1432,76.82,24
+           text @485.75,1432,76.82,24 t="Settings"
+        tablist #tabs-var-boxed @301,1472,758,34 lb="boxed"
+         tab #tabs-var-boxed:0 @301,1472,93.91,34 lb="Overview"
+          generic @301,1476,93.91,24
+           image @309,1482,12,12 deco
+           text @321,1476,73.91,24 t="Overview"
+         tab #tabs-var-boxed:1 @398.91,1472,82.85,34 lb="Issues"
+          generic @398.91,1476,82.85,24
+           text @398.91,1476,55.53,24 t="Issues"
+           generic @454.43,1480,19.32,16
+            text @460.43,1481.5,7.32,13 t="4"
+         tab #tabs-var-boxed:2 @485.75,1472,78.82,34 lb="Settings" tab
+          generic @485.75,1476,78.82,26
+           text @486.75,1477,76.82,24 t="Settings"
+      generic #tabs-variants:code @301,1518,758,36
+       button #tabs-variants:code:header @301,1518,758,36 lb="Code" tab
+        image #tabs-variants:code:header:chevron @313,1529,14,14 deco
+        text @335,1528,712,16 t="Code"
+       generic #tabs-variants:code:wrap @301,1554,758,0

@@ -108,6 +108,8 @@ enum Source {
     File(PathBuf),
     /// The icon the system shows for the file at this path.
     Icon(PathBuf),
+    /// Premultiplied RGBA8 framebuffer ready synchronously on frame 0 (no decode worker).
+    Rgba(Arc<Decoded>),
 }
 
 /// A picture in one of the formats the decoder reads, named by its bytes or by the path of its file. Cheap to clone: copies
@@ -142,6 +144,26 @@ impl Picture {
         Picture {
             key: PictureKey::Bytes(NEXT.fetch_add(1, Ordering::Relaxed)),
             source: Source::Bytes(bytes.into()),
+        }
+    }
+
+    /// Creates a synchronously-ready picture from premultiplied RGBA8 pixels (`width * height * 4`
+    /// bytes). Ideal for pictures an app computes (a procedural plot) with zero
+    /// background decode latency. Invalid dimensions or mismatched lengths produce an empty 1x1
+    /// transparent pixel.
+    pub fn from_rgba(width: u32, height: u32, premultiplied_rgba: Vec<u8>) -> Picture {
+        static NEXT: AtomicU64 = AtomicU64::new(1 << 48);
+        let expected = (width as usize)
+            .checked_mul(height as usize)
+            .and_then(|p| p.checked_mul(4));
+        let decoded = if width > 0 && height > 0 && expected == Some(premultiplied_rgba.len()) {
+            Decoded::still_raw(width, height, premultiplied_rgba)
+        } else {
+            Decoded::still_raw(1, 1, vec![0, 0, 0, 0])
+        };
+        Picture {
+            key: PictureKey::Bytes(NEXT.fetch_add(1, Ordering::Relaxed)),
+            source: Source::Rgba(Arc::new(decoded)),
         }
     }
 
@@ -184,7 +206,7 @@ impl Picture {
             Source::Icon(p) => p
                 .file_name()
                 .map_or_else(|| "icon".into(), |s| s.to_string_lossy().into_owned()),
-            Source::Bytes(_) => "picture".into(),
+            Source::Bytes(_) | Source::Rgba(_) => "picture".into(),
         };
         format!("{stem}.png")
     }
@@ -203,6 +225,10 @@ impl Picture {
     pub(crate) fn png(&self) -> Result<Vec<u8>, String> {
         let bytes: Arc<[u8]> = match &self.source {
             Source::Bytes(b) => Arc::clone(b),
+            Source::Rgba(d) => {
+                let first = &d.frames[0].levels[0];
+                return encode::png(first.width, first.height, &first.rgba);
+            }
             Source::File(p) => weft_platform::read_file(p)
                 .map_err(|e| format!("cannot read {}: {e}", p.display()))?
                 .into(),
@@ -240,6 +266,7 @@ pub(crate) struct ImageSpec {
 ///     .radius(8.0)
 ///     .label("The beach");
 /// ```
+#[track_caller]
 pub fn image<S>(picture: &Picture) -> El<S> {
     let mut e: El<S> = el().role(Role::Image).shrink(0.0);
     e.raw.props.image = Some(Box::new(ImageSpec {
@@ -444,19 +471,38 @@ impl Pictures {
         for (p, want) in shown {
             match self.slots.get_mut(&p.key) {
                 Some(e) => e.used = self.tick,
-                None => {
-                    self.slots.insert(
-                        p.key.clone(),
-                        Entry {
-                            slot: Slot::Loading,
-                            used: self.tick,
-                            source: p.source.clone(),
-                            inflight: Some(want),
-                            stuck: false,
-                        },
-                    );
-                    self.submit(p.key.clone(), p.source.clone(), want);
-                }
+                None => match &p.source {
+                    Source::Rgba(decoded) => {
+                        self.slots.insert(
+                            p.key.clone(),
+                            Entry {
+                                slot: Slot::Ready(Playing {
+                                    decoded: Arc::clone(decoded),
+                                    t: 0.0,
+                                    frame: 0,
+                                    done: true,
+                                }),
+                                used: self.tick,
+                                source: p.source.clone(),
+                                inflight: None,
+                                stuck: false,
+                            },
+                        );
+                    }
+                    _ => {
+                        self.slots.insert(
+                            p.key.clone(),
+                            Entry {
+                                slot: Slot::Loading,
+                                used: self.tick,
+                                source: p.source.clone(),
+                                inflight: Some(want),
+                                stuck: false,
+                            },
+                        );
+                        self.submit(p.key.clone(), p.source.clone(), want);
+                    }
+                },
             }
         }
         let tick = self.tick;
@@ -719,6 +765,11 @@ fn run_job(source: &Source, want: u32, staging: &mut Vec<u8>) -> Result<Decoded,
     let result = match source {
         Source::Bytes(b) => decode::decode(b, want),
         Source::File(p) => read_file_into(p, staging).and_then(|()| decode::decode(staging, want)),
+        Source::Rgba(d) => Ok(Decoded::still_raw(
+            d.width,
+            d.height,
+            d.frames[0].levels[0].rgba.to_vec(),
+        )),
         Source::Icon(p) => weft_platform::file_icon(p, want.clamp(16, 1024))
             .ok_or_else(|| format!("the system has no icon for {}", p.display()))
             .and_then(|b| decode::decode(&b, want)),
@@ -874,5 +925,21 @@ mod tests {
         );
         assert_eq!(at, Rect::new(10.0, 45.0, 100.0, 50.0));
         assert!(!clip);
+    }
+
+    #[test]
+    fn from_rgba_is_immediately_ready_without_worker_decode() {
+        let pixels = vec![120, 60, 240, 255, 10, 20, 30, 255];
+        let pic = Picture::from_rgba(2, 1, pixels.clone());
+        let mut store = Pictures::default();
+        store.show([(&pic, 2)].into_iter());
+        assert!(!store.loading(), "raw RGBA pictures decode synchronously");
+        assert_eq!(store.decoded(), 1);
+        let shown = store.data(pic.key()).expect("ready on frame 0");
+        assert_eq!((shown.decoded.width, shown.decoded.height), (2, 1));
+        assert_eq!(
+            shown.decoded.frames[0].levels[0].rgba.as_slice(),
+            pixels.as_slice()
+        );
     }
 }

@@ -13,6 +13,7 @@ use weft::{
 };
 
 use crate::choice::Tone;
+use crate::data_theme::DataTheme;
 use crate::look::{
     Handler, Press, Pressing, draw_in, held, held_surface, hover, hover_selected, hover_surface,
     mark_in, pressable, quick, selected_fill, tone_color, tone_ink,
@@ -933,7 +934,8 @@ impl<S: 'static> BridgeWaterfall<S> {
                 fmt_signed_num(step.display_value, &self.value_prefix, &self.value_suffix)
             };
 
-            let mut bar_btn = el()
+            let mut bar_btn = DataTheme::current()
+                .bar(t, el(), fill_col, 0.0)
                 .key(format!("{k}:bar-{}", step.id))
                 .role(Role::Button)
                 .label(format!("{}: {}", step.label, val_txt))
@@ -945,7 +947,6 @@ impl<S: 'static> BridgeWaterfall<S> {
                 .w(bar_w)
                 .h(bar_h)
                 .radius(t.radii.small)
-                .fill(fill_col)
                 .hover_fill(hover_surface(t, base_col))
                 .pressed_fill(held_surface(t, base_col))
                 .border(

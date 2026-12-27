@@ -1,0 +1,253 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1280
+   navigation #nav @21,133,230,2026 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,984
+     generic #nav:group:text-fields:body @21,455,230,984
+      link #nav:/text-fields/form @21,455,230,32 lb="Form" tab
+       text @47,463,194,16 t="Form"
+      link #nav:/text-fields/field @21,489,230,32 lb="Field" tab
+       text @47,497,194,16 t="Field"
+      link #nav:/text-fields/fieldset @21,523,230,32 lb="Fieldset" tab
+       text @47,531,194,16 t="Fieldset"
+      link #nav:/text-fields/form-error-summary @21,557,230,32 lb="FormErrorSummary" tab
+       text @47,565,194,16 t="FormErrorSummary"
+      link #nav:/text-fields/input-shell @21,591,230,32 lb="InputShell" tab
+       text @47,599,194,16 t="InputShell"
+      link #nav:/text-fields/input @21,625,230,32 lb="Input" tab
+       text @47,633,194,16 t="Input"
+      link #nav:/text-fields/textarea @21,659,230,32 lb="Textarea" tab
+       text @47,667,194,16 t="Textarea"
+      link #nav:/text-fields/limited-text-area @21,693,230,32 lb="LimitedTextArea" tab
+       text @47,701,194,16 t="LimitedTextArea"
+      link #nav:/text-fields/auto-width-input @21,727,230,32 lb="AutoWidthInput" tab
+       text @47,735,194,16 t="AutoWidthInput"
+      link #nav:/text-fields/inline-edit @21,761,230,32 lb="InlineEdit" tab
+       text @47,769,194,16 t="InlineEdit"
+      link #nav:/text-fields/masked-input @21,795,230,32 lb="MaskedInput" tab
+       text @47,803,194,16 t="MaskedInput"
+      link #nav:/text-fields/number-input @21,829,230,32 lb="NumberInput" tab
+       text @47,837,194,16 t="NumberInput"
+      link #nav:/text-fields/scrub-number @21,863,230,32 lb="ScrubNumber" tab
+       text @47,871,194,16 t="ScrubNumber"
+      link #nav:/text-fields/unit-input @21,897,230,32 lb="UnitInput" tab
+       text @47,905,194,16 t="UnitInput"
+      link #nav:/text-fields/currency-input @21,931,230,32 lb="CurrencyInput" tab
+       text @47,939,194,16 t="CurrencyInput"
+      link #nav:/text-fields/otp-input @21,965,230,32 lb="OTPInput" tab
+       text @47,973,194,16 t="OTPInput"
+      link #nav:/text-fields/pin-pad @21,999,230,32 lb="PinPad" tab
+       text @47,1007,194,16 t="PinPad"
+      link #nav:/text-fields/password-strength @21,1033,230,32 lb="PasswordStrength" tab
+       text @47,1041,194,16 t="PasswordStrength"
+      link #nav:/text-fields/phone-field @21,1067,230,32 lb="PhoneField" tab
+       text @47,1075,194,16 t="PhoneField"
+      link #nav:/text-fields/card-field @21,1101,230,32 lb="CardField" tab
+       text @47,1109,194,16 t="CardField"
+      link #nav:/text-fields/iban-field @21,1135,230,32 lb="IbanField" tab
+       text @47,1143,194,16 t="IbanField"
+      link #nav:/text-fields/address-field @21,1169,230,32 lb="AddressField" tab
+       text @47,1177,194,16 t="AddressField"
+      link #nav:/text-fields/tag-input @21,1203,230,32 lb="TagInput" tab
+       text @47,1211,194,16 t="TagInput"
+      link #nav:/text-fields/token-input @21,1237,230,32 lb="TokenInput" tab
+       text @47,1245,194,16 t="TokenInput"
+      link #nav:/text-fields/search-bar @21,1271,230,32 lb="SearchBar" tab
+       text @47,1279,194,16 t="SearchBar"
+      link #nav:/text-fields/expanding-search @21,1305,230,32 lb="ExpandingSearch" tab
+       text @47,1313,194,16 t="ExpandingSearch"
+      link #nav:/text-fields/find-bar @21,1339,230,32 lb="FindBar" tab
+       text @47,1347,194,16 t="FindBar"
+      link #nav:/text-fields/shortcut-recorder @21,1373,230,32 lb="ShortcutRecorder" tab
+       text @47,1381,194,16 t="ShortcutRecorder"
+      link #nav:/text-fields/signature-pad @21,1407,230,32 lb="SignaturePad" tab
+       text @47,1415,194,16 t="SignaturePad"
+    button #nav:group:choices @21,1441,230,32 lb="Choices" tab
+     text @31,1449,188,16 t="Choices"
+     image @227,1450,14,14 deco
+    generic #nav:group:choices:wrap @21,1475,230,0
+    button #nav:group:dates @21,1477,230,32 lb="Dates & time" tab
+     text @31,1485,188,16 t="Dates & time"
+     image @227,1486,14,14 deco
+    generic #nav:group:dates:wrap @21,1511,230,0
+    button #nav:group:sliders @21,1513,230,32 lb="Sliders & dials" tab
+     text @31,1521,188,16 t="Sliders & dials"
+     image @227,1522,14,14 deco
+    generic #nav:group:sliders:wrap @21,1547,230,0
+    button #nav:group:colour @21,1549,230,32 lb="Colour" tab
+     text @31,1557,188,16 t="Colour"
+     image @227,1558,14,14 deco
+    generic #nav:group:colour:wrap @21,1583,230,0
+    button #nav:group:lists @21,1585,230,32 lb="Lists & tables" tab
+     text @31,1593,188,16 t="Lists & tables"
+     image @227,1594,14,14 deco
+    generic #nav:group:lists:wrap @21,1619,230,0
+    button #nav:group:figures @21,1621,230,32 lb="Figures & meters" tab
+     text @31,1629,188,16 t="Figures & meters"
+     image @227,1630,14,14 deco
+    generic #nav:group:figures:wrap @21,1655,230,0
+    button #nav:group:charts @21,1657,230,32 lb="Charts" tab
+     text @31,1665,188,16 t="Charts"
+     image @227,1666,14,14 deco
+    generic #nav:group:charts:wrap @21,1691,230,0
+    button #nav:group:media @21,1693,230,32 lb="Media & files" tab
+     text @31,1701,188,16 t="Media & files"
+     image @227,1702,14,14 deco
+    generic #nav:group:media:wrap @21,1727,230,0
+    button #nav:group:people @21,1729,230,32 lb="People & social" tab
+     text @31,1737,188,16 t="People & social"
+     image @227,1738,14,14 deco
+    generic #nav:group:people:wrap @21,1763,230,0
+    button #nav:group:chat-ai @21,1765,230,32 lb="Chat & AI" tab
+     text @31,1773,188,16 t="Chat & AI"
+     image @227,1774,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,1799,230,0
+    button #nav:group:developer @21,1801,230,32 lb="Developer tools" tab
+     text @31,1809,188,16 t="Developer tools"
+     image @227,1810,14,14 deco
+    generic #nav:group:developer:wrap @21,1835,230,0
+    button #nav:group:editors @21,1837,230,32 lb="Editors & maps" tab
+     text @31,1845,188,16 t="Editors & maps"
+     image @227,1846,14,14 deco
+    generic #nav:group:editors:wrap @21,1871,230,0
+    button #nav:group:commerce @21,1873,230,32 lb="Commerce" tab
+     text @31,1881,188,16 t="Commerce"
+     image @227,1882,14,14 deco
+    generic #nav:group:commerce:wrap @21,1907,230,0
+    button #nav:group:page-sections @21,1909,230,32 lb="Page sections" tab
+     text @31,1917,188,16 t="Page sections"
+     image @227,1918,14,14 deco
+    generic #nav:group:page-sections:wrap @21,1943,230,0
+    button #nav:group:app-screens @21,1945,230,32 lb="App screens" tab
+     text @31,1953,188,16 t="App screens"
+     image @227,1954,14,14 deco
+    generic #nav:group:app-screens:wrap @21,1979,230,0
+    button #nav:group:devices @21,1981,230,32 lb="Devices" tab
+     text @31,1989,188,16 t="Devices"
+     image @227,1990,14,14 deco
+    generic #nav:group:devices:wrap @21,2015,230,0
+    button #nav:group:scrolling @21,2017,230,32 lb="Scrolling" tab
+     text @31,2025,188,16 t="Scrolling"
+     image @227,2026,14,14 deco
+    generic #nav:group:scrolling:wrap @21,2051,230,0
+    button #nav:group:motion @21,2053,230,32 lb="Motion & 3D" tab
+     text @31,2061,188,16 t="Motion & 3D"
+     image @227,2062,14,14 deco
+    generic #nav:group:motion:wrap @21,2087,230,0
+    button #nav:group:effects @21,2089,230,32 lb="Effects" tab
+     text @31,2097,188,16 t="Effects"
+     image @227,2098,14,14 deco
+    generic #nav:group:effects:wrap @21,2123,230,0
+    button #nav:group:engine @21,2125,230,32 lb="Engine" tab
+     text @31,2133,188,16 t="Engine"
+     image @227,2134,14,14 deco
+    generic #nav:group:engine:wrap @21,2159,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Forms & text fields / Textarea"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,165
+   generic #content-top @272,60,816,0
+   generic @272,60,816,993
+    generic #page-textarea @280,68,800,977
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Textarea"
+      text @280,110,800,22 t="A text field of several lines."
+      generic @280,140,800,20
+       generic @280,140,119.18,20
+        text @289,143.5,101.18,13 t="Forms & text fields"
+       text @407.18,142,122.4,16 t="weft_kit::Textarea"
+     generic #textarea-basic @280,184,800,228
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Basic"
+       text @301,229,758,18 t="Several lines of text; Enter starts a new line."
+      generic @301,259,758,84
+       generic @301,259,758,84
+        textbox #textarea-notes:area @314,266,732,70 lb="Notes" v="" ph="Write a few lines…" multi tab sc=0,0,0,0 end
+      generic #textarea-basic:code @301,355,758,36
+       button #textarea-basic:code:header @301,355,758,36 lb="Code" tab
+        image #textarea-basic:code:header:chevron @313,366,14,14 deco
+        text @335,365,712,16 t="Code"
+       generic #textarea-basic:code:wrap @301,391,758,0
+     generic #textarea-count @280,436,800,281
+      generic @301,457,758,42
+       heading @301,457,758,22 t="Character count"
+       text @301,481,758,18 t="A limit shows a live count under the field."
+      generic @301,511,758,137
+       generic #textarea-bio @301,511,758,137
+        generic @301,511,758,120
+         textbox #textarea-bio:area @314,518,732,106 lb="Bio" v="Hello there" ph="Tell people about yourself" sel=[11,11] caret=11 multi foc tab sc=0,0,0,0 end
+        generic @301,635,758,13
+         generic @301,635,718.71,13
+         text @1019.71,635,39.29,13 t="11 / 160"
+      generic #textarea-count:code @301,660,758,36
+       button #textarea-count:code:header @301,660,758,36 lb="Code" tab
+        image #textarea-count:code:header:chevron @313,671,14,14 deco
+        text @335,670,712,16 t="Code"
+       generic #textarea-count:code:wrap @301,696,758,0
+     generic #textarea-states @280,741,800,304
+      generic @301,762,758,22
+       heading @301,762,758,22 t="States"
+      generic @301,796,758,180
+       generic @301,796,758,180
+        generic @301,796,758,84
+         textbox #textarea-invalid:area @314,803,732,70 lb="Invalid" v="Too short." sel=[10,10] caret=10 multi tab sc=0,0,0,0 end
+        generic @301,892,758,84 dis
+         textbox #textarea-disabled:area @314,899,732,70 lb="Disabled" v="Nothing to change here." sel=[23,23] caret=23 multi dis sc=0,0,0,0 end
+      generic #textarea-states:code @301,988,758,36
+       button #textarea-states:code:header @301,988,758,36 lb="Code" tab
+        image #textarea-states:code:header:chevron @313,999,14,14 deco
+        text @335,998,712,16 t="Code"
+       generic #textarea-states:code:wrap @301,1024,758,0

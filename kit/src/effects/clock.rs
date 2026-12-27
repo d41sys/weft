@@ -197,16 +197,6 @@ impl FxPointer {
         self.cell = cell;
         moved
     }
-
-    /// The pointer came into zone `(c, r)` (`true`) or left it (`false`). A zone it left
-    /// after another was entered does not clear the newer one.
-    pub(crate) fn hover(&mut self, c: u8, r: u8, on: bool) {
-        if on {
-            self.cell = Some((c.min(ZONES - 1), r.min(ZONES - 1)));
-        } else if self.cell == Some((c, r)) {
-            self.cell = None;
-        }
-    }
 }
 
 /// How an effect reaches its pointer in the app's state.
@@ -215,37 +205,25 @@ pub(crate) type PointerGet<S> = fn(&mut S) -> &mut FxPointer;
 /// A press handler an effect passes on.
 pub(crate) type Press<S> = Rc<dyn Fn(&mut S, &mut Act)>;
 
-/// A grid of [`ZONES`]² zones over the whole of its parent that tells `get` where the pointer
-/// is; a press on any of them runs `press`.
-pub(crate) fn pointer_zones<S: 'static>(
-    key: &str,
-    get: PointerGet<S>,
-    press: Option<Press<S>>,
-) -> El<S> {
-    let mut grid = col()
-        .key(format!("{key}:zones"))
-        .absolute()
-        .left(0.0)
-        .top(0.0)
-        .right(0.0)
-        .bottom(0.0);
-    for r in 0..ZONES {
-        let mut line = row().w_full().grow(1.0);
-        for c in 0..ZONES {
-            let mut zone = el()
-                .key(format!("{key}:zone-{c}-{r}"))
-                .grow(1.0)
-                .h_full()
-                .on_hover_with(move |s, _, on| get(s).hover(c, r, on));
-            if let Some(p) = &press {
-                let p = Rc::clone(p);
-                zone = zone.on_press_with(move |s, a| p(s, a));
+/// Wires hover and pointer-move handlers on `target` to update the bound [`FxPointer`] without
+/// spawning an overlay grid of child elements, skipping view rebuilds while the pointer stays
+/// inside the same quantized zone.
+pub(crate) fn track_pointer<S: 'static>(target: El<S>, get: PointerGet<S>) -> El<S> {
+    target
+        .on_hover_with(move |s, _, on| {
+            if !on {
+                get(s).clear();
             }
-            line = line.child(zone);
-        }
-        grid = grid.child(line);
-    }
-    grid
+        })
+        .on_pointer_move_with(move |s, a, at| {
+            let Some(sz) = a.box_size() else { return };
+            if sz.w <= 0.0 || sz.h <= 0.0 {
+                return;
+            }
+            if !get(s).place(at.x / sz.w, at.y / sz.h) {
+                a.view_unchanged();
+            }
+        })
 }
 
 /// The theme's colours an effect paints with when the app names none: one family grown from
@@ -470,15 +448,15 @@ mod tests {
     }
 
     #[test]
-    fn the_pointer_keeps_the_newer_zone_when_an_older_one_is_left_after_it() {
+    fn the_pointer_quantizes_into_zones_and_reports_only_zone_crossings() {
         let mut p = FxPointer::new();
-        p.hover(1, 1, true);
-        p.hover(2, 1, true);
-        p.hover(1, 1, false);
+        assert!(p.place(0.15, 0.15));
+        assert!(!p.place(0.16, 0.16), "same zone reports unchanged");
+        assert!(p.place(0.35, 0.2));
         let (x, y) = p.at().unwrap();
         assert!((x - 2.5 / f32::from(ZONES)).abs() < 1e-6);
         assert!((y - 1.5 / f32::from(ZONES)).abs() < 1e-6);
-        p.hover(2, 1, false);
+        p.clear();
         assert_eq!(p.at(), None);
     }
 

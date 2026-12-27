@@ -122,7 +122,7 @@ impl<S: 'static> TreeTable<S> {
             head = head.child(cell);
         }
 
-        let mut body = col().w_full();
+        let mut body = col().w_full().hover_group();
         for (idx, r) in self.rows.iter().enumerate() {
             body = body.child(self.build_row(cx, r, 0, idx > 0));
         }

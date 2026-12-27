@@ -61,10 +61,16 @@ impl<S: 'static> StyleOverlay<S> {
         self
     }
 
-    /// Builds the scrim and the sheet.
+    /// Builds the scrim and the sheet, clamping its span to the viewport so narrow windows never
+    /// clip or overflow.
     pub fn build(self, cx: &Cx) -> [El<S>; 2] {
+        let (win_w, win_h) = cx.size();
+        let avail = match self.edge {
+            Edge::Left | Edge::Right => (win_w - 24.0).max(200.0),
+            Edge::Top | Edge::Bottom => (win_h - 24.0).max(200.0),
+        };
         let mut sheet = Sheet::new(self.key, self.title, self.edge)
-            .size(self.size)
+            .size(self.size.min(avail))
             .scroll_body(true)
             .child(self.panel.build(cx));
         if let Some(label) = self.close {
