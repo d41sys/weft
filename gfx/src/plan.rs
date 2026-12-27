@@ -2557,9 +2557,10 @@ mod pack_tests {
                 bounds: Rect::new(0.0, 0.0, 10.0, 10.0),
                 radii: Radii::ZERO,
                 opacity: 0.5,
-                transform: Transform::IDENTITY,
+                transform: Projective::IDENTITY,
                 blend: BlendMode::Normal,
                 filters: Vec::new(),
+                effect: None,
                 backdrop: Vec::new(),
             })
         };
@@ -2659,9 +2660,10 @@ mod pack_tests {
                 bounds: Rect::new(0.0, 0.0, 40.0, 40.0),
                 radii: Radii::ZERO,
                 opacity: 0.5,
-                transform: Transform::IDENTITY,
+                transform: Projective::IDENTITY,
                 blend: BlendMode::Normal,
                 filters: Vec::new(),
+                effect: None,
                 backdrop: Vec::new(),
             }),
             Cmd::PopClip,
@@ -2753,9 +2755,10 @@ mod pack_tests {
             bounds: Rect::new(10.0, 10.0, 40.0, 40.0),
             radii: Radii::ZERO,
             opacity: 0.9,
-            transform: Transform::IDENTITY,
+            transform: Projective::IDENTITY,
             blend: BlendMode::Normal,
             filters: Vec::new(),
+            effect: None,
             backdrop: vec![weft_base::Filter::Blur(8.0)],
         });
         let with_fg_backdrop = vec![opaque_full.clone(), backdrop_layer.clone(), Cmd::PopLayer];

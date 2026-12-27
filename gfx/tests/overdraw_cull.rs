@@ -8,7 +8,7 @@ use std::sync::{Arc, OnceLock};
 use std::task::{Context, Poll, Wake, Waker};
 use std::thread::{self, Thread};
 
-use weft_base::{BlendMode, Color, Edges, Filter, Point, Radii, Rect, Size, Transform};
+use weft_base::{BlendMode, Color, Edges, Filter, Point, Projective, Radii, Rect, Size, Transform};
 use weft_gfx::{
     BorderKind, Cmd, DisplayList, FillRule, FrameStats, GradientStop, Layer, Paint, Path, PathFill,
     Renderer, RgbaImage,
@@ -116,9 +116,10 @@ fn disable_occluder_cull(cmds: &mut Vec<Cmd>) {
         bounds: Rect::new(0.0, 0.0, 1.0, 1.0),
         radii: Radii::ZERO,
         opacity: 0.0,
-        transform: Transform::IDENTITY,
+        transform: Projective::IDENTITY,
         blend: BlendMode::Normal,
         filters: Vec::new(),
+        effect: None,
         backdrop: vec![Filter::Blur(1.0)],
     }));
     cmds.push(Cmd::PopLayer);
@@ -551,9 +552,10 @@ fn empty_clip_subtree_skips_nested_clips_layers_path_clips_and_text() {
             bounds: Rect::new(240.0, 240.0, 80.0, 80.0),
             radii: Radii::all(6.0),
             opacity: 0.75,
-            transform: Transform::IDENTITY,
+            transform: Projective::IDENTITY,
             blend: BlendMode::Normal,
             filters: vec![Filter::Blur(4.0)],
+            effect: None,
             backdrop: vec![Filter::Blur(6.0)],
         }),
         Cmd::PushClip {
@@ -767,9 +769,10 @@ fn negative_cases_never_over_cull() {
                 bounds: Rect::new(20.0, 20.0, 80.0, 80.0),
                 radii: Radii::all(8.0),
                 opacity: 0.85,
-                transform: Transform::IDENTITY,
+                transform: Projective::IDENTITY,
                 blend: BlendMode::Normal,
                 filters: Vec::new(),
+                effect: None,
                 backdrop: vec![Filter::Blur(8.0)],
             }),
             Cmd::Rect {
@@ -834,9 +837,10 @@ fn negative_cases_never_over_cull() {
                     bounds: Rect::new(30.0, 30.0, 60.0, 60.0),
                     radii: Radii::ZERO,
                     opacity: 0.9,
-                    transform: Transform::IDENTITY,
+                    transform: Projective::IDENTITY,
                     blend: BlendMode::Normal,
                     filters: Vec::new(),
+                    effect: None,
                     backdrop: vec![Filter::Blur(8.0)],
                 }),
                 Cmd::Rect {
@@ -935,9 +939,10 @@ fn unbalanced_interleaved_and_non_finite_inputs_are_safe() {
                 bounds: Rect::new(0.0, 0.0, 40.0, 80.0),
                 radii: Radii::ZERO,
                 opacity: 0.5,
-                transform: Transform::IDENTITY,
+                transform: Projective::IDENTITY,
                 blend: BlendMode::Normal,
                 filters: Vec::new(),
+                effect: None,
                 backdrop: Vec::new(),
             }),
             Cmd::PopClip,
@@ -966,9 +971,10 @@ fn unbalanced_interleaved_and_non_finite_inputs_are_safe() {
                 bounds: Rect::new(0.0, 0.0, 80.0, 80.0),
                 radii: Radii::ZERO,
                 opacity: 0.5,
-                transform: Transform::IDENTITY,
+                transform: Projective::IDENTITY,
                 blend: BlendMode::Normal,
                 filters: Vec::new(),
+                effect: None,
                 backdrop: Vec::new(),
             }),
             Cmd::PushClip {
@@ -1005,9 +1011,10 @@ fn unbalanced_interleaved_and_non_finite_inputs_are_safe() {
                 bounds: Rect::new(0.0, 0.0, 80.0, 80.0),
                 radii: Radii::ZERO,
                 opacity: 0.5,
-                transform: Transform::IDENTITY,
+                transform: Projective::IDENTITY,
                 blend: BlendMode::Normal,
                 filters: Vec::new(),
+                effect: None,
                 backdrop: Vec::new(),
             }),
             Cmd::PushClip {
