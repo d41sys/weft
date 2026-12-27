@@ -839,6 +839,7 @@ impl RuntimeCore {
         if let Some((id, y)) = self.drag_anchor(si) {
             let sc = self.nodes[si].scroll.as_deref_mut().expect("a view");
             sc.anchor = Some(Anchor { id, y, row: None });
+            self.drag_anchored = true;
             return;
         }
         let (_, oy) = self.origin_of(si);
@@ -848,6 +849,24 @@ impl RuntimeCore {
         let found = self.find_anchor(si, acc, top, bottom, oy);
         self.nodes[si].scroll.as_deref_mut().expect("a view").anchor =
             found.map(|(id, y, row)| Anchor { id, y, row });
+    }
+
+    /// A drag that is over keeps nothing in place any more: its views note what is read in them
+    /// as any other does. Before the view runs, while the nodes are where they were laid out.
+    pub(super) fn drop_drag_anchors(&mut self) {
+        if !std::mem::take(&mut self.drag_anchored) {
+            return;
+        }
+        for si in 0..self.nodes.len() {
+            if self.nodes[si].scroll.is_none() {
+                continue;
+            }
+            if self.drag_holds(si) {
+                self.drag_anchored = true;
+            } else {
+                self.pick_anchor(si);
+            }
+        }
     }
 
     #[allow(clippy::type_complexity)]

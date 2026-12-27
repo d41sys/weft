@@ -1118,56 +1118,55 @@ fn parts(s: &Parts, _: &Cx) -> El<Parts> {
     col().pad(50.0).selectable().child(view)
 }
 
+/// `Parts` scrolled up from its end until the line keyed `key` is well in view.
+fn parts_at(key: &str) -> Runtime<Parts> {
+    let state = Parts([
+        (100..112).collect(),
+        (200..260).collect(),
+        (300..312).collect(),
+        (400..460).collect(),
+        (500..512).collect(),
+    ]);
+    let mut rt = Runtime::new(state, parts, (400.0, 300.0), 1.0, false);
+    rt.finish_rows();
+    for _ in 0..200 {
+        let y = rt.rect_of(key).map(|r| r.y);
+        if y.is_some_and(|y| (90.0..190.0).contains(&y)) {
+            return rt;
+        }
+        rt.scroll_by("log", 0.0, -50.0);
+        run(&mut rt, 0.1);
+        rt.finish_rows();
+    }
+    panic!("{key} is not in view");
+}
+
+/// A line above the lists, in the first, between them, in the second, and under it.
+const PART_LINES: [usize; 5] = [111, 257, 304, 402, 502];
+
+const PART_CHANGES: [(&str, fn(&mut Parts)); 5] = [
+    ("one more in the first list", |s| s.0[1].insert(5, 1000)),
+    ("a page of older ones", |s| {
+        s.0[1].splice(0..0, 1000..1020);
+    }),
+    ("a page among the last of the first list", |s| {
+        s.0[1].splice(53..53, 1000..1020);
+    }),
+    ("fewer in the first list", |s| {
+        s.0[1].drain(..5);
+    }),
+    ("a page in front of the second list", |s| {
+        s.0[3].splice(0..0, 1000..1020);
+    }),
+];
+
 /// The drag is in or beside a list, and the rows of that list or another come and go.
 #[test]
 fn rows_of_any_list_in_the_view_leave_the_text_under_the_drag() {
-    type Change = fn(&mut Parts);
-    let changes: [(&str, Change); 5] = [
-        ("one more in the first list", |s| s.0[1].insert(5, 1000)),
-        ("a page of older ones", |s| {
-            s.0[1].splice(0..0, 1000..1020);
-        }),
-        ("a page among the last of the first list", |s| {
-            s.0[1].splice(53..53, 1000..1020);
-        }),
-        ("fewer in the first list", |s| {
-            s.0[1].drain(..5);
-        }),
-        ("a page in front of the second list", |s| {
-            s.0[3].splice(0..0, 1000..1020);
-        }),
-    ];
-    for (what, change) in changes {
-        // A line above the lists, in the first, between them, in the second, and under it.
-        for line in [111, 257, 304, 402, 502] {
-            let mut rt = Runtime::new(
-                Parts([
-                    (100..112).collect(),
-                    (200..260).collect(),
-                    (300..312).collect(),
-                    (400..460).collect(),
-                    (500..512).collect(),
-                ]),
-                parts,
-                (400.0, 300.0),
-                1.0,
-                false,
-            );
-            rt.finish_rows();
+    for (what, change) in PART_CHANGES {
+        for line in PART_LINES {
             let key = format!("t{line}");
-            let shows = |rt: &mut Runtime<Parts>| {
-                let y = rt.rect_of(&key).map(|r| r.y);
-                y.is_some_and(|y| (90.0..190.0).contains(&y))
-            };
-            for _ in 0..200 {
-                if shows(&mut rt) {
-                    break;
-                }
-                rt.scroll_by("log", 0.0, -50.0);
-                run(&mut rt, 0.1);
-                rt.finish_rows();
-            }
-            assert!(shows(&mut rt), "{line} is in view");
+            let mut rt = parts_at(&key);
             let (x, y) = spot(&mut rt, &key, 0.2);
             rt.pointer_down(x, y);
             rt.pointer_move(x + 40.0, y);
@@ -1251,4 +1250,70 @@ fn a_drag_goes_on_from_where_it_began_in_a_row_that_is_not_built_any_more() {
     let first = got.split('\n').next().unwrap();
     assert_eq!(format!("{began}{first}"), row_says(28));
     assert!(got.contains(&lines(29, 50)));
+}
+
+/// The button goes up, or the window loses the keys, and only then do rows come and go above.
+#[test]
+fn rows_that_come_and_go_above_after_a_drag_leave_the_text_in_place() {
+    type Change = fn(&mut Log);
+    let changes: [(&str, Change); 4] = [
+        ("one older", |s| s.lines.insert(0, 1000)),
+        ("a page of older ones", |s| {
+            s.lines.splice(0..0, 1000..1020);
+        }),
+        ("the first five gone", |s| {
+            s.lines.drain(..5);
+        }),
+        ("as many newer ones as go", |s| {
+            s.lines.remove(0);
+            s.add(1);
+        }),
+    ];
+    for (what, change) in changes {
+        for end in ["up", "up, a while ago", "keys lost"] {
+            let mut rt = a_log(true);
+            rt.update(|s, _| s.add(70));
+            rt.finish_rows();
+            rt.scroll_by("log", 0.0, -100.0);
+            drag_lines(&mut rt, 88, 89);
+            let was = rt.rect_of("t89").unwrap();
+            if end == "keys lost" {
+                rt.window_focus(false);
+            } else {
+                rt.pointer_up(was.right() - 0.5, was.y + 5.0);
+            }
+            if end == "up, a while ago" {
+                rt.pointer_move(200.0, 200.0);
+                run(&mut rt, 0.5);
+            }
+            for turn in 0..3 {
+                rt.update(move |s, _| change(s));
+                run(&mut rt, 0.2);
+                assert_eq!(rt.rect_of("t89"), Some(was), "{what}, {end}, {turn}");
+            }
+            assert_eq!(rt.selected_text(), Some(lines(88, 89)), "{what}, {end}");
+        }
+    }
+}
+
+/// Once a drag is over the view goes where it goes when there never was one.
+#[test]
+fn a_drag_that_is_over_leaves_nothing_behind_in_the_view() {
+    for (what, change) in PART_CHANGES {
+        for line in PART_LINES {
+            let key = format!("t{line}");
+            let (mut dragged, mut plain) = (parts_at(&key), parts_at(&key));
+            let (x, y) = spot(&mut dragged, &key, 0.2);
+            dragged.pointer_down(x, y);
+            dragged.pointer_move(x + 40.0, y);
+            assert!(dragged.selected_text().is_some());
+            dragged.pointer_up(x + 40.0, y);
+            for rt in [&mut dragged, &mut plain] {
+                rt.update(move |s, _| change(s));
+                run(rt, 0.2);
+            }
+            let (d, p) = (dragged.scroll_offset("log"), plain.scroll_offset("log"));
+            assert_eq!(d, p, "{what}, {line}");
+        }
+    }
 }

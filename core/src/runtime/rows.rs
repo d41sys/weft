@@ -182,7 +182,7 @@ impl RuntimeCore {
     /// or cut them. `ran`: the view ran, so rows may have come and gone anywhere in the list. True
     /// when the rows built are not the rows they were.
     fn sync_structure(&mut self, li: usize, spec: &ListSpec, ran: bool) -> bool {
-        let held = self.held_row(li);
+        let held = self.drag_held(li);
         let gap = f64::from(self.nodes[li].props.gap);
         let node = &mut *self.nodes[li];
         let st = node.list.as_deref_mut().expect("a list");
@@ -288,7 +288,7 @@ impl RuntimeCore {
     }
 
     /// Where what a drag keeps in place in the view around the list `li` is, against the list.
-    fn held_row(&self, li: usize) -> Held {
+    fn drag_held(&self, li: usize) -> Held {
         let Some(si) = self
             .scroller_at_or_above(li)
             .filter(|&si| self.drag_holds(si))

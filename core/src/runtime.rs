@@ -314,6 +314,8 @@ pub struct RuntimeCore {
     selection: Option<Selection>,
     /// The places of the selection are to be found again in the tree.
     sel_stale: bool,
+    /// A view keeps in place what a drag was at when it was last laid out.
+    drag_anchored: bool,
     /// Caret browsing is on: all text can be selected and a caret moves through it by the keys.
     browse: bool,
     /// F7 turns it on and off.
@@ -783,6 +785,7 @@ impl RuntimeCore {
             clock: 0.0,
             selection: None,
             sel_stale: false,
+            drag_anchored: false,
             browse: false,
             browse_key: true,
             browse_goal: None,
@@ -3387,6 +3390,7 @@ impl RuntimeCore {
         }
         if self.view_stale {
             let lapped = self.lap_start();
+            self.drop_drag_anchors();
             self.stats.views_run += 1;
             view_cx!(self, cx, drag);
             let mut root = (self.view)(&*self.state, &cx);
