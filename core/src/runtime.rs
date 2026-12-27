@@ -469,6 +469,12 @@ pub struct RuntimeCore {
     live: Arc<theming::Live>,
     /// The theme file that is watched.
     watched: Option<std::path::PathBuf>,
+    /// Scratch buffer of multiline field row limits reused across `layout_once` passes.
+    layout_limits: Vec<RowLimit>,
+    /// Scratch buffer of per-node text caches reused across `layout_once` passes.
+    layout_caches: Vec<TextCache>,
+    /// Scratch buffer of in-layout trailing text indices reused across `layout_once` passes.
+    layout_trailing: Vec<usize>,
 }
 
 /// Holds the app's state `S` and delegates all view, layout, painting, input and accessibility
@@ -854,6 +860,9 @@ impl RuntimeCore {
             gpu_use: None,
             live: Arc::default(),
             watched: None,
+            layout_limits: Vec::new(),
+            layout_caches: Vec::new(),
+            layout_trailing: Vec::new(),
         }
     }
 
@@ -3746,28 +3755,29 @@ impl RuntimeCore {
             theme,
             placing,
             direction,
+            layout_limits,
+            layout_caches,
+            layout_trailing,
             ..
         } = self;
         let fonts = fonts.get_or_insert_with(FontSystem::new);
         crate::direction::resolve(nodes, *direction);
         let mono = rich::Families::of(&theme.text);
-        let limits = row_limits(nodes, fonts);
-        let mut caches: Vec<TextCache> = nodes
-            .iter_mut()
-            .map(|n| std::mem::take(&mut n.cache))
-            .collect();
+        fill_row_limits(nodes, fonts, layout_limits);
+        layout_caches.clear();
+        layout_caches.extend(nodes.iter_mut().map(|n| std::mem::take(&mut n.cache)));
         let t0 = mark();
-        let root = placing.sync(nodes, *size, &limits, mono, stats);
-        let texts: Vec<usize> = (0..nodes.len())
-            .filter(|&i| nodes[i].props.trailing && placing.in_layout(i))
-            .collect();
+        let root = placing.sync(nodes, *size, layout_limits, mono, stats);
+        layout_trailing.clear();
+        layout_trailing
+            .extend((0..nodes.len()).filter(|&i| nodes[i].props.trailing && placing.in_layout(i)));
         let mut env = ShapeEnv {
-            caches: &mut caches,
+            caches: layout_caches,
             fonts,
             stats,
             mono,
         };
-        let trails = lay_trails(nodes, &texts, &mut env, &limits, *size);
+        let trails = lay_trails(nodes, layout_trailing, &mut env, layout_limits, *size);
         let t1 = mark();
         let avail = TSize {
             width: AvailableSpace::Definite(size.0),
@@ -3784,7 +3794,7 @@ impl RuntimeCore {
         };
         collect(&ct, nodes, &mut env, 0, Point::ZERO, None);
         let t3 = mark();
-        for (n, c) in nodes.iter_mut().zip(caches) {
+        for (n, c) in nodes.iter_mut().zip(layout_caches.drain(..)) {
             n.cache = c;
             n.relayout = false;
         }
@@ -3872,7 +3882,15 @@ fn solve(
 /// The least and most height of the viewport of each area with no height of its own: that many
 /// of its rows, a row being as tall as the line height or, without one, the font's.
 fn row_limits(nodes: &[Node], fonts: &mut FontSystem) -> Vec<RowLimit> {
-    let mut out = vec![None; nodes.len()];
+    let mut out = Vec::new();
+    fill_row_limits(nodes, fonts, &mut out);
+    out
+}
+
+/// Populates `out` with the multiline viewport row limits for every node, reusing its allocation.
+fn fill_row_limits(nodes: &[Node], fonts: &mut FontSystem, out: &mut Vec<RowLimit>) {
+    out.clear();
+    out.resize(nodes.len(), None);
     for n in nodes {
         let Some(f) = n.props.field.as_deref().filter(|f| f.multiline) else {
             continue;
@@ -3902,7 +3920,6 @@ fn row_limits(nodes: &[Node], fonts: &mut FontSystem) -> Vec<RowLimit> {
             .unwrap_or(m.ascent.round() + m.descent.round() + m.leading.round());
         out[view] = Some((f.min_rows as f32 * row, f.max_rows.map(|r| r as f32 * row)));
     }
-    out
 }
 
 /// The base direction the paragraphs of a text node are set in.
@@ -4309,18 +4326,7 @@ fn adjust_style(nodes: &[Node], i: usize, st: &mut tf::Style, limits: &[RowLimit
         }
     }
     // A picture, and a video once the decoder knows its size, has its own proportions.
-    let own = n
-        .video
-        .as_ref()
-        .and_then(|v| v.size)
-        .filter(|_| n.props.video.is_some())
-        .or_else(|| {
-            n.props
-                .image
-                .as_ref()
-                .and(n.picture.as_ref())
-                .map(|s| (s.decoded.width, s.decoded.height))
-        });
+    let own = intrinsic_size(n);
     if (n.props.image.is_some() || n.props.video.is_some())
         && let Some((w, h)) = own
         && h > 0
@@ -4334,6 +4340,21 @@ fn adjust_style(nodes: &[Node], i: usize, st: &mut tf::Style, limits: &[RowLimit
             st.max_size.width = tf::LengthPercentageAuto::percent(1.0);
         }
     }
+}
+
+/// The decoded intrinsic pixel size of an image or video node, when known.
+fn intrinsic_size(n: &Node) -> Option<(u32, u32)> {
+    n.video
+        .as_ref()
+        .and_then(|v| v.size)
+        .filter(|_| n.props.video.is_some())
+        .or_else(|| {
+            n.props
+                .image
+                .as_ref()
+                .and(n.picture.as_ref())
+                .map(|s| (s.decoded.width, s.decoded.height))
+        })
 }
 
 /// Makes the flex tree of the subtree at `i`. `outer_rtl` is whether the box `i` is in is laid
