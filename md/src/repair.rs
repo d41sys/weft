@@ -527,7 +527,9 @@ fn repair_tex(tex: &str) -> (usize, String) {
             b'\\' => {
                 let cmd_start = i;
                 let j = i + 1;
-                if j == b.len() {
+                // A space at the end is taken away, and what is left of `\ ` would escape the
+                // closer put after it.
+                if tex[j..].trim_start().is_empty() {
                     keep = cmd_start;
                     break;
                 }
@@ -971,6 +973,14 @@ mod tests {
         assert_eq!(
             shown("$$\\text{αβγ}\\begin{pmatrix} x"),
             "$$\\text{αβγ}\\begin{pmatrix} x\\end{pmatrix}$$"
+        );
+        // A `\ ` at the end does not escape what is put after it.
+        assert_eq!(shown("$$\\left( a \\ "), "$$\\left( a\\right.$$");
+        assert_eq!(shown("$$\\left( a \\\n"), "$$\\left( a\\right.$$");
+        assert_eq!(shown("$\\left( a\\ "), "$\\left( a\\right.$");
+        assert_eq!(
+            shown("$$\\begin{pmatrix} a \\ "),
+            "$$\\begin{pmatrix} a\\end{pmatrix}$$"
         );
         // Row break `\\` followed by partial `\en` keeps `\\` and trims `\en`.
         assert_eq!(
