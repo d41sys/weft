@@ -1103,7 +1103,7 @@ impl<S: 'static> MetricGrid<S> {
                 true
             });
         }
-        card_frame(t, CardStyle::Raised, root).pad(1.0)
+        card_frame(t, CardStyle::Raised, root)
     }
 }
 

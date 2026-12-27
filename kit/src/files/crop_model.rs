@@ -123,8 +123,8 @@ impl Frame {
     fn held(mut self, side: (f32, f32)) -> Frame {
         self.w = self.w.clamp(1.0, side.0);
         self.h = self.h.clamp(1.0, side.1);
-        self.x = self.x.clamp(0.0, side.0 - self.w);
-        self.y = self.y.clamp(0.0, side.1 - self.h);
+        self.x = self.x.min(side.0 - self.w).max(0.0);
+        self.y = self.y.min(side.1 - self.h).max(0.0);
         self
     }
 }
@@ -149,17 +149,19 @@ fn resized(
     }
     let (sx, sy) = handle.signs();
     let min = min.min(from.w.min(from.h));
+    // The ends are held one after the other and not with `clamp`, which panics when rounding
+    // puts the least a hair past the most: a frame as small as it goes, at the picture's edge.
     let (mut left, mut right) = (from.x, from.x + from.w);
     let (mut top, mut bottom) = (from.y, from.y + from.h);
     if sx < 0 {
-        left = (left + dx).clamp(0.0, right - min);
+        left = (left + dx).min(right - min).max(0.0);
     } else if sx > 0 {
-        right = (right + dx).clamp(left + min, side.0);
+        right = (right + dx).max(left + min).min(side.0);
     }
     if sy < 0 {
-        top = (top + dy).clamp(0.0, bottom - min);
+        top = (top + dy).min(bottom - min).max(0.0);
     } else if sy > 0 {
-        bottom = (bottom + dy).clamp(top + min, side.1);
+        bottom = (bottom + dy).max(top + min).min(side.1);
     }
     let free = Frame {
         x: left,
