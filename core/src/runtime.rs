@@ -3379,6 +3379,9 @@ impl RuntimeCore {
     fn refresh(&mut self) -> bool {
         self.sync_font_generation();
         let mut relaid = false;
+        if self.view_stale {
+            self.drop_drag_anchors();
+        }
         if self.view_stale && self.eased_only && self.layout_stale {
             // The view is made again in a frame whose sizes that ease moved on: what they moved
             // is placed and carried first, so the view's own changes are what animates.
@@ -3390,7 +3393,6 @@ impl RuntimeCore {
         }
         if self.view_stale {
             let lapped = self.lap_start();
-            self.drop_drag_anchors();
             self.stats.views_run += 1;
             view_cx!(self, cx, drag);
             let mut root = (self.view)(&*self.state, &cx);

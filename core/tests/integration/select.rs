@@ -2,8 +2,9 @@
 //! lands on the clipboard, across paragraphs and across the rows of a long list, rows that are not
 //! built included.
 
+use weft_core::motion::Motion;
 use weft_core::{
-    Align, CopySep, Cx, El, KeyEvent, Mods, Runtime, col, el, list, row, text, text_field,
+    Act, Align, CopySep, Cx, El, KeyEvent, Mods, Runtime, col, el, list, row, text, text_field,
 };
 use weft_gfx::{Cmd, Paint};
 
@@ -1315,5 +1316,55 @@ fn a_drag_that_is_over_leaves_nothing_behind_in_the_view() {
             let (d, p) = (dragged.scroll_offset("log"), plain.scroll_offset("log"));
             assert_eq!(d, p, "{what}, {line}");
         }
+    }
+}
+
+/// Two views, and in the second a message over the lines whose height eases as it grows.
+fn beside_a_message(lines: &usize, _: &Cx) -> El<usize> {
+    fn line(key: String, i: usize) -> El<usize> {
+        row().h(20.0).shrink(0.0).child(text(row_says(i)).key(key))
+    }
+    fn view(key: &str) -> El<usize> {
+        let view = col().key(key).size(300.0, 150.0).shrink(0.0);
+        view.align(Align::Start)
+    }
+    let message = col().shrink(0.0).ease_height(Motion::ease(0.3));
+    let message = message.children((0..*lines).map(|i| line(format!("m{i}"), i)));
+    let log = (0..40).map(|i| line(format!("t{i}"), i));
+    let side = (0..30).map(|i| line(format!("s{i}"), i));
+    col()
+        .selectable()
+        .child(view("log").stick_to_end().children(log))
+        .child(view("side").scroll_y().child(message).children(side))
+}
+
+/// A timer makes a message grow, in the same step of the clock that its height eases in.
+#[test]
+fn a_drag_in_one_view_leaves_what_is_read_in_place_in_another() {
+    fn grow(lines: &mut usize, a: &mut Act) {
+        *lines += 1;
+        if *lines < 25 {
+            a.after("grow", 0.05, grow);
+        }
+    }
+    for held in [true, false] {
+        let mut rt = Runtime::new(5, beside_a_message, (400.0, 400.0), 1.0, false);
+        run(&mut rt, 0.5);
+        rt.scroll_by("side", 0.0, 200.0);
+        run(&mut rt, 0.5);
+        let was = rt.rect_of("s10").unwrap();
+        let (x, y) = spot(&mut rt, "t36", 0.2);
+        rt.update(|_, a| a.after("grow", 0.05, grow));
+        rt.pointer_down(x, y);
+        rt.pointer_move(x + 40.0, y);
+        assert!(rt.selected_text().is_some());
+        if !held {
+            run(&mut rt, 0.4);
+            rt.pointer_up(x + 40.0, y);
+        }
+        run(&mut rt, 2.0);
+        assert_eq!(*rt.state(), 25);
+        let now = rt.rect_of("s10").unwrap();
+        assert!((now.y - was.y).abs() < 0.1, "{held}: {was:?} {now:?}");
     }
 }

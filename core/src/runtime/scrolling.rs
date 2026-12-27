@@ -852,7 +852,8 @@ impl RuntimeCore {
     }
 
     /// A drag that is over keeps nothing in place any more: its views note what is read in them
-    /// as any other does. Before the view runs, while the nodes are where they were laid out.
+    /// as any other does. For before the view runs and anything is laid out again: the nodes are
+    /// then still where they were when the offsets were settled.
     pub(super) fn drop_drag_anchors(&mut self) {
         if !std::mem::take(&mut self.drag_anchored) {
             return;
