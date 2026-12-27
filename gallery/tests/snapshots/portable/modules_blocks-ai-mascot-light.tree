@@ -2,7 +2,7 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="580 components"
+   text @29,53,214,16 t="582 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
@@ -237,10 +237,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+  generic #content-scroll @272,60,816,828 sc=0,0,0,346
    generic #content-top @272,60,816,0
-   generic @272,60,816,790
-    generic #page-ai-mascot @280,68,800,774
+   generic @272,60,816,1174
+    generic #page-ai-mascot @280,68,800,1158
      generic @280,68,800,92
       heading @280,68,800,34 t="AiMascot"
       text @280,110,800,22 t="A mascot that shows an assistant's state."
@@ -336,3 +336,46 @@ generic @0,0,1100,900
         image #ai-mascot-sizes:code:header:chevron @313,796,14,14 deco
         text @335,795,712,16 t="Code"
        generic #ai-mascot-sizes:code:wrap @301,821,758,0
+     generic #ai-mascot-stipple @280,866,800,360
+      generic @301,887,758,60
+       heading @301,887,758,22 t="Made of grains"
+       text @301,911,758,36 t="They follow the state chosen above: rings of grains come in as it listens, a light runs round the outline as it thinks, a wave runs through it as it speaks."
+      generic @301,959,758,168
+       generic @301,959,758,168
+        generic @301,959,144,168
+         generic @301,959,144,144
+          image #ai-mascot-cat @301,959,144,144 lb="Cat"
+           generic #ai-mascot-cat:Error:scene @301,959,144,144
+            generic #ai-mascot-cat:Error:body @301,959,144,144
+             image #ai-mascot-cat:Error:grains @301,959,144,144
+         text @364.09,1111,17.81,16 t="Cat"
+        generic @461,959,144,168
+         generic @461,959,144,144
+          image #ai-mascot-ghost @461,959,144,144 lb="Ghost"
+           generic #ai-mascot-ghost:Error:scene @461,959,144,144
+            generic #ai-mascot-ghost:Error:body @461,959,144,144
+             image #ai-mascot-ghost:Error:grains @461,959,144,144
+         text @517.64,1111,30.71,16 t="Ghost"
+        generic @621,959,144,168
+         generic @621,959,144,144
+          image #ai-mascot-sprout @621,959,144,144 lb="Sprout"
+           generic #ai-mascot-sprout:Error:scene @621,959,144,144
+            generic #ai-mascot-sprout:Error:body @621,959,144,144
+             image #ai-mascot-sprout:Error:grains @621,959,144,144
+         text @675.77,1111,34.45,16 t="Sprout"
+        generic @781,959,144,168
+         generic @781,959,144,144
+          image #ai-mascot-drop @781,959,144,144 lb="Drop"
+           generic #ai-mascot-drop:Error:scene @781,959,144,144
+            generic #ai-mascot-drop:Error:body @781,959,144,144
+             image #ai-mascot-drop:Error:grains @781,959,144,144
+         text @840.39,1111,25.23,16 t="Drop"
+      generic @301,1139,758,18
+       generic @301,1139,758,18
+        text @301,1139,7.31,18 t="•"
+        text @316.31,1139,742.69,18 t="The grains keep about the same size in px, so a larger one has more of them."
+      generic #ai-mascot-stipple:code @301,1169,758,36
+       button #ai-mascot-stipple:code:header @301,1169,758,36 lb="Code" tab
+        image #ai-mascot-stipple:code:header:chevron @313,1180,14,14 deco
+        text @335,1179,712,16 t="Code"
+       generic #ai-mascot-stipple:code:wrap @301,1205,758,0

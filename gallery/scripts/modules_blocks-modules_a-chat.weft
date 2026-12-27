@@ -92,6 +92,7 @@ expect page-ai-mascot w > 600
 press ai-mascot-state:4
 settle
 expect ai-mascot-state:4 checked = true
+expect ai-mascot-cat w = 144
 snapshot modules_blocks-ai-mascot-light
 
 press nav:/chat-ai/mascot-panel

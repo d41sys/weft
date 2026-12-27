@@ -24,6 +24,8 @@ expect spinner-style-helix h = 32
 expect spinner-style-duo w = 32
 expect spinner-style-clock w = 32
 expect spinner-style-track h = 32
+expect spinner-style-rise w = 32
+expect-a11y spinner-pixels-swarm states contains busy
 snapshot nav_overlay_status-spinner-light
 dark on
 settle

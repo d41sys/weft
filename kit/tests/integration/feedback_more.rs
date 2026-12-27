@@ -179,8 +179,27 @@ fn a_spinner_under_reduced_motion_asks_for_no_frame_in_any_style() {
         use SpinnerVariant::*;
         col().children(
             [
-                Ring, Dots, Arc, Bars, Grid, Orbit, Thinking, Shimmer, Gyro, Globe, Cube, Coin,
-                Layers, Planet,
+                Ring,
+                Dots,
+                Arc,
+                Bars,
+                Grid,
+                Orbit,
+                Thinking,
+                Shimmer,
+                Gyro,
+                Globe,
+                Cube,
+                Coin,
+                Layers,
+                Planet,
+                PixelTwinkle,
+                PixelScan,
+                PixelChase,
+                PixelRise,
+                PixelRipple,
+                Swarm,
+                Vortex,
             ]
             .into_iter()
             .enumerate()
