@@ -12,6 +12,10 @@ ignore = [
     # The portable text engine shapes with rustybuzz and there is no fixed release to move to.
     # Remove this entry when the shaper is replaced.
     { id = "RUSTSEC-2026-0206", reason = "rustybuzz is unmaintained; no safe upgrade exists yet" },
+    # Linux only: another program of the same machine can cut the app off from D-Bus. The fix is in
+    # zbus 6.9, and the newest accesskit_unix and atspi still ask for zbus 5.
+    # Remove this entry when they move to zbus 6.9 or later, and move weft-platform with them.
+    { id = "RUSTSEC-2026-0724", reason = "accesskit_unix and atspi need zbus 5; the fix is in 6.9" },
 ]
 
 [licenses]

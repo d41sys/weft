@@ -314,6 +314,8 @@ pub struct RuntimeCore {
     selection: Option<Selection>,
     /// The places of the selection are to be found again in the tree.
     sel_stale: bool,
+    /// A view keeps in place what a drag was at when it was last laid out.
+    drag_anchored: bool,
     /// Caret browsing is on: all text can be selected and a caret moves through it by the keys.
     browse: bool,
     /// F7 turns it on and off.
@@ -783,6 +785,7 @@ impl RuntimeCore {
             clock: 0.0,
             selection: None,
             sel_stale: false,
+            drag_anchored: false,
             browse: false,
             browse_key: true,
             browse_goal: None,
@@ -1774,6 +1777,9 @@ impl RuntimeCore {
         self.zoom_drag(p);
         self.grip_drag(p);
         self.field_drag(p);
+        if self.subs.prev != Some(p) {
+            self.drag_moved();
+        }
         self.select_drag(p);
         self.bar_drag(p);
         self.inspect_at(p);
@@ -3373,6 +3379,9 @@ impl RuntimeCore {
     fn refresh(&mut self) -> bool {
         self.sync_font_generation();
         let mut relaid = false;
+        if self.view_stale || self.layout_stale {
+            self.drop_drag_anchors();
+        }
         if self.view_stale && self.eased_only && self.layout_stale {
             // The view is made again in a frame whose sizes that ease moved on: what they moved
             // is placed and carried first, so the view's own changes are what animates.
