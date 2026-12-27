@@ -1421,7 +1421,7 @@ pub static ENTRIES: &[Entry] = &[
         "illustration",
         "Illustration",
         Group::Status,
-        "Quiet two-tone pictures for places with nothing in them.",
+        "Pictures with depth for places with nothing in them.",
         "empty state picture drawing artwork no results offline error",
         &["Illustration"],
     ),

@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,906
    navigation #nav @21,133,230,1652 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -236,7 +236,7 @@ generic @0,0,1100,900
     button #dialog-demo:close @721,376.5,24,24 lb="Close" tab
      image @726,381.5,14,14 deco
    generic #dialog-name @355,435.5,390,36
-    textbox #dialog-name:input @367,436.5,366,34 lb="Name" v="Weft" ph="" sel=[4,4] caret=4 foc tab sc=0,0,0,0 end
+    textbox #dialog-name:input @364,436.5,372,34 lb="Name" v="Weft" ph="" sel=[4,4] caret=4 foc tab sc=0,0,0,0 end
    generic @355,487.5,390,36
     button #dialog-cancel @599.41,487.5,75.15,36 lb="Cancel" tab
      text @615.41,497.5,43.15,16 t="Cancel"

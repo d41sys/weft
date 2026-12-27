@@ -6,8 +6,8 @@ use std::rc::Rc;
 
 use weft::motion::Motion;
 use weft::{
-    Act, Adjust, Builtin, ColorExt, Cursor, Cx, Direction, DragPhase, El, Key, KeyEvent, Role,
-    Theme, Transition, col, el, icon, row, text,
+    Act, Adjust, Builtin, Color, ColorExt, Cursor, Cx, Direction, DragPhase, El, Key, KeyEvent,
+    Role, Theme, Transition, col, el, icon, row, text,
 };
 
 use crate::button::{ButtonSize, ButtonVariant, IconButton};
@@ -15,8 +15,8 @@ use crate::choice::Tone;
 use crate::context_menu::MenuOption;
 use crate::dropdown::Dropdown;
 use crate::look::{
-    Action, Handler, gentle, ink_on_fill, pressable, scaled, snappy, solid_fill, text_scale,
-    tone_color, tone_ink,
+    Action, Handler, Travel, drawn_check, gentle, ink_on_fill, pressable, scaled, snappy,
+    solid_fill, switch_in, text_scale, tone_color, tone_ink,
 };
 use crate::progress::Spinner;
 use crate::scroll_fx::{finite, length};
@@ -853,9 +853,11 @@ impl SwipeConfirmModel {
     }
 }
 
-/// A track with a thumb that is slid to its end to confirm. Let go short of the end it springs
-/// back. From the keyboard the arrows move the thumb a quarter at a time, End takes it all the
-/// way and Home back; a tool sees a slider it can set.
+/// A track with a thumb that is slid to its end to confirm. The solid colour grows behind the
+/// thumb and turns the words to its own ink as it passes over them; at the end the whole track
+/// takes the colour of success and a check draws itself in the thumb. Let go short of the end it
+/// springs back. From the keyboard the arrows move the thumb a quarter at a time, End takes it
+/// all the way and Home back; a tool sees a slider it can set.
 pub struct SwipeConfirm<S> {
     key: Key,
     label: String,
@@ -956,14 +958,66 @@ impl<S: 'static> SwipeConfirm<S> {
         let fill = solid_fill(t, if done { Tone::Success } else { self.tone });
         let motion = (!self.model.held).then(|| settle(t));
         let at = share * travel;
+        let on_fill = ink_on_fill(fill);
+        let words = if done {
+            self.done_label.clone()
+        } else {
+            self.label.clone()
+        };
+        // The words sit in the middle of the track, with the thumb's room at both ends. They are
+        // drawn twice, on the track and on the trail, which shows its own copy as far as it goes.
+        let line = |ink: Color, copy: &str| {
+            row()
+                .absolute()
+                .start(0.0)
+                .top(0.0)
+                .w(w - 2.0)
+                .h(h - 2.0)
+                .center()
+                .pad_xy(thumb + 2.0 * pad, 0.0)
+                .a11y_hidden(true)
+                .child(switch_in(
+                    format!("{}:{copy}:{done}", self.key.as_str()),
+                    Travel::Swap,
+                    t,
+                    text(words.clone())
+                        .max_lines(2)
+                        .font_size(t.text.sm.size)
+                        .weight(t.text.weight.semibold)
+                        .color(ink),
+                ))
+        };
+        // The trail is the thumb's room all round, so the thumb is as far from its edge as from
+        // the track's at every point of the way.
         let mut trail = el()
+            .key(format!("{}:trail", self.key.as_str()))
             .absolute()
-            .start(inside)
-            .top(inside)
-            .h(thumb)
-            .w(at + thumb)
+            .start(0.0)
+            .top(0.0)
+            .h(h - 2.0)
+            .w(at + thumb + 2.0 * inside)
             .radius(t.radii.pill)
-            .fill(fill.with_alpha(0.18));
+            .clip()
+            .fill(fill)
+            .child(line(on_fill, "over"));
+        // Which way it goes: three chevrons at the far end, stronger towards it.
+        let hint = row()
+            .absolute()
+            .end(inside)
+            .top(0.0)
+            .w(thumb)
+            .h(h - 2.0)
+            .center()
+            .a11y_hidden(true)
+            .children([0.3, 0.6, 1.0].map(|strength| {
+                row().w(7.0).center().child(
+                    icon(Builtin::ChevronRight)
+                        .size(14.0)
+                        .color(c.text_muted.with_alpha(c.text_muted.a * strength))
+                        .el()
+                        .shrink(0.0),
+                )
+            }));
         let mut knob = row()
             .key(format!("{}:thumb", self.key.as_str()))
             .absolute()
@@ -972,31 +1026,26 @@ impl<S: 'static> SwipeConfirm<S> {
             .size(thumb, thumb)
             .center()
             .radius(t.radii.pill)
-            .fill(fill)
+            .fill(on_fill)
             .translate(at * mirror, 0.0)
-            .child(
-                icon(if done {
-                    Builtin::Check
-                } else {
-                    Builtin::ArrowRight
-                })
-                .size(18.0)
-                .color(ink_on_fill(fill))
-                .into(),
-            );
+            .child(if done {
+                drawn_check(t, format!("{}:check", self.key.as_str()), 20.0, fill)
+            } else {
+                icon(Builtin::ArrowRight)
+                    .size(18.0)
+                    .color(fill)
+                    .el()
+                    .key(format!("{}:arrow", self.key.as_str()))
+            });
         if let Some(motion) = motion {
             trail = trail.animate(motion);
             knob = knob.animate(motion);
         }
-        let words = if done {
-            self.done_label.clone()
-        } else {
-            self.label.clone()
-        };
         let drag = go.clone();
         let keys = go.clone();
         let adjust = go.clone();
         let mirrored = mirror < 0.0;
+        let under = line(c.text_body, "under");
         let mut track = el()
             .key(self.key)
             .w(w)
@@ -1013,28 +1062,9 @@ impl<S: 'static> SwipeConfirm<S> {
                 cx.percent(f64::from(share), 0)
             })
             .range(f64::from(share) * 100.0, 0.0, 100.0, 25.0)
+            .child(under)
+            .child(hint)
             .child(trail)
-            .child(
-                row()
-                    .absolute()
-                    .start(0.0)
-                    .end(0.0)
-                    .top(0.0)
-                    .bottom(0.0)
-                    .center()
-                    // Beside the thumb, where it rests.
-                    .pad_start(if done { 2.0 * pad } else { thumb + 2.0 * pad })
-                    .pad_end(if done { thumb + 2.0 * pad } else { 2.0 * pad })
-                    .opacity(if done { 1.0 } else { 1.0 - share * 1.6 }.max(0.0))
-                    .a11y_hidden(true)
-                    .child(
-                        text(words)
-                            .max_lines(2)
-                            .font_size(t.text.sm.size)
-                            .weight(t.text.weight.semibold)
-                            .color(c.text_body),
-                    ),
-            )
             .child(knob);
         track =
             pressable(t, track, false).cursor(if done { Cursor::Default } else { Cursor::Grab });

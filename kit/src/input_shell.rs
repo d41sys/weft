@@ -6,8 +6,9 @@
 //! [`Inset`]. Its pictures (a leading icon, a trailing one, a chevron) sit in boxes of the
 //! same size at the [`Inset`], and what is typed is as far from a picture as the picture is
 //! from the frame's edge: measured to the first drawn glyph of a text, and to the box drawn round
-//! a segment. A field with no picture starts its text where a plain text field does, so typed
-//! text lines up across fields.
+//! a segment. A field with no picture, one of several lines and a cell of muted words start
+//! their text where the picture would start ([`InputSize::pad_x`]), so the first thing drawn
+//! in every field stands on one edge.
 
 use weft::{
     Align, Builtin, Color, Cx, Edges, El, FIELD_TEXT_INSET, Key, Role, Theme, el, icon, row, text,
@@ -54,11 +55,13 @@ impl InputSize {
         }
     }
 
+    /// From the inner side of the frame's 1 px line to the text of a field with no picture:
+    /// where the picture of an [`adornment`](Self::adornment) starts.
     pub(crate) fn pad_x(self) -> f32 {
         match self {
-            InputSize::Small => 9.0,
-            InputSize::Medium => 11.0,
-            InputSize::Large => 13.0,
+            InputSize::Small => 8.0,
+            InputSize::Medium => 10.0,
+            InputSize::Large => 12.0,
         }
     }
 
@@ -363,8 +366,7 @@ impl<S: 'static> InputShell<S> {
         };
         let h = self.size.resolved_height(t);
         let nest = Inset::control(t, !self.multiline);
-        // What is typed draws its text where a plain text field does.
-        let pad_x = (self.size.pad_x() + FIELD_TEXT_INSET - self.text_inset).max(0.0);
+        let pad_x = (self.size.pad_x() - self.text_inset).max(0.0);
         let starts_nested = self.leading.is_some();
         let ends_nested = !self.trailing.is_empty() || self.chevron;
         let pad_x = if self.segments { nest.pad(1.0) } else { pad_x };
@@ -469,7 +471,7 @@ impl<S: 'static> InputShell<S> {
                 row()
                     .h_full()
                     .shrink(0.0)
-                    .pad_xy(t.spacing.s3, 0.0)
+                    .pad_xy(self.size.pad_x(), 0.0)
                     .fill(c.sunken)
                     .center()
                     .child(text(words).font_size(text_size).color(c.text_muted))

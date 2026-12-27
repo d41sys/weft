@@ -6,8 +6,8 @@ generic @0,0,1100,1500
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,1346 sc=0,0,0,408
    navigation #nav @21,133,230,1754 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -201,7 +201,7 @@ generic @0,0,1100,1500
        generic @301,259,758,914
         generic @301,259,758,36
          generic #moving-search @301,259,240,36
-          textbox #moving-search:input @313,260,216,34 lb="Search icons" v="" ph="Search icons" tab sc=0,0,0,0 end
+          textbox #moving-search:input @310,260,222,34 lb="Search icons" v="" ph="Search icons" tab sc=0,0,0,0 end
          switch #moving-loop @557,267,78.76,20 lb="Loop" ck=false tab
           generic @557,267,36,20
            generic #moving-loop:pre @560,277,0,0

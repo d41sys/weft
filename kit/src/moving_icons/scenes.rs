@@ -1,11 +1,13 @@
-//! [`Illustration`]: a quiet two-tone picture for a place with nothing in it.
+//! [`Illustration`]: a small picture with depth for a place with nothing in it.
 
 use std::sync::{Arc, LazyLock};
 
 use weft::motion::{Motion, Repeat, Transition};
-use weft::{Cap, Color, ColorExt, Cx, El, Join, Key, Path, Rect, Role, el};
+use weft::{Cap, Color, ColorExt, Cx, El, Gradient, GradientStop, Join, Key, Path, Rect, Role, el};
 
 use super::path::parse;
+use crate::choice::Tone;
+use crate::look::{ink_on_fill, tone_color};
 
 /// What an [`Illustration`] shows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -72,20 +74,44 @@ impl Scene {
     ];
 }
 
-/// How a shape is painted: the theme's accent in a few strengths over its surfaces.
+/// The colour of the pictures where the theme's accent has none of its own (black on white).
+const VIOLET: u32 = 0x7C5CF0;
+
+impl Scene {
+    /// The colour it is drawn in: that of what it says where it says how something went, and
+    /// the theme's accent otherwise.
+    fn hue(self, cx: &Cx) -> Color {
+        let t = cx.theme();
+        match self {
+            Scene::Done | Scene::CaughtUp => tone_color(t, Tone::Success),
+            Scene::Error => tone_color(t, Tone::Danger),
+            Scene::Maintenance => tone_color(t, Tone::Warning),
+            _ => {
+                let c = t.colors.accent;
+                let colourful = c.r.max(c.g).max(c.b) - c.r.min(c.g).min(c.b) > 0.12;
+                if colourful { c } else { Color::hex(VIOLET) }
+            }
+        }
+    }
+}
+
+/// How a shape is painted: one colour in a few strengths over the theme's surfaces, each lit
+/// from above.
 #[derive(Clone, Copy)]
 enum Ink {
-    /// The large shape behind it all.
+    /// The disc of light behind it all.
     Wash,
+    /// The shade on the floor under it.
+    Shade,
     /// A pale fill.
     Soft,
-    /// A pale fill with an outline.
+    /// A stronger fill: the side parts.
     Tint,
-    /// The accent.
+    /// The full colour, with a shade under it.
     Solid,
-    /// A surface with an outline: the main object.
+    /// A lit surface with a shade under it: the main object.
     Paper,
-    /// A line of the accent.
+    /// A line of the full colour.
     Line,
     /// A pale line.
     Faint,
@@ -110,11 +136,11 @@ type Art = (&'static str, Ink, Option<Idle>);
 
 const WIDE: f32 = 160.0;
 const HIGH: f32 = 120.0;
-/// The width of an outline on the grid.
-const LINE: f32 = 2.0;
+/// The width of a line on the grid.
+const LINE: f32 = 2.4;
 
 use Idle::{Float, Pulse, Sway};
-use Ink::{Dash, Faint, Line, OnSolid, Paper, Soft, Solid, Tint, Wash};
+use Ink::{Dash, Faint, Line, OnSolid, Paper, Shade, Soft, Solid, Tint, Wash};
 
 const fn s(d: &'static str, ink: Ink) -> Art {
     (d, ink, None)
@@ -123,9 +149,9 @@ const fn m(d: &'static str, ink: Ink, idle: Idle) -> Art {
     (d, ink, Some(idle))
 }
 
-/// The pale shape behind a scene and the line it stands on.
-const BACK: Art = s("E80 58 62 48", Wash);
-const GROUND: Art = s("M30 104H130", Faint);
+/// The disc behind a scene and the shade it stands on.
+const BACK: Art = s("O80 60 54", Wash);
+const GROUND: Art = s("E80 105 48 4.500", Shade);
 
 fn art(scene: Scene) -> &'static [Art] {
     match scene {
@@ -460,9 +486,10 @@ static SHAPES: LazyLock<Vec<Vec<Arc<Path>>>> = LazyLock::new(|| {
         .collect()
 });
 
-/// A flat picture for an empty place, in two tones of the theme's accent over its surfaces.
-/// It is decoration unless it is given a [`label`](Illustration::label): say what is missing in
-/// words beside it.
+/// A picture for an empty place: objects lit from above, with a shade under them, before a disc
+/// of light. It is drawn in the theme's accent, or in the colour of success, danger or warning
+/// where the scene says one of them. It is decoration unless it is given a
+/// [`label`](Illustration::label): say what is missing in words beside it.
 pub struct Illustration {
     key: Key,
     scene: Scene,
@@ -505,14 +532,14 @@ impl Illustration {
     pub fn build<S: 'static>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let dark = t.scheme.is_dark();
-        let accent = t.colors.accent;
+        let hue = self.scene.hue(cx);
+        // The objects are lit in the dark too, so they stand out from the disc in either scheme.
         let paper = if dark {
-            t.colors.raised.mix(accent, 0.04)
+            hue.mix(Color::WHITE, 0.84)
         } else {
             t.colors.raised
         };
-        let tone = |share: f32| paper.mix(accent, share);
-        let wash = accent.with_alpha(if dark { 0.09 } else { 0.06 });
+        let tone = |share: f32| paper.mix(hue, share);
         let (w, h) = (self.width, self.width * HIGH / WIDE);
         let moves = self.idle && !cx.reduced_motion();
         // The picture's still state and its moving one are not the same element, so that a
@@ -520,40 +547,21 @@ impl Illustration {
         let pose = if moves { "idle" } else { "still" };
         let mut body = el().key(format!("{}:{pose}", self.key)).size(w, h);
         let shapes = &SHAPES[self.scene as usize];
-        for (&(_, ink, idle), shape) in art(self.scene).iter().zip(shapes) {
-            let mut e = weft::path(Arc::clone(shape))
+        // A shape set `down` px of the grid under its place, before it is painted.
+        let place = |shape: &Arc<Path>, down: f32| {
+            weft::path(Arc::clone(shape))
                 .view_box(Rect::new(0.0, 0.0, WIDE, HIGH))
                 .size(w, h)
                 .absolute()
                 .left(0.0)
-                .top(0.0)
-                .a11y_hidden(true);
-            let (fill, stroke): (Option<Color>, Option<(Color, f32)>) = match ink {
-                Ink::Wash => (Some(wash), None),
-                Ink::Soft => (Some(tone(0.16)), None),
-                Ink::Tint => (Some(tone(0.09)), Some((tone(0.62), LINE))),
-                Ink::Solid => (Some(accent), None),
-                Ink::Paper => (Some(paper), Some((tone(0.62), LINE))),
-                Ink::Line => (None, Some((tone(0.62), LINE))),
-                Ink::Faint => (None, Some((tone(0.24), LINE))),
-                Ink::Dash => (None, Some((tone(0.4), LINE))),
-                Ink::OnSolid => (None, Some((t.colors.on_accent, 3.0))),
-            };
-            if let Some(c) = fill {
-                e = e.path_fill(c);
-            }
-            if let Some((c, width)) = stroke {
-                e = e
-                    .path_stroke(c, width)
-                    .stroke_cap(Cap::Round)
-                    .stroke_join(Join::Round);
-            }
-            if matches!(ink, Ink::Dash) {
-                e = e.stroke_dash([3.0, 6.0]);
-            }
-            if let (true, Some(idle)) = (moves, idle) {
+                .top(down * w / WIDE)
+                .a11y_hidden(true)
+        };
+        // What moves a shape for as long as it is shown.
+        let stir = |e: El<S>, idle: Option<Idle>| match idle {
+            Some(idle) if moves => {
                 let loops = |secs: f32| Motion::ease_in_out(secs).repeat(Repeat::Forever, true);
-                e = match idle {
+                match idle {
                     Idle::Float(by) => {
                         e.enter(Transition::new(loops(2.2)).offset(0.0, by * w / WIDE))
                     }
@@ -562,9 +570,69 @@ impl Illustration {
                         .rotate(-deg * 0.5)
                         .enter(Transition::new(loops(2.6)).turn(deg)),
                     Idle::Pulse(low) => e.enter(Transition::new(loops(1.8)).opacity(low)),
-                };
+                }
             }
-            body = body.child(e);
+            _ => e,
+        };
+        for (&(_, ink, idle), shape) in art(self.scene).iter().zip(shapes) {
+            // From one colour at the shape's own top to another at its foot.
+            let lit = |top: Color, foot: Color| {
+                let b = shape.bounds();
+                let stop = |y: f32, color| GradientStop {
+                    offset: (y / HIGH).clamp(0.0, 1.0),
+                    color,
+                };
+                Gradient::Linear {
+                    angle: 180.0,
+                    stops: Arc::new([stop(b.y, top), stop(b.y + b.h, foot)]),
+                }
+            };
+            // The shade under it, in two steps, of its own colour so it does not grey the disc.
+            let shade = match ink {
+                Ink::Paper if dark => Some((hue.mix(Color::BLACK, 0.85), 2.4)),
+                Ink::Paper => Some((hue.mix(Color::BLACK, 0.35), 1.0)),
+                Ink::Solid => Some((hue.mix(Color::BLACK, 0.25), 1.0)),
+                _ => None,
+            };
+            if let Some((c, strength)) = shade {
+                for (down, alpha) in [(5.0, 0.07), (2.0, 0.10)] {
+                    let e = place(shape, down).path_fill(c.with_alpha(alpha * strength));
+                    body = body.child(stir(e, idle));
+                }
+            }
+            let e = place(shape, 0.0);
+            let line = |e: El<S>, c: Color, width: f32| {
+                e.path_stroke(c, width)
+                    .stroke_cap(Cap::Round)
+                    .stroke_join(Join::Round)
+            };
+            let e = match ink {
+                Ink::Wash => {
+                    let (top, foot) = if dark { (0.36, 0.10) } else { (0.28, 0.08) };
+                    e.path_fill_gradient(lit(hue.with_alpha(top), hue.with_alpha(foot)))
+                }
+                Ink::Shade => e.path_fill(if dark {
+                    Color::BLACK.with_alpha(0.35)
+                } else {
+                    hue.mix(Color::BLACK, 0.35).with_alpha(0.13)
+                }),
+                Ink::Soft => e.path_fill_gradient(lit(tone(0.20), tone(0.32))),
+                Ink::Tint => e.path_fill_gradient(lit(tone(0.42), tone(0.62))),
+                Ink::Solid => e.path_fill_gradient(lit(
+                    hue.mix(Color::WHITE, 0.24),
+                    hue.mix(Color::BLACK, 0.08),
+                )),
+                Ink::Paper => line(
+                    e.path_fill_gradient(lit(paper, tone(if dark { 0.30 } else { 0.14 }))),
+                    hue.with_alpha(if dark { 0.0 } else { 0.22 }),
+                    1.0,
+                ),
+                Ink::Line => line(e, hue, LINE),
+                Ink::Faint => line(e, tone(0.34), 3.0),
+                Ink::Dash => line(e, hue.with_alpha(0.7), 1.8).stroke_dash([3.0, 5.0]),
+                Ink::OnSolid => line(e, if dark { ink_on_fill(hue) } else { Color::WHITE }, 3.0),
+            };
+            body = body.child(stir(e, idle));
         }
         let out = el().key(self.key).size(w, h).shrink(0.0).child(body);
         match self.label {

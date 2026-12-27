@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1280
    navigation #nav @21,133,230,2026 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -224,10 +224,10 @@ generic @0,0,1100,900
             generic #address-v4 @301,279,320,36
              generic #address-v4:leading @305,283,28,28
               image @312,290,14,14 deco
-             generic #address-v4:body @335,280,274,34
-              textbox #address-v4:input @335,280,250,34 lb="Gateway" v="192.168.10.1" ph="192.168.0.1" sel=[12,12] caret=12 tab sc=0,0,0,0 end
-              generic @591,290.5,18,13
-               text #address-v4:version:4 @593.52,290.5,12.96,13 t="v4"
+             generic #address-v4:body @335,280,277,34
+              textbox #address-v4:input @335,280,253,34 lb="Gateway" v="192.168.10.1" ph="192.168.0.1" sel=[12,12] caret=12 tab sc=0,0,0,0 end
+              generic @594,290.5,18,13
+               text #address-v4:version:4 @596.52,290.5,12.96,13 t="v4"
            generic #address-v4-row:note @301,315,320,0
          group #address-any-row @301,331,320,73 lb="Allowed range"
           generic @301,331,320,16
@@ -237,9 +237,9 @@ generic @0,0,1100,900
             generic #address-any @301,351,320,36
              generic #address-any:leading @305,355,28,28
               image @312,362,14,14 deco
-             generic #address-any:body @335,352,274,34
-              textbox #address-any:input @335,352,250,34 lb="Allowed range" v="2001:db8::/129" ph="2001:db8::/32 or 10.0.0.0/8" sel=[14,14] caret=14 foc tab sc=0,0,0,0 end
-              generic @591,369,18,0
+             generic #address-any:body @335,352,277,34
+              textbox #address-any:input @335,352,253,34 lb="Allowed range" v="2001:db8::/129" ph="2001:db8::/32 or 10.0.0.0/8" sel=[14,14] caret=14 foc tab sc=0,0,0,0 end
+              generic @594,369,18,0
             alert #address-any:error @301,391,320,13 lb="Give a whole address, with a prefix that fits it."
              image @301,391,13,13 deco
              text @318,391,239.28,13 t="Give a whole address, with a prefix that fits it."

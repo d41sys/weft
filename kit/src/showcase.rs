@@ -622,10 +622,7 @@ impl<S: 'static> Steps<S> {
                         .role(Role::Button)
                         .press(t, Press::Standard)
                         .label(title_text)
-                        .pad_xy(4.0, 2.0)
                         .radius(t.radii.small)
-                        .hover_fill(hover(t))
-                        .pressed_fill(held(t))
                         .on_press_with(move |s, a| f(s, a, i)),
                     false,
                 )

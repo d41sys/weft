@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1280
    navigation #nav @21,133,230,2026 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -216,7 +216,7 @@ generic @0,0,1100,900
       generic @301,259,758,66
        generic @301,259,758,66
         generic #input-name @301,259,360,36
-         textbox #input-name:input @313,260,336,34 lb="Name" v="" ph="Ada Lovelace" tab sc=0,0,0,0 end
+         textbox #input-name:input @310,260,342,34 lb="Name" v="" ph="Ada Lovelace" tab sc=0,0,0,0 end
         text #input-name-readout @301,307,758,18 t="Nothing typed yet"
       generic @301,337,758,18
        generic @301,337,758,18
@@ -234,11 +234,11 @@ generic @0,0,1100,900
       generic @301,523,758,40
        generic @301,523,758,40
         generic #input-small @301,527,220,32
-         textbox #input-small:input @311,528,200,30 lb="Small" v="" ph="Small" tab sc=0,0,0,0 end
+         textbox #input-small:input @308,528,206,30 lb="Small" v="" ph="Small" tab sc=0,0,0,0 end
         generic #input-medium @537,525,220,36
-         textbox #input-medium:input @549,526,196,34 lb="Medium" v="" ph="Medium" tab sc=0,0,0,0 end
+         textbox #input-medium:input @546,526,202,34 lb="Medium" v="" ph="Medium" tab sc=0,0,0,0 end
         generic #input-large @773,523,220,40
-         textbox #input-large:input @787,524,192,38 lb="Large" v="" ph="Large" tab sc=0,0,0,0 end
+         textbox #input-large:input @784,524,198,38 lb="Large" v="" ph="Large" tab sc=0,0,0,0 end
       generic #input-sizes:code @301,575,758,36
        button #input-sizes:code:header @301,575,758,36 lb="Code" tab
         image #input-sizes:code:header:chevron @313,586,14,14 deco
@@ -253,20 +253,20 @@ generic @0,0,1100,900
         generic #input-search @301,731,360,36
          generic #input-search:leading @305,735,28,28
           image @312,742,14,14 deco
-         generic #input-search:body @335,732,314,34
-          textbox #input-search:input @335,732,314,34 lb="Search" v="" ph="Search the docs" tab sc=0,0,0,0 end
+         generic #input-search:body @335,732,317,34
+          textbox #input-search:input @335,732,317,34 lb="Search" v="" ph="Search the docs" tab sc=0,0,0,0 end
         group #input-site @301,779,360,36 lb="Website"
-         generic @302,780,64.73,34
-          text @314,789.5,40.73,15 t="https://"
-         generic @366.73,780,1,34
-         generic @367.73,780,239.25,34
-          textbox #input-site:input @378.73,780,217.25,34 lb="Website" v="" ph="example" tab sc=0,0,0,0 end
-         generic @606.98,780,1,34
-         generic @607.98,780,52.02,34
-          text @619.98,789.5,28.02,15 t=".com"
+         generic @302,780,60.73,34
+          text @312,789.5,40.73,15 t="https://"
+         generic @362.73,780,1,34
+         generic @363.73,780,247.25,34
+          textbox #input-site:input @371.73,780,231.25,34 lb="Website" v="" ph="example" tab sc=0,0,0,0 end
+         generic @610.98,780,1,34
+         generic @611.98,780,48.02,34
+          text @621.98,789.5,28.02,15 t=".com"
         generic #input-mail @301,827,360,36
-         generic #input-mail:body @313,828,314,34
-          textbox #input-mail:input @313,828,314,34 lb="Email" v="" ph="you@example.com" tab sc=0,0,0,0 end
+         generic #input-mail:body @310,828,317,34
+          textbox #input-mail:input @310,828,317,34 lb="Email" v="" ph="you@example.com" tab sc=0,0,0,0 end
          generic #input-mail:trailing @629,831,28,28
           image @636,838,14,14 deco
       generic #input-adornments:code @301,875,758,36
@@ -281,13 +281,13 @@ generic @0,0,1100,900
       generic @301,1031,758,84
        generic @301,1031,758,84
         generic #input-password-field @301,1031,360,36
-         generic #input-password-field:body @313,1032,314,34
-          password #input-password-field:input @313,1032,314,34 lb="Password" mask len=0 ph="At least 8 characters" tab sc=0,0,0,0 end
+         generic #input-password-field:body @310,1032,317,34
+          password #input-password-field:input @310,1032,317,34 lb="Password" mask len=0 ph="At least 8 characters" tab sc=0,0,0,0 end
          button #input-password-field:reveal @629,1035,28,28 lb="Show password" tab
           image @636,1042,14,14 deco
         generic #input-token @301,1079,360,36
-         generic #input-token:body @313,1080,314,34
-          text @313,1089.5,314,15 t="sk-live-4f9a2c71"
+         generic #input-token:body @312,1080,313,34
+          text @312,1089.5,313,15 t="sk-live-4f9a2c71"
          button #input-token:copy @629,1083,28,28 lb="Copy" tab
           image #input-token:copy:glyph:copy @636,1090,14,14 deco
       generic #input-password:code @301,1127,758,36
@@ -301,11 +301,11 @@ generic @0,0,1100,900
       generic @301,1263,758,36
        generic @301,1263,758,36
         generic #input-read-only @301,1263,220,36
-         text @313,1273.5,196,15 t="Read only"
+         text @312,1273.5,198,15 t="Read only"
         generic #input-invalid @537,1263,220,36
-         textbox #input-invalid:input @549,1264,196,34 lb="Invalid" v="not an email" ph="" sel=[12,12] caret=12 tab sc=0,0,0,0 end
+         textbox #input-invalid:input @546,1264,202,34 lb="Invalid" v="not an email" ph="" sel=[12,12] caret=12 tab sc=0,0,0,0 end
         generic #input-disabled @773,1263,220,36 dis
-         textbox #input-disabled:input @785,1264,196,34 lb="Disabled" v="Disabled" ph="" sel=[8,8] caret=8 dis sc=0,0,0,0 end
+         textbox #input-disabled:input @782,1264,202,34 lb="Disabled" v="Disabled" ph="" sel=[8,8] caret=8 dis sc=0,0,0,0 end
       generic @301,1311,758,18
        generic @301,1311,758,18
         text @301,1311,7.31,18 t="•"

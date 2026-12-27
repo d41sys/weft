@@ -4,8 +4,8 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Adjust, Align, Builtin, Color, Cursor, Cx, DragEvent, DragPhase, El, Key, KeyEvent, Role,
-    row, text, text_field,
+    Act, Adjust, Align, Builtin, Color, Cursor, Cx, DragEvent, DragPhase, El, FIELD_TEXT_INSET,
+    Key, KeyEvent, Role, row, text, text_field,
 };
 
 use crate::button::IconButton;
@@ -371,11 +371,11 @@ impl<S: 'static> NumberInput<S> {
             .disabled(self.disabled)
             .gap(t.spacing.s1)
             .pad_x(
-                self.size.pad_x(),
+                self.size.pad_x() - FIELD_TEXT_INSET,
                 if self.steppers.is_some() {
                     Inset::of(t).pad(1.0)
                 } else {
-                    self.size.pad_x()
+                    self.size.pad_x() - FIELD_TEXT_INSET
                 },
             );
 

@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1280
    navigation #nav @21,133,230,2026 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -216,14 +216,14 @@ generic @0,0,1100,900
       generic @301,259,758,66
        generic @301,259,758,66
         generic @301,259,758,36
-         generic #auto-title @301,259,169.63,36
-          generic @313,260,145.63,34
-           text @316,269.5,139.63,15 t="Quarterly planning notes"
-           textbox #auto-title:input @313,260,145.63,34 lb="Document title" v="Quarterly planning notes" ph="Name this document" sel=[24,24] caret=24 foc tab sc=0,0,0,0 end
-         generic #auto-tag @482.63,259,93.36,36
-          generic @494.63,260,69.36,34
-           text @497.63,269.5,63.36,15 t="Add a label"
-           textbox #auto-tag:input @494.63,260,69.36,34 lb="Label" v="" ph="Add a label" tab sc=0,0,0,0 end
+         generic #auto-title @301,259,163.63,36
+          generic @310,260,145.63,34
+           text @313,269.5,139.63,15 t="Quarterly planning notes"
+           textbox #auto-title:input @310,260,145.63,34 lb="Document title" v="Quarterly planning notes" ph="Name this document" sel=[24,24] caret=24 foc tab sc=0,0,0,0 end
+         generic #auto-tag @476.63,259,87.36,36
+          generic @485.63,260,69.36,34
+           text @488.63,269.5,63.36,15 t="Add a label"
+           textbox #auto-tag:input @485.63,260,69.36,34 lb="Label" v="" ph="Add a label" tab sc=0,0,0,0 end
         text #auto-width-input-note @301,307,758,18 t="Renamed to Quarterly planning notes"
       generic #auto-width-fields:code @301,337,758,36
        button #auto-width-fields:code:header @301,337,758,36 lb="Code" tab

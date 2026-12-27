@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1280
    navigation #nav @21,133,230,2026 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -229,11 +229,11 @@ generic @0,0,1100,900
                 image @360.37,291,12,12 deco
              generic @383.37,280,1,34
              generic @384.37,280,235.63,34
-              generic @395.37,280,213.63,34
-               generic @397.37,280,81.04,34
-                text @397.37,289.5,42.13,15 t="7911 1"
-                text @439.5,289.5,38.91,15 t="00000"
-               textbox #phone:input @395.37,280,213.63,34 lb="Phone number" v="7911 1" sel=[6,6] caret=6 tab sc=0,0,0,0 end
+              generic @392.37,280,219.63,34
+               generic @394.37,280,81.04,34
+                text @394.37,289.5,42.13,15 t="7911 1"
+                text @436.5,289.5,38.91,15 t="00000"
+               textbox #phone:input @392.37,280,219.63,34 lb="Phone number" v="7911 1" sel=[6,6] caret=6 tab sc=0,0,0,0 end
             alert #phone:error @301,319,320,14 lb="That number is too short for this country."
              image @301,319.5,13,13 deco
              text @318,319,212.66,14 t="That number is too short for this country."

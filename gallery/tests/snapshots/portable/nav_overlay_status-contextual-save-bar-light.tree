@@ -6,8 +6,8 @@ generic @0,0,1100,900
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,974
    navigation #nav @21,133,230,1720 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -208,7 +208,7 @@ generic @0,0,1100,900
           generic #contextual-save-bar-demo:save:words @952.88,274,87.12,16
            text @952.88,274,87.12,16 t="Save changes"
         generic #contextual-save-bar-name @301,317,758,36
-         textbox #contextual-save-bar-name:input @313,318,734,34 lb="Workspace name" v="Loom" ph="" sel=[4,4] caret=4 foc tab sc=0,0,0,0 end
+         textbox #contextual-save-bar-name:input @310,318,740,34 lb="Workspace name" v="Loom" ph="" sel=[4,4] caret=4 foc tab sc=0,0,0,0 end
         text #contextual-save-bar-note @301,365,758,18 t="Nothing saved yet"
       generic @301,395,758,18
        generic @301,395,758,18
