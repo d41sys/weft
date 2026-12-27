@@ -17,6 +17,12 @@ const SPIN: f32 = 6.0;
 const TILT: f32 = 75.0;
 /// The part of the way to where it turns that is left after a second.
 const LEFT: f32 = 0.004;
+/// A drag held still this long (s) before it is let go does not roll on.
+const PAUSE: f32 = 0.05;
+/// How long (s) at its speed a drag that is let go rolls on for, and the slowest that does
+/// (degrees a second).
+const ROLL: f32 = 0.1;
+const SLOWEST: f32 = 30.0;
 
 /// Which place faces the viewer, and where the globe is turning to. Keep one in the state for
 /// each [`DotGlobe`].
@@ -26,21 +32,28 @@ pub struct GlobeModel {
     lon: f32,
     /// Where it is on its way to, the longitude counted on past 180 so that it is the short way.
     to: Option<(f32, f32)>,
-    /// Where it was when a drag took hold of it, and what the last move of the drag added.
+    /// Where it was when a drag took hold of it.
     held: Option<(f32, f32)>,
-    speed: (f32, f32),
+    /// How far the drag went since the clock last ran, how long ago it last went anywhere (s),
+    /// and how fast it went then (degrees a second, smoothed).
+    went: (f32, f32),
+    since: f32,
+    pace: (f32, f32),
     hovered: bool,
 }
 
 impl GlobeModel {
     /// A globe with `place` in front.
     pub fn new(place: GeoPoint) -> GlobeModel {
+        let place = GeoPoint::new(place.lat, place.lon);
         GlobeModel {
             lat: place.lat.clamp(-TILT, TILT),
             lon: place.lon,
             to: None,
             held: None,
-            speed: (0.0, 0.0),
+            went: (0.0, 0.0),
+            since: 0.0,
+            pace: (0.0, 0.0),
             hovered: false,
         }
     }
@@ -57,6 +70,8 @@ impl GlobeModel {
 
     /// Turns `place` to the front, the short way round.
     pub fn turn_to(&mut self, place: GeoPoint) {
+        // Its fields are open: a turn to what is no number would never end.
+        let place = GeoPoint::new(place.lat, place.lon);
         self.held = None;
         self.to = Some((
             place.lat.clamp(-TILT, TILT),
@@ -70,32 +85,57 @@ impl GlobeModel {
         self.to = Some(((from_lat + lat).clamp(-TILT, TILT), from_lon + lon));
     }
 
-    fn drag(&mut self, phase: DragPhase, lat: f32, lon: f32) {
+    /// Whether a drag is held whose speed is still being measured.
+    fn is_measuring(&self) -> bool {
+        self.held.is_some() && (self.went != (0.0, 0.0) || self.pace != (0.0, 0.0))
+    }
+
+    /// A drag that is `lat` and `lon` from where it began. `still` lets go without a roll.
+    fn drag(&mut self, phase: DragPhase, lat: f32, lon: f32, still: bool) {
         if phase == DragPhase::Start {
             self.held = Some((self.lat, self.lon));
-            self.speed = (0.0, 0.0);
+            (self.went, self.since, self.pace) = ((0.0, 0.0), 0.0, (0.0, 0.0));
             self.to = None;
         }
         let Some((from_lat, from_lon)) = self.held else {
             return;
         };
         let now = ((from_lat + lat).clamp(-TILT, TILT), from_lon + lon);
-        if now != (self.lat, self.lon) {
-            self.speed = (now.0 - self.lat, now.1 - self.lon);
-        }
+        self.went.0 += now.0 - self.lat;
+        self.went.1 += now.1 - self.lon;
         (self.lat, self.lon) = now;
         if phase == DragPhase::End {
             self.held = None;
-            // It rolls on a little, as far as the last move was quick.
-            let roll = |v: f32| (v * 6.0).clamp(-40.0, 40.0);
-            if self.speed.0.abs() + self.speed.1.abs() > 0.5 {
-                self.turn_by(roll(self.speed.0), roll(self.speed.1));
+            // It rolls on a little, as far as it was quick when it was let go.
+            let roll = |v: f32| (v * ROLL).clamp(-40.0, 40.0);
+            if !still && self.pace.0.hypot(self.pace.1) > SLOWEST {
+                self.turn_by(roll(self.pace.0), roll(self.pace.1));
             }
+        }
+    }
+
+    /// The speed of the drag that is held, `seconds` later.
+    fn measure(&mut self, seconds: f32) {
+        if seconds <= 0.0 {
+            return;
+        }
+        self.since += seconds;
+        if self.went != (0.0, 0.0) {
+            // Over the time since it last went anywhere, whatever the rate the pointer reports at.
+            let mix = |went: f32, pace: f32| 0.6 * went / self.since + 0.4 * pace;
+            self.pace = (mix(self.went.0, self.pace.0), mix(self.went.1, self.pace.1));
+            (self.went, self.since) = ((0.0, 0.0), 0.0);
+        } else if self.since >= PAUSE {
+            self.pace = (0.0, 0.0);
         }
     }
 
     /// `seconds` later. `still` puts it where it is going at once.
     fn step(&mut self, seconds: f32, spin: bool, still: bool) {
+        if self.held.is_some() {
+            self.measure(seconds);
+            return;
+        }
         match self.to {
             Some((lat, lon)) => {
                 let part = if still {
@@ -350,6 +390,7 @@ impl<S: 'static> DotGlobe<S> {
                 .scale(if seen { 1.0 } else { 0.0 })
         });
 
+        let still = cx.reduced_motion();
         let mut globe = el()
             .key(self.key)
             .role(Role::Group)
@@ -366,7 +407,7 @@ impl<S: 'static> DotGlobe<S> {
             })
             .on_drag_with(move |s, _, ev: DragEvent| {
                 let degrees = (1.0 / radius).to_degrees();
-                get(s).drag(ev.phase, ev.dy * degrees, -ev.dx * degrees);
+                get(s).drag(ev.phase, ev.dy * degrees, -ev.dx * degrees, still);
             })
             .on_key(move |s, ev: &KeyEvent| {
                 let (lat, lon) = match ev.key.as_str() {
@@ -381,13 +422,12 @@ impl<S: 'static> DotGlobe<S> {
             })
             .child(ball)
             .children(pins);
-        let still = cx.reduced_motion();
         if self.spin {
             globe = globe.on_hover(move |s, over| get(s).hovered = over);
         }
         let spin =
             self.spin && !still && !model.hovered && model.held.is_none() && chosen.is_none();
-        if spin || model.is_turning() {
+        if spin || model.is_turning() || model.is_measuring() {
             globe = globe.on_visible_interval_with(FRAME, move |s, a| {
                 get(s).step(a.elapsed(), spin, still);
             });
@@ -430,10 +470,50 @@ mod tests {
     #[test]
     fn a_drag_follows_the_hand_and_rolls_on() {
         let mut m = GlobeModel::new(GeoPoint::new(0.0, 0.0));
-        m.drag(DragPhase::Start, 0.0, 0.0);
-        m.drag(DragPhase::Move, 0.0, -10.0);
+        pull(&mut m);
         assert_eq!(m.facing().lon, -10.0);
-        m.drag(DragPhase::End, 0.0, -10.0);
+        m.drag(DragPhase::End, 0.0, -10.0, false);
         assert!(m.to.is_some_and(|(_, lon)| lon < -10.0));
+    }
+
+    /// Ten degrees in five frames.
+    fn pull(m: &mut GlobeModel) {
+        m.drag(DragPhase::Start, 0.0, 0.0, false);
+        for i in 1..=5 {
+            m.drag(DragPhase::Move, 0.0, -2.0 * i as f32, false);
+            m.step(FRAME, false, false);
+        }
+    }
+
+    #[test]
+    fn a_drag_held_still_or_under_reduced_motion_stops_where_it_is_let_go() {
+        let mut m = GlobeModel::new(GeoPoint::new(0.0, 0.0));
+        pull(&mut m);
+        for _ in 0..6 {
+            m.step(FRAME, false, false);
+        }
+        assert!(!m.is_measuring(), "the clock has nothing more to measure");
+        m.drag(DragPhase::End, 0.0, -10.0, false);
+        assert_eq!((m.is_turning(), m.facing().lon), (false, -10.0));
+
+        let mut m = GlobeModel::new(GeoPoint::new(0.0, 0.0));
+        pull(&mut m);
+        m.drag(DragPhase::End, 0.0, -10.0, true);
+        assert_eq!((m.is_turning(), m.facing().lon), (false, -10.0));
+    }
+
+    #[test]
+    fn a_turn_to_what_is_no_number_ends() {
+        let nowhere = GeoPoint {
+            lat: f32::NAN,
+            lon: f32::INFINITY,
+        };
+        let mut m = GlobeModel::new(nowhere);
+        m.turn_to(nowhere);
+        m.step(FRAME, false, true);
+        assert_eq!(
+            (m.is_turning(), m.facing()),
+            (false, GeoPoint::new(0.0, 0.0))
+        );
     }
 }

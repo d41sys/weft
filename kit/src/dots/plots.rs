@@ -6,8 +6,8 @@ use std::sync::Arc;
 
 use weft::motion::Motion;
 use weft::{
-    Act, Cap, Color, Cursor, Cx, Direction, El, Gradient, GradientStop, Join, Key, KeyEvent, Path,
-    Point, Rect, Role, el, path, shader,
+    Act, Adjust, Cap, Color, Cursor, Cx, Direction, El, Gradient, GradientStop, Join, Key,
+    KeyEvent, Path, Point, Rect, Role, el, path, shader,
 };
 
 use super::{FIELD_STEP, columns_shader, field_shader};
@@ -32,10 +32,21 @@ fn bounds(values: impl Iterator<Item = f64>) -> (f64, f64) {
     if lo > hi {
         (0.0, 1.0)
     } else if hi - lo < f64::EPSILON * hi.abs().max(1.0) {
-        (lo - 0.5, hi + 0.5)
+        // Wide enough to be a difference between numbers of this size.
+        let room = (hi.abs() * 1e-9).max(0.5);
+        (lo - room, hi + room)
     } else {
         (lo, hi)
     }
+}
+
+/// The highest finite value over 0: what a full column stands for.
+fn highest(values: &[f64]) -> f64 {
+    values
+        .iter()
+        .copied()
+        .filter(|v| v.is_finite())
+        .fold(f64::MIN_POSITIVE, f64::max)
 }
 
 /// `values` with each one that is not a number taken from the one before it.
@@ -97,14 +108,10 @@ impl<S: 'static> Reading<S> {
         let Some(tell) = on_hover.filter(|_| count > 0) else {
             return plot.role(Role::Image);
         };
-        let (moved, left) = (Rc::clone(&tell), Rc::clone(&tell));
+        let (moved, left, adjusted) = (Rc::clone(&tell), Rc::clone(&tell), Rc::clone(&tell));
+        let now = active.unwrap_or(count - 1);
         plot.role(Role::Slider)
-            .range(
-                active.unwrap_or(count - 1) as f64 + 1.0,
-                1.0,
-                count as f64,
-                1.0,
-            )
+            .range(now as f64 + 1.0, 1.0, count as f64, 1.0)
             .focusable()
             .focus_ring(cx.theme().colors.focus_ring)
             .cursor(Cursor::Crosshair)
@@ -131,7 +138,6 @@ impl<S: 'static> Reading<S> {
                 if ev.mods.cmd || ev.mods.ctrl || ev.mods.alt {
                     return false;
                 }
-                let now = active.unwrap_or(count - 1);
                 let next = match ev.key.as_str() {
                     "ArrowRight" | "ArrowLeft" if (ev.key == "ArrowRight") != a.rtl() => {
                         Some((now + 1).min(count - 1))
@@ -144,6 +150,16 @@ impl<S: 'static> Reading<S> {
                 };
                 tell(s, a, next);
                 true
+            })
+            .on_adjust_with(move |s, a, adjust| {
+                let next = match adjust {
+                    Adjust::Increment => now + 1,
+                    Adjust::Decrement => now.saturating_sub(1),
+                    // The first value is 1 to a tool.
+                    Adjust::Set(v) if v.is_finite() => (v.round() - 1.0).max(0.0) as usize,
+                    Adjust::Set(_) => return,
+                };
+                adjusted(s, a, Some(next.min(count - 1)));
             })
     }
 }
@@ -494,9 +510,7 @@ impl<S: 'static> DotColumns<S> {
             .text_strong
             .with_alpha(if t.scheme.is_dark() { 0.10 } else { 0.08 });
         let n = self.values.len();
-        let top = self
-            .top
-            .unwrap_or_else(|| bounds(self.values.iter().copied()).1.max(f64::MIN_POSITIVE));
+        let top = self.top.unwrap_or_else(|| highest(&self.values));
         let read = self.active.filter(|&i| i < n);
         let board = el().w_full().h(self.height);
         let board = if n == 0 {
@@ -559,9 +573,18 @@ mod tests {
     fn a_flat_series_and_gaps_have_a_place_to_be_drawn() {
         assert_eq!(bounds([2.0, 2.0].into_iter()), (1.5, 2.5));
         assert_eq!(bounds(std::iter::empty()), (0.0, 1.0));
+        let (lo, hi) = bounds([1e16; 3].into_iter());
+        assert_eq!((1e16 - lo) / (hi - lo), 0.5);
         assert_eq!(
             whole(vec![f64::NAN, 1.0, f64::NAN, 3.0]),
             [1.0, 1.0, 1.0, 3.0]
         );
+    }
+
+    #[test]
+    fn the_highest_column_is_a_full_one() {
+        assert_eq!(highest(&[1.0; 4]), 1.0);
+        assert_eq!(highest(&[3.0, f64::INFINITY, 10.0]), 10.0);
+        assert!(highest(&[0.0, -2.0]) > 0.0);
     }
 }

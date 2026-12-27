@@ -3,6 +3,7 @@
 
 use crate::common;
 
+use accesskit::{Action, ActionData, ActionRequest, NodeId, TreeId};
 use common::{focused, has, key, node, rect};
 use weft::{Cx, El, Runtime, col};
 use weft_kit::{
@@ -76,6 +77,29 @@ fn a_plot_is_read_with_the_arrow_keys_and_let_go_with_escape() {
 }
 
 #[test]
+fn a_tool_steps_and_sets_the_value_a_plot_is_read_at() {
+    let mut rt = runtime();
+    let ask = |rt: &mut Runtime<Ui>, action, data| {
+        let target_node = NodeId(node(rt, "bars")["id"].as_u64().unwrap());
+        rt.a11y_action(ActionRequest {
+            action,
+            target_tree: TreeId::ROOT,
+            target_node,
+            data,
+        });
+        rt.advance(0.02);
+        rt.state().bar
+    };
+    assert_eq!(ask(&mut rt, Action::Decrement, None), Some(3));
+    assert_eq!(ask(&mut rt, Action::Increment, None), Some(4));
+    assert_eq!(ask(&mut rt, Action::Increment, None), Some(4), "the end");
+    let first = Some(ActionData::NumericValue(1.0));
+    assert_eq!(ask(&mut rt, Action::SetValue, first), Some(0));
+    let past = Some(ActionData::NumericValue(99.0));
+    assert_eq!(ask(&mut rt, Action::SetValue, past), Some(4));
+}
+
+#[test]
 fn the_pointer_reads_the_value_it_is_over_until_it_leaves() {
     let mut rt = runtime();
     let bars = rect(&mut rt, "bars");
@@ -116,6 +140,35 @@ fn a_pin_on_the_far_side_comes_to_the_front_and_the_globe_rests() {
     assert!(off.abs() < 0.5, "in the middle of the ball: {off}");
     assert!(has(&node(&mut rt, "globe:pin-far"), "selected"));
     assert_eq!(rt.timer_delay(), None);
+}
+
+/// Drags the globe to the left in ten frames, holds it for `held` more, and lets go: whether it
+/// rolls on.
+fn rolls(rt: &mut Runtime<Ui>, held: usize) -> bool {
+    let b = rect(rt, "globe");
+    let (x, y) = (b.x + b.w * 0.5, b.y + b.h * 0.8);
+    rt.pointer_down(x, y);
+    for i in 1..=10 {
+        rt.pointer_move(x - 6.0 * i as f32, y);
+        rt.advance(1.0 / 60.0);
+    }
+    for _ in 0..held {
+        rt.advance(1.0 / 60.0);
+    }
+    rt.pointer_up(x - 60.0, y);
+    assert_ne!(rt.state().globe.facing().lon, 0.0, "it was dragged");
+    rt.state().globe.is_turning()
+}
+
+#[test]
+fn a_globe_rolls_on_only_from_a_drag_let_go_while_it_moves() {
+    assert!(rolls(&mut runtime(), 0));
+    let mut rt = runtime();
+    assert!(!rolls(&mut rt, 30), "held still first");
+    assert_eq!(rt.timer_delay(), None);
+    let mut rt = runtime();
+    rt.set_reduced_motion(true);
+    assert!(!rolls(&mut rt, 0), "reduced motion");
 }
 
 #[test]
