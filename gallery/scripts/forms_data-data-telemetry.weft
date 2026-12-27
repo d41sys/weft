@@ -102,6 +102,22 @@ settle
 expect geo-map-note text = "Selected region sin"
 snapshot forms_data-geo-map-light
 
+# DotGlobe: a name in the list and a pin both turn it, and the arrow keys go from pin to pin.
+press nav:/editors/dot-globe
+settle
+expect page-dot-globe w > 600
+press dot-globe-chip-nrt
+tick 3000
+expect-a11y dot-globe-demo:pin-nrt states contains selected
+focus dot-globe-demo:pin-nrt
+key ArrowRight
+tick 3000
+expect-a11y dot-globe-demo:pin-syd states contains selected
+reduced on
+settle
+snapshot forms_data-dot-globe-light
+reduced off
+
 # OrgChart: select a person, light a line of reports, fold a branch and open it again.
 press nav:group:lists
 settle

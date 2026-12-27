@@ -12,9 +12,12 @@
 use std::f32::consts::TAU;
 
 use weft::motion::{Motion, Transition};
-use weft::{Cap, Color, Cx, El, Key, Live, Path, Point, Rect, Repeat, Role, el, path, text};
+use weft::{
+    Cap, Color, Cx, El, Key, Live, Path, Point, Rect, Repeat, Role, el, path, shader, text,
+};
 
 use crate::choice::Tone;
+use crate::dots::stipple_shader;
 use crate::look::{gentle, quick, tone_color};
 
 /// Visual character design for [`AiMascot`].
@@ -29,6 +32,24 @@ pub enum MascotLook {
     Bot,
     /// Minimalist kinetic concentric ring emblem that pulses with state and level.
     Ring,
+    /// A character made of grains, thick along its outline and thin inside it, with two bright
+    /// eyes. Best from 48 px. Listening, rings of grains come in to it; thinking, a light runs
+    /// round its outline; speaking, a wave runs through it.
+    Stipple(StippleShape),
+}
+
+/// Who a stippled mascot ([`MascotLook::Stipple`]) is.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum StippleShape {
+    /// A cat's head.
+    #[default]
+    Cat,
+    /// A ghost with a waving hem.
+    Ghost,
+    /// A bulb with two leaves.
+    Sprout,
+    /// A drop of water.
+    Drop,
 }
 
 /// What the assistant is doing.
@@ -428,7 +449,30 @@ impl AiMascot {
             MascotState::Speaking => 2.6,
             _ => 0.0,
         };
+        let stippled = matches!(self.look, MascotLook::Stipple(_));
         let mut figure_body = match self.look {
+            MascotLook::Stipple(shape) => part("body", full).child(
+                shader(stipple_shader())
+                    .key(format!("{k}:grains"))
+                    .shader_values([
+                        shape as u8 as f32,
+                        state as u8 as f32,
+                        if level.is_finite() {
+                            level.clamp(0.0, 1.0)
+                        } else {
+                            0.0
+                        },
+                        tint.r,
+                        tint.g,
+                        tint.b,
+                        tint.a,
+                        pose.eyes_open,
+                        pose.gaze.0,
+                        pose.gaze.1,
+                    ])
+                    .shader_plays(!still && !cx.reduced_motion())
+                    .size(side, side),
+            ),
             MascotLook::Blob => part("body", full)
                 .child(layer(path(body(&pose, side, turn)).path_fill(tint), full))
                 .child(look)
@@ -506,7 +550,8 @@ impl AiMascot {
                     ))
             }
         };
-        if let Some(m) = body_motion.filter(|_| !still) {
+        // The grains move by themselves; all they share with the others is the shake.
+        if let Some(m) = body_motion.filter(|_| !still && (!stippled || error)) {
             figure_body = figure_body.enter(m);
         }
 
@@ -514,9 +559,9 @@ impl AiMascot {
         let mut scene = part("scene", full)
             .enter(Transition::fade(gentle(t)).scale(0.9))
             .exit(Transition::fade(quick(t)).scale(1.06))
-            .child(halo)
+            .children((!stippled).then_some(halo))
             .child(figure_body);
-        if state == MascotState::Thinking {
+        if state == MascotState::Thinking && !stippled {
             for (i, (x, y, r, secs)) in [
                 (0.8, 0.2, 0.03, 0.7),
                 (0.88, 0.11, 0.042, 0.85),

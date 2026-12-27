@@ -6,14 +6,15 @@ use weft_kit::{
     AiMascot, Attachment, Button, ButtonSize, ButtonVariant, Card, CardStyle, ChatMessage,
     Composer, ConversationItem, DescriptionList, DescriptionRow, IconButton, MascotLook,
     MascotPanel, MascotPanelStyle, MascotState, MessageRole, OptionRow, Presence, Segmented,
-    Slider, StatusBar, StatusBarItem, Suggestion, Switch, Text, TextInk, Tone, Trigger,
-    TypingIndicator, VoiceState, VoiceVariant, VoiceVisualizer, WindowTitlebar, WorkingIndicator,
-    Workspace, WorkspaceHost, WorkspaceLabels, WorkspaceModel, WorkspaceTab,
+    Slider, SpinnerVariant, StatusBar, StatusBarItem, StippleShape, Suggestion, Switch, Text,
+    TextInk, Tone, Trigger, TypingIndicator, VoiceState, VoiceVariant, VoiceVisualizer,
+    WindowTitlebar, WorkingIndicator, Workspace, WorkspaceHost, WorkspaceLabels, WorkspaceModel,
+    WorkspaceTab,
 };
 
 use super::st;
 use crate::App;
-use crate::doc::{DocPage, Example, demos, readout};
+use crate::doc::{DocPage, Example, captioned, demos, readout};
 
 /// The gallery's only `WorkspaceHost`: the trait hands one `WorkspaceModel` per state, so every
 /// `Workspace` in the gallery binds this one.
@@ -506,6 +507,37 @@ pub fn working_indicator(s: &App, cx: &Cx) -> El<App> {
     .build(cx)"#,
             ),
         )
+        .example(
+            Example::new(
+                "working-indicator-glyphs",
+                "A glyph for each kind of work",
+                demos(cx).children(
+                    [
+                        ("think", "Thinking…", SpinnerVariant::PixelTwinkle, Tone::Accent),
+                        ("translate", "Translating…", SpinnerVariant::PixelScan, Tone::Accent),
+                        ("sync", "Syncing…", SpinnerVariant::PixelChase, Tone::Accent),
+                        ("upload", "Uploading…", SpinnerVariant::PixelRise, Tone::Success),
+                        ("search", "Searching…", SpinnerVariant::PixelRipple, Tone::Accent),
+                        ("index", "Indexing…", SpinnerVariant::Swarm, Tone::Accent),
+                        ("stream", "Streaming…", SpinnerVariant::Vortex, Tone::Accent),
+                    ]
+                    .map(|(id, verb, glyph, tone)| {
+                        WorkingIndicator::new(format!("working-indicator-{id}"), verb)
+                            .spinner(glyph)
+                            .tone(tone)
+                            .active(m.working)
+                            .build(cx)
+                    }),
+                ),
+            )
+            .description("spinner takes any SpinnerVariant. The ones made of dots move in a way that says what is being done.")
+            .code(
+                r#"WorkingIndicator::new("upload", "Uploading…")
+    .spinner(SpinnerVariant::PixelRise)
+    .tone(Tone::Success)
+    .build(cx)"#,
+            ),
+        )
         .build(s, cx)
 }
 
@@ -729,6 +761,42 @@ pub fn ai_mascot(s: &App, cx: &Cx) -> El<App> {
                     })),
             )
             .code(r#"AiMascot::new("mascot", "Assistant").size(56.0).build(cx)"#),
+        )
+        .example(
+            Example::new(
+                "ai-mascot-stipple",
+                "Made of grains",
+                demos(cx).children(
+                    [
+                        ("Cat", StippleShape::Cat),
+                        ("Ghost", StippleShape::Ghost),
+                        ("Sprout", StippleShape::Sprout),
+                        ("Drop", StippleShape::Drop),
+                    ]
+                    .map(|(name, shape)| {
+                        captioned(
+                            cx,
+                            name,
+                            AiMascot::new(format!("ai-mascot-{}", name.to_lowercase()), name)
+                                .look(MascotLook::Stipple(shape))
+                                .state(m.mascot)
+                                .level(m.mascot_level)
+                                .size(144.0)
+                                .ambient(true)
+                                .build(cx),
+                        )
+                    }),
+                ),
+            )
+            .description("They follow the state chosen above: rings of grains come in as it listens, a light runs round the outline as it thinks, a wave runs through it as it speaks.")
+            .code(
+                r#"AiMascot::new("mascot", "Assistant")
+    .look(MascotLook::Stipple(StippleShape::Cat))
+    .state(MascotState::Thinking)
+    .size(144.0)
+    .build(cx)"#,
+            )
+            .note("The grains keep about the same size in px, so a larger one has more of them."),
         )
         .build(s, cx)
 }

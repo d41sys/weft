@@ -652,6 +652,8 @@ const MOVING: &[&str] = &[
     "curve-editor",
     // One of the rings turns.
     "curved-text",
+    // One of the two globes turns by itself.
+    "dot-globe",
     "effect",
     "flip-fx",
     "glitch-fx",

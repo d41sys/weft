@@ -2,14 +2,14 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="580 components"
+   text @29,53,214,16 t="582 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
    generic #search:body @55,86,187,34
     textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,746 sc=0,0,0,1482
-   navigation #nav @21,133,230,2228 lb="Components"
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1516
+   navigation #nav @21,133,230,2262 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -138,8 +138,8 @@ generic @0,0,1100,900
     button #nav:group:editors @21,1599,230,32 lb="Editors & maps" tab
      text @31,1607,188,16 t="Editors & maps"
      image @227,1608,14,14 deco
-    generic #nav:group:editors:wrap @21,1633,230,440
-     generic #nav:group:editors:body @21,1633,230,440
+    generic #nav:group:editors:wrap @21,1633,230,474
+     generic #nav:group:editors:body @21,1633,230,474
       link #nav:/editors/rich-text-editor @21,1633,230,32 lb="RichTextEditor" tab
        text @47,1641,194,16 t="RichTextEditor"
       link #nav:/editors/note @21,1667,230,32 lb="Note" tab
@@ -166,38 +166,40 @@ generic @0,0,1100,900
        text @47,2015,194,16 t="Map"
       link #nav:/editors/geo-map @21,2041,230,32 lb="GeoMap" tab
        text @47,2049,194,16 t="GeoMap"
-    button #nav:group:commerce @21,2075,230,32 lb="Commerce" tab
-     text @31,2083,188,16 t="Commerce"
-     image @227,2084,14,14 deco
-    generic #nav:group:commerce:wrap @21,2109,230,0
-    button #nav:group:page-sections @21,2111,230,32 lb="Page sections" tab
-     text @31,2119,188,16 t="Page sections"
-     image @227,2120,14,14 deco
-    generic #nav:group:page-sections:wrap @21,2145,230,0
-    button #nav:group:app-screens @21,2147,230,32 lb="App screens" tab
-     text @31,2155,188,16 t="App screens"
-     image @227,2156,14,14 deco
-    generic #nav:group:app-screens:wrap @21,2181,230,0
-    button #nav:group:devices @21,2183,230,32 lb="Devices" tab
-     text @31,2191,188,16 t="Devices"
-     image @227,2192,14,14 deco
-    generic #nav:group:devices:wrap @21,2217,230,0
-    button #nav:group:scrolling @21,2219,230,32 lb="Scrolling" tab
-     text @31,2227,188,16 t="Scrolling"
-     image @227,2228,14,14 deco
-    generic #nav:group:scrolling:wrap @21,2253,230,0
-    button #nav:group:motion @21,2255,230,32 lb="Motion & 3D" tab
-     text @31,2263,188,16 t="Motion & 3D"
-     image @227,2264,14,14 deco
-    generic #nav:group:motion:wrap @21,2289,230,0
-    button #nav:group:effects @21,2291,230,32 lb="Effects" tab
-     text @31,2299,188,16 t="Effects"
-     image @227,2300,14,14 deco
-    generic #nav:group:effects:wrap @21,2325,230,0
-    button #nav:group:engine @21,2327,230,32 lb="Engine" tab
-     text @31,2335,188,16 t="Engine"
-     image @227,2336,14,14 deco
-    generic #nav:group:engine:wrap @21,2361,230,0
+      link #nav:/editors/dot-globe @21,2075,230,32 lb="DotGlobe" tab
+       text @47,2083,194,16 t="DotGlobe"
+    button #nav:group:commerce @21,2109,230,32 lb="Commerce" tab
+     text @31,2117,188,16 t="Commerce"
+     image @227,2118,14,14 deco
+    generic #nav:group:commerce:wrap @21,2143,230,0
+    button #nav:group:page-sections @21,2145,230,32 lb="Page sections" tab
+     text @31,2153,188,16 t="Page sections"
+     image @227,2154,14,14 deco
+    generic #nav:group:page-sections:wrap @21,2179,230,0
+    button #nav:group:app-screens @21,2181,230,32 lb="App screens" tab
+     text @31,2189,188,16 t="App screens"
+     image @227,2190,14,14 deco
+    generic #nav:group:app-screens:wrap @21,2215,230,0
+    button #nav:group:devices @21,2217,230,32 lb="Devices" tab
+     text @31,2225,188,16 t="Devices"
+     image @227,2226,14,14 deco
+    generic #nav:group:devices:wrap @21,2251,230,0
+    button #nav:group:scrolling @21,2253,230,32 lb="Scrolling" tab
+     text @31,2261,188,16 t="Scrolling"
+     image @227,2262,14,14 deco
+    generic #nav:group:scrolling:wrap @21,2287,230,0
+    button #nav:group:motion @21,2289,230,32 lb="Motion & 3D" tab
+     text @31,2297,188,16 t="Motion & 3D"
+     image @227,2298,14,14 deco
+    generic #nav:group:motion:wrap @21,2323,230,0
+    button #nav:group:effects @21,2325,230,32 lb="Effects" tab
+     text @31,2333,188,16 t="Effects"
+     image @227,2334,14,14 deco
+    generic #nav:group:effects:wrap @21,2359,230,0
+    button #nav:group:engine @21,2361,230,32 lb="Engine" tab
+     text @31,2369,188,16 t="Engine"
+     image @227,2370,14,14 deco
+    generic #nav:group:engine:wrap @21,2395,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Editors & maps / RichTextEditor"

@@ -2,13 +2,14 @@
 //! waterfalls, slopes, category and delta bars, trackers, stat cards, the level, usage and
 //! context meters, rankings, cost waterfalls and guardrail funnels.
 
-use weft::{Align, Builtin, Cx, El, col, icon, row};
+use weft::{Align, Builtin, Cx, El, Justify, col, icon, row};
 use weft_kit::{
-    BreakdownItem, BreakdownList, BreakdownScale, BridgeWaterfall, Button, ButtonVariant,
-    CategoryBar, CategorySlice, ContextMeter, ContextSegment, CostStage, CostWaterfall, DeltaBar,
-    Gauge, GaugeLabels, GuardrailFunnel, GuardrailGate, LevelMeter, LinearGauge, RankingChart,
+    BreakdownItem, BreakdownList, BreakdownScale, BridgeWaterfall, Button, ButtonSize,
+    ButtonVariant, CategoryBar, CategorySlice, ContextMeter, ContextSegment, CostStage,
+    CostWaterfall, Delta, DeltaBar, DeltaLabels, DotColumns, DotGlobe, Gauge, GaugeLabels,
+    GuardrailFunnel, GuardrailGate, LevelMeter, LinearGauge, MetricCard, RankingChart,
     RankingEntry, Segmented, Slider, SlopeChart, SlopeItem, Sparkline, StatCard, Text, TextInk,
-    Tone, Tracker, TrackerSlice, TypeSize, UsageMeter, UsageQuota, WaterfallBar,
+    Tone, Tracker, TrackerSlice, TrendPlot, TypeSize, UsageMeter, UsageQuota, WaterfallBar,
 };
 
 use super::{st, telemetry, variants};
@@ -1090,6 +1091,174 @@ pub fn guardrail_funnel(s: &App, cx: &Cx) -> El<App> {
 .build(cx)"#,
             )
             .note("Each bar is what passed the gate, then what it blocked, against what entered the first gate."),
+        )
+        .build(s, cx)
+}
+
+/// The ranges of the demo card: a name, how a step of it is said, and the shape of its line.
+const RANGES: [(&str, &str, u32); 3] = [
+    ("1D", "min ago", 5),
+    ("1W", "h ago", 3),
+    ("1M", "days ago", 9),
+];
+
+/// 48 prices that end at 152.75, a different walk for each `seed`.
+fn prices(seed: u32) -> Vec<f64> {
+    let mut noise = seed.wrapping_mul(2_654_435_761);
+    let walk: Vec<f64> = (0..48)
+        .scan(0.0, |at, i| {
+            noise ^= noise << 13;
+            noise ^= noise >> 17;
+            noise ^= noise << 5;
+            let step = f64::from(noise % 1000) / 1000.0 - 0.42;
+            *at += step + 0.5 * (f64::from(i) * 0.4).sin() * 0.5;
+            Some(*at)
+        })
+        .collect();
+    let end = walk[47];
+    walk.into_iter().map(|v| 152.75 + (v - end) * 1.6).collect()
+}
+
+const HOURS: [f64; 24] = [
+    12.0, 9.0, 7.0, 5.0, 4.0, 6.0, 14.0, 28.0, 47.0, 63.0, 71.0, 68.0, 59.0, 66.0, 74.0, 81.0,
+    77.0, 69.0, 58.0, 49.0, 41.0, 33.0, 24.0, 16.0,
+];
+
+pub fn metric_card(s: &App, cx: &Cx) -> El<App> {
+    let d = &s.forms_data.data;
+    let t = cx.theme();
+    let way = DeltaLabels::new("Up", "Down", "No change");
+    let wide = stage_w(cx, 480.0);
+
+    let (_, ago, seed) = RANGES[d.metric_range];
+    let values = prices(seed);
+    let read = d.metric_read.unwrap_or(values.len() - 1);
+    let (from, now) = (values[0], values[read]);
+    let when = match (values.len() - 1 - read) * [30, 3, 1][d.metric_range] {
+        0 => "Now".to_owned(),
+        n => format!("{n} {ago}"),
+    };
+    let change = (now / from - 1.0) * 100.0;
+    let tone = if values[values.len() - 1] >= from {
+        Tone::Success
+    } else {
+        Tone::Danger
+    };
+    let trend = MetricCard::new("metric-card-trend", "ORBT", now)
+        .number(|n| n.decimals(2))
+        .mark(
+            icon(Builtin::Globe)
+                .size(18.0)
+                .color(t.colors.text_muted)
+                .el(),
+        )
+        .control(
+            Segmented::new("metric-card-range", "Range", RANGES.map(|r| r.0))
+                .size(ButtonSize::Small)
+                .selected(Some(d.metric_range))
+                .on_select(|s: &mut App, _, i| {
+                    let d = st(s);
+                    d.metric_range = i;
+                    d.metric_read = None;
+                })
+                .build(cx),
+        )
+        .delta(
+            Delta::new("metric-card-delta", change, &way)
+                .decimals(2)
+                .suffix("%"),
+        )
+        .caption(when.clone())
+        .canvas(
+            TrendPlot::new("metric-card-plot", "Price", values)
+                .tone(tone)
+                .baseline(from)
+                .active(d.metric_read)
+                .value_text(format!("{now:.2}, {when}"))
+                .on_hover(|s: &mut App, _, i| st(s).metric_read = i)
+                .build(cx),
+        )
+        .build(cx);
+
+    let total: f64 = HOURS.iter().sum();
+    let hour = d.metric_hour;
+    let (count, of) = hour.map_or((total, "Today".to_owned()), |h| {
+        (HOURS[h], format!("{h:02}:00 to {:02}:00", (h + 1) % 24))
+    });
+    let mut runs = MetricCard::new("metric-card-runs", "Agent runs", count);
+    if hour.is_none() {
+        // The change is of the whole day, not of the hour being read.
+        runs = runs.delta(Delta::new("metric-card-runs-delta", 12.4, &way).suffix("%"));
+    }
+    let runs = runs
+        .caption(of.clone())
+        .canvas_inset(
+            DotColumns::new("metric-card-hours", "Runs per hour", HOURS)
+                .active(hour)
+                .value_text(format!("{count}, {of}"))
+                .on_hover(|s: &mut App, _, i| st(s).metric_hour = i)
+                .build(cx),
+        )
+        .figure("Busiest hour", "15:00")
+        .figure("Per hour", "41")
+        .figure("Failed", "0.8%")
+        .build(cx);
+
+    let regions = MetricCard::new("metric-card-regions", "Requests", 48_210.0)
+        .caption("Six regions, last hour")
+        .canvas_inset(
+            row().w_full().justify(Justify::Center).child(
+                DotGlobe::new("metric-card-globe", "Regions", &d.globe, |s: &mut App| {
+                    &mut st(s).globe
+                })
+                .size(240.0)
+                .build(cx),
+            ),
+        )
+        .build(cx);
+
+    let held = |card: El<App>| col().w(wide).child(card);
+    DocPage::of("metric-card")
+        .example(
+            Example::new("metric-card-basic", "A line that is read", held(trend))
+                .description("Move over the plot, or give it the focus and use the arrow keys: the number, its change and the line under it follow. The canvas runs to the edges of the card.")
+                .code(
+                    r#"MetricCard::new("price", "ORBT", s.prices[read])
+    .number(|n| n.decimals(2))
+    .control(range)
+    .delta(Delta::new("change", change, &way).suffix("%"))
+    .caption(when)
+    .canvas(
+        TrendPlot::new("plot", "Price", s.prices.clone())
+            .tone(Tone::Success)
+            .baseline(s.prices[0])
+            .active(s.read)
+            .on_hover(|s: &mut App, _, i| s.read = i)
+            .build(cx),
+    )
+    .build(cx)"#,
+                )
+                .note("The app keeps the index the plot is read at and gives the card its value, so one number is never said in two places."),
+        )
+        .example(
+            Example::new("metric-card-columns", "Amounts per hour", held(runs))
+                .description("DotColumns has a board of dots of its own, so it goes in canvas_inset, in line with the words. figure adds a small one to the row at the foot.")
+                .code(
+                    r#"MetricCard::new("runs", "Agent runs", count)
+    .caption(when)
+    .canvas_inset(
+        DotColumns::new("hours", "Runs per hour", s.hours)
+            .active(s.hour)
+            .on_hover(|s: &mut App, _, i| s.hour = i)
+            .build(cx),
+    )
+    .figure("Busiest hour", "15:00")
+    .build(cx)"#,
+                ),
+        )
+        .example(
+            Example::new("metric-card-globe-demo", "Any element as the canvas", held(regions))
+                .code(r#"MetricCard::new("requests", "Requests", 48_210.0).canvas_inset(globe).build(cx)"#),
         )
         .build(s, cx)
 }

@@ -2656,6 +2656,8 @@ fn layer_dependency_boundaries_are_respected() {
             3,
             &[
                 "alignment_matrix",
+                "dots",
+                "metric_card",
                 "plots",
                 "dials",
                 "dates",

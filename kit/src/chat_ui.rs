@@ -27,6 +27,7 @@ use crate::look::{
 };
 use crate::persona::{Presence, derive_initials};
 use crate::pickers::search_line;
+use crate::progress::{Spinner, SpinnerVariant};
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::tag::Tag;
 use crate::tag::TagSize;
@@ -1460,6 +1461,53 @@ impl TypingIndicator {
 // 6. WorkingIndicator (Agent status pill, strictly 0 Hz when idle)
 // ---------------------------------------------------------------------------
 
+/// The arc of a [`WorkingIndicator`].
+fn working_arc<S>(key: &str, accent: Color, reduced: bool) -> El<S> {
+    let s = 14.0f32;
+    let r = 5.25f32;
+    let view = Rect::new(0.0, 0.0, s, s);
+    let mut ring = Path::new();
+    ring.arc(Point::new(s * 0.5, s * 0.5), r, r, -FRAC_PI_2, TAU);
+
+    // The lit arc turns on the renderer's clock, a whole turn a loop: a running status
+    // costs no view run. Under reduced motion it stays at the top; it is another arc then
+    // (`:arc:still`), so the one that turns starts again when motion comes back.
+    let arc_key = if reduced {
+        format!("{}:arc:still", key)
+    } else {
+        format!("{}:arc", key)
+    };
+    let mut arc = path(ring.clone())
+        .key(arc_key)
+        .view_box(view)
+        .size(s, s)
+        .absolute()
+        .start(0.0)
+        .top(0.0)
+        .path_stroke(accent, 1.75)
+        .stroke_cap(Cap::Round)
+        .trim(0.0, 0.32);
+    if !reduced {
+        arc = arc.enter(
+            Transition::new(
+                weft::motion::Motion::linear(WORKING_TURN)
+                    .repeat(weft::motion::Repeat::Forever, false),
+            )
+            .turn(-360.0),
+        );
+    }
+    el().size(s, s)
+        .shrink(0.0)
+        .a11y_hidden(true)
+        .child(
+            path(ring)
+                .view_box(view)
+                .size(s, s)
+                .path_stroke(accent.with_alpha(0.24), 1.75),
+        )
+        .child(arc)
+}
+
 /// Agent working status indicator showing a fixed or cycling verb (`"Inspecting shaders…"`)
 /// with a crisp vector arc indicator.
 ///
@@ -1474,6 +1522,7 @@ pub struct WorkingIndicator {
     elapsed: Option<String>,
     quiet: bool,
     hint: Option<(String, String)>,
+    spinner: Option<SpinnerVariant>,
 }
 
 impl WorkingIndicator {
@@ -1488,7 +1537,15 @@ impl WorkingIndicator {
             elapsed: None,
             quiet: false,
             hint: None,
+            spinner: None,
         }
+    }
+
+    /// Draws this style of [`Spinner`] before the verb instead of the arc: one that says what
+    /// is being done ([`SpinnerVariant::PixelRise`] for an upload).
+    pub fn spinner(mut self, variant: SpinnerVariant) -> Self {
+        self.spinner = Some(variant);
+        self
     }
 
     /// Replaces the verb list with cycling verbs shown while active.
@@ -1568,50 +1625,15 @@ impl WorkingIndicator {
             .unwrap_or_else(|| "Working…".to_string());
 
         let accent = tone_color(t, self.tone);
-        let s = 14.0f32;
-        let r = 5.25f32;
-        let view = Rect::new(0.0, 0.0, s, s);
-        let mut ring = Path::new();
-        ring.arc(Point::new(s * 0.5, s * 0.5), r, r, -FRAC_PI_2, TAU);
-
-        // The lit arc turns on the renderer's clock, a whole turn a loop: a running status
-        // costs no view run. Under reduced motion it stays at the top; it is another arc then
-        // (`:arc:still`), so the one that turns starts again when motion comes back.
-        let arc_key = if reduced {
-            format!("{}:arc:still", self.key.as_str())
-        } else {
-            format!("{}:arc", self.key.as_str())
+        let spinner = match self.spinner {
+            Some(variant) => Spinner::new(format!("{}:spinner", self.key.as_str()), label.clone())
+                .variant(variant)
+                .size(16.0)
+                .tone(self.tone)
+                .build(cx)
+                .a11y_hidden(true),
+            None => working_arc(self.key.as_str(), accent, reduced),
         };
-        let mut arc = path(ring.clone())
-            .key(arc_key)
-            .view_box(view)
-            .size(s, s)
-            .absolute()
-            .start(0.0)
-            .top(0.0)
-            .path_stroke(accent, 1.75)
-            .stroke_cap(Cap::Round)
-            .trim(0.0, 0.32);
-        if !reduced {
-            arc = arc.enter(
-                Transition::new(
-                    weft::motion::Motion::linear(WORKING_TURN)
-                        .repeat(weft::motion::Repeat::Forever, false),
-                )
-                .turn(-360.0),
-            );
-        }
-        let spinner = el()
-            .size(s, s)
-            .shrink(0.0)
-            .a11y_hidden(true)
-            .child(
-                path(ring)
-                    .view_box(view)
-                    .size(s, s)
-                    .path_stroke(accent.with_alpha(0.24), 1.75),
-            )
-            .child(arc);
 
         if self.quiet {
             let c = &t.colors;

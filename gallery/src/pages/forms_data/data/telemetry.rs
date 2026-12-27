@@ -1,16 +1,16 @@
 //! Telemetry and spatial views: petals, token usage, endpoint health, the rotation ruler, the
 //! section preview and the world map.
 
-use weft::{Cx, El};
+use weft::{Align, Cx, El, wrap_row};
 use weft_kit::{
-    ApiHealthMonitor, ContextAttachment, GeoArc, GeoMap, GeoPin, GeoPoint, HealthCheck,
-    HealthState, PetalChart, PetalSlice, RotationRuler, SectionPreview, TokenDay, TokenModel,
+    ApiHealthMonitor, ContextAttachment, DotGlobe, GeoArc, GeoMap, GeoPin, GeoPoint, HealthCheck,
+    HealthState, PetalChart, PetalSlice, RotationRuler, SectionPreview, Tag, TokenDay, TokenModel,
     TokenUsageChart, Tone,
 };
 
 use super::st;
 use crate::App;
-use crate::doc::{DocPage, Example, note, say, stage_w, with_note};
+use crate::doc::{DocPage, Example, note, say, stack, stage_w, with_note};
 
 /// The files attached to the context meter's demo, as it starts and after a restore.
 pub fn attachments() -> Vec<ContextAttachment> {
@@ -354,6 +354,92 @@ pub fn geo_map(s: &App, cx: &Cx) -> El<App> {
                     .build(cx),
             )
             .code(r#"GeoMap::new("offices", "Offices").size(480.0, 200.0).graticule(true).pins(pins).build(cx)"#),
+        )
+        .build(s, cx)
+}
+
+/// The places on the globe: an id, a name, where it is and how far away it is in time.
+const REGIONS: [(&str, &str, f32, f32, &str); 6] = [
+    ("sfo", "San Francisco", 37.77, -122.42, "11 ms"),
+    ("gru", "São Paulo", -23.55, -46.63, "31 ms"),
+    ("fra", "Frankfurt", 50.11, 8.68, "14 ms"),
+    ("sin", "Singapore", 1.35, 103.82, "22 ms"),
+    ("nrt", "Tokyo", 35.68, 139.69, "18 ms"),
+    ("syd", "Sydney", -33.87, 151.21, "26 ms"),
+];
+
+pub fn dot_globe(s: &App, cx: &Cx) -> El<App> {
+    let d = &s.forms_data.data;
+    let t = cx.theme();
+    let globe = DotGlobe::new("dot-globe-demo", "Edge regions", &d.globe, |s| {
+        &mut st(s).globe
+    })
+    .pins(
+        REGIONS
+            .iter()
+            .map(|&(id, name, lat, lon, ms)| GeoPin::new(id, name, lat, lon).metric(ms)),
+    )
+    .selected(d.globe_pin.clone())
+    .on_select(|s: &mut App, _, id| st(s).globe_pin = Some(id))
+    .size(stage_w(cx, 340.0))
+    .build(cx);
+    let chips = wrap_row()
+        .w_full()
+        .gap(t.spacing.s2)
+        .line_gap(t.spacing.s2)
+        .align(Align::Center)
+        .children(REGIONS.iter().map(|&(id, name, lat, lon, ms)| {
+            Tag::new(name)
+                .key(format!("dot-globe-chip-{id}"))
+                .detail(ms)
+                .selected(d.globe_pin.as_deref() == Some(id))
+                .on_press(move |s: &mut App, _| {
+                    let d = st(s);
+                    d.globe_pin = Some(id.into());
+                    d.globe.turn_to(GeoPoint::new(lat, lon));
+                })
+                .build(cx)
+        }));
+    DocPage::of("dot-globe")
+        .example(
+            Example::new(
+                "dot-globe-basic",
+                "Turn to a place",
+                stack(cx, [globe, chips]),
+            )
+            .description("Drag it, or use the arrow keys. A pin, or GlobeModel::turn_to from anywhere else, brings a place to the front the short way round and lights the land about it.")
+            .code(
+                r#"DotGlobe::new("globe", "Edge regions", &s.globe, |s| &mut s.globe)
+    .pins([GeoPin::new("fra", "Frankfurt", 50.11, 8.68).metric("14 ms")])
+    .selected(s.region.clone())
+    .on_select(|s: &mut App, _, id| s.region = Some(id))
+    .size(340.0)
+    .build(cx)
+
+// From a list beside it:
+s.globe.turn_to(GeoPoint::new(50.11, 8.68));"#,
+            )
+            .note("The arrow keys on a pin go to the next one, and one on the far side comes round when it is reached.")
+            .note("The dots are drawn by the GPU. At rest it asks for no frames."),
+        )
+        .example(
+            Example::new(
+                "dot-globe-spin",
+                "Turning by itself",
+                DotGlobe::new("dot-globe-idle", "The world", &d.globe_idle, |s: &mut App| {
+                    &mut st(s).globe_idle
+                })
+                .size(200.0)
+                .spin(true)
+                .build(cx),
+            )
+            .description("spin turns it slowly until the pointer is over it. The view runs at every frame while it does, so it is off unless asked for.")
+            .code(
+                r#"DotGlobe::new("world", "The world", &s.world, |s| &mut s.world)
+    .size(200.0)
+    .spin(true)
+    .build(cx)"#,
+            ),
         )
         .build(s, cx)
 }
