@@ -288,7 +288,7 @@ generic @0,0,1100,900
            text @481.82,492,44.89,16 t="Normal"
           radio #glitch-fx-intensity:2 @542.66,488,74.8,24 lb="Hard" ck tab
            generic #glitch-fx-intensity:pill:2 @542.66,488,74.8,24
-           text @564.72,492,30.68,16 t="Hard"
+           text @565.02,492,30.09,16 t="Hard"
       generic @301,528,758,18
        generic @301,528,758,18
         text @301,528,6.06,18 t="•"

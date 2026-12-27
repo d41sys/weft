@@ -4,9 +4,9 @@ use std::cmp::Ordering;
 
 use weft::{Builtin, Cx, El, col, row};
 use weft_kit::{
-    CheckTree, CheckTreeNode, Column, FileTree, InputSize, Table, TableEdit, Text, TextInk,
-    TextInput, Tone, Tree, TreeModel, TreeNode, TreeTable, TreeTableRow, TypeSize, TypeWeight,
-    sort_rows,
+    ButtonSize, CheckTree, CheckTreeNode, Column, FileTree, InputSize, Segmented, Table, TableEdit,
+    TableStyle, Text, TextInk, TextInput, Tone, Tree, TreeModel, TreeNode, TreeTable, TreeTableRow,
+    TypeSize, TypeWeight, sort_rows,
 };
 
 use super::ContentState;
@@ -291,7 +291,47 @@ pub fn table(s: &App, cx: &Cx) -> El<App> {
     .empty_label("No orders match")
     .build(cx);
 
+    let style = TableStyle::ALL[st.table_style];
+    let styled = Table::new(
+        "table-styled-grid",
+        "Recent orders",
+        &order_columns(),
+        6,
+        |pos| pos as u64,
+        |_: &App, cx: &Cx, pos, column| cell_text(cx, order_cell(pos, column), column),
+        &st.styled_table,
+        |s: &App| &s.foundation_layout.content.styled_table,
+        |s: &mut App| &mut s.foundation_layout.content.styled_table,
+    )
+    .style(style)
+    .height(268.0)
+    .build(cx);
+    let styles = Segmented::new(
+        "table-style",
+        "Style",
+        TableStyle::ALL.map(|s| format!("{s:?}")),
+    )
+    .size(ButtonSize::Small)
+    .selected(Some(st.table_style))
+    .on_select(|s: &mut App, _, i| s.foundation_layout.content.table_style = i)
+    .build(cx);
+
     DocPage::of("table")
+        .example(
+            Example::new(
+                "table-styles",
+                "Styles",
+                col().w_full().gap(t.spacing.s3).child(styles).child(styled),
+            )
+            .description("Eight ways to draw the same table, each from the colours of the theme.")
+            .code(
+                r#"Table::new("orders", "Orders", &columns, rows, id, cell, &s.table, get, get_mut)
+    .style(TableStyle::Striped)
+    .build(cx)"#,
+            )
+            .note("Plain has no frame, for a table inside a card; Cards sets the rows apart.")
+            .note("TreeTable takes the same style."),
+        )
         .example(
             Example::new(
                 "table-crates",

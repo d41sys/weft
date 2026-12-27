@@ -233,13 +233,13 @@ generic @0,0,1100,900 hov
        tablist #tabs-pill @301,574,758,36 lb="Period"
         tab #tabs-pill:0 @305,578,50.04,28 lb="Day"
          text @318,584,24.04,16 t="Day"
-        tab #tabs-pill:1 @356.04,578,61.38,28 lb="Week" tab
-         generic #tabs-pill:pill:1 @356.04,578,61.38,28
-         text @369.04,584,35.38,16 t="Week"
-        tab #tabs-pill:2 @418.42,578,65.79,28 lb="Month"
-         text @431.42,584,39.79,16 t="Month"
-        tab #tabs-pill:3 @485.21,578,73.4,28 lb="Quarter" dis
-         text @498.21,584,47.4,16 t="Quarter" dis
+        tab #tabs-pill:1 @356.04,578,60.92,28 lb="Week" tab
+         generic #tabs-pill:pill:1 @356.04,578,60.92,28
+         text @369.04,584,34.92,16 t="Week"
+        tab #tabs-pill:2 @417.96,578,65.79,28 lb="Month"
+         text @430.96,584,39.79,16 t="Month"
+        tab #tabs-pill:3 @484.76,578,73.4,28 lb="Quarter" dis
+         text @497.76,584,47.4,16 t="Quarter" dis
       generic @301,622,758,18
        generic @301,622,758,18
         text @301,622,7.31,18 t="•"

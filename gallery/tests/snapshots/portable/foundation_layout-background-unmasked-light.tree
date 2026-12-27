@@ -198,7 +198,7 @@ generic @0,0,1100,900
           text @467.8,267,48.9,16 t="Masked"
          radio #background-mask:1 @680.5,263,374.5,24 lb="Unmasked" ck tab
           generic #background-mask:pill:1 @680.5,263,374.5,24
-          text @834.38,267,66.74,16 t="Unmasked"
+          text @834.74,267,66.02,16 t="Unmasked"
         generic @301,303,758,372
          generic #background-gradient @301,303,360,180
           generic @301,303,360,180

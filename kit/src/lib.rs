@@ -697,8 +697,8 @@ pub use studio_collab::{
 };
 pub use style_overlay::StyleOverlay;
 pub use style_panel::{
-    AccentColor, BorderStyle, LoopRate, NeutralColor, Scaling, SolidStyle, StylePanel,
-    StyleSettings, StyleWords, Transitions,
+    AccentColor, BorderStyle, GradientColor, LoopRate, NeutralColor, Scaling, SolidStyle,
+    StylePanel, StyleSettings, StyleWords, Transitions,
 };
 pub use submit_button::SubmitButton;
 pub use suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
@@ -706,7 +706,7 @@ pub use surface::{Banner, BannerVariant, EmptyState};
 pub use tab_bar::{TabBadge, TabBar, TabBarItem};
 pub use tab_group::{GroupedTab, TabGroupSpec, TabGroups};
 pub use table::page_rows;
-pub use table::{CellEdit, Column, Table, TableEdit, TableModel, sort_rows};
+pub use table::{CellEdit, Column, Table, TableEdit, TableModel, TableStyle, sort_rows};
 pub use tabs::{TabItem, Tabs, TabsModel, TabsVariant};
 pub use tactile::{
     BloomMenu, BloomPetal, CardFolder, DownloadButton, DownloadState, HoldToConfirm, MicroAction,
@@ -1113,7 +1113,7 @@ pub mod dataviz {
         compute_bridge_steps, slope_bounds,
     };
     pub use crate::table::page_rows;
-    pub use crate::table::{CellEdit, Column, Table, TableEdit, TableModel, sort_rows};
+    pub use crate::table::{CellEdit, Column, Table, TableEdit, TableModel, TableStyle, sort_rows};
     pub use crate::telemetry::{
         CategoryBar, CategorySlice, DeltaBar, Tracker, TrackerSlice, category_cap_summary,
     };
@@ -1267,8 +1267,8 @@ pub mod modules {
     };
     pub use crate::style_overlay::StyleOverlay;
     pub use crate::style_panel::{
-        AccentColor, BorderStyle, LoopRate, NeutralColor, Scaling, SolidStyle, StylePanel,
-        StyleSettings, StyleWords, Transitions,
+        AccentColor, BorderStyle, GradientColor, LoopRate, NeutralColor, Scaling, SolidStyle,
+        StylePanel, StyleSettings, StyleWords, Transitions,
     };
     pub use crate::submit_button::SubmitButton;
     pub use crate::suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};

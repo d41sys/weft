@@ -229,14 +229,14 @@ generic @0,0,1100,900 hov
       generic @301,523,758,76
        generic @301,523,758,76
         navigation #page-tabs-range @301,523,758,32 lb="Report range" sc=0,0,0,0 end
-         group #page-tabs-range:track @301,523,187.4,32 lb="Report range"
+         group #page-tabs-range:track @301,523,186.76,32 lb="Report range"
           link #page-tabs-range:0 @305,527,50.04,24 lb="Day"
            text @318,531,24.04,16 t="Day"
           link #page-tabs-range:1 @356.04,527,60.92,24 lb="Week"
            text @369.04,531,34.92,16 t="Week"
-          link #page-tabs-range:2 @417.96,527,66.43,24 lb="Month"
-           generic #page-tabs-range:track:pill:2 @417.96,527,66.43,24
-           text @430.96,531,40.43,16 t="Month"
+          link #page-tabs-range:2 @417.96,527,65.79,24 lb="Month"
+           generic #page-tabs-range:track:pill:2 @417.96,527,65.79,24
+           text @430.96,531,39.79,16 t="Month"
         generic @301,567,758,32
          button #page-tabs-arrive @301,567,102.7,32 lb="Page arrived" tab
           text @313,575,78.7,16 t="Page arrived"
@@ -253,27 +253,27 @@ generic @0,0,1100,900 hov
       generic @301,767,758,175
        generic @301,767,758,175
         navigation #page-tabs-underline @301,767,758,29 lb="Underline views" sc=0,0,0,0 end
-         generic @301,767,261.29,29
-          group #page-tabs-underline:track @301,767,261.29,28 lb="Underline views"
+         generic @301,767,260.63,29
+          group #page-tabs-underline:track @301,767,260.63,28 lb="Underline views"
            link #page-tabs-underline:0 @301,767,85,28 lb="Overview"
             text @314,773,59,16 t="Overview"
-           link #page-tabs-underline:1 @387,767,97.3,28 lb="Issues"
-            generic #page-tabs-underline:track:pill:1 @393,793,85.3,2
-            text @400,773,40.67,16 t="Issues"
-            generic @446.67,771,24.63,20
-             text @455.67,774,6.63,14 t="5"
-           link #page-tabs-underline:2 @485.3,767,76.99,28 lb="Settings"
-            text @498.3,773,50.99,16 t="Settings"
-          generic @301,795,261.29,1
+           link #page-tabs-underline:1 @387,767,96.64,28 lb="Issues"
+            generic #page-tabs-underline:track:pill:1 @393,793,84.64,2
+            text @400,773,40,16 t="Issues"
+            generic @446,771,24.63,20
+             text @455,774,6.63,14 t="5"
+           link #page-tabs-underline:2 @484.64,767,76.99,28 lb="Settings"
+            text @497.64,773,50.99,16 t="Settings"
+          generic @301,795,260.63,1
         navigation #page-tabs-pill @301,808,758,36 lb="Pill views" sc=0,0,0,0 end
-         group #page-tabs-pill:track @301,808,238.66,36 lb="Pill views"
+         group #page-tabs-pill:track @301,808,238,36 lb="Pill views"
           link #page-tabs-pill:0 @305,812,85,28 lb="Overview"
            text @318,818,59,16 t="Overview"
-          link #page-tabs-pill:1 @391,812,66.67,28 lb="Issues"
-           generic #page-tabs-pill:track:pill:1 @391,812,66.67,28
-           text @404,818,40.67,16 t="Issues"
-          link #page-tabs-pill:2 @458.67,812,76.99,28 lb="Settings"
-           text @471.67,818,50.99,16 t="Settings"
+          link #page-tabs-pill:1 @391,812,66,28 lb="Issues"
+           generic #page-tabs-pill:track:pill:1 @391,812,66,28
+           text @404,818,40,16 t="Issues"
+          link #page-tabs-pill:2 @458,812,76.99,28 lb="Settings"
+           text @471,818,50.99,16 t="Settings"
         navigation #page-tabs-rail @301,856,200,86 lb="Rail views"
          generic @301,856,200,86
           group #page-tabs-rail:track @301,856,200,86 lb="Rail views"

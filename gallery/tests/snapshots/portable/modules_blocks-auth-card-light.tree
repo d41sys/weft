@@ -230,7 +230,7 @@ generic @0,0,1100,900
           tablist #auth:mode @515,359,330,32 lb="Authentication mode"
            tab #auth:mode:SignIn @519,363,160.5,24 lb="Sign in" tab
             generic #auth:mode:pill:0 @519,363,160.5,24
-            text @577.96,367,42.57,16 t="Sign in"
+            text @578.19,367,42.11,16 t="Sign in"
            tab #auth:mode:SignUp @680.5,363,160.5,24 lb="Create account" tab
             text @713.17,367,95.16,16 t="Create account"
           generic @515,407,330,36
@@ -283,7 +283,7 @@ generic @0,0,1100,900
          tablist #auth-sso:mode @515,925,330,32 lb="Authentication mode"
           tab #auth-sso:mode:SignIn @519,929,160.5,24 lb="Sign in" tab
            generic #auth-sso:mode:pill:0 @519,929,160.5,24
-           text @577.96,933,42.57,16 t="Sign in"
+           text @578.19,933,42.11,16 t="Sign in"
           tab #auth-sso:mode:SignUp @680.5,929,160.5,24 lb="Create account" tab
            text @713.17,933,95.16,16 t="Create account"
          generic @515,973,330,80

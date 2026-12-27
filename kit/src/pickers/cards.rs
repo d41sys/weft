@@ -698,8 +698,8 @@ impl<S: 'static> VariantPicker<S> {
     }
 }
 
-/// Pills that filter, each with a count. A chosen pill takes the accent; of one, its fill
-/// slides to the pill that is chosen next.
+/// Pills that filter, each with a count. A chosen pill takes the accent; of one, the whole
+/// lit pill, its line with its fill, slides to the pill that is chosen next.
 pub struct OptionPills<S> {
     key: Key,
     label: String,
@@ -769,7 +769,14 @@ impl<S: 'static> OptionPills<S> {
                 .gap(t.spacing.s2)
                 .pad_xy(t.spacing.s3, 0.0)
                 .radius(t.radii.pill)
-                .border(1.0, if on { c.accent } else { c.line })
+                .border(
+                    1.0,
+                    if on && self.multiple {
+                        c.accent
+                    } else {
+                        c.line
+                    },
+                )
                 .press(t, Press::Standard);
             if self.multiple {
                 pill = pill.fill(if on {
@@ -782,12 +789,13 @@ impl<S: 'static> OptionPills<S> {
                     format!("{key}:mark"),
                     el().key(format!("{}:fill", set.keys[i]))
                         .absolute()
-                        .left(0.0)
-                        .top(0.0)
-                        .right(0.0)
-                        .bottom(0.0)
+                        .left(-1.0)
+                        .top(-1.0)
+                        .right(-1.0)
+                        .bottom(-1.0)
                         .radius(t.radii.pill)
-                        .fill(tone_tint(t, Tone::Accent)),
+                        .fill(tone_tint(t, Tone::Accent))
+                        .border(1.0, c.accent),
                 ));
             }
             // Over the fill as it slides from one pill to another.

@@ -21,9 +21,9 @@ use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::dropdown::Dropdown;
 use crate::look::{
-    Action, Handler, Press, Pressing, count_words, eased_height, gentle, held, hover,
-    hover_selected, pressable, quick, reveal_slip, selected_fill, selection_mark, tone_color,
-    tone_ink, tone_tint,
+    Action, Handler, Press, Pressing, RowLight, count_words, eased_height, gentle, held, hover,
+    hover_selected, pressable, quick, reveal_slip, row_ink, row_weight, selected_fill,
+    selection_mark, tone_color, tone_ink, tone_tint,
 };
 use crate::persona::{Presence, derive_initials};
 use crate::pickers::search_line;
@@ -751,12 +751,7 @@ impl<S: 'static> EmojiPicker<S> {
                     .shrink(0.0)
                     .center()
                     .radius(t.radii.small)
-                    .fill(if is_sel {
-                        selected_fill(t)
-                    } else {
-                        Color::TRANSPARENT
-                    })
-                    .hover_fill(if is_sel { hover_selected(t) } else { hover(t) })
+                    .picture_light(t, is_sel)
                     .pressed_fill(held(t))
                     .animate(quick(t))
                     .child(text(g.clone()).font_size(t.text.md.size));
@@ -815,21 +810,8 @@ impl<S: 'static> EmojiPicker<S> {
                     .shrink(0.0)
                     .center()
                     .radius(t.radii.small)
-                    .fill(if is_sel {
-                        selected_fill(t)
-                    } else {
-                        Color::TRANSPARENT
-                    })
-                    .hover_fill(if is_sel { hover_selected(t) } else { hover(t) })
+                    .picture_light(t, is_sel)
                     .pressed_fill(held(t))
-                    .border(
-                        1.0,
-                        if is_sel {
-                            c.accent.with_alpha(0.55)
-                        } else {
-                            Color::TRANSPARENT
-                        },
-                    )
                     .animate(quick(t))
                     .child(text(item.glyph.clone()).font_size(t.text.lg.size));
                 if let Some(cb) = on_s {
@@ -1233,7 +1215,8 @@ impl<S: 'static> ConversationItem<S> {
     }
 
     /// Names the list the item is in (`"inbox"`): the selected item of a group is marked by
-    /// one fill that slides from the item chosen before.
+    /// one fill that slides from the item chosen before. Give the element that holds the items
+    /// `hover_group` and the chosen one gives its light up to the one under the pointer.
     pub fn group(mut self, list: impl Into<Key>) -> Self {
         self.group = Some(list.into());
         self
@@ -1269,12 +1252,8 @@ impl<S: 'static> ConversationItem<S> {
                 .grow(1.0)
                 .min_w(0.0)
                 .font_size(t.text.sm.size)
-                .weight(if self.selected || self.unread > 0 {
-                    t.text.weight.semibold
-                } else {
-                    t.text.weight.medium
-                })
-                .color(c.text_strong)
+                .weight(row_weight(t, self.selected || self.unread > 0))
+                .color(row_ink(t, self.selected || self.unread > 0))
                 .max_lines(1)
                 .tooltip_when_cut(),
         );
@@ -1345,6 +1324,9 @@ impl<S: 'static> ConversationItem<S> {
             })
             .pressed_fill(held(t))
             .animate(quick(t));
+        if self.selected && !sliding {
+            item = item.yield_fill(Color::TRANSPARENT);
+        }
         if let (Some(group), true) = (&self.group, self.selected) {
             item = item.child(selection_mark(
                 format!("{}:mark", group.as_str()),
@@ -1355,7 +1337,8 @@ impl<S: 'static> ConversationItem<S> {
                     .top(0.0)
                     .bottom(0.0)
                     .radius(t.radii.medium)
-                    .fill(selected_fill(t)),
+                    .fill(selected_fill(t))
+                    .yield_fill(Color::TRANSPARENT),
             ));
         }
         if self.avatar {

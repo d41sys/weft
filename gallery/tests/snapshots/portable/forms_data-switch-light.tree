@@ -294,9 +294,9 @@ generic @0,0,1100,900
         generic @301,837,758,20
          switch #switch-outline @301,837,95.04,20 lb="Outline" ck tab
           generic @301,837,36,20
-           generic #switch-outline:pre @305.5,847,13,0
-           generic #switch-outline:knob @318.5,840,14,14
-           generic #switch-outline:post @332.5,847,0,0
+           generic #switch-outline:pre @305,847,16,0
+           generic #switch-outline:knob @321,841,12,12
+           generic #switch-outline:post @333,847,0,0
           text @345,837.5,51.04,19 t="Outline"
          switch #switch-slim @412.04,837,100.38,20 lb="Slim rail" ck tab
           generic @412.04,837,36,20

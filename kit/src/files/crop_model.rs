@@ -16,6 +16,9 @@ const FRAME_MIN: f32 = 32.0;
 pub enum CropHandle {
     /// The frame as a whole.
     Move,
+    /// The picture under the frame, which stays where it is on the screen (enlarged only: a
+    /// picture that shows whole does not move).
+    Picture,
     /// The top edge.
     North,
     /// The bottom edge.
@@ -49,7 +52,7 @@ impl CropHandle {
     /// Which way it sizes along each axis: -1 the start edge, 1 the end edge, 0 neither.
     pub(super) fn signs(self) -> (i8, i8) {
         match self {
-            CropHandle::Move => (0, 0),
+            CropHandle::Move | CropHandle::Picture => (0, 0),
             CropHandle::North => (0, -1),
             CropHandle::South => (0, 1),
             CropHandle::East => (1, 0),
@@ -64,6 +67,7 @@ impl CropHandle {
     pub(super) fn id(self) -> &'static str {
         match self {
             CropHandle::Move => "frame",
+            CropHandle::Picture => "stage",
             CropHandle::North => "n",
             CropHandle::South => "s",
             CropHandle::East => "e",
@@ -93,7 +97,7 @@ pub enum CropEvent {
     Grow(f32, f32),
     /// The picture is enlarged this many times (1 shows all of it).
     Zoom(f32),
-    /// A quarter turn counter clockwise.
+    /// A quarter turn clockwise.
     Turn,
     /// The frame takes this width over height, or any with `None`.
     Aspect(Option<f32>),
@@ -119,8 +123,8 @@ impl Frame {
     fn held(mut self, side: (f32, f32)) -> Frame {
         self.w = self.w.clamp(1.0, side.0);
         self.h = self.h.clamp(1.0, side.1);
-        self.x = self.x.clamp(0.0, side.0 - self.w);
-        self.y = self.y.clamp(0.0, side.1 - self.h);
+        self.x = self.x.min(side.0 - self.w).max(0.0);
+        self.y = self.y.min(side.1 - self.h).max(0.0);
         self
     }
 }
@@ -135,7 +139,7 @@ fn resized(
     side: (f32, f32),
     min: f32,
 ) -> Frame {
-    if handle == CropHandle::Move {
+    if matches!(handle, CropHandle::Move | CropHandle::Picture) {
         return Frame {
             x: from.x + dx,
             y: from.y + dy,
@@ -145,17 +149,19 @@ fn resized(
     }
     let (sx, sy) = handle.signs();
     let min = min.min(from.w.min(from.h));
+    // The ends are held one after the other and not with `clamp`, which panics when rounding
+    // puts the least a hair past the most: a frame as small as it goes, at the picture's edge.
     let (mut left, mut right) = (from.x, from.x + from.w);
     let (mut top, mut bottom) = (from.y, from.y + from.h);
     if sx < 0 {
-        left = (left + dx).clamp(0.0, right - min);
+        left = (left + dx).min(right - min).max(0.0);
     } else if sx > 0 {
-        right = (right + dx).clamp(left + min, side.0);
+        right = (right + dx).max(left + min).min(side.0);
     }
     if sy < 0 {
-        top = (top + dy).clamp(0.0, bottom - min);
+        top = (top + dy).min(bottom - min).max(0.0);
     } else if sy > 0 {
-        bottom = (bottom + dy).clamp(top + min, side.1);
+        bottom = (bottom + dy).max(top + min).min(side.1);
     }
     let free = Frame {
         x: left,
@@ -343,6 +349,13 @@ impl CropperModel {
         )
     }
 
+    /// Puts the frame over another part of the picture, the picture moving under it.
+    fn pan_to(&mut self, to: Frame) {
+        self.centre.0 += to.x - self.frame.x;
+        self.centre.1 += to.y - self.frame.y;
+        self.frame = to;
+    }
+
     /// Moves what is shown so that the whole frame is on the stage.
     fn keep_in_view(&mut self) {
         let side = self.side();
@@ -364,6 +377,30 @@ impl CropperModel {
         self.centre.1 = hold(self.centre.1, self.frame.y, self.frame.h, self.stage.1);
     }
 
+    /// The part of the picture on the stage, inside the room kept for the handles, with the
+    /// whole of `frame`: as far as a drag takes the frame, so it never leaves the stage.
+    fn shown(&self, frame: Frame) -> Frame {
+        let side = self.side();
+        if self.zoom <= 1.0 {
+            return Frame {
+                x: 0.0,
+                y: 0.0,
+                w: side.0,
+                h: side.1,
+            };
+        }
+        let s = self.scale();
+        let span = |centre: f32, stage: f32, side: f32, at: f32, len: f32| {
+            let half = (stage / 2.0 - PAD) / s;
+            let lo = (centre - half).max(0.0).min(at);
+            let hi = (centre + half).min(side).max(at + len);
+            (lo, hi - lo)
+        };
+        let (x, w) = span(self.centre.0, self.stage.0, side.0, frame.x, frame.w);
+        let (y, h) = span(self.centre.1, self.stage.1, side.1, frame.y, frame.h);
+        Frame { x, y, w, h }
+    }
+
     /// Changes the frame, the turn or the zoom as `ev` says.
     pub fn apply(&mut self, ev: CropEvent) {
         let finite = |v: f32| if v.is_finite() { v } else { 0.0 };
@@ -373,18 +410,50 @@ impl CropperModel {
                 if let Some((handle, from)) = self.drag {
                     let s = self.scale();
                     let by = (finite(dx) / s, finite(dy) / s);
-                    self.frame = resized(from, handle, by, self.aspect, self.side(), FRAME_MIN / s);
+                    if handle == CropHandle::Picture {
+                        if self.zoom > 1.0 {
+                            let to = resized(
+                                from,
+                                handle,
+                                (-by.0, -by.1),
+                                None,
+                                self.side(),
+                                FRAME_MIN / s,
+                            );
+                            self.pan_to(to);
+                        }
+                        return;
+                    }
+                    let room = self.shown(from);
+                    let inside = Frame {
+                        x: from.x - room.x,
+                        y: from.y - room.y,
+                        ..from
+                    };
+                    let to = resized(
+                        inside,
+                        handle,
+                        by,
+                        self.aspect,
+                        (room.w, room.h),
+                        FRAME_MIN / s,
+                    );
+                    self.frame = Frame {
+                        x: to.x + room.x,
+                        y: to.y + room.y,
+                        ..to
+                    };
                 }
             }
             CropEvent::Drop => {
                 self.drag = None;
                 self.keep_in_view();
             }
-            CropEvent::Cancel => {
-                if let Some((_, from)) = self.drag.take() {
-                    self.frame = from;
-                }
-            }
+            CropEvent::Cancel => match self.drag.take() {
+                Some((CropHandle::Picture, from)) => self.pan_to(from),
+                Some((_, from)) => self.frame = from,
+                None => {}
+            },
             CropEvent::Nudge(dx, dy) | CropEvent::Grow(dx, dy) => {
                 let handle = if matches!(ev, CropEvent::Nudge(..)) {
                     CropHandle::Move
@@ -440,17 +509,17 @@ impl CropperModel {
                 self.keep_in_view();
             }
             CropEvent::Turn => {
-                let wide = self.side().0;
+                let tall = self.side().1;
                 let f = self.frame;
                 let (cx, cy) = self.centre;
-                self.turns = self.turns.wrapping_sub(1);
+                self.turns = self.turns.wrapping_add(1);
                 self.frame = Frame {
-                    x: f.y,
-                    y: wide - f.x - f.w,
+                    x: tall - f.y - f.h,
+                    y: f.x,
                     w: f.h,
                     h: f.w,
                 };
-                self.centre = (cy, wide - cx);
+                self.centre = (tall - cy, cx);
                 self.drag = None;
                 if self.aspect.is_some() {
                     self.apply(CropEvent::Aspect(self.aspect));

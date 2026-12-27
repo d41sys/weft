@@ -630,7 +630,19 @@ impl Illustration {
                 Ink::Line => line(e, hue, LINE),
                 Ink::Faint => line(e, tone(0.34), 3.0),
                 Ink::Dash => line(e, hue.with_alpha(0.7), 1.8).stroke_dash([3.0, 5.0]),
-                Ink::OnSolid => line(e, if dark { ink_on_fill(hue) } else { Color::WHITE }, 3.0),
+                // White in light, unless the accent is too pale for it.
+                Ink::OnSolid => {
+                    let white = !dark && hue.contrast(Color::WHITE) >= 3.0;
+                    line(
+                        e,
+                        if white {
+                            Color::WHITE
+                        } else {
+                            ink_on_fill(hue)
+                        },
+                        3.0,
+                    )
+                }
             };
             body = body.child(stir(e, idle));
         }

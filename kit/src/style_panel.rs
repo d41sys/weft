@@ -112,6 +112,82 @@ impl AccentColor {
     }
 }
 
+/// Whether the colours of the theme are gradients: the accent's own, or one of a fixed set of
+/// pairs, which take the place of the accent.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum GradientColor {
+    /// One colour each.
+    #[default]
+    None,
+    /// The accent, running to its neighbour on the colour wheel.
+    Accent,
+    /// Orange to pink.
+    Sunset,
+    /// Red to amber.
+    Ember,
+    /// Pink to violet.
+    Candy,
+    /// Indigo to magenta.
+    Grape,
+    /// Blue to cyan.
+    Ocean,
+    /// Teal to indigo.
+    Aurora,
+    /// Green to teal.
+    Forest,
+    /// Lime to emerald.
+    Spring,
+}
+
+impl GradientColor {
+    /// Every gradient, in the order the panel shows them.
+    pub const ALL: [GradientColor; 10] = [
+        GradientColor::None,
+        GradientColor::Accent,
+        GradientColor::Sunset,
+        GradientColor::Ember,
+        GradientColor::Candy,
+        GradientColor::Grape,
+        GradientColor::Ocean,
+        GradientColor::Aurora,
+        GradientColor::Forest,
+        GradientColor::Spring,
+    ];
+
+    /// What a file of settings and the key of its swatch call it (`"sunset"`).
+    pub fn name(self) -> &'static str {
+        match self {
+            GradientColor::None => "none",
+            GradientColor::Accent => "accent",
+            GradientColor::Sunset => "sunset",
+            GradientColor::Ember => "ember",
+            GradientColor::Candy => "candy",
+            GradientColor::Grape => "grape",
+            GradientColor::Ocean => "ocean",
+            GradientColor::Aurora => "aurora",
+            GradientColor::Forest => "forest",
+            GradientColor::Spring => "spring",
+        }
+    }
+
+    /// Its two colours in `scheme`; `None` for the ones that have none of their own.
+    pub fn colors(self, scheme: Scheme) -> Option<(Color, Color)> {
+        let (light, dark) = match self {
+            GradientColor::None | GradientColor::Accent => return None,
+            GradientColor::Sunset => ((0xC2410C, 0xDB2777), (0xFB923C, 0xF472B6)),
+            GradientColor::Ember => ((0xDC2626, 0xB45309), (0xF87171, 0xFBBF24)),
+            GradientColor::Candy => ((0xDB2777, 0x7C3AED), (0xF472B6, 0xA78BFA)),
+            GradientColor::Grape => ((0x4F46E5, 0xC026D3), (0x818CF8, 0xE879F9)),
+            GradientColor::Ocean => ((0x1D4ED8, 0x0E7490), (0x60A5FA, 0x22D3EE)),
+            GradientColor::Aurora => ((0x0F766E, 0x4F46E5), (0x2DD4BF, 0x818CF8)),
+            GradientColor::Forest => ((0x15803D, 0x0F766E), (0x4ADE80, 0x22D3EE)),
+            GradientColor::Spring => ((0x4D7C0F, 0x047857), (0xBEF264, 0x34D399)),
+        };
+        let (from, to) = if scheme.is_dark() { dark } else { light };
+        Some((Color::hex(from), Color::hex(to)))
+    }
+}
+
 /// The tint of the greys: surfaces, text and lines.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum NeutralColor {
@@ -364,6 +440,8 @@ pub struct StyleSettings {
     pub scheme: SchemeChoice,
     /// The accent.
     pub accent: AccentColor,
+    /// Whether the colours are gradients.
+    pub gradient: GradientColor,
     /// The tint of the greys.
     pub neutral: NeutralColor,
     /// The corners.
@@ -388,6 +466,7 @@ impl fmt::Display for StyleSettings {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         writeln!(f, "scheme={}", scheme_name(self.scheme))?;
         writeln!(f, "accent={}", self.accent.name())?;
+        writeln!(f, "gradient={}", self.gradient.name())?;
         writeln!(f, "neutral={}", self.neutral.name())?;
         writeln!(f, "radius={}", corner_name(self.radius))?;
         writeln!(f, "shape={}", shape_name(self.shape))?;
@@ -414,6 +493,12 @@ impl StyleSettings {
             match key.trim() {
                 "scheme" => take(&mut st.scheme, &SCHEMES, scheme_name, word),
                 "accent" => take(&mut st.accent, &AccentColor::ALL, AccentColor::name, word),
+                "gradient" => take(
+                    &mut st.gradient,
+                    &GradientColor::ALL,
+                    GradientColor::name,
+                    word,
+                ),
                 "neutral" => take(
                     &mut st.neutral,
                     &NeutralColor::ALL,
@@ -466,6 +551,14 @@ impl StyleSettings {
         if self.solid == SolidStyle::Contrast {
             let strong = t.colors.text_strong;
             t = t.with_accent(strong);
+        }
+        match self.gradient.colors(scheme) {
+            // The strongest text colour is asked for, whatever the gradient.
+            _ if self.gradient == GradientColor::None => {}
+            Some((from, to)) if self.solid == SolidStyle::Color => {
+                t = t.with_accent(from).with_gradient(Some(to));
+            }
+            _ => t = t.with_gradient(None),
         }
         match self.border {
             BorderStyle::Subtle => {
@@ -589,12 +682,12 @@ impl Default for StyleWords {
     }
 }
 
-/// The live theme settings: the scheme, the accent and the greys, the
+/// The live theme settings: the scheme, the accent, its gradient and the greys, the
 /// corners, the scaling, the transitions, the solid style and the lines, each in a labelled
 /// [`Field`] made of a [`ThemeSwitcher`], a [`SwatchPicker`] or a [`Segmented`]. A change is
 /// written to the app's [`StyleSettings`] and the window is given the themes they make at once
 /// (`Act::set_scheme`, `Act::set_themes`). Controls are keyed `<key>:scheme`, `<key>:accent`,
-/// `<key>:neutral`, `<key>:radius`, `<key>:scaling`, `<key>:transitions`, `<key>:solid` and
+/// `<key>:gradient`, `<key>:neutral`, `<key>:radius`, `<key>:scaling`, `<key>:transitions`, `<key>:solid` and
 /// `<key>:border`.
 pub struct StylePanel<S> {
     key: Key,
@@ -603,6 +696,7 @@ pub struct StylePanel<S> {
     get: fn(&mut S) -> &mut StyleSettings,
     base: fn(Scheme) -> Theme,
     words: StyleWords,
+    gradient_labels: Option<(String, [String; 10])>,
     shape_labels: Option<(String, [String; 3])>,
     loop_labels: Option<(String, [String; 2])>,
     on_change: Option<Action<S>>,
@@ -623,10 +717,22 @@ impl<S: 'static> StylePanel<S> {
             get,
             base: Theme::for_scheme,
             words: StyleWords::default(),
+            gradient_labels: None,
             shape_labels: None,
             loop_labels: None,
             on_change: None,
         }
+    }
+
+    /// Shows a choice of gradients ([`GradientColor`]), keyed `<key>:gradient`, with the field
+    /// title and the name of each, in the order of [`GradientColor::ALL`].
+    pub fn gradient_labels(
+        mut self,
+        field: impl Into<String>,
+        names: [impl Into<String>; 10],
+    ) -> Self {
+        self.gradient_labels = Some((field.into(), names.map(Into::into)));
+        self
     }
 
     /// Shows a pill vs. non-pill [`ControlShape`] selector (`Default`, `Pill`, `Box`) using the
@@ -734,7 +840,13 @@ impl<S: 'static> StylePanel<S> {
         let theme_accent = (base)(scheme).colors.accent;
         let accents = AccentColor::ALL
             .map(|a| Swatch::new(a.name(), a.name(), a.color(scheme).unwrap_or(theme_accent)));
-        let on_accent = change(get, base, &changed, |st, v: AccentColor| st.accent = v);
+        let on_accent = change(get, base, &changed, |st, v: AccentColor| {
+            st.accent = v;
+            // A pair of its own would hide the accent just chosen: the gradient follows it.
+            if st.gradient != GradientColor::None {
+                st.gradient = GradientColor::Accent;
+            }
+        });
         let accent_row = SwatchPicker::new(
             format!("{key}:accent"),
             w.accent.clone(),
@@ -853,7 +965,36 @@ impl<S: 'static> StylePanel<S> {
             .label(self.label)
             .gap(t.spacing.s4)
             .child(field("scheme", &w.scheme, scheme_row))
-            .child(field("accent", &w.accent, accent_row))
+            .child(field("accent", &w.accent, accent_row));
+        if let Some((title, names)) = self.gradient_labels {
+            // The accent alone and the accent's own gradient, as they would be; then the pairs.
+            let own = (base)(scheme).with_accent(st.accent.color(scheme).unwrap_or(theme_accent));
+            let own_end = own.clone().with_gradient(None).gradient.map(|g| g.accent);
+            let gradients = GradientColor::ALL.into_iter().zip(names).map(|(g, label)| {
+                let swatch = |from| Swatch::new(g.name(), label, from);
+                match g.colors(scheme) {
+                    Some((from, to)) => swatch(from).to(to),
+                    None if g == GradientColor::None => swatch(own.colors.accent),
+                    None => swatch(own.colors.accent).to(own_end.unwrap_or(own.colors.accent)),
+                }
+            });
+            let on_gradient = change(get, base, &changed, |st, v: GradientColor| st.gradient = v);
+            let gradient_row = SwatchPicker::new(
+                format!("{key}:gradient"),
+                title.clone(),
+                gradients,
+                Some(st.gradient.name()),
+            )
+            .size(16.0)
+            .on_select(move |s, a, id: String| {
+                if let Some(v) = GradientColor::ALL.into_iter().find(|c| c.name() == id) {
+                    on_gradient(s, a, v);
+                }
+            })
+            .build(cx);
+            out = out.child(field("gradient", &title, gradient_row));
+        }
+        out = out
             .child(field("neutral", &w.neutral, neutral_row))
             .child(field("radius", &w.radius, radius_row));
         if let Some((shape_title, shape_opts)) = self.shape_labels {

@@ -389,6 +389,7 @@ pub fn conversation_item(s: &App, cx: &Cx) -> El<App> {
                                 false,
                             ))
                             .build(cx)
+                            .hover_group()
                             .gap(t.spacing.s1)
                             .w_full()
                             .max_w(360.0),

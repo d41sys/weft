@@ -226,8 +226,8 @@ generic @0,0,1100,900
           text @674.44,304,29.12,16 t="Dark"
          radio #theme-switcher-words:2 @805.67,300,249.33,24 lb="System" ck tab
           generic #theme-switcher-words:pill:2 @805.67,300,249.33,24
-          image @897.77,306,12,12 deco
-          text @915.77,304,47.12,16 t="System"
+          image @898.26,306,12,12 deco
+          text @916.26,304,46.15,16 t="System"
         radiogroup #theme-switcher-large @301,340,758,40 lb="Appearance"
          radio #theme-switcher-large:0 @305,344,249.33,32 lb="Light" ck=false tab
           image @421.67,352,16,16 deco

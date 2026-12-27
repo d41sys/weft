@@ -2,11 +2,10 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Cx, El, Key, Role, icon, row, text, wrap_row};
+use weft::{Act, Align, Builtin, Cx, El, Key, Role, el, icon, row, text, wrap_row};
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::choice::Tone;
-use crate::divider::Divider;
 use crate::look::{
     Action, Handler, Inset, Press, Pressing, held_surface, hover_surface, pressable, quick,
 };
@@ -101,6 +100,13 @@ impl<S: 'static> FilterBar<S> {
             let active = !facet.selected.is_empty();
             let id = facet.id.clone();
 
+            // What it filters by has the same room before and after it; the chosen values
+            // after the line are one inset from the line and from the other three sides.
+            let mut name = row()
+                .h_full()
+                .align(Align::Center)
+                .gap(6.0)
+                .pad_xy(10.0, 0.0);
             let mut pill = row()
                 .key(format!("{}:f:{}", self.key, facet.id))
                 .role(Role::Button)
@@ -108,13 +114,6 @@ impl<S: 'static> FilterBar<S> {
                 .h(nest.frame(tag.height()))
                 .shrink(0.0)
                 .align(Align::Center)
-                .gap(7.0)
-                .pad_edges(weft::Edges {
-                    top: 0.0,
-                    right: if active { nest.pad(1.0) } else { 10.0 },
-                    bottom: 0.0,
-                    left: 10.0,
-                })
                 .radius(nest.outer())
                 .fill(c.raised)
                 .hover_fill(hover_surface(t, c.raised))
@@ -124,7 +123,7 @@ impl<S: 'static> FilterBar<S> {
                 .animate(quick(t));
 
             if let Some(g) = facet.icon {
-                pill = pill.child(
+                name = name.child(
                     icon(g)
                         .size(13.0)
                         .color(if active { c.text_strong } else { c.text_muted })
@@ -132,18 +131,20 @@ impl<S: 'static> FilterBar<S> {
                         .shrink(0.0),
                 );
             } else if !active {
-                pill = pill.child(icon(Builtin::Plus).size(12.0).color(c.text_muted).el());
+                name = name.child(icon(Builtin::Plus).size(12.0).color(c.text_muted).el());
             }
 
             pill = pill.child(
-                text(facet.label)
-                    .font_size(t.text.xs.size)
-                    .weight(t.text.weight.medium)
-                    .color(if active { c.text_strong } else { c.text_body }),
+                name.child(
+                    text(facet.label)
+                        .font_size(t.text.xs.size)
+                        .weight(t.text.weight.medium)
+                        .color(if active { c.text_strong } else { c.text_body }),
+                ),
             );
 
             if active {
-                pill = pill.child(Divider::vertical().inset(8.0).build(cx));
+                pill = pill.child(el().w(1.0).h_full().shrink(0.0).fill(c.line));
                 let summary = if facet.selected.len() <= 2 {
                     facet.selected.join(", ")
                 } else {
@@ -154,7 +155,8 @@ impl<S: 'static> FilterBar<S> {
                         .tone(Tone::Accent)
                         .size(tag)
                         .radius(nest.radius)
-                        .build(cx),
+                        .build(cx)
+                        .margin_xy(nest.pad(1.0), 0.0),
                 );
             }
 

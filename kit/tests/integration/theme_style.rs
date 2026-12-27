@@ -3,10 +3,10 @@
 use crate::common;
 
 use common::{has, key, node};
-use weft::{Cx, El, Runtime, Scheme, SchemeChoice, Theme, col};
+use weft::{ColorExt, Cx, El, Runtime, Scheme, SchemeChoice, Theme, col};
 use weft_kit::{
-    AccentColor, BorderStyle, LoopRate, NeutralColor, Scaling, SolidStyle, StyleOverlay,
-    StylePanel, StyleSettings, ThemeSwitcher, Transitions,
+    AccentColor, BorderStyle, GradientColor, LoopRate, NeutralColor, Scaling, SolidStyle,
+    StyleOverlay, StylePanel, StyleSettings, ThemeSwitcher, Transitions,
 };
 
 #[derive(Default)]
@@ -20,6 +20,7 @@ struct Ui {
 fn view(s: &Ui, cx: &Cx) -> El<Ui> {
     let panel = || {
         StylePanel::new("style", "Style", &s.style, |s: &mut Ui| &mut s.style)
+            .gradient_labels("Gradient", GradientColor::ALL.map(GradientColor::name))
             .shape_labels("Shape", ["Default", "Pill", "Box"])
             .loop_labels("Loops", ["60 fps", "Match display"])
             .on_change(|s: &mut Ui, _| s.kept = s.style.to_string())
@@ -130,6 +131,49 @@ fn settings_apply_each_setting_and_leave_the_scheme() {
 }
 
 #[test]
+fn text_on_a_gradient_reads_from_end_to_end() {
+    for scheme in [Scheme::Light, Scheme::Dark] {
+        for gradient in GradientColor::ALL {
+            for accent in AccentColor::ALL {
+                let t = StyleSettings {
+                    accent,
+                    gradient,
+                    ..StyleSettings::default()
+                }
+                .apply(Theme::for_scheme(scheme));
+                let c = &t.colors;
+                let Some(g) = t.gradient else {
+                    assert_eq!(gradient, GradientColor::None);
+                    continue;
+                };
+                assert_ne!(
+                    g.accent, c.accent,
+                    "{gradient:?} on {accent:?} is one colour"
+                );
+                for k in 0..=10 {
+                    let at = c.accent.mix(g.accent, k as f32 / 10.0);
+                    let reads = c.on_accent.contrast(at);
+                    assert!(reads >= 4.4, "{gradient:?} {accent:?} {scheme:?}: {reads}");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn an_accent_chosen_over_a_gradient_is_the_one_it_starts_from() {
+    let mut rt = runtime();
+    press(&mut rt, "style:gradient:sunset");
+    press(&mut rt, "style:accent:Blue");
+    assert_eq!(rt.state().style.gradient, GradientColor::Accent);
+    assert_eq!(
+        Some(rt.theme().colors.accent),
+        AccentColor::Blue.color(Scheme::Light)
+    );
+    assert!(rt.theme().gradient.is_some());
+}
+
+#[test]
 fn the_overlay_holds_the_panel_in_a_sheet_that_escape_closes() {
     let mut rt = runtime();
     rt.update(|s, _| s.overlay = true);
@@ -184,6 +228,7 @@ fn every_change_is_told_and_reads_back_as_it_was() {
     for key in [
         "style:scheme:1",
         "style:accent:Violet",
+        "style:gradient:sunset",
         "style:neutral:Sand",
         "style:radius:0",
         "style:shape:1",

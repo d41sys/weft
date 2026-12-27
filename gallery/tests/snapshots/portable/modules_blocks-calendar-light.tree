@@ -209,12 +209,12 @@ generic @0,0,1100,900
            image @357,281,14,14 deco
           button #calendar-main:today @386,272,62.02,32 lb="Today" tab
            text @398,280,38.02,16 t="Today"
-          generic @456.02,277,221.54,22
-           heading @464.02,277,213.54,22 t="December 2026"
-          radiogroup #calendar-main:views @685.56,272,262.44,32 lb="Team calendar"
-           radio #calendar-main:view:0 @689.56,276,66.43,24 lb="Month" ck tab
-            generic #calendar-main:views:pill:0 @689.56,276,66.43,24
-            text @702.56,280,40.43,16 t="Month"
+          generic @456.02,277,222.18,22
+           heading @464.02,277,214.18,22 t="December 2026"
+          radiogroup #calendar-main:views @686.2,272,261.8,32 lb="Team calendar"
+           radio #calendar-main:view:0 @690.2,276,65.79,24 lb="Month" ck tab
+            generic #calendar-main:views:pill:0 @690.2,276,65.79,24
+            text @703.2,280,39.79,16 t="Month"
            radio #calendar-main:view:1 @756.99,276,60.92,24 lb="Week" ck=false tab
             text @769.99,280,34.92,16 t="Week"
            radio #calendar-main:view:2 @818.92,276,50.04,24 lb="Day" ck=false tab
@@ -453,15 +453,15 @@ generic @0,0,1100,900
           generic @456.02,980,171.98,22
            heading @464.02,980,163.98,22 t="December 2026"
          radiogroup #calendar-narrow:views @314,1015,314,32 lb="Team calendar"
-          radio #calendar-narrow:view:0 @318,1019,66.43,24 lb="Month" ck tab
-           generic #calendar-narrow:views:pill:0 @318,1019,66.43,24
-           text @331,1023,40.43,16 t="Month"
-          radio #calendar-narrow:view:1 @385.43,1019,60.92,24 lb="Week" ck=false tab
-           text @398.43,1023,34.92,16 t="Week"
-          radio #calendar-narrow:view:2 @447.36,1019,50.04,24 lb="Day" ck=false tab
-           text @460.36,1023,24.04,16 t="Day"
-          radio #calendar-narrow:view:3 @498.4,1019,74.05,24 lb="Agenda" ck=false tab
-           text @511.4,1023,48.05,16 t="Agenda"
+          radio #calendar-narrow:view:0 @318,1019,65.79,24 lb="Month" ck tab
+           generic #calendar-narrow:views:pill:0 @318,1019,65.79,24
+           text @331,1023,39.79,16 t="Month"
+          radio #calendar-narrow:view:1 @384.79,1019,60.92,24 lb="Week" ck=false tab
+           text @397.79,1023,34.92,16 t="Week"
+          radio #calendar-narrow:view:2 @446.72,1019,50.04,24 lb="Day" ck=false tab
+           text @459.72,1023,24.04,16 t="Day"
+          radio #calendar-narrow:view:3 @497.76,1019,74.05,24 lb="Agenda" ck=false tab
+           text @510.76,1023,48.05,16 t="Agenda"
         generic #calendar-narrow:period:0:2026-12 @314,1059,314,361
          generic @314,1059,314,361
           generic @314,1059,314,254

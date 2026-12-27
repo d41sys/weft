@@ -69,6 +69,11 @@ pub(crate) struct App {
     pub engine: pages::engine::State,
 }
 
+/// The names of the gradients in the style panels, in the order of `GradientColor::ALL`.
+pub const GRADIENTS: [&str; 10] = [
+    "None", "Accent", "Sunset", "Ember", "Candy", "Grape", "Ocean", "Aurora", "Forest", "Spring",
+];
+
 impl App {
     fn new(home: &'static Entry) -> App {
         App {
@@ -360,6 +365,7 @@ fn view(s: &App, cx: &Cx) -> El<App> {
     }
     if s.style_open {
         let panel = StylePanel::new("style-panel", "Style", &s.style, |s: &mut App| &mut s.style)
+            .gradient_labels("Gradient", GRADIENTS)
             .shape_labels("Control shape", ["Default", "Pill", "Not pill"])
             .loop_labels("Spinners and loops", ["60 fps", "Match display"])
             .on_change(App::keep_style);

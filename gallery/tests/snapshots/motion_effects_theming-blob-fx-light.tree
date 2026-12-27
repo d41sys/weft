@@ -253,7 +253,7 @@ generic @0,0,1100,900
            text @597.18,519,8.18,16 t="5"
           radio #blob-fx-count:2 @630.27,515,56,24 lb="8" ck tab
            generic #blob-fx-count:pill:2 @630.27,515,56,24
-           text @653.93,519,8.68,16 t="8"
+           text @654.03,519,8.49,16 t="8"
       generic @301,555,758,18
        generic @301,555,758,18
         text @301,555,6.06,18 t="•"

@@ -226,15 +226,15 @@ generic @0,0,1100,900
        group #code-block-install @301,652,758,75
         generic @302,653,756,36
          image @312,664,14,14 deco
-         tablist #code-block-install:tabs @334,657,220.6,28 lb="Install"
-          tab #code-block-install:tab:0 @338,661,63.97,20 lb="Cargo" tab
-           generic #code-block-install:tabs:pill:0 @338,661,63.97,20
-           text @351,663,37.97,16 t="Cargo"
-          tab #code-block-install:tab:1 @402.97,661,79.99,20 lb="Manifest" tab
-           text @415.97,663,53.99,16 t="Manifest"
-          tab #code-block-install:tab:2 @483.95,661,66.65,20 lb="Import" tab
-           text @496.95,663,40.65,16 t="Import"
-         generic @562.6,671,422.09,0
+         tablist #code-block-install:tabs @334,657,220.24,28 lb="Install"
+          tab #code-block-install:tab:0 @338,661,63.6,20 lb="Cargo" tab
+           generic #code-block-install:tabs:pill:0 @338,661,63.6,20
+           text @351,663,37.6,16 t="Cargo"
+          tab #code-block-install:tab:1 @402.6,661,79.99,20 lb="Manifest" tab
+           text @415.6,663,53.99,16 t="Manifest"
+          tab #code-block-install:tab:2 @483.59,661,66.65,20 lb="Import" tab
+           text @496.59,663,40.65,16 t="Import"
+         generic @562.24,671,422.46,0
          text @992.7,664,25.3,14 t="Shell"
          button #code-block-install:copy @1026,657,28,28 lb="Copy code" tab
           image #code-block-install:copy:glyph:copy @1033,664,14,14 deco

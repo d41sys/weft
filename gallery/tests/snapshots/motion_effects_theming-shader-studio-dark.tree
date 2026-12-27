@@ -237,7 +237,7 @@ generic @0,0,1100,900 hov
             text @846.01,487,39.98,16 t="Subtle"
            tab #shader-studio-demo:int:Vivid @904.4,485,74.8,20 lb="Vivid" tab
             generic #shader-studio-demo:int:pill:1 @904.4,485,74.8,20
-            text @926.04,487,31.52,16 t="Vivid"
+            text @926.39,487,30.81,16 t="Vivid"
            tab #shader-studio-demo:int:Neon @980.2,485,74.8,20 lb="Neon" tab
             text @1001.28,487,32.65,16 t="Neon"
          generic @301,521,758,249

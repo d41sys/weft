@@ -15,6 +15,7 @@ use weft_gfx::{
 };
 
 use crate::el::{El, Gradient, Role, el};
+use crate::theme::Theme;
 
 /// What a path element draws.
 #[derive(Clone, Debug, PartialEq)]
@@ -140,9 +141,9 @@ fn fit(view: Rect, inner: Rect) -> Option<(f32, Point)> {
     Some((s, at))
 }
 
-fn paint_of(p: &PathPaint, inner: Rect) -> Paint {
+fn paint_of(p: &PathPaint, theme: &Theme, inner: Rect) -> Paint {
     match p {
-        PathPaint::Color(c) => Paint::Solid(*c),
+        PathPaint::Color(c) => crate::paint::theme_paint(theme, *c, inner),
         PathPaint::Gradient(g) => crate::paint::gradient_paint(g, inner),
     }
 }
@@ -151,6 +152,7 @@ fn paint_of(p: &PathPaint, inner: Rect) -> Paint {
 /// `trim` of its line drawn.
 pub(crate) fn command(
     spec: &PathSpec,
+    theme: &Theme,
     inner: Rect,
     trim: (f32, f32),
     kept: &ShapedCell,
@@ -185,7 +187,7 @@ pub(crate) fn command(
         )
     };
     let fill = spec.fill.as_ref().map(|p| PathFill {
-        paint: paint_of(p, inner),
+        paint: paint_of(p, theme, inner),
         rule: spec.rule,
     });
     let stroke = spec.stroke.as_ref().map(|st| {
@@ -200,7 +202,7 @@ pub(crate) fn command(
             stroke.trim = Some(Trim::new(trim.0, trim.1));
         }
         PathStroke {
-            paint: paint_of(&st.paint, inner),
+            paint: paint_of(&st.paint, theme, inner),
             stroke,
         }
     });
@@ -628,6 +630,7 @@ mod tests {
         let kept = ShapedCell::default();
         let (a, at, _) = drawn(command(
             &spec,
+            &Theme::light(),
             Rect::new(5.0, 7.0, 200.0, 100.0),
             (0.0, 1.0),
             &kept,
@@ -635,6 +638,7 @@ mod tests {
         // More of the line, and the box moved: the same shaped path, moved by the transform.
         let (b, bt, trim) = drawn(command(
             &spec,
+            &Theme::light(),
             Rect::new(5.0, 47.0, 200.0, 100.0),
             (0.0, 0.5),
             &kept,
@@ -650,12 +654,14 @@ mod tests {
         morphed.path = Arc::new(Path::rect(Rect::new(0.0, 0.0, 10.0, 5.0)));
         drawn(command(
             &morphed,
+            &Theme::light(),
             Rect::new(0.0, 0.0, 200.0, 100.0),
             (0.0, 1.0),
             &other,
         ));
         let (again, ..) = drawn(command(
             &spec,
+            &Theme::light(),
             Rect::new(5.0, 7.0, 200.0, 100.0),
             (0.0, 1.0),
             &kept,
@@ -664,6 +670,7 @@ mod tests {
         // Another size is shaped again.
         let (c, ..) = drawn(command(
             &spec,
+            &Theme::light(),
             Rect::new(5.0, 7.0, 100.0, 100.0),
             (0.0, 1.0),
             &kept,

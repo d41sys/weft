@@ -181,17 +181,17 @@ generic @0,0,1100,900
        generic @301,259,758,321
         region #ledger @301,259,758,291 lb="Transaction ledger"
          generic @318,276,724,28
-          tablist #ledger-status @318,276,276.07,28 lb="Ledger status"
-           tab #ledger-st-0 @322,280,42.26,20 lb="Filter All" tab
-            generic #ledger-status:pill:0 @322,280,42.26,20
-            text @335,282,16.26,16 t="All"
-           tab #ledger-st-1 @365.26,280,69.8,20 lb="Filter Settled" tab
-            text @378.26,282,43.8,16 t="Settled"
-           tab #ledger-st-2 @436.06,280,76.9,20 lb="Filter Pending" tab
-            text @449.06,282,50.9,16 t="Pending"
-           tab #ledger-st-3 @513.96,280,76.1,20 lb="Filter Flagged" tab
-            text @526.96,282,50.1,16 t="Flagged"
-          generic @604.07,290,304.09,0
+          tablist #ledger-status @318,276,275.57,28 lb="Ledger status"
+           tab #ledger-st-0 @322,280,41.77,20 lb="Filter All" tab
+            generic #ledger-status:pill:0 @322,280,41.77,20
+            text @335,282,15.77,16 t="All"
+           tab #ledger-st-1 @364.77,280,69.8,20 lb="Filter Settled" tab
+            text @377.77,282,43.8,16 t="Settled"
+           tab #ledger-st-2 @435.57,280,76.9,20 lb="Filter Pending" tab
+            text @448.57,282,50.9,16 t="Pending"
+           tab #ledger-st-3 @513.47,280,76.1,20 lb="Filter Flagged" tab
+            text @526.47,282,50.1,16 t="Flagged"
+          generic @603.57,290,304.58,0
           text @918.16,283,45.84,14 t="4 entries"
           text @974,282,68,16 t="+$3051.50"
          generic @318,314,724,1

@@ -32,10 +32,9 @@ use weft::{
 };
 
 use crate::button::ButtonSize;
-use crate::divider::Divider;
 use crate::input_shell::{InputShell, InputSize, content_gap};
 use crate::look::{Inset, input_font_size, pressable, quick};
-use crate::option_row::menu_surface;
+use crate::option_row::{menu_inset, menu_surface};
 
 /// The key of the button that opens the picker keyed `key`.
 fn trigger_key(key: &str) -> String {
@@ -125,7 +124,33 @@ pub(crate) fn search_box<S: 'static>(cx: &Cx, key: &str, field: El<S>) -> El<S> 
         .shrink(0.0)
         .gap(cx.theme().spacing.s1)
         .child(search_line(cx, key, field).w_full())
-        .child(Divider::horizontal().build(cx))
+        .child(menu_rule(cx))
+}
+
+/// A hairline across a popup, from one side of its frame to the other: it reaches over the
+/// panel's own inset.
+pub(crate) fn menu_rule<S: 'static>(cx: &Cx) -> El<S> {
+    let t = cx.theme();
+    el().h(1.0)
+        .shrink(0.0)
+        .margin_xy(-menu_inset(t), 0.0)
+        .fill(t.colors.line)
+}
+
+/// The search of a popup whose panel has no inset of its own (its regions bring theirs, so the
+/// lines between them reach the frame): the same glass and field at the same place as
+/// [`search_box`]'s, and the line under them.
+fn search_head<S: 'static>(cx: &Cx, key: &str, field: El<S>) -> El<S> {
+    let t = cx.theme();
+    col()
+        .w_full()
+        .shrink(0.0)
+        .child(
+            el().w_full()
+                .pad(menu_inset(t))
+                .child(search_line(cx, key, field).w_full()),
+        )
+        .child(el().w_full().h(1.0).fill(t.colors.line))
 }
 
 /// The glass and the field of [`search_box`] with no line under them, for a bar that draws its

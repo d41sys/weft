@@ -226,7 +226,7 @@ generic @0,0,1100,900
         radiogroup #grid-width @301,533,758,32 lb="Width of the grid"
          radio #grid-width:0 @305,537,249.33,24 lb="640 px" ck tab
           generic #grid-width:pill:0 @305,537,249.33,24
-          text @407.57,541,44.19,16 t="640 px"
+          text @407.93,541,43.46,16 t="640 px"
          radio #grid-width:1 @555.33,537,249.33,24 lb="420 px" ck=false tab
           text @658.5,541,43,16 t="420 px"
          radio #grid-width:2 @805.67,537,249.33,24 lb="260 px" ck=false tab

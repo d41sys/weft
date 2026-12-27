@@ -9,6 +9,7 @@ use weft::{
 };
 
 use crate::card::{CardStyle, card_frame};
+use crate::look::ExactFill;
 use crate::look::{Handler, Press, Pressing, pressable};
 
 /// Color represented in Hue (`0..360`), Saturation (`0..=1`), Value (`0..=1`), and Alpha (`0..=1`).
@@ -199,7 +200,7 @@ impl<S: 'static> ColorPicker<S> {
                     .top(((1.0 - hsv.v) * pad_h - 7.0).clamp(1.0, pad_h - 15.0))
                     .size(14.0, 14.0)
                     .radius(7.0)
-                    .fill(current.with_alpha(1.0))
+                    .exact_fill(current.with_alpha(1.0))
                     .border(2.0, Color::WHITE),
             );
         if let Some(cb) = &self.on_change {
@@ -258,7 +259,7 @@ impl<S: 'static> ColorPicker<S> {
                     .top(0.0)
                     .size(14.0, 14.0)
                     .radius(7.0)
-                    .fill(pure_hue)
+                    .exact_fill(pure_hue)
                     .border(2.0, Color::WHITE),
             );
         if let Some(cb) = &self.on_change {
@@ -354,7 +355,7 @@ impl<S: 'static> ColorPicker<S> {
                         .top(0.0)
                         .size(14.0, 14.0)
                         .radius(7.0)
-                        .fill(current)
+                        .exact_fill(current)
                         .border(2.0, Color::WHITE),
                 );
             if let Some(cb) = &self.on_change {
@@ -404,7 +405,7 @@ impl<S: 'static> ColorPicker<S> {
                 el().size(28.0, 28.0)
                     .shrink(0.0)
                     .radius(inner_r)
-                    .fill(current)
+                    .exact_fill(current)
                     .border(1.0, c.line),
             )
             .child({
@@ -438,7 +439,7 @@ impl<S: 'static> ColorPicker<S> {
                     .size(20.0, 20.0)
                     .shrink(0.0)
                     .radius(inner_r)
-                    .fill(sw)
+                    .exact_fill(sw)
                     .border(1.0, c.line);
                 if let Some(cb) = &self.on_change {
                     let cb = Rc::clone(cb);

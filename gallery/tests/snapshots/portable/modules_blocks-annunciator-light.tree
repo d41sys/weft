@@ -420,24 +420,24 @@ generic @0,0,1100,900
           text @929.84,637,102.16,16 t="Acknowledge all"
         generic @302,672,756,1
         generic @302,673,756,44
-         group #annunciator-alarms:filters @316,681,575.14,28 lb="Alarm filter"
-          button #annunciator-alarms:filter-all @320,685,63.9,20 lb="All (4)" ck tab
-           generic #annunciator-alarms:filters:pill:0 @320,685,63.9,20
-           text @333,687,37.9,16 t="All (4)"
-          button #annunciator-alarms:filter-waiting @384.9,685,93.64,20 lb="Waiting (2)" ck=false tab
-           text @397.9,687,67.64,16 t="Waiting (2)"
-          button #annunciator-alarms:filter-emergency @479.54,685,127.49,20 lb="Emergency (1)" ck=false tab
-           generic @492.54,691.5,7,7
-           text @505.54,687,88.49,16 t="Emergency (1)"
-          button #annunciator-alarms:filter-high @608.03,685,86.28,20 lb="High (1)" ck=false tab
-           generic @621.03,691.5,7,7
-           text @634.03,687,47.28,16 t="High (1)"
-          button #annunciator-alarms:filter-medium @695.31,685,107.62,20 lb="Medium (1)" ck=false tab
-           generic @708.31,691.5,7,7
-           text @721.31,687,68.62,16 t="Medium (1)"
-          button #annunciator-alarms:filter-low @803.93,685,83.21,20 lb="Low (1)" ck=false tab
-           generic @816.93,691.5,7,7
-           text @829.93,687,44.21,16 t="Low (1)"
+         group #annunciator-alarms:filters @316,681,574.6,28 lb="Alarm filter"
+          button #annunciator-alarms:filter-all @320,685,63.35,20 lb="All (4)" ck tab
+           generic #annunciator-alarms:filters:pill:0 @320,685,63.35,20
+           text @333,687,37.35,16 t="All (4)"
+          button #annunciator-alarms:filter-waiting @384.35,685,93.64,20 lb="Waiting (2)" ck=false tab
+           text @397.35,687,67.64,16 t="Waiting (2)"
+          button #annunciator-alarms:filter-emergency @478.99,685,127.49,20 lb="Emergency (1)" ck=false tab
+           generic @491.99,691.5,7,7
+           text @504.99,687,88.49,16 t="Emergency (1)"
+          button #annunciator-alarms:filter-high @607.48,685,86.28,20 lb="High (1)" ck=false tab
+           generic @620.48,691.5,7,7
+           text @633.48,687,47.28,16 t="High (1)"
+          button #annunciator-alarms:filter-medium @694.76,685,107.62,20 lb="Medium (1)" ck=false tab
+           generic @707.76,691.5,7,7
+           text @720.76,687,68.62,16 t="Medium (1)"
+          button #annunciator-alarms:filter-low @803.38,685,83.21,20 lb="Low (1)" ck=false tab
+           generic @816.38,691.5,7,7
+           text @829.38,687,44.21,16 t="Low (1)"
         generic @302,717,756,1
         generic @302,718,756,28
          generic @316,725,94,14

@@ -393,13 +393,13 @@ generic @0,0,1100,900
        generic @301,259,758,266
         region #genui @301,259,758,236 lb="Generative UI Renderer"
          tablist #genui:presets @301,259,758,28 lb="Sample stream"
-          tab #genui:p:0 @305,263,103.45,20 lb="Deploy Card" tab
-           generic #genui:presets:pill:0 @305,263,103.45,20
-           text @318,265,77.45,16 t="Deploy Card"
-          tab #genui:p:1 @409.45,263,109.1,20 lb="Incident Brief" tab
-           text @422.45,265,83.1,16 t="Incident Brief"
-          tab #genui:p:2 @519.55,263,96.16,20 lb="Benchmark" tab
-           text @532.55,265,70.16,16 t="Benchmark"
+          tab #genui:p:0 @305,263,102.26,20 lb="Deploy Card" tab
+           generic #genui:presets:pill:0 @305,263,102.26,20
+           text @318,265,76.26,16 t="Deploy Card"
+          tab #genui:p:1 @408.26,263,109.1,20 lb="Incident Brief" tab
+           text @421.26,265,83.1,16 t="Incident Brief"
+          tab #genui:p:2 @518.36,263,96.16,20 lb="Benchmark" tab
+           text @531.36,265,70.16,16 t="Benchmark"
          generic @301,297,758,198
           generic @301,297,347.58,103
            generic @312,308,325.58,13

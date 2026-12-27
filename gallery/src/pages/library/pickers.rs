@@ -101,7 +101,7 @@ fn narrow(cx: &Cx, width: f32) -> El<App> {
 fn places() -> Vec<CascadeNode> {
     let n = CascadeNode::new;
     vec![
-        n("furniture", "Furniture").children([
+        n("furniture", "Furniture").icon(Builtin::Home).children([
             n("chairs", "Chairs").children([
                 n("desk", "Desk chair"),
                 n("lounge", "Lounge chair"),
@@ -110,14 +110,15 @@ fn places() -> Vec<CascadeNode> {
             n("tables", "Tables").children([n("dining", "Dining table"), n("side", "Side table")]),
             n("shelves", "Shelves"),
         ]),
-        n("lighting", "Lighting").children([
+        n("lighting", "Lighting").icon(Builtin::Sun).children([
             n("floor", "Floor lamp"),
             n("pendant", "Pendant"),
             n("wall", "Wall light"),
         ]),
         n("textiles", "Textiles")
+            .icon(Builtin::Layers)
             .children([n("rugs", "Rugs"), n("curtains", "Curtains").disabled(true)]),
-        n("outdoor", "Outdoor"),
+        n("outdoor", "Outdoor").icon(Builtin::Sprout),
     ]
 }
 

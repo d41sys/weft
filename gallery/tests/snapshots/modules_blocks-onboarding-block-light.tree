@@ -207,8 +207,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,548
-    generic #page-onboarding-block @280,68,800,532
+   generic @272,60,816,547
+    generic #page-onboarding-block @280,68,800,531
      generic @280,68,800,92
       heading @280,68,800,34 t="OnboardingBlock"
       text @280,110,800,22 t="Setting up a workspace: steps, a role to pick, a name and a button to start."
@@ -216,13 +216,13 @@ generic @0,0,1100,900
        generic @280,140,84.87,20
         text @289,143.5,66.87,13 t="App screens"
        text @372.87,142,170,16 t="weft_kit::OnboardingBlock"
-     generic #onboarding-block-basic @280,184,800,416
+     generic #onboarding-block-basic @280,184,800,415
       generic @301,205,758,42
        heading @301,205,758,22 t="Workspace setup"
        text @301,229,758,18 t="Step indicators, a workspace name, role cards to pick from, and the launch action."
-      generic @301,259,758,272
-       generic @301,259,758,272
-        region #onboarding @301,259,758,242 lb="Workspace onboarding"
+      generic @301,259,758,271
+       generic @301,259,758,271
+        region #onboarding @301,259,758,241 lb="Workspace onboarding"
          generic @318,276,724,33
           generic @318,276,657.75,33
            text @318,276,657.75,18 t="Set up your workspace"
@@ -233,33 +233,33 @@ generic @0,0,1100,900
            image @329,332,14,14 deco
           generic #onboarding:ws:body @352,322,681,34
            textbox #onboarding:ws:input @352,322,681,34 lb="Workspace name" v="Weft Studio" ph="Workspace name" sel=[11,11] caret=11 tab sc=0,0,0,0 end
-         radiogroup #onboarding:r @318,369,724,71 lb="Workspace role"
-          radio #onboarding:r:0 @318,369,234,71 lb="Product engineering" ck tab
-           generic @333.5,384.5,203,18
-            image @333.5,385.5,16,16 deco
-            text @357.5,384.5,155,18 t="Product engineering"
-            generic @520.5,385.5,16,16
-             generic #onboarding:r:0:dot @525.5,390.5,6,6
-           text @333.5,408.5,203,16 t="Fast native apps"
-          radio #onboarding:r:1 @564,369,233,71 lb="Design systems" ck=false tab
-           generic @579,384,203,18
-            image @579,385,16,16 deco
-            text @603,384,155,18 t="Design systems"
-            generic @766,385,16,16
-           text @579,408,203,16 t="Tokens, motion, themes"
-          radio #onboarding:r:2 @809,369,233,71 lb="AI agents" ck=false tab
-           generic @824,384,203,18
-            image @824,385,16,16 deco
-            text @848,384,155,18 t="AI agents"
+         radiogroup #onboarding:r @318,369,724,70 lb="Workspace role"
+          radio #onboarding:r:0 @318,369,233.33,70 lb="Product engineering" ck tab
+           generic @333,384,203.33,18
+            image @333,385,16,16 deco
+            text @357,384,155.33,18 t="Product engineering"
+            generic @520.33,385,16,16
+             generic #onboarding:r:0:dot @525.33,390,6,6
+           text @333,408,203.33,16 t="Fast native apps"
+          radio #onboarding:r:1 @563.33,369,233.33,70 lb="Design systems" ck=false tab
+           generic @578.33,384,203.33,18
+            image @578.33,385,16,16 deco
+            text @602.33,384,155.33,18 t="Design systems"
+            generic @765.67,385,16,16
+           text @578.33,408,203.33,16 t="Tokens, motion, themes"
+          radio #onboarding:r:2 @808.67,369,233.33,70 lb="AI agents" ck=false tab
+           generic @823.67,384,203.33,18
+            image @823.67,385,16,16 deco
+            text @847.67,384,155.33,18 t="AI agents"
             generic @1011,385,16,16
-           text @824,408,203,16 t="Reasoning and tools"
-         generic @318,452,724,32
-          button #onboarding:launch @882.26,452,159.74,32 lb="Launch workspace" tab
-           image @894.26,461,14,14 deco
-           text @914.26,460,115.74,16 t="Launch workspace"
-        text #onboarding-note @301,513,758,18 t="Role: eng"
-      generic #onboarding-block-basic:code @301,543,758,36
-       button #onboarding-block-basic:code:header @301,543,758,36 lb="Code" tab
-        image #onboarding-block-basic:code:header:chevron @313,554,14,14 deco
-        text @335,553,712,16 t="Code"
-       generic #onboarding-block-basic:code:wrap @301,579,758,0
+           text @823.67,408,203.33,16 t="Reasoning and tools"
+         generic @318,451,724,32
+          button #onboarding:launch @882.26,451,159.74,32 lb="Launch workspace" tab
+           image @894.26,460,14,14 deco
+           text @914.26,459,115.74,16 t="Launch workspace"
+        text #onboarding-note @301,512,758,18 t="Role: eng"
+      generic #onboarding-block-basic:code @301,542,758,36
+       button #onboarding-block-basic:code:header @301,542,758,36 lb="Code" tab
+        image #onboarding-block-basic:code:header:chevron @313,553,14,14 deco
+        text @335,552,712,16 t="Code"
+       generic #onboarding-block-basic:code:wrap @301,578,758,0

@@ -338,6 +338,8 @@ pub struct Swatch {
     pub label: String,
     /// Fill color rendered inside the circle.
     pub color: Color,
+    /// Where the fill runs to, for a swatch that stands for a gradient.
+    pub to: Option<Color>,
 }
 
 impl Swatch {
@@ -347,7 +349,14 @@ impl Swatch {
             id: id.into(),
             label: label.into(),
             color,
+            to: None,
         }
+    }
+
+    /// Fills the circle with a gradient from its color to `to`.
+    pub fn to(mut self, to: Color) -> Swatch {
+        self.to = Some(to);
+        self
     }
 }
 
@@ -431,7 +440,10 @@ impl<S: 'static> SwatchPicker<S> {
                 .child(
                     el().size(self.size, self.size)
                         .radius(t.radii.pill)
-                        .fill(sw.color),
+                        .linear_gradient(
+                            135.0,
+                            [(0.0, sw.color), (1.0, sw.to.unwrap_or(sw.color))],
+                        ),
                 );
             if let Some(cb) = &self.on_select {
                 let cb = Rc::clone(cb);

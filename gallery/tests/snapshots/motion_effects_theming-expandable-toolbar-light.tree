@@ -391,13 +391,13 @@ generic @0,0,1100,900
           button #expandable-toolbar-demo-tool-0 @318,392,87.22,24 lb="Search" tab
            image @331,398,12,12 deco
            text @349,396,43.22,16 t="Search"
-          button #expandable-toolbar-demo-tool-1 @406.22,392,86.64,24 lb="Layout" tab
-           generic #expandable-toolbar-demo-toolbar:pill:1 @406.22,392,86.64,24
+          button #expandable-toolbar-demo-tool-1 @406.22,392,85.8,24 lb="Layout" tab
+           generic #expandable-toolbar-demo-toolbar:pill:1 @406.22,392,85.8,24
            image @419.22,398,12,12 deco
-           text @437.22,396,42.64,16 t="Layout"
-          button #expandable-toolbar-demo-tool-2 @493.86,392,79.89,24 lb="Share" tab
-           image @506.86,398,12,12 deco
-           text @524.86,396,35.89,16 t="Share"
+           text @437.22,396,41.8,16 t="Layout"
+          button #expandable-toolbar-demo-tool-2 @493.02,392,79.89,24 lb="Share" tab
+           image @506.02,398,12,12 deco
+           text @524.02,396,35.89,16 t="Share"
         generic @301,445,758,18
          text #expandable-toolbar-note @301,445,85.32,18 t="Ran Split right"
       generic @301,475,758,18

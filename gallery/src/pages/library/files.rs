@@ -57,15 +57,16 @@ impl Default for State {
         queue[1].sent = 7_900_000;
         queue[3].state = UploadState::Failed("The connection dropped".into());
         queue[3].sent = 20_000_000;
+        let cropper = CropperModel::new(SHOT.0, SHOT.1).stage(280.0, 220.0);
         State {
             // A stage keeps its size, so these fit the narrowest page.
-            cropper: CropperModel::new(SHOT.0, SHOT.1).stage(280.0, 220.0),
+            cut: cut_of(&pixels, cropper.crop()),
+            cropper,
             round: CropperModel::new(SHOT.0, SHOT.1)
                 .stage(280.0, 220.0)
                 .with_aspect(1.0),
             shot,
             pixels,
-            cut: None,
             face: None,
             face_progress: None,
             face_error: None,
@@ -188,6 +189,16 @@ fn small(cx: &Cx, key: &str, words: &str, run: fn(&mut App)) -> El<App> {
         .build(cx)
 }
 
+/// The part of the picture the frame is on, and its size.
+fn cut_of(pixels: &[u8], crop: Crop) -> Option<(Picture, u32, u32)> {
+    let c = crop_pixels(pixels, SHOT.0, SHOT.1, crop)?;
+    Some((
+        Picture::from_rgba(c.width, c.height, c.rgba),
+        c.width,
+        c.height,
+    ))
+}
+
 fn cropper(s: &App, cx: &Cx) -> Vec<Example> {
     let m = &s.library.files;
     let free = ImageCropper::new("crop", &m.shot, &m.cropper, cropper_labels())
@@ -199,14 +210,7 @@ fn cropper(s: &App, cx: &Cx) -> Vec<Example> {
         ])
         .bind(|s: &mut App| &mut st(s).cropper)
         .on_change(|s: &mut App, _, crop: Crop| {
-            let cut = crop_pixels(&st(s).pixels, SHOT.0, SHOT.1, crop);
-            st(s).cut = cut.map(|c| {
-                (
-                    Picture::from_rgba(c.width, c.height, c.rgba),
-                    c.width,
-                    c.height,
-                )
-            });
+            st(s).cut = cut_of(&st(s).pixels, crop);
             say(
                 s,
                 "image-cropper",
@@ -246,8 +250,9 @@ fn cropper(s: &App, cx: &Cx) -> Vec<Example> {
             ),
         )
         .description(
-            "Arrows move the frame, Shift sizes it, plus and minus zoom, r turns. The model \
-             answers with whole picture pixels.",
+            "Drag the frame, its corners or its sides; enlarged, drag the picture round it to move \
+             what is under the frame. Arrows move the frame, Shift sizes it, plus and minus zoom, \
+             r turns. The model answers with whole picture pixels.",
         )
         .code(
             "ImageCropper::new(\"crop\", &picture, &s.cropper, labels)\n    \

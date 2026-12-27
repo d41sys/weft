@@ -3,16 +3,12 @@
 use std::collections::BTreeSet;
 use std::rc::Rc;
 
-use weft::{
-    Act, Align, Color, Cx, El, Icon, Key, KeyEvent, Role, col, el, icon, row, text, text_field,
-};
+use weft::{Act, Align, Cx, El, Icon, Key, KeyEvent, Role, col, el, icon, row, text, text_field};
 
 use super::{
-    OptionPills, PickOption, nothing, popup, search_box, trigger, trigger_key, trigger_words,
+    OptionPills, PickOption, nothing, popup, search_head, trigger, trigger_key, trigger_words,
 };
-use crate::look::{
-    Handler, Press, Pressing, eased_height, hover, hover_selected, pressable, scaled, selected_fill,
-};
+use crate::look::{Handler, Press, Pressing, RowLight, eased_height, pressable, scaled};
 use crate::option_row::menu_row_radius;
 
 /// One glyph of an [`IconPicker`].
@@ -241,6 +237,8 @@ impl<S: 'static> IconPicker<S> {
         let count = found.len();
         let active = self.model.active.min(count.saturating_sub(1));
         let cell = scaled(t, 34.0);
+        // One inset for the pills, the grid and what is under them, on all four sides.
+        let edge = t.spacing.s2;
         let width = cell * columns as f32 + 2.0 * (columns as f32 - 1.0);
         let search_key = format!("{key}:search");
         let cell_keys: Rc<[String]> = found
@@ -292,10 +290,7 @@ impl<S: 'static> IconPicker<S> {
                 })
         };
 
-        let mut panel = col()
-            .w(width)
-            .gap(t.spacing.s2)
-            .child(search_box(cx, key, field));
+        let mut panel = col().w(width + 2.0 * edge).pad(edge).gap(edge);
         if !self.categories.is_empty() {
             let pills = std::iter::once(PickOption::new("all", self.labels.all.clone())).chain(
                 self.categories
@@ -328,6 +323,7 @@ impl<S: 'static> IconPicker<S> {
             .label(self.labels.name.clone())
             .max_h(cell * 6.0 + 10.0)
             .gap(2.0)
+            .hover_group()
             .scroll_y()
             .on_key_with(move |s, a: &mut Act, ev: &KeyEvent| {
                 if ev.mods != weft::Mods::default() || count == 0 {
@@ -373,12 +369,7 @@ impl<S: 'static> IconPicker<S> {
                     .shrink(0.0)
                     .center()
                     .radius(menu_row_radius(t))
-                    .fill(if on {
-                        selected_fill(t)
-                    } else {
-                        Color::TRANSPARENT
-                    })
-                    .hover_fill(if on { hover_selected(t) } else { hover(t) })
+                    .picture_light(t, on)
                     .press(t, Press::Compact)
                     .tooltip(item.label.clone())
                     .on_press_with(move |s, a| choose(s, a, &id))
@@ -401,14 +392,21 @@ impl<S: 'static> IconPicker<S> {
         panel = panel.child(eased_height(
             col().key(format!("{key}:grid-box")).child(grid),
         ));
+        let mut body = col().child(search_head(cx, key, field)).child(panel);
         if let Some(item) = found.get(active) {
-            panel = panel.child(
-                row().align(Align::Center).pad_xy(t.spacing.s2, 0.0).child(
-                    text(item.label.clone())
-                        .key(format!("{key}:name"))
-                        .font_size(t.text.xs.size)
-                        .color(c.text_muted),
-                ),
+            // Its picture stands under the first column's.
+            body = body.child(el().w_full().h(1.0).fill(c.line)).child(
+                row()
+                    .align(Align::Center)
+                    .gap(edge)
+                    .pad_xy(edge * 2.0, edge)
+                    .child(icon(item.glyph.clone()).size(14.0).color(c.text_muted).el())
+                    .child(
+                        text(item.label.clone())
+                            .key(format!("{key}:name"))
+                            .font_size(t.text.xs.size)
+                            .color(c.text_muted),
+                    ),
             );
         }
 
@@ -416,6 +414,7 @@ impl<S: 'static> IconPicker<S> {
             get(s).close()
         })
         .initial_focus(search_key)
-        .child(panel)
+        .pad(0.0)
+        .child(body)
     }
 }

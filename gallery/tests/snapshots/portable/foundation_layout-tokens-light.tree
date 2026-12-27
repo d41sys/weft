@@ -197,16 +197,16 @@ generic @0,0,1100,900
          tab #tokens-system-sys-1 @433.42,280,83.74,20 lb="Select Ledger design system" tab
           generic @446.42,286,8,8
           text @460.42,282,43.74,16 t="Ledger"
-         tab #tokens-system-sys-2 @518.16,280,91.59,20 lb="Select Console design system" tab
-          generic #tokens-system-systems:pill:2 @518.16,280,91.59,20
+         tab #tokens-system-sys-2 @518.16,280,90.97,20 lb="Select Console design system" tab
+          generic #tokens-system-systems:pill:2 @518.16,280,90.97,20
           generic @531.16,286,8,8
-          text @545.16,282,51.59,16 t="Console"
-         tab #tokens-system-sys-3 @610.76,280,90.36,20 lb="Select Editorial design system" tab
-          generic @623.76,286,8,8
-          text @637.76,282,50.36,16 t="Editorial"
-         tab #tokens-system-sys-4 @702.12,280,122.53,20 lb="Select Monochrome design system" tab
-          generic @715.12,286,8,8
-          text @729.12,282,82.53,16 t="Monochrome"
+          text @545.16,282,50.97,16 t="Console"
+         tab #tokens-system-sys-3 @610.13,280,90.36,20 lb="Select Editorial design system" tab
+          generic @623.13,286,8,8
+          text @637.13,282,50.36,16 t="Editorial"
+         tab #tokens-system-sys-4 @701.5,280,122.53,20 lb="Select Monochrome design system" tab
+          generic @714.5,286,8,8
+          text @728.5,282,82.53,16 t="Monochrome"
         generic @318,316,724,47
          generic @318,316,217.77,47
           generic @329,330.5,18,18

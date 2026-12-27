@@ -6,7 +6,7 @@ use crate::common;
 use common::{focused, key, rect};
 use serde_json::Value;
 use weft::{Cx, El, KeyEvent, Mods, Runtime, SortOrder, col, text, text_field};
-use weft_kit::{Column, Table, TableEdit, TableModel, sort_rows};
+use weft_kit::{Column, Table, TableEdit, TableModel, TableStyle, sort_rows};
 
 const ROWS: usize = 100_000;
 
@@ -19,6 +19,7 @@ struct Ui {
     sorts: Vec<(usize, Option<SortOrder>)>,
     opened: Vec<u64>,
     selects: u32,
+    style: TableStyle,
 }
 
 fn columns() -> Vec<Column> {
@@ -38,6 +39,7 @@ impl Ui {
             sorts: Vec::new(),
             opened: Vec::new(),
             selects: 0,
+            style: TableStyle::default(),
         }
     }
 }
@@ -68,6 +70,7 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
         |s| &mut s.table,
     )
     .height(400.0)
+    .style(s.style)
     .resize_label("Resize")
     .on_sort(|s: &mut Ui, _, c, o| {
         s.sorts.push((c, o));
@@ -276,6 +279,39 @@ fn a_tool_is_told_the_size_of_the_grid_and_the_place_of_each_row_and_cell() {
     assert!(rows.len() < 40);
     let far = rows.last().unwrap()["row_index"].as_i64().unwrap();
     assert!(far > 20_000 && far <= ROWS as i64 + 1, "row index {far}");
+}
+
+#[test]
+fn a_row_is_the_same_row_to_a_tool_in_every_style() {
+    for style in TableStyle::ALL {
+        let mut rt = runtime(1000, false);
+        rt.update(|s, _| s.style = style);
+        press_row(&mut rt, 1, Mods::default());
+        let tree = a11y(&mut rt);
+        let grid = find(&tree, "t").expect("the table");
+        for (key, place) in [("t:r0", 2), ("t:r1", 3)] {
+            let rows: Vec<&Value> = grid["children"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|c| c["key"] == key)
+                .collect();
+            assert_eq!(rows.len(), 1, "{style:?}");
+            assert_eq!(rows[0]["role"], "row", "{style:?}");
+            assert_eq!(rows[0]["row_index"], place, "{style:?}");
+            assert_eq!(rows[0]["children"][0]["role"], "cell", "{style:?}");
+        }
+        // Rows are one row height apart, whatever room the style leaves between them.
+        let ys: Vec<f32> = (0..4)
+            .map(|i| rect(&mut rt, &format!("t:r{i}")).y)
+            .collect();
+        let step = ys[1] - ys[0];
+        assert!(
+            (ys[3] - ys[0] - 3.0 * step).abs() < 0.01,
+            "{style:?} {ys:?}"
+        );
+        assert!(step >= rect(&mut rt, "t:r0").h, "{style:?}");
+    }
 }
 
 #[test]

@@ -21,7 +21,7 @@ use crate::divider::Divider;
 use crate::input_shell::{InputShell, InputSize};
 use crate::look::{
     Action, Handler, Inset, held, hover, input_font_size, pressable, quick, reveal_slip,
-    selected_fill, selection_mark, slip_spring, tone_color, tone_ink, tone_tint,
+    selected_fill, selection_mark, slip_spring, text_scale, tone_color, tone_ink, tone_tint,
 };
 use crate::persona::derive_initials;
 use crate::segment_track::{Segment, SegmentTrack};
@@ -1294,6 +1294,8 @@ impl<S: 'static> NavigationRail<S> {
         // mark that slides to the next one chosen.
         let rail_radius = t.radii.large;
         let tile_radius = Inset::at(rail_radius, RAIL_PAD + 1.0).radius;
+        // A tile grows with larger text, and past that with a label of more lines.
+        let side = RAIL_TILE * text_scale(t).clamp(1.0, 1.5);
         let build_item = |it: RailItem| {
             let on = it.id == self.active;
             let ink = if on { c.text_strong } else { c.text_muted };
@@ -1302,7 +1304,9 @@ impl<S: 'static> NavigationRail<S> {
                 .role(Role::Link)
                 .label(it.spoken())
                 .selected(on)
-                .size(RAIL_TILE, RAIL_TILE)
+                .w(side)
+                .min_h(side)
+                .pad_xy(0.0, 8.0)
                 .shrink(0.0)
                 .gap(4.0)
                 .center()
@@ -1354,7 +1358,7 @@ impl<S: 'static> NavigationRail<S> {
             .role(Role::Navigation)
             .label(self.label)
             .hover_group()
-            .w(RAIL_TILE + 2.0 * (RAIL_PAD + 1.0))
+            .w(side + 2.0 * (RAIL_PAD + 1.0))
             .shrink(0.0)
             .pad(RAIL_PAD)
             .gap(2.0)

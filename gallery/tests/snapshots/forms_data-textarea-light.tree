@@ -215,7 +215,7 @@ generic @0,0,1100,900
        text @301,229,758,18 t="Several lines of text; Enter starts a new line."
       generic @301,259,758,84
        generic @301,259,758,84
-        textbox #textarea-notes:area @310,266,740,70 lb="Notes" v="" ph="Write a few lines…" multi tab sc=0,0,0,0 end
+        textbox #textarea-notes:area @310,270,740,62 lb="Notes" v="" ph="Write a few lines…" multi tab sc=0,0,0,0 end
       generic #textarea-basic:code @301,355,758,36
        button #textarea-basic:code:header @301,355,758,36 lb="Code" tab
         image #textarea-basic:code:header:chevron @313,366,14,14 deco
@@ -228,7 +228,7 @@ generic @0,0,1100,900
       generic @301,511,758,137
        generic #textarea-bio @301,511,758,137
         generic @301,511,758,120
-         textbox #textarea-bio:area @310,518,740,106 lb="Bio" v="Hello there" ph="Tell people about yourself" sel=[11,11] caret=11 multi foc tab sc=0,0,0,0 end
+         textbox #textarea-bio:area @310,522,740,98 lb="Bio" v="Hello there" ph="Tell people about yourself" sel=[11,11] caret=11 multi foc tab sc=0,0,0,0 end
         generic @301,635,758,13
          generic @301,635,718.71,13
          text @1019.71,635,39.29,13 t="11 / 160"
@@ -243,9 +243,9 @@ generic @0,0,1100,900
       generic @301,796,758,180
        generic @301,796,758,180
         generic @301,796,758,84
-         textbox #textarea-invalid:area @310,803,740,70 lb="Invalid" v="Too short." sel=[10,10] caret=10 multi tab sc=0,0,0,0 end
+         textbox #textarea-invalid:area @310,807,740,62 lb="Invalid" v="Too short." sel=[10,10] caret=10 multi tab sc=0,0,0,0 end
         generic @301,892,758,84 dis
-         textbox #textarea-disabled:area @310,899,740,70 lb="Disabled" v="Nothing to change here." sel=[23,23] caret=23 multi dis sc=0,0,0,0 end
+         textbox #textarea-disabled:area @310,903,740,62 lb="Disabled" v="Nothing to change here." sel=[23,23] caret=23 multi dis sc=0,0,0,0 end
       generic #textarea-states:code @301,988,758,36
        button #textarea-states:code:header @301,988,758,36 lb="Code" tab
         image #textarea-states:code:header:chevron @313,999,14,14 deco

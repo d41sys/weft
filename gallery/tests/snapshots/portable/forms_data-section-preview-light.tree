@@ -393,24 +393,24 @@ generic @0,0,1100,900
        generic @301,259,758,316
         region #section-preview-demo @301,259,758,286 lb="Interactive section preview"
          generic @318,276,724,28
-          tablist #section-preview-demo-sections @318,276,476.83,28 lb="Section preset"
+          tablist #section-preview-demo-sections @318,276,475.47,28 lb="Section preset"
            tab #section-preview-demo-sec-PortfolioOpener @322,280,125.75,20 lb="Portfolio opener" tab
             text @335,282,99.75,16 t="Portfolio opener"
-           tab #section-preview-demo-sec-EditorialSplit @448.75,280,107.2,20 lb="Editorial split" tab
-            generic #section-preview-demo-sections:pill:1 @448.75,280,107.2,20
-            text @461.75,282,81.2,16 t="Editorial split"
-           tab #section-preview-demo-sec-Interactive404 @556.95,280,120.63,20 lb="Interactive 404" tab
-            text @569.95,282,94.63,16 t="Interactive 404"
-           tab #section-preview-demo-sec-ScrollChapter @678.58,280,112.25,20 lb="Scroll chapter" tab
-            text @691.58,282,86.25,16 t="Scroll chapter"
-          group #section-preview-demo-viewports @804.83,276,220.3,28 lb="Viewport"
-           button #section-preview-demo-vp-Desktop @808.83,280,77.47,20 lb="Desktop" ck=false tab
-            text @821.83,282,51.47,16 t="Desktop"
-           button #section-preview-demo-vp-Tablet @887.3,280,64.89,20 lb="Tablet" ck tab
-            generic #section-preview-demo-viewports:pill:1 @887.3,280,64.89,20
-            text @900.3,282,38.89,16 t="Tablet"
-           button #section-preview-demo-vp-Mobile @953.19,280,67.94,20 lb="Mobile" ck=false tab
-            text @966.19,282,41.94,16 t="Mobile"
+           tab #section-preview-demo-sec-EditorialSplit @448.75,280,105.84,20 lb="Editorial split" tab
+            generic #section-preview-demo-sections:pill:1 @448.75,280,105.84,20
+            text @461.75,282,79.84,16 t="Editorial split"
+           tab #section-preview-demo-sec-Interactive404 @555.59,280,120.63,20 lb="Interactive 404" tab
+            text @568.59,282,94.63,16 t="Interactive 404"
+           tab #section-preview-demo-sec-ScrollChapter @677.22,280,112.25,20 lb="Scroll chapter" tab
+            text @690.22,282,86.25,16 t="Scroll chapter"
+          group #section-preview-demo-viewports @803.47,276,219.7,28 lb="Viewport"
+           button #section-preview-demo-vp-Desktop @807.47,280,77.47,20 lb="Desktop" ck=false tab
+            text @820.47,282,51.47,16 t="Desktop"
+           button #section-preview-demo-vp-Tablet @885.94,280,64.29,20 lb="Tablet" ck tab
+            generic #section-preview-demo-viewports:pill:1 @885.94,280,64.29,20
+            text @898.94,282,38.29,16 t="Tablet"
+           button #section-preview-demo-vp-Mobile @951.23,280,67.94,20 lb="Mobile" ck=false tab
+            text @964.23,282,41.94,16 t="Mobile"
          generic @318,316,724,212
           generic @400,316,560,212
            generic @425,341,510,162
