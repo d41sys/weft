@@ -1,0 +1,425 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="582 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,2026
+   navigation #nav @21,133,230,2772 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
+     image @227,502,14,14 deco
+    generic #nav:group:dates:wrap @21,527,230,0
+    button #nav:group:sliders @21,529,230,32 lb="Sliders & dials" tab
+     text @31,537,188,16 t="Sliders & dials"
+     image @227,538,14,14 deco
+    generic #nav:group:sliders:wrap @21,563,230,0
+    button #nav:group:colour @21,565,230,32 lb="Colour" tab
+     text @31,573,188,16 t="Colour"
+     image @227,574,14,14 deco
+    generic #nav:group:colour:wrap @21,599,230,0
+    button #nav:group:lists @21,601,230,32 lb="Lists & tables" tab
+     text @31,609,188,16 t="Lists & tables"
+     image @227,610,14,14 deco
+    generic #nav:group:lists:wrap @21,635,230,0
+    button #nav:group:figures @21,637,230,32 lb="Figures & meters" tab
+     text @31,645,188,16 t="Figures & meters"
+     image @227,646,14,14 deco
+    generic #nav:group:figures:wrap @21,671,230,508
+     generic #nav:group:figures:body @21,671,230,508
+      link #nav:/figures/stat-card @21,671,230,32 lb="StatCard" tab
+       text @47,679,194,16 t="StatCard"
+      link #nav:/figures/metric-card @21,705,230,32 lb="MetricCard" tab
+       text @47,713,194,16 t="MetricCard"
+      link #nav:/figures/stat-number @21,739,230,32 lb="StatNumber" tab
+       text @47,747,194,16 t="StatNumber"
+      link #nav:/figures/stats-band @21,773,230,32 lb="StatsBand" tab
+       text @47,781,194,16 t="StatsBand"
+      link #nav:/figures/metric-grid @21,807,230,32 lb="MetricGrid" tab
+       text @47,815,194,16 t="MetricGrid"
+      link #nav:/figures/gauge @21,841,230,32 lb="Gauge" tab
+       text @47,849,194,16 t="Gauge"
+      link #nav:/figures/linear-gauge @21,875,230,32 lb="LinearGauge" tab
+       text @47,883,194,16 t="LinearGauge"
+      link #nav:/figures/usage-meter @21,909,230,32 lb="UsageMeter" tab
+       text @47,917,194,16 t="UsageMeter"
+      link #nav:/figures/category-bar @21,943,230,32 lb="CategoryBar" tab
+       text @47,951,194,16 t="CategoryBar"
+      link #nav:/figures/breakdown-list @21,977,230,32 lb="BreakdownList" tab
+       text @47,985,194,16 t="BreakdownList"
+      link #nav:/figures/delta-bar @21,1011,230,32 lb="DeltaBar" tab
+       text @47,1019,194,16 t="DeltaBar"
+      link #nav:/figures/sparkline @21,1045,230,32 lb="Sparkline" tab
+       text @47,1053,194,16 t="Sparkline"
+      link #nav:/figures/tracker @21,1079,230,32 lb="Tracker" tab
+       text @47,1087,194,16 t="Tracker"
+      link #nav:/figures/level-meter @21,1113,230,32 lb="LevelMeter" tab
+       text @47,1121,194,16 t="LevelMeter"
+      link #nav:/figures/peak-meter @21,1147,230,32 lb="PeakMeter" tab
+       text @47,1155,194,16 t="PeakMeter"
+    button #nav:group:charts @21,1181,230,32 lb="Charts" tab
+     text @31,1189,188,16 t="Charts"
+     image @227,1190,14,14 deco
+    generic #nav:group:charts:wrap @21,1215,230,1222
+     generic #nav:group:charts:body @21,1215,230,1222
+      link #nav:/charts/bar-chart @21,1215,230,32 lb="BarChart" tab
+       text @47,1223,194,16 t="BarChart"
+      link #nav:/charts/stacked-bar-chart @21,1249,230,32 lb="StackedBarChart" tab
+       text @47,1257,194,16 t="StackedBarChart"
+      link #nav:/charts/diverging-bars @21,1283,230,32 lb="DivergingBars" tab
+       text @47,1291,194,16 t="DivergingBars"
+      link #nav:/charts/bar-race @21,1317,230,32 lb="BarRace" tab
+       text @47,1325,194,16 t="BarRace"
+      link #nav:/charts/line-chart @21,1351,230,32 lb="LineChart" tab
+       text @47,1359,194,16 t="LineChart"
+      link #nav:/charts/line-bar-chart @21,1385,230,32 lb="LineBarChart" tab
+       text @47,1393,194,16 t="LineBarChart"
+      link #nav:/charts/stream-chart @21,1419,230,32 lb="StreamChart" tab
+       text @47,1427,194,16 t="StreamChart"
+      link #nav:/charts/pie-chart @21,1453,230,32 lb="PieChart" tab
+       text @47,1461,194,16 t="PieChart"
+      link #nav:/charts/sunburst-chart @21,1487,230,32 lb="SunburstChart" tab
+       text @47,1495,194,16 t="SunburstChart"
+      link #nav:/charts/petal-chart @21,1521,230,32 lb="PetalChart" tab
+       text @47,1529,194,16 t="PetalChart"
+      link #nav:/charts/polar-area-chart @21,1555,230,32 lb="PolarAreaChart" tab
+       text @47,1563,194,16 t="PolarAreaChart"
+      link #nav:/charts/radar-chart @21,1589,230,32 lb="RadarChart" tab
+       text @47,1597,194,16 t="RadarChart"
+      link #nav:/charts/funnel-chart @21,1623,230,32 lb="FunnelChart" tab
+       text @47,1631,194,16 t="FunnelChart"
+      link #nav:/charts/sankey-chart @21,1657,230,32 lb="SankeyChart" tab
+       text @47,1665,194,16 t="SankeyChart"
+      link #nav:/charts/chord-chart @21,1691,230,32 lb="ChordChart" tab
+       text @47,1699,194,16 t="ChordChart"
+      link #nav:/charts/treemap @21,1725,230,32 lb="Treemap" tab
+       text @47,1733,194,16 t="Treemap"
+      link #nav:/charts/marimekko-chart @21,1759,230,32 lb="MarimekkoChart" tab
+       text @47,1767,194,16 t="MarimekkoChart"
+      link #nav:/charts/dot-matrix @21,1793,230,32 lb="DotMatrix" tab
+       text @47,1801,194,16 t="DotMatrix"
+      link #nav:/charts/scatter-plot @21,1827,230,32 lb="ScatterPlot" tab
+       text @47,1835,194,16 t="ScatterPlot"
+      link #nav:/charts/histogram @21,1861,230,32 lb="Histogram" tab
+       text @47,1869,194,16 t="Histogram"
+      link #nav:/charts/density-plot @21,1895,230,32 lb="DensityPlot" tab
+       text @47,1903,194,16 t="DensityPlot"
+      link #nav:/charts/box-plot @21,1929,230,32 lb="BoxPlot" tab
+       text @47,1937,194,16 t="BoxPlot"
+      link #nav:/charts/violin-plot @21,1963,230,32 lb="ViolinPlot" tab
+       text @47,1971,194,16 t="ViolinPlot"
+      link #nav:/charts/beeswarm-plot @21,1997,230,32 lb="BeeswarmPlot" tab
+       text @47,2005,194,16 t="BeeswarmPlot"
+      link #nav:/charts/ridge-plot @21,2031,230,32 lb="RidgePlot" tab
+       text @47,2039,194,16 t="RidgePlot"
+      link #nav:/charts/dumbbell-plot @21,2065,230,32 lb="DumbbellPlot" tab
+       text @47,2073,194,16 t="DumbbellPlot"
+      link #nav:/charts/slope-chart @21,2099,230,32 lb="SlopeChart" tab
+       text @47,2107,194,16 t="SlopeChart"
+      link #nav:/charts/bump-chart @21,2133,230,32 lb="BumpChart" tab
+       text @47,2141,194,16 t="BumpChart"
+      link #nav:/charts/ranking-chart @21,2167,230,32 lb="RankingChart" tab
+       text @47,2175,194,16 t="RankingChart"
+      link #nav:/charts/bullet-chart @21,2201,230,32 lb="BulletChart" tab
+       text @47,2209,194,16 t="BulletChart"
+      link #nav:/charts/candlestick-chart @21,2235,230,32 lb="CandlestickChart" tab
+       text @47,2243,194,16 t="CandlestickChart"
+      link #nav:/charts/bridge-waterfall @21,2269,230,32 lb="BridgeWaterfall" tab
+       text @47,2277,194,16 t="BridgeWaterfall"
+      link #nav:/charts/heatmap @21,2303,230,32 lb="Heatmap" tab
+       text @47,2311,194,16 t="Heatmap"
+      link #nav:/charts/contribution-calendar @21,2337,230,32 lb="ContributionCalendar" tab
+       text @47,2345,194,16 t="ContributionCalendar"
+      link #nav:/charts/confusion-matrix @21,2371,230,32 lb="ConfusionMatrix" tab
+       text @47,2379,194,16 t="ConfusionMatrix"
+      link #nav:/charts/chart-parts @21,2405,230,32 lb="ChartParts" tab
+       text @47,2413,194,16 t="ChartParts"
+    button #nav:group:media @21,2439,230,32 lb="Media & files" tab
+     text @31,2447,188,16 t="Media & files"
+     image @227,2448,14,14 deco
+    generic #nav:group:media:wrap @21,2473,230,0
+    button #nav:group:people @21,2475,230,32 lb="People & social" tab
+     text @31,2483,188,16 t="People & social"
+     image @227,2484,14,14 deco
+    generic #nav:group:people:wrap @21,2509,230,0
+    button #nav:group:chat-ai @21,2511,230,32 lb="Chat & AI" tab
+     text @31,2519,188,16 t="Chat & AI"
+     image @227,2520,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,2545,230,0
+    button #nav:group:developer @21,2547,230,32 lb="Developer tools" tab
+     text @31,2555,188,16 t="Developer tools"
+     image @227,2556,14,14 deco
+    generic #nav:group:developer:wrap @21,2581,230,0
+    button #nav:group:editors @21,2583,230,32 lb="Editors & maps" tab
+     text @31,2591,188,16 t="Editors & maps"
+     image @227,2592,14,14 deco
+    generic #nav:group:editors:wrap @21,2617,230,0
+    button #nav:group:commerce @21,2619,230,32 lb="Commerce" tab
+     text @31,2627,188,16 t="Commerce"
+     image @227,2628,14,14 deco
+    generic #nav:group:commerce:wrap @21,2653,230,0
+    button #nav:group:page-sections @21,2655,230,32 lb="Page sections" tab
+     text @31,2663,188,16 t="Page sections"
+     image @227,2664,14,14 deco
+    generic #nav:group:page-sections:wrap @21,2689,230,0
+    button #nav:group:app-screens @21,2691,230,32 lb="App screens" tab
+     text @31,2699,188,16 t="App screens"
+     image @227,2700,14,14 deco
+    generic #nav:group:app-screens:wrap @21,2725,230,0
+    button #nav:group:devices @21,2727,230,32 lb="Devices" tab
+     text @31,2735,188,16 t="Devices"
+     image @227,2736,14,14 deco
+    generic #nav:group:devices:wrap @21,2761,230,0
+    button #nav:group:scrolling @21,2763,230,32 lb="Scrolling" tab
+     text @31,2771,188,16 t="Scrolling"
+     image @227,2772,14,14 deco
+    generic #nav:group:scrolling:wrap @21,2797,230,0
+    button #nav:group:motion @21,2799,230,32 lb="Motion & 3D" tab
+     text @31,2807,188,16 t="Motion & 3D"
+     image @227,2808,14,14 deco
+    generic #nav:group:motion:wrap @21,2833,230,0
+    button #nav:group:effects @21,2835,230,32 lb="Effects" tab
+     text @31,2843,188,16 t="Effects"
+     image @227,2844,14,14 deco
+    generic #nav:group:effects:wrap @21,2869,230,0
+    button #nav:group:engine @21,2871,230,32 lb="Engine" tab
+     text @31,2879,188,16 t="Engine"
+     image @227,2880,14,14 deco
+    generic #nav:group:engine:wrap @21,2905,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Figures & meters / MetricCard"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,887
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1715
+    generic #page-metric-card @280,68,800,1699
+     generic @280,68,800,92
+      heading @280,68,800,34 t="MetricCard"
+      text @280,110,800,22 t="One number in large type over a plot that fills the card and is read with the pointer."
+      generic @280,140,800,20
+       generic @280,140,109.28,20
+        text @289,143.5,91.28,13 t="Figures & meters"
+       text @397.28,142,136,16 t="weft_kit::MetricCard"
+       text @541.27,142,129.2,16 t="weft_kit::TrendPlot"
+       text @678.47,142,136,16 t="weft_kit::DotColumns"
+     generic #metric-card-basic @280,184,800,495
+      generic @301,205,758,60
+       heading @301,205,758,22 t="A line that is read"
+       text @301,229,758,36 t="Move over the plot, or give it the focus and use the arrow keys: the number, its change and the line under it follow. The canvas runs to the edges of the card."
+      generic @301,277,758,303
+       generic @301,277,480,303
+        group #metric-card-trend @301,277,480,303 lb="ORBT"
+         generic @302,278,478,301
+          image @302,278,478,301
+          generic @302,278,478,133
+           generic @322,298,438,32
+            generic @322,305,66.45,18
+             image @322,305,18,18 deco
+             text @348,305,40.45,18 t="ORBT"
+            radiogroup #metric-card-range @582,298,178,32 lb="Range"
+             radio #metric-card-range:0 @586,302,56,24 lb="1D" ck=false tab
+              text @606.17,306,15.65,16 t="1D"
+             radio #metric-card-range:1 @643,302,56,24 lb="1W" ck tab
+              generic #metric-card-range:pill:1 @643,302,56,24
+              text @661.56,306,18.88,16 t="1W"
+             radio #metric-card-range:2 @700,302,56,24 lb="1M" ck=false tab
+              text @719.19,306,17.62,16 t="1M"
+           generic @322,338,438,73
+            generic @322,338,438,57
+             text #metric-card-trend:number @322,338,151.27,57 lb="152.75"
+              generic #metric-card-trend:number:figures @322,338,151.27,57
+               generic #metric-card-trend:number:figures:slot:5 @322,338,28.15,57
+                text #metric-card-trend:number:figures:5:1 @322,338,28.15,57 t="1"
+               generic #metric-card-trend:number:figures:slot:4 @350.15,338,28.15,57
+                text #metric-card-trend:number:figures:4:5 @350.15,338,28.15,57 t="5"
+               generic #metric-card-trend:number:figures:slot:3 @378.29,338,28.15,57
+                text #metric-card-trend:number:figures:3:2 @378.29,338,28.15,57 t="2"
+               generic #metric-card-trend:number:figures:slot:2 @406.44,338,10.54,57
+                text #metric-card-trend:number:figures:2:. @406.44,338,10.54,57 t="."
+               generic #metric-card-trend:number:figures:slot:1 @416.98,338,28.15,57
+                text #metric-card-trend:number:figures:1:7 @416.98,338,28.15,57 t="7"
+               generic #metric-card-trend:number:figures:slot:0 @445.13,338,28.15,57
+                text #metric-card-trend:number:figures:0:5 @445.13,338,28.15,57 t="5"
+             text #metric-card-delta @485.27,357.5,61.54,18 lb="Up 3.42%"
+              generic @491.27,361,11,11
+               generic #metric-card-delta:arrow:Up @491.27,361,11,11
+                image @491.27,361,11,11 deco
+              generic #metric-card-delta:figures @504.27,359.5,36.54,14
+               generic #metric-card-delta:figures:slot:4 @504.27,359.5,7.28,14
+                text #metric-card-delta:figures:4:3 @504.27,359.5,7.28,14 t="3"
+               generic #metric-card-delta:figures:slot:3 @511.55,359.5,3.68,14
+                text #metric-card-delta:figures:3:. @511.55,359.5,3.68,14 t="."
+               generic #metric-card-delta:figures:slot:2 @515.24,359.5,7.28,14
+                text #metric-card-delta:figures:2:4 @515.24,359.5,7.28,14 t="4"
+               generic #metric-card-delta:figures:slot:1 @522.52,359.5,7.28,14
+                text #metric-card-delta:figures:1:2 @522.52,359.5,7.28,14 t="2"
+               generic #metric-card-delta:figures:slot:0 @529.8,359.5,11.01,14
+                text #"metric-card-delta:figures:0:%" @529.8,359.5,11.01,14 t="%"
+            text @322,395,438,16 t="Now"
+          generic @302,411,478,168
+           image #metric-card-plot:base @302,543,478,1 deco trim_end=1 trim_start=0
+           generic @302,411,478,168
+            slider #metric-card-plot @302,411,450,168 lb="Price" tab
+             image #metric-card-plot:area @302,411,450,168 deco trim_end=1 trim_start=0
+             image #metric-card-plot:dots @302,411,450,168
+             image #metric-card-plot:line @302,411,450,168 deco trim_end=1 trim_start=0
+             generic #metric-card-plot:drop @751.5,447.97,1,131.03
+             generic #metric-card-plot:mark @743,438.97,18,18
+              generic @748,443.97,8,8
+            generic @752,411,28,168
+      generic @301,592,758,18
+       generic @301,592,758,18
+        text @301,592,6.06,18 t="•"
+        text @315.06,592,743.94,18 t="The app keeps the index the plot is read at and gives the card its value, so one number is never said in two places."
+      generic #metric-card-basic:code @301,622,758,36
+       button #metric-card-basic:code:header @301,622,758,36 lb="Code" tab
+        image #metric-card-basic:code:header:chevron @313,633,14,14 deco
+        text @335,632,712,16 t="Code"
+       generic #metric-card-basic:code:wrap @301,658,758,0
+     generic #metric-card-columns @280,703,800,515
+      generic @301,724,758,60
+       heading @301,724,758,22 t="Amounts per hour"
+       text @301,748,758,36 t="DotColumns has a board of dots of its own, so it goes in canvas_inset, in line with the words. figure adds a small one to the row at the foot."
+      generic @301,796,758,353
+       generic @301,796,480,353
+        group #metric-card-runs @301,796,480,353 lb="Agent runs"
+         generic @302,797,478,279
+          generic @302,797,478,139
+           generic @322,817,438,18
+            generic @322,817,76.6,18
+             text @322,817,76.6,18 t="Agent runs"
+           generic @322,843,438,73
+            generic @322,843,438,57
+             text #metric-card-runs:number @322,843,84.44,57 lb="981"
+              generic #metric-card-runs:number:figures @322,843,84.44,57
+               generic #metric-card-runs:number:figures:slot:2 @322,843,28.15,57
+                text #metric-card-runs:number:figures:2:9 @322,843,28.15,57 t="9"
+               generic #metric-card-runs:number:figures:slot:1 @350.15,843,28.15,57
+                text #metric-card-runs:number:figures:1:8 @350.15,843,28.15,57 t="8"
+               generic #metric-card-runs:number:figures:slot:0 @378.29,843,28.15,57
+                text #metric-card-runs:number:figures:0:1 @378.29,843,28.15,57 t="1"
+             text #metric-card-runs-delta @418.44,862.5,61.54,18 lb="Up 12.4%"
+              generic @424.44,866,11,11
+               generic #metric-card-runs-delta:arrow:Up @424.44,866,11,11
+                image @424.44,866,11,11 deco
+              generic #metric-card-runs-delta:figures @437.44,864.5,36.54,14
+               generic #metric-card-runs-delta:figures:slot:4 @437.44,864.5,7.28,14
+                text #metric-card-runs-delta:figures:4:1 @437.44,864.5,7.28,14 t="1"
+               generic #metric-card-runs-delta:figures:slot:3 @444.72,864.5,7.28,14
+                text #metric-card-runs-delta:figures:3:2 @444.72,864.5,7.28,14 t="2"
+               generic #metric-card-runs-delta:figures:slot:2 @452,864.5,3.68,14
+                text #metric-card-runs-delta:figures:2:. @452,864.5,3.68,14 t="."
+               generic #metric-card-runs-delta:figures:slot:1 @455.69,864.5,7.28,14
+                text #metric-card-runs-delta:figures:1:4 @455.69,864.5,7.28,14 t="4"
+               generic #metric-card-runs-delta:figures:slot:0 @462.97,864.5,11.01,14
+                text #"metric-card-runs-delta:figures:0:%" @462.97,864.5,11.01,14 t="%"
+            text @322,900,438,16 t="Today"
+          generic @302,936,478,140
+           slider #metric-card-hours @322,936,438,120 lb="Runs per hour" tab
+            image @322,936,438,120
+         generic @302,1076,478,1
+         generic @302,1077,478,71
+          generic @322,1097,138,31
+           text @322,1097,138,13 t="Busiest hour"
+           text @322,1112,138,16 t="15:00"
+          generic @472,1097,138,31
+           text @472,1097,138,13 t="Per hour"
+           text @472,1112,138,16 t="41"
+          generic @622,1097,138,31
+           text @622,1097,138,13 t="Failed"
+           text @622,1112,138,16 t="0.8%"
+      generic #metric-card-columns:code @301,1161,758,36
+       button #metric-card-columns:code:header @301,1161,758,36 lb="Code" tab
+        image #metric-card-columns:code:header:chevron @313,1172,14,14 deco
+        text @335,1171,712,16 t="Code"
+       generic #metric-card-columns:code:wrap @301,1197,758,0
+     generic #metric-card-globe-demo @280,1242,800,525
+      generic @301,1263,758,22
+       heading @301,1263,758,22 t="Any element as the canvas"
+      generic @301,1297,758,401
+       generic @301,1297,480,401
+        group #metric-card-regions @301,1297,480,401 lb="Requests"
+         generic @302,1298,478,399
+          generic @302,1298,478,139
+           generic @322,1318,438,18
+            generic @322,1318,65.44,18
+             text @322,1318,65.44,18 t="Requests"
+           generic @322,1344,438,73
+            generic @322,1344,438,57
+             text #metric-card-regions:number @322,1344,140.73,57 lb="48210"
+              generic #metric-card-regions:number:figures @322,1344,140.73,57
+               generic #metric-card-regions:number:figures:slot:4 @322,1344,28.15,57
+                text #metric-card-regions:number:figures:4:4 @322,1344,28.15,57 t="4"
+               generic #metric-card-regions:number:figures:slot:3 @350.15,1344,28.15,57
+                text #metric-card-regions:number:figures:3:8 @350.15,1344,28.15,57 t="8"
+               generic #metric-card-regions:number:figures:slot:2 @378.29,1344,28.15,57
+                text #metric-card-regions:number:figures:2:2 @378.29,1344,28.15,57 t="2"
+               generic #metric-card-regions:number:figures:slot:1 @406.44,1344,28.15,57
+                text #metric-card-regions:number:figures:1:1 @406.44,1344,28.15,57 t="1"
+               generic #metric-card-regions:number:figures:slot:0 @434.59,1344,28.15,57
+                text #metric-card-regions:number:figures:0:0 @434.59,1344,28.15,57 t="0"
+            text @322,1401,438,16 t="Six regions, last hour"
+          generic @302,1437,478,260
+           generic @322,1437,438,240
+            group #metric-card-globe @421,1437,240,240 lb="Regions" tab
+             generic @421,1437,240,240
+              image @421,1437,180,90 deco trim_end=1 trim_start=0
+      generic #metric-card-globe-demo:code @301,1710,758,36
+       button #metric-card-globe-demo:code:header @301,1710,758,36 lb="Code" tab
+        image #metric-card-globe-demo:code:header:chevron @313,1721,14,14 deco
+        text @335,1720,712,16 t="Code"
+       generic #metric-card-globe-demo:code:wrap @301,1746,758,0

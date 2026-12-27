@@ -2,7 +2,7 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="580 components"
+   text @29,53,214,16 t="582 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
@@ -239,8 +239,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,380
-    generic #page-working-indicator @280,68,800,364
+   generic @272,60,816,620
+    generic #page-working-indicator @280,68,800,604
      generic @280,68,800,92
       heading @280,68,800,34 t="WorkingIndicator"
       text @280,110,800,22 t="A spinning arc and a fixed or cycling verb while an agent works."
@@ -275,3 +275,35 @@ generic @0,0,1100,900
         image #working-indicator-verbs:code:header:chevron @313,386,14,14 deco
         text @335,385,712,16 t="Code"
        generic #working-indicator-verbs:code:wrap @301,411,758,0
+     generic #working-indicator-glyphs @280,456,800,216
+      generic @301,477,758,42
+       heading @301,477,758,22 t="A glyph for each kind of work"
+       text @301,501,758,18 t="spinner takes any SpinnerVariant. The ones made of dots move in a way that says what is being done."
+      generic @301,531,758,72
+       generic @301,531,758,72
+        status #working-indicator-think @301,531,112.53,30 lb="Thinking…"
+         progressbar #working-indicator-think:spinner @313,538,16,16 lb="Thinking…"
+         text @337,538,64.53,16 t="Thinking…"
+        status #working-indicator-translate @429.53,531,128.16,30 lb="Translating…"
+         progressbar #working-indicator-translate:spinner @441.53,538,16,16 lb="Translating…"
+         text @465.53,538,80.16,16 t="Translating…"
+        status #working-indicator-sync @573.69,531,108.84,30 lb="Syncing…"
+         progressbar #working-indicator-sync:spinner @585.69,538,16,16 lb="Syncing…"
+         text @609.69,538,60.84,16 t="Syncing…"
+        status #working-indicator-upload @698.53,531,122.33,30 lb="Uploading…"
+         progressbar #working-indicator-upload:spinner @710.53,538,16,16 lb="Uploading…"
+         text @734.53,538,74.33,16 t="Uploading…"
+        status #working-indicator-search @836.86,531,121.38,30 lb="Searching…"
+         progressbar #working-indicator-search:spinner @848.86,538,16,16 lb="Searching…"
+         text @872.86,538,73.38,16 t="Searching…"
+        status #working-indicator-index @301,573,111.84,30 lb="Indexing…"
+         progressbar #working-indicator-index:spinner @313,580,16,16 lb="Indexing…"
+         text @337,580,63.84,16 t="Indexing…"
+        status #working-indicator-stream @428.84,573,122.68,30 lb="Streaming…"
+         progressbar #working-indicator-stream:spinner @440.84,580,16,16 lb="Streaming…"
+         text @464.84,580,74.68,16 t="Streaming…"
+      generic #working-indicator-glyphs:code @301,615,758,36
+       button #working-indicator-glyphs:code:header @301,615,758,36 lb="Code" tab
+        image #working-indicator-glyphs:code:header:chevron @313,626,14,14 deco
+        text @335,625,712,16 t="Code"
+       generic #working-indicator-glyphs:code:wrap @301,651,758,0

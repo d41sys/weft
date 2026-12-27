@@ -12,8 +12,9 @@ use std::collections::BTreeSet;
 
 use weft::{Cx, El};
 use weft_kit::{
-    CalendarEvent, ChartZoom, Comment, ContextAttachment, DiffModel, GanttTask, HealthCheck,
-    HealthState, LogLevel, PrStatus, PrTab, SectionKind, Side, SliderModel, ViewportPreset,
+    CalendarEvent, ChartZoom, Comment, ContextAttachment, DiffModel, GanttTask, GeoPoint,
+    GlobeModel, HealthCheck, HealthState, LogLevel, PrStatus, PrTab, SectionKind, Side,
+    SliderModel, ViewportPreset,
 };
 
 use crate::App;
@@ -76,6 +77,12 @@ pub struct DataState {
     pub viewport: ViewportPreset,
     pub chapter: usize,
     pub geo: Option<String>,
+    pub globe: GlobeModel,
+    pub globe_pin: Option<String>,
+    pub globe_idle: GlobeModel,
+    pub metric_range: usize,
+    pub metric_read: Option<usize>,
+    pub metric_hour: Option<usize>,
     pub org: Option<String>,
     pub org_hover: Option<String>,
     pub org_collapsed: Vec<String>,
@@ -186,6 +193,12 @@ impl Default for DataState {
             viewport: ViewportPreset::Desktop,
             chapter: 0,
             geo: None,
+            globe: GlobeModel::new(GeoPoint::new(38.0, 12.0)),
+            globe_pin: Some("fra".into()),
+            globe_idle: GlobeModel::new(GeoPoint::new(18.0, -70.0)),
+            metric_range: 1,
+            metric_read: None,
+            metric_hour: None,
             org: None,
             org_hover: None,
             org_collapsed: Vec::new(),
@@ -240,6 +253,7 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
         "delta-bar" => measures::delta_bar(s, cx),
         "tracker" => measures::tracker(s, cx),
         "stat-card" => measures::stat_card(s, cx),
+        "metric-card" => measures::metric_card(s, cx),
         "level-meter" => measures::level_meter(s, cx),
         "usage-meter" => measures::usage_meter(s, cx),
         "context-meter" => measures::context_meter(s, cx),
@@ -252,6 +266,7 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
         "rotation-ruler" => telemetry::rotation_ruler(s, cx),
         "section-preview" => telemetry::section_preview(s, cx),
         "geo-map" => telemetry::geo_map(s, cx),
+        "dot-globe" => telemetry::dot_globe(s, cx),
         "org-chart" => org_trace::org_chart(s, cx),
         "trace-waterfall" => org_trace::trace_waterfall(s, cx),
         "json-viewer" => devtools::json_viewer(s, cx),

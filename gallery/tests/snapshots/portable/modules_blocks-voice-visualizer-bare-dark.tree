@@ -2,7 +2,7 @@ generic @0,0,1200,1300
  generic @12,12,248,1276
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="580 components"
+   text @29,53,214,16 t="582 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
@@ -272,15 +272,15 @@ generic @0,0,1200,1300
          status #voice-visualizer-bars @451,307,124,162 lb="Voice: Speaking"
           generic @466,322,94,96
            generic @466,335.44,94,69.12
-            generic #voice-visualizer-bars:bar0 @466,353.41,6,33.19
-            generic #voice-visualizer-bars:bar1 @477,348.68,6,42.65
-            generic #voice-visualizer-bars:bar2 @488,348.04,6,43.92
-            generic #voice-visualizer-bars:bar3 @499,350.02,6,39.96
-            generic #voice-visualizer-bars:bar4 @510,348.22,6,43.56
-            generic #voice-visualizer-bars:bar5 @521,350.02,6,39.96
-            generic #voice-visualizer-bars:bar6 @532,348.04,6,43.92
-            generic #voice-visualizer-bars:bar7 @543,348.68,6,42.65
-            generic #voice-visualizer-bars:bar8 @554,353.41,6,33.19
+            generic #voice-visualizer-bars:bar0 @466,353.99,6,32.01
+            generic #voice-visualizer-bars:bar1 @477,348.57,6,42.86
+            generic #voice-visualizer-bars:bar2 @488,346.85,6,46.29
+            generic #voice-visualizer-bars:bar3 @499,348.94,6,42.13
+            generic #voice-visualizer-bars:bar4 @510,348.84,6,42.33
+            generic #voice-visualizer-bars:bar5 @521,348.94,6,42.13
+            generic #voice-visualizer-bars:bar6 @532,346.85,6,46.29
+            generic #voice-visualizer-bars:bar7 @543,348.57,6,42.86
+            generic #voice-visualizer-bars:bar8 @554,353.99,6,32.01
           generic @478.46,430,69.08,24
            text @488.46,435,49.08,14 t="Speaking"
         generic @301,481,240,28

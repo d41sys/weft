@@ -35,6 +35,7 @@ mod diff_scrollbar_aria;
 mod display_a11y_polish;
 mod dissolves;
 mod document_meta;
+mod dots;
 mod drag_controls_a11y;
 mod dropdown;
 mod effects;

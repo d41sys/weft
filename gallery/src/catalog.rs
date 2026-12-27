@@ -1310,7 +1310,7 @@ pub static ENTRIES: &[Entry] = &[
         "Spinner",
         Group::Status,
         "Work in progress whose duration is unknown.",
-        "loading busy ai thinking orbit arc bars grid shimmer",
+        "loading busy ai thinking orbit arc bars grid shimmer pixel dots swarm",
         &["Spinner"],
     ),
     e(
@@ -2463,6 +2463,14 @@ pub static ENTRIES: &[Entry] = &[
         "A key figure with its change, a caption and an optional sparkline.",
         "kpi stat StatTile",
         &["StatCard"],
+    ),
+    e(
+        "metric-card",
+        "MetricCard",
+        Group::Figures,
+        "One number in large type over a plot that fills the card and is read with the pointer.",
+        "kpi stock ticker trend dots canvas figure TrendPlot DotColumns",
+        &["MetricCard", "TrendPlot", "DotColumns"],
     ),
     e(
         "stat-number",
@@ -3741,6 +3749,14 @@ pub static ENTRIES: &[Entry] = &[
         "A dotted world map with pins and the routes between them.",
         "geo world map",
         &["GeoMap"],
+    ),
+    e(
+        "dot-globe",
+        "DotGlobe",
+        Group::Editors,
+        "The world as a ball of dots, turned by hand, that turns itself to the chosen place.",
+        "geo world map earth sphere globe dots",
+        &["DotGlobe"],
     ),
     // Commerce
     e(
