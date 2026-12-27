@@ -1145,7 +1145,9 @@ fn parts_at(key: &str) -> Runtime<Parts> {
 /// A line above the lists, in the first, between them, in the second, and under it.
 const PART_LINES: [usize; 5] = [111, 257, 304, 402, 502];
 
-const PART_CHANGES: [(&str, fn(&mut Parts)); 5] = [
+type PartChange = (&'static str, fn(&mut Parts));
+
+const PART_CHANGES: [PartChange; 5] = [
     ("one more in the first list", |s| s.0[1].insert(5, 1000)),
     ("a page of older ones", |s| {
         s.0[1].splice(0..0, 1000..1020);
@@ -1317,6 +1319,47 @@ fn a_drag_that_is_over_leaves_nothing_behind_in_the_view() {
             assert_eq!(d, p, "{what}, {line}");
         }
     }
+}
+
+/// The same when the window is what changes, so that the view does not run and lines only wrap.
+#[test]
+fn a_drag_that_is_over_leaves_nothing_behind_when_the_window_is_resized() {
+    fn view(_: &(), _: &Cx) -> El<()> {
+        let lines = (0..60).map(|i| {
+            let says = row_says(i).repeat(1 + i % 2 * 5);
+            text(says).key(format!("t{i}")).shrink(0.0)
+        });
+        let log = col().key("log").w_full().h(200.0).align(Align::Start);
+        col()
+            .w_full()
+            .selectable()
+            .child(log.stick_to_end().children(lines))
+    }
+    let made = || {
+        let mut rt = Runtime::new((), view, (900.0, 400.0), 1.0, false);
+        run(&mut rt, 0.2);
+        rt.scroll_by("log", 0.0, -400.0);
+        run(&mut rt, 0.5);
+        rt
+    };
+    let (mut dragged, mut plain) = (made(), made());
+    let key = (0..60)
+        .map(|i| format!("t{i}"))
+        .rfind(|k| plain.rect_of(k).is_some_and(|r| r.y > 60.0 && r.y < 140.0))
+        .unwrap();
+    let (x, y) = spot(&mut dragged, &key, 0.2);
+    dragged.pointer_down(x, y);
+    dragged.pointer_move(x + 40.0, y);
+    assert!(dragged.selected_text().is_some());
+    dragged.pointer_up(x + 40.0, y);
+    for rt in [&mut dragged, &mut plain] {
+        run(rt, 0.5);
+        let was = rt.scroll_offset("log");
+        rt.resize((300.0, 400.0), 1.0);
+        run(rt, 0.5);
+        assert_ne!(rt.scroll_offset("log"), was);
+    }
+    assert_eq!(dragged.scroll_offset("log"), plain.scroll_offset("log"));
 }
 
 /// Two views, and in the second a message over the lines whose height eases as it grows.
