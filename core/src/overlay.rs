@@ -33,6 +33,7 @@ use weft_base::Rect;
 use crate::act::Act;
 use crate::el::{El, Handler, Key, Props, RawEl, downcast_mut};
 use crate::place::{Cross, Placement, Side};
+use crate::theme::Theme;
 
 /// What an overlay is placed against.
 #[derive(Clone, Debug, PartialEq)]
@@ -123,6 +124,7 @@ impl OverlaySpec {
 /// assert!(rt.rect_of("popover").is_some());
 /// assert_eq!(rt.focused().as_ref().map(|k| k.as_str()), Some("first"));
 /// ```
+#[track_caller]
 pub fn overlay<S>() -> El<S> {
     let mut e = crate::el::el::<S>();
     e.raw.props.overlay = Some(Box::new(OverlaySpec {
@@ -285,6 +287,15 @@ impl<S> El<S> {
         self.p().tooltip_w = Some(px);
         self
     }
+
+    /// A text that does not fit its box (it ends in "…", by `max_lines`) shows itself whole in a
+    /// tooltip when the pointer rests on it. While all of it shows there is no tooltip. An
+    /// [`El::tooltip`] of its own takes its place.
+    #[track_caller]
+    pub fn tooltip_when_cut(mut self) -> Self {
+        self.p().tooltip_cut = true;
+        self
+    }
 }
 
 impl<S: 'static> El<S> {
@@ -329,14 +340,19 @@ pub(crate) fn lift(root: &mut RawEl, open: &dyn Fn(&Key) -> bool) -> Vec<RawEl> 
     done
 }
 
-/// The overlays in the subtree under `top`, taken out of it, in tree order.
+/// The overlays in the subtree under `top`, taken out of it, in tree order. One written in a part
+/// with a theme of its own (`Cx::themed`) takes that theme with it.
 fn extract(top: &mut RawEl, open: &dyn Fn(&Key) -> bool) -> Vec<RawEl> {
     let mut found = Vec::new();
-    let mut stack: Vec<&mut RawEl> = vec![top];
-    while let Some(el) = stack.pop() {
+    let mut stack: Vec<(&mut RawEl, Option<Rc<Theme>>)> = vec![(top, None)];
+    while let Some((el, around)) = stack.pop() {
+        let theme = el.props.theme.clone().or(around);
         if el.children.iter().any(|c| c.props.overlay.is_some()) {
             let kids = std::mem::take(&mut el.children);
-            for c in kids {
+            for mut c in kids {
+                if c.props.overlay.is_some() && c.props.theme.is_none() {
+                    c.props.theme.clone_from(&theme);
+                }
                 if let Some(item) = c.props.overlay.as_deref().and_then(|o| o.submenu.as_ref()) {
                     let on = open(item);
                     el.props.a11y.expanded = Some(on);
@@ -350,7 +366,7 @@ fn extract(top: &mut RawEl, open: &dyn Fn(&Key) -> bool) -> Vec<RawEl> {
                 }
             }
         }
-        stack.extend(el.children.iter_mut().rev());
+        stack.extend(el.children.iter_mut().rev().map(|c| (c, theme.clone())));
     }
     found
 }

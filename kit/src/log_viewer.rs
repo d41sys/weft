@@ -5,15 +5,14 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, ColorExt, CopySep, Cx, El, Family, Key, Role, col, row, text,
-    text_field,
+    Act, Align, Color, ColorExt, CopySep, Cx, El, Family, Key, Role, col, row, text, text_field,
 };
 
 use crate::button::{Button, ButtonSize, ButtonVariant, CopyButton};
 use crate::choice::Tone;
 use crate::divider::Divider;
-use crate::input_shell::{InputShell, InputSize};
-use crate::look::{Handler, hover, quick, tone_tint};
+use crate::look::{Handler, Inset, hover, quick, tone_tint};
+use crate::pickers::search_line;
 use crate::tag::Tag;
 
 /// Severity level of a [`LogEntry`].
@@ -206,7 +205,8 @@ impl<S: 'static> LogViewer<S> {
             let active = self.level == opt;
             let mut chip = Button::new(format!("{key_str}:lvl:{slug}"), lbl)
                 .variant(ButtonVariant::Secondary)
-                .size(ButtonSize::XSmall)
+                // As high as the search beside it, so both sit at the bar's one inset.
+                .size(ButtonSize::Compact)
                 .selected(active);
             if let Some(cb) = &self.on_level {
                 let cb = Rc::clone(cb);
@@ -216,17 +216,10 @@ impl<S: 'static> LogViewer<S> {
         }
 
         let search_key = format!("{key_str}:search");
-        let focused = cx.is_focused(&search_key);
         let mut input = text_field(search_key)
             .label("Filter logs")
             .value(&self.query)
-            .placeholder("Search logs…")
-            .font_size(t.text.xs.size)
-            .color(c.text_strong)
-            .focus_ring(Color::TRANSPARENT)
-            .grow(1.0)
-            .h_full()
-            .min_w(0.0);
+            .placeholder("Search logs…");
         if let Some(cb) = self.on_query {
             input = input.on_change(move |s, a, v: &str| cb(s, a, v.to_string()));
         }
@@ -239,16 +232,7 @@ impl<S: 'static> LogViewer<S> {
             .align(Align::Center)
             .fill(c.sunken)
             .child(chips)
-            .child(
-                InputShell::new()
-                    .size(InputSize::Small)
-                    .focused(focused)
-                    .leading_icon(Builtin::Search)
-                    .child(input)
-                    .build(cx)
-                    .grow(1.0)
-                    .min_w(100.0),
-            )
+            .child(search_line(cx, &key_str, input).grow(1.0).min_w(100.0))
             .child(
                 text(format!("{}/{}", matched.len(), self.entries.len()))
                     .family(Family::Mono)
@@ -276,6 +260,12 @@ impl<S: 'static> LogViewer<S> {
                 ),
             );
         } else {
+            // The copy button sits as far from the end of its line as from its top and bottom,
+            // and the line's corners go round it.
+            let nest = Inset {
+                gap: 2.0,
+                radius: t.radii.small,
+            };
             for (idx, e) in matched {
                 let tone = e.level.tone();
                 let rest = if e.level == LogLevel::Error {
@@ -287,11 +277,17 @@ impl<S: 'static> LogViewer<S> {
                     .key(format!("{key_str}:line:{idx}"))
                     .w_full()
                     .min_h(28.0)
-                    .pad_xy(6.0, 2.0)
+                    .pad_xy(6.0, nest.gap)
+                    .pad_end(if self.copy_label.is_some() {
+                        nest.gap
+                    } else {
+                        6.0
+                    })
                     .gap(t.spacing.s2)
                     .align(Align::Center)
-                    .radius(t.radii.small)
+                    .radius(nest.outer())
                     .fill(rest)
+                    .animate(crate::look::quick(t))
                     .hover_fill(if e.level == LogLevel::Error {
                         tone_tint(t, Tone::Danger).mix(c.danger, 0.06)
                     } else {

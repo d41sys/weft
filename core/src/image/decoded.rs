@@ -54,6 +54,21 @@ impl Decoded {
         Decoded::build(size, kept, vec![(premultiplied, 0)], Loops::Times(1))
     }
 
+    /// A single-level procedural/software-rendered RGBA frame with no mipmap downsampling cost.
+    pub fn still_raw(width: u32, height: u32, premultiplied: Vec<u8>) -> Decoded {
+        let bytes = premultiplied.len();
+        let data = ImageData::new(width, height, premultiplied);
+        Decoded {
+            width,
+            height,
+            kept: (width, height),
+            frames: vec![Frame { levels: vec![data] }],
+            ends: Vec::new(),
+            loops: Loops::Times(1),
+            bytes,
+        }
+    }
+
     /// A picture of `frames` (each `(premultiplied pixels, milliseconds)`, all `kept` size) that
     /// plays `loops` times and is `size` px.
     pub fn build(

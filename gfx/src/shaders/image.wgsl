@@ -37,7 +37,7 @@ struct IO {
 }
 
 @fragment fn fs_image(in: IO) -> @location(0) vec4<f32> {
-    let p = in.pos.xy;
+    let p = here(in.pos);
     let hs = in.rect.zw * 0.5;
     let cov = cov_of(sd_rrect(p - (in.rect.xy + hs), hs, in.radii));
     var c: vec4<f32>;

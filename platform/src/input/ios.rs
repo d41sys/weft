@@ -27,10 +27,12 @@ use objc2::rc::Retained;
 use objc2::runtime::{AnyClass, AnyObject, AnyProtocol, Bool, ClassBuilder, Sel};
 use objc2::{class, msg_send, sel};
 use objc2_foundation::{NSPoint, NSRange, NSRect, NSSize, NSString};
+use web_time::Instant;
 use weft_base::Rect;
 use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use winit::window::Window;
 
+use crate::arrival::Arrival;
 use crate::scene::Scene;
 use crate::softkeys::{Document, SceneDocument, Snapshot};
 use crate::{KeyEvent, Mods};
@@ -46,8 +48,8 @@ struct Client {
     field: Retained<AnyObject>,
     /// Something takes text now: the view is the first responder.
     enabled: Cell<bool>,
-    /// Text came in since the host last drew.
-    activity: Cell<bool>,
+    /// When text came in that the host has not drawn yet.
+    activity: Arrival,
     /// The document as the keyboard last saw it, so that a change of the scene's own is told.
     seen: RefCell<Option<Snapshot>>,
     /// Where the caret is, for the places the keyboard asks for.
@@ -188,7 +190,7 @@ fn snapshot() -> Option<Snapshot> {
 /// The edit the keyboard made was applied: what it holds now is what the scene made of it.
 fn applied() {
     if let Some(client) = current() {
-        client.activity.set(true);
+        client.activity.note();
         let now = snapshot();
         *client.seen.borrow_mut() = now;
     }
@@ -224,7 +226,7 @@ fn field_class() -> &'static AnyClass {
                         mods: Mods::default(),
                     });
                 }
-                client.activity.set(true);
+                client.activity.note();
             }
             return;
         }
@@ -242,7 +244,7 @@ fn field_class() -> &'static AnyClass {
                     mods: Mods::default(),
                 });
             }
-            client.activity.set(true);
+            client.activity.note();
         }
         applied();
     }
@@ -623,7 +625,7 @@ pub(crate) fn install(window: &Arc<Window>, scene: Rc<RefCell<dyn Scene>>) -> Op
         window: Arc::clone(window),
         field,
         enabled: Cell::new(false),
-        activity: Cell::new(false),
+        activity: Arrival::default(),
         seen: RefCell::new(None),
         caret: Cell::new(None),
     });
@@ -662,8 +664,8 @@ pub(crate) fn set_enabled(view: View, on: bool) {
     }
 }
 
-pub(crate) fn take_activity(view: View) -> bool {
-    client(view).is_some_and(|c| c.activity.replace(false))
+pub(crate) fn take_activity(view: View) -> Option<Instant> {
+    client(view)?.activity.take()
 }
 
 /// The scene dropped the marked text: the keyboard is told its document changed (it asks again
@@ -696,7 +698,7 @@ pub(crate) fn sync(view: View) -> bool {
         *c.seen.borrow_mut() = now;
         notify(view, true);
     }
-    c.activity.get()
+    c.activity.waits()
 }
 
 /// Tells the input delegate the text (or just the selection) changed from under the keyboard.

@@ -183,7 +183,7 @@ impl<S: 'static> ColorInput<S> {
         // The swatch and the format button are the field's action size, nested in it.
         let size = InputSize::Medium;
         let nest = Inset::of(t);
-        let side = size.action().height();
+        let side = size.action().resolved_height(t);
         let mut swatch = el()
             .key(format!("{}:swatch", self.key))
             .role(Role::Button)

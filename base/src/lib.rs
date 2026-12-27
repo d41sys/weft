@@ -585,6 +585,253 @@ impl Transform {
     }
 }
 
+/// Minimum homogeneous `w` accepted when projecting a point onto the 2D plane.
+const MIN_PROJECTIVE_W: f32 = 1e-4;
+
+/// 2D projective transform (3×3 homography) `[a, b, c, d, e, f, gx, gy, w]`:
+///
+/// ```text
+/// w' = gx·x + gy·y + w
+/// x' = (a·x + c·y + e) / w'
+/// y' = (b·x + d·y + f) / w'
+/// ```
+///
+/// The first six coefficients match [`Transform`] (`[a, b, c, d, e, f]`), with
+/// `[gx, gy, w] = [0, 0, 1]` for any 2D affine transform.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Projective {
+    /// Matrix coefficients `[a, b, c, d, e, f, gx, gy, w]`.
+    pub m: [f32; 9],
+}
+
+impl Default for Projective {
+    fn default() -> Self {
+        Projective::IDENTITY
+    }
+}
+
+impl From<Transform> for Projective {
+    fn from(t: Transform) -> Self {
+        Projective::from_affine(t)
+    }
+}
+
+impl Projective {
+    /// Identity projective transform.
+    pub const IDENTITY: Projective = Projective {
+        m: [1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0],
+    };
+
+    /// Embeds a 2D affine [`Transform`] as a projective transform.
+    pub const fn from_affine(t: Transform) -> Self {
+        let [a, b, c, d, e, f] = t.m;
+        Projective {
+            m: [a, b, c, d, e, f, 0.0, 0.0, 1.0],
+        }
+    }
+
+    /// Translation by `(x, y)`.
+    pub fn translate(x: f32, y: f32) -> Self {
+        Projective::from_affine(Transform::translate(x, y))
+    }
+
+    /// Non-uniform scale by `(sx, sy)`.
+    pub fn scale(sx: f32, sy: f32) -> Self {
+        Projective::from_affine(Transform::scale(sx, sy))
+    }
+
+    /// Clockwise 2D rotation about the Z axis by `radians`.
+    pub fn rotate(radians: f32) -> Self {
+        Projective::from_affine(Transform::rotate(radians))
+    }
+
+    /// Planar 3D transform about the origin matching CSS
+    /// `perspective(d) rotateX(rx) rotateY(ry) rotateZ(rz) scale(sx, sy)`
+    /// in screen coordinates (`+x` right, `+y` down, `+z` toward the viewer).
+    ///
+    /// A `perspective` distance `<= 0.0` or non-finite disables perspective foreshortening
+    /// (orthographic projection of the 3D rotation).
+    pub fn perspective_3d(
+        scale: Point,
+        rotate_x: f32,
+        rotate_y: f32,
+        rotate_z: f32,
+        perspective: f32,
+    ) -> Self {
+        let (sx_r, cx) = rotate_x.sin_cos();
+        let (sy_r, cy) = rotate_y.sin_cos();
+        let (sz, cz) = rotate_z.sin_cos();
+        let p = if perspective.is_finite() && perspective > 0.0 {
+            -1.0 / perspective
+        } else {
+            0.0
+        };
+        let a = scale.x * cz * cy;
+        let b = scale.x * (cx * sz + sx_r * sy_r * cz);
+        let z_x = scale.x * (sx_r * sz - cx * sy_r * cz);
+
+        let c = -scale.y * sz * cy;
+        let d = scale.y * (cx * cz - sx_r * sy_r * sz);
+        let z_y = scale.y * (sx_r * cz + cx * sy_r * sz);
+
+        Projective {
+            m: [a, b, c, d, 0.0, 0.0, p * z_x, p * z_y, 1.0],
+        }
+    }
+
+    /// Returns `true` if this is the identity transform.
+    pub fn is_identity(&self) -> bool {
+        *self == Projective::IDENTITY
+    }
+
+    /// Returns `true` if the bottom row is `[0, 0, 1]` (a 2D affine transform).
+    pub fn is_affine(&self) -> bool {
+        self.m[6] == 0.0 && self.m[7] == 0.0 && self.m[8] == 1.0
+    }
+
+    /// Returns the equivalent 2D affine [`Transform`] when [`Self::is_affine`] holds.
+    pub fn to_affine(&self) -> Option<Transform> {
+        self.is_affine().then_some(Transform {
+            m: [
+                self.m[0], self.m[1], self.m[2], self.m[3], self.m[4], self.m[5],
+            ],
+        })
+    }
+
+    /// `self` applied first, then `o`.
+    pub fn then(&self, o: &Projective) -> Projective {
+        let [a1, b1, c1, d1, e1, f1, gx1, gy1, w1] = self.m;
+        let [a2, b2, c2, d2, e2, f2, gx2, gy2, w2] = o.m;
+        Projective {
+            m: [
+                a2 * a1 + c2 * b1 + e2 * gx1,
+                b2 * a1 + d2 * b1 + f2 * gx1,
+                a2 * c1 + c2 * d1 + e2 * gy1,
+                b2 * c1 + d2 * d1 + f2 * gy1,
+                a2 * e1 + c2 * f1 + e2 * w1,
+                b2 * e1 + d2 * f1 + f2 * w1,
+                gx2 * a1 + gy2 * b1 + w2 * gx1,
+                gx2 * c1 + gy2 * d1 + w2 * gy1,
+                gx2 * e1 + gy2 * f1 + w2 * w1,
+            ],
+        }
+    }
+
+    /// Evaluates homogeneous `(x', y', w')` before perspective division.
+    pub fn apply_w(&self, p: Point) -> (f32, f32, f32) {
+        let [a, b, c, d, e, f, gx, gy, w] = self.m;
+        (
+            a * p.x + c * p.y + e,
+            b * p.x + d * p.y + f,
+            gx * p.x + gy * p.y + w,
+        )
+    }
+
+    /// Transforms point `p`, returning `None` if it lands behind or on the projection plane
+    /// (`w' <= 1e-4`) or yields non-finite coordinates.
+    pub fn apply(&self, p: Point) -> Option<Point> {
+        let (x, y, w) = self.apply_w(p);
+        if !w.is_finite() || w <= MIN_PROJECTIVE_W {
+            return None;
+        }
+        let out = Point::new(x / w, y / w);
+        (out.x.is_finite() && out.y.is_finite()).then_some(out)
+    }
+
+    /// Returns the inverse homography, or `None` if singular or non-finite.
+    pub fn invert(&self) -> Option<Projective> {
+        if !self.m.iter().all(|v| v.is_finite()) {
+            return None;
+        }
+        let [a, b, c, d, e, f, gx, gy, w] = self.m.map(f64::from);
+        let a00 = d * w - f * gy;
+        let a01 = -(c * w - e * gy);
+        let a02 = c * f - e * d;
+        let a10 = -(b * w - f * gx);
+        let a11 = a * w - e * gx;
+        let a12 = -(a * f - e * b);
+        let a20 = b * gy - d * gx;
+        let a21 = -(a * gy - c * gx);
+        let a22 = a * d - c * b;
+        let det = a * a00 + c * a10 + e * a20;
+        if !det.is_finite() || det.abs() < 1e-12 {
+            return None;
+        }
+        let inv_det = 1.0 / det;
+        let m = [
+            (a00 * inv_det) as f32,
+            (a10 * inv_det) as f32,
+            (a01 * inv_det) as f32,
+            (a11 * inv_det) as f32,
+            (a02 * inv_det) as f32,
+            (a12 * inv_det) as f32,
+            (a20 * inv_det) as f32,
+            (a21 * inv_det) as f32,
+            (a22 * inv_det) as f32,
+        ];
+        if !m.iter().all(|v| v.is_finite()) {
+            return None;
+        }
+        Some(Projective { m })
+    }
+
+    /// Bounding box of the projected corners of `r`, or `None` if any corner is behind the
+    /// projection plane or non-finite.
+    pub fn try_map_rect(&self, r: &Rect) -> Option<Rect> {
+        let pts = [
+            self.apply(Point::new(r.x, r.y))?,
+            self.apply(Point::new(r.right(), r.y))?,
+            self.apply(Point::new(r.x, r.bottom()))?,
+            self.apply(Point::new(r.right(), r.bottom()))?,
+        ];
+        let (mut x0, mut y0, mut x1, mut y1) = (f32::MAX, f32::MAX, f32::MIN, f32::MIN);
+        for p in pts {
+            x0 = x0.min(p.x);
+            y0 = y0.min(p.y);
+            x1 = x1.max(p.x);
+            y1 = y1.max(p.y);
+        }
+        let out = Rect::new(x0, y0, x1 - x0, y1 - y0);
+        (out.x.is_finite() && out.y.is_finite() && out.w.is_finite() && out.h.is_finite())
+            .then_some(out)
+    }
+
+    /// Bounding box of the projected rect. Returns a non-finite rect if any matrix coefficient is
+    /// non-finite, or `Rect::ZERO` if any corner projects behind the viewing plane.
+    pub fn map_rect(&self, r: &Rect) -> Rect {
+        if !self.m.iter().all(|v| v.is_finite()) {
+            return Rect::new(f32::NAN, f32::NAN, f32::NAN, f32::NAN);
+        }
+        self.try_map_rect(r).unwrap_or(Rect::ZERO)
+    }
+
+    /// Maximum linear scale factor of this transform across the edges of `r` (at least `0.0`).
+    /// Used to size offscreen supersampling and backdrop filter reach.
+    pub fn max_scale_on(&self, r: &Rect) -> f32 {
+        if self.is_affine() {
+            let [a, b, c, d, ..] = self.m;
+            return a.hypot(b).max(c.hypot(d));
+        }
+        let (Some(tl), Some(tr), Some(bl), Some(br)) = (
+            self.apply(Point::new(r.x, r.y)),
+            self.apply(Point::new(r.right(), r.y)),
+            self.apply(Point::new(r.x, r.bottom())),
+            self.apply(Point::new(r.right(), r.bottom())),
+        ) else {
+            return 1.0;
+        };
+        let dist = |p: Point, q: Point| (p.x - q.x).hypot(p.y - q.y);
+        let mut s = 0.0f32;
+        if r.w > 0.0 {
+            s = s.max(dist(tl, tr) / r.w).max(dist(bl, br) / r.w);
+        }
+        if r.h > 0.0 {
+            s = s.max(dist(tl, bl) / r.h).max(dist(tr, br) / r.h);
+        }
+        if s.is_finite() { s } else { 1.0 }
+    }
+}
+
 /// Interface color scheme.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum ThemeMode {
@@ -984,6 +1231,69 @@ mod tests {
         for (got, want) in id.m.iter().zip(Transform::IDENTITY.m.iter()) {
             assert!((got - want).abs() < 1e-5, "{id:?}");
         }
+    }
+
+    #[test]
+    fn projective_perspective_3d_matches_css_foreshortening_and_inverts_cleanly() {
+        let rect = Rect::new(100.0, 50.0, 200.0, 100.0);
+        let c = rect.center();
+        let xf = Projective::translate(-c.x, -c.y)
+            .then(&Projective::perspective_3d(
+                Point::new(1.05, 1.05),
+                15f32.to_radians(),
+                -15f32.to_radians(),
+                0.0,
+                1200.0,
+            ))
+            .then(&Projective::translate(c.x, c.y));
+        assert!(!xf.is_identity());
+        assert!(!xf.is_affine());
+
+        // Positive rotateX(+15°) brings bottom closer (+z -> wider); negative rotateY(-15°)
+        // brings right side closer (+z -> taller).
+        let tl = xf.apply(Point::new(rect.x, rect.y)).unwrap();
+        let tr = xf.apply(Point::new(rect.right(), rect.y)).unwrap();
+        let bl = xf.apply(Point::new(rect.x, rect.bottom())).unwrap();
+        let br = xf.apply(Point::new(rect.right(), rect.bottom())).unwrap();
+        let top_w = (tr.x - tl.x).hypot(tr.y - tl.y);
+        let bot_w = (br.x - bl.x).hypot(br.y - bl.y);
+        let left_h = (bl.x - tl.x).hypot(bl.y - tl.y);
+        let right_h = (br.x - tr.x).hypot(br.y - tr.y);
+        assert!(bot_w > top_w, "bottom closer than top: {bot_w} vs {top_w}");
+        assert!(
+            right_h > left_h,
+            "right closer than left: {right_h} vs {left_h}"
+        );
+
+        // Inverse maps every corner and interior point back accurately.
+        let inv = xf.invert().expect("perspective transform should invert");
+        for pt in [
+            Point::new(rect.x, rect.y),
+            Point::new(rect.right(), rect.y),
+            Point::new(rect.x, rect.bottom()),
+            Point::new(rect.right(), rect.bottom()),
+            Point::new(rect.x + 37.0, rect.y + 63.0),
+        ] {
+            let mapped = xf.apply(pt).unwrap();
+            let back = inv.apply(mapped).unwrap();
+            assert!((back.x - pt.x).abs() < 1e-3, "{back:?} vs {pt:?}");
+            assert!((back.y - pt.y).abs() < 1e-3, "{back:?} vs {pt:?}");
+        }
+
+        // Affine embedding round-trips with Transform.
+        let aff = Transform::translate(10.0, -4.0).then(&Transform::rotate(0.5));
+        let proj = Projective::from(aff);
+        assert!(proj.is_affine());
+        assert_eq!(proj.to_affine(), Some(aff));
+        let p = Point::new(13.0, 29.0);
+        assert_eq!(proj.apply(p), Some(aff.apply(p)));
+
+        // Non-finite coefficients poison map_rect and fail invert.
+        let bad = Projective {
+            m: [f32::INFINITY, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0],
+        };
+        assert_eq!(bad.invert(), None);
+        assert!(!bad.map_rect(&rect).x.is_finite());
     }
 
     #[test]

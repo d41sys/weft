@@ -11,6 +11,7 @@ use weft::{
 
 use crate::chart_parts::{ChartBase, LegendEntry, chart_builders};
 use crate::choice::Tone;
+use crate::data_theme::run_outward;
 use crate::look::{
     Handler, Press, Pressing, gentle, hover, hover_selected, pressable, quick, selected_fill,
     tone_color, tone_ink,
@@ -222,7 +223,10 @@ impl<S: 'static> RadarChart<S> {
                 .child(
                     path(poly.clone())
                         .view_box(view)
-                        .path_fill(colr.with_alpha(if dark { 0.20 } else { 0.14 }))
+                        .path_fill_gradient(run_outward(
+                            (0.0, colr.with_alpha(0.04)),
+                            (radius, colr.with_alpha(if dark { 0.42 } else { 0.34 })),
+                        ))
                         .size(canvas_w, sz)
                         .absolute()
                         .left(0.0)
@@ -426,7 +430,10 @@ impl<S: 'static> FunnelChart<S> {
                         .h(24.0)
                         .pad_xy(8.0, 0.0)
                         .radius(t.radii.small)
-                        .fill(fill.with_alpha(if t.scheme.is_dark() { 0.24 } else { 0.16 }))
+                        .linear_gradient(
+                            180.0,
+                            [(0.0, fill.with_alpha(0.32)), (1.0, fill.with_alpha(0.1))],
+                        )
                         .border(1.0, fill.with_alpha(0.55))
                         .center()
                         .child(
@@ -694,7 +701,15 @@ impl<S: 'static> CandlestickChart<S> {
                         .top(y_top)
                         .h(body_h)
                         .justify(Justify::Center)
-                        .child(el().w(10.0).h_full().radius(2.0).fill(colr)),
+                        // Opaque, so that the wick stays behind it.
+                        .child(
+                            theme
+                                .fill_under_words(t, colr)
+                                .on(el(), 0.0)
+                                .w(10.0)
+                                .h_full()
+                                .radius(2.0),
+                        ),
                 );
             if let Some(ref on_h) = self.on_hover {
                 let f = Rc::clone(on_h);
@@ -716,10 +731,12 @@ impl<S: 'static> CandlestickChart<S> {
                     .justify(Justify::Center)
                     .align(Align::End)
                     .child(
-                        el().w(10.0)
+                        theme
+                            .bar(t, el(), colr, 0.0)
+                            .w(10.0)
                             .h(vh)
                             .radius(1.5)
-                            .fill(colr.with_alpha(if is_hi { 0.88 } else { 0.55 })),
+                            .opacity(if is_hi { 0.9 } else { 0.6 }),
                     ),
             );
             x_row = x_row.child(
@@ -968,11 +985,8 @@ impl<S: 'static> StackedBarChart<S> {
                 if v > 0.0 && shown[si] {
                     let frac = (v / tot.max(1e-6)) as f32;
                     let fill = theme.fill_of(t, colors[si]);
-                    let mut seg = el().w_full().h(0.0).grow(frac).fill(fill.fill);
-                    if let Some(edge) = fill.edge {
-                        seg = seg.border(1.0, edge);
-                    }
-                    stack_box = stack_box.child(seg);
+                    let seg = el().w_full().h(0.0).grow(frac);
+                    stack_box = stack_box.child(fill.on(seg, 0.0));
                 }
             }
 

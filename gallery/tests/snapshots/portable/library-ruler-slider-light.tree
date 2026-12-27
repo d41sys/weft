@@ -1,0 +1,457 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,940
+   navigation #nav @21,133,230,1686 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
+     image @227,502,14,14 deco
+    generic #nav:group:dates:wrap @21,527,230,0
+    button #nav:group:sliders @21,529,230,32 lb="Sliders & dials" tab
+     text @31,537,188,16 t="Sliders & dials"
+     image @227,538,14,14 deco
+    generic #nav:group:sliders:wrap @21,563,230,644
+     generic #nav:group:sliders:body @21,563,230,644
+      link #nav:/sliders/slider @21,563,230,32 lb="Slider" tab
+       text @47,571,194,16 t="Slider"
+      link #nav:/sliders/range-slider @21,597,230,32 lb="RangeSlider" tab
+       text @47,605,194,16 t="RangeSlider"
+      link #nav:/sliders/histogram-slider @21,631,230,32 lb="HistogramSlider" tab
+       text @47,639,194,16 t="HistogramSlider"
+      link #nav:/sliders/step-slider @21,665,230,32 lb="StepSlider" tab
+       text @47,673,194,16 t="StepSlider"
+      link #nav:/sliders/balance-slider @21,699,230,32 lb="BalanceSlider" tab
+       text @47,707,194,16 t="BalanceSlider"
+      link #nav:/sliders/scrub-slider @21,733,230,32 lb="ScrubSlider" tab
+       text @47,741,194,16 t="ScrubSlider"
+      link #nav:/sliders/wave-slider @21,767,230,32 lb="WaveSlider" tab
+       text @47,775,194,16 t="WaveSlider"
+      link #nav:/sliders/ruler-slider @21,801,230,32 lb="RulerSlider" tab
+       text @47,809,194,16 t="RulerSlider"
+      link #nav:/sliders/rotation-ruler @21,835,230,32 lb="RotationRuler" tab
+       text @47,843,194,16 t="RotationRuler"
+      link #nav:/sliders/vertical-fader @21,869,230,32 lb="VerticalFader" tab
+       text @47,877,194,16 t="VerticalFader"
+      link #nav:/sliders/equalizer @21,903,230,32 lb="Equalizer" tab
+       text @47,911,194,16 t="Equalizer"
+      link #nav:/sliders/knob @21,937,230,32 lb="Knob" tab
+       text @47,945,194,16 t="Knob"
+      link #nav:/sliders/angle-slider @21,971,230,32 lb="AngleSlider" tab
+       text @47,979,194,16 t="AngleSlider"
+      link #nav:/sliders/arc-slider @21,1005,230,32 lb="ArcSlider" tab
+       text @47,1013,194,16 t="ArcSlider"
+      link #nav:/sliders/thermostat @21,1039,230,32 lb="Thermostat" tab
+       text @47,1047,194,16 t="Thermostat"
+      link #nav:/sliders/compass @21,1073,230,32 lb="Compass" tab
+       text @47,1081,194,16 t="Compass"
+      link #nav:/sliders/xy-pad @21,1107,230,32 lb="XyPad" tab
+       text @47,1115,194,16 t="XyPad"
+      link #nav:/sliders/joy-pad @21,1141,230,32 lb="JoyPad" tab
+       text @47,1149,194,16 t="JoyPad"
+      link #nav:/sliders/curve-editor @21,1175,230,32 lb="CurveEditor" tab
+       text @47,1183,194,16 t="CurveEditor"
+    button #nav:group:colour @21,1209,230,32 lb="Colour" tab
+     text @31,1217,188,16 t="Colour"
+     image @227,1218,14,14 deco
+    generic #nav:group:colour:wrap @21,1243,230,0
+    button #nav:group:lists @21,1245,230,32 lb="Lists & tables" tab
+     text @31,1253,188,16 t="Lists & tables"
+     image @227,1254,14,14 deco
+    generic #nav:group:lists:wrap @21,1279,230,0
+    button #nav:group:figures @21,1281,230,32 lb="Figures & meters" tab
+     text @31,1289,188,16 t="Figures & meters"
+     image @227,1290,14,14 deco
+    generic #nav:group:figures:wrap @21,1315,230,0
+    button #nav:group:charts @21,1317,230,32 lb="Charts" tab
+     text @31,1325,188,16 t="Charts"
+     image @227,1326,14,14 deco
+    generic #nav:group:charts:wrap @21,1351,230,0
+    button #nav:group:media @21,1353,230,32 lb="Media & files" tab
+     text @31,1361,188,16 t="Media & files"
+     image @227,1362,14,14 deco
+    generic #nav:group:media:wrap @21,1387,230,0
+    button #nav:group:people @21,1389,230,32 lb="People & social" tab
+     text @31,1397,188,16 t="People & social"
+     image @227,1398,14,14 deco
+    generic #nav:group:people:wrap @21,1423,230,0
+    button #nav:group:chat-ai @21,1425,230,32 lb="Chat & AI" tab
+     text @31,1433,188,16 t="Chat & AI"
+     image @227,1434,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,1459,230,0
+    button #nav:group:developer @21,1461,230,32 lb="Developer tools" tab
+     text @31,1469,188,16 t="Developer tools"
+     image @227,1470,14,14 deco
+    generic #nav:group:developer:wrap @21,1495,230,0
+    button #nav:group:editors @21,1497,230,32 lb="Editors & maps" tab
+     text @31,1505,188,16 t="Editors & maps"
+     image @227,1506,14,14 deco
+    generic #nav:group:editors:wrap @21,1531,230,0
+    button #nav:group:commerce @21,1533,230,32 lb="Commerce" tab
+     text @31,1541,188,16 t="Commerce"
+     image @227,1542,14,14 deco
+    generic #nav:group:commerce:wrap @21,1567,230,0
+    button #nav:group:page-sections @21,1569,230,32 lb="Page sections" tab
+     text @31,1577,188,16 t="Page sections"
+     image @227,1578,14,14 deco
+    generic #nav:group:page-sections:wrap @21,1603,230,0
+    button #nav:group:app-screens @21,1605,230,32 lb="App screens" tab
+     text @31,1613,188,16 t="App screens"
+     image @227,1614,14,14 deco
+    generic #nav:group:app-screens:wrap @21,1639,230,0
+    button #nav:group:devices @21,1641,230,32 lb="Devices" tab
+     text @31,1649,188,16 t="Devices"
+     image @227,1650,14,14 deco
+    generic #nav:group:devices:wrap @21,1675,230,0
+    button #nav:group:scrolling @21,1677,230,32 lb="Scrolling" tab
+     text @31,1685,188,16 t="Scrolling"
+     image @227,1686,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1711,230,0
+    button #nav:group:motion @21,1713,230,32 lb="Motion & 3D" tab
+     text @31,1721,188,16 t="Motion & 3D"
+     image @227,1722,14,14 deco
+    generic #nav:group:motion:wrap @21,1747,230,0
+    button #nav:group:effects @21,1749,230,32 lb="Effects" tab
+     text @31,1757,188,16 t="Effects"
+     image @227,1758,14,14 deco
+    generic #nav:group:effects:wrap @21,1783,230,0
+    button #nav:group:engine @21,1785,230,32 lb="Engine" tab
+     text @31,1793,188,16 t="Engine"
+     image @227,1794,14,14 deco
+    generic #nav:group:engine:wrap @21,1819,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Sliders & dials / RulerSlider"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,480
+    generic #page-ruler-slider @280,68,800,464
+     generic @280,68,800,92
+      heading @280,68,800,34 t="RulerSlider"
+      text @280,110,800,22 t="A ruler that slides under a needle."
+      generic @280,140,800,20
+       generic @280,140,91.65,20
+        text @289,143,73.65,14 t="Sliders & dials"
+       text @379.65,142,103.01,16 t="weft_kit::RulerSlider"
+     generic #weight-example @280,184,800,348
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Weight"
+       text @301,229,758,18 t="A ruler that slides under a needle, carries on when thrown and rests on a mark."
+      generic @301,259,758,204
+       generic @301,259,758,204
+        generic @301,259,420,204
+         generic @301,259,420,94
+          text @476.54,259,68.92,30 t="53 kg"
+          generic @301,297,420,56
+           slider #zoom @331,297,360,56 lb="Weight" foc tab
+            generic #zoom:strip @34,297,1,56
+             generic #zoom:mark0 @33.5,305,1,16
+             text #zoom:number0 @4,325,60,14 t="0 kg"
+             generic #zoom:mark1 @42.5,305,1,8
+             generic #zoom:mark2 @51.5,305,1,8
+             generic #zoom:mark3 @60.5,305,1,8
+             generic #zoom:mark4 @69.5,305,1,8
+             generic #zoom:mark5 @78.5,305,1,8
+             generic #zoom:mark6 @87.5,305,1,8
+             generic #zoom:mark7 @96.5,305,1,8
+             generic #zoom:mark8 @105.5,305,1,8
+             generic #zoom:mark9 @114.5,305,1,8
+             generic #zoom:mark10 @123.5,305,1,16
+             text #zoom:number10 @94,325,60,14 t="10 kg"
+             generic #zoom:mark11 @132.5,305,1,8
+             generic #zoom:mark12 @141.5,305,1,8
+             generic #zoom:mark13 @150.5,305,1,8
+             generic #zoom:mark14 @159.5,305,1,8
+             generic #zoom:mark15 @168.5,305,1,8
+             generic #zoom:mark16 @177.5,305,1,8
+             generic #zoom:mark17 @186.5,305,1,8
+             generic #zoom:mark18 @195.5,305,1,8
+             generic #zoom:mark19 @204.5,305,1,8
+             generic #zoom:mark20 @213.5,305,1,16
+             text #zoom:number20 @184,325,60,14 t="20 kg"
+             generic #zoom:mark21 @222.5,305,1,8
+             generic #zoom:mark22 @231.5,305,1,8
+             generic #zoom:mark23 @240.5,305,1,8
+             generic #zoom:mark24 @249.5,305,1,8
+             generic #zoom:mark25 @258.5,305,1,8
+             generic #zoom:mark26 @267.5,305,1,8
+             generic #zoom:mark27 @276.5,305,1,8
+             generic #zoom:mark28 @285.5,305,1,8
+             generic #zoom:mark29 @294.5,305,1,8
+             generic #zoom:mark30 @303.5,305,1,16
+             text #zoom:number30 @274,325,60,14 t="30 kg"
+             generic #zoom:mark31 @312.5,305,1,8
+             generic #zoom:mark32 @321.5,305,1,8
+             generic #zoom:mark33 @330.5,305,1,8
+             generic #zoom:mark34 @339.5,305,1,8
+             generic #zoom:mark35 @348.5,305,1,8
+             generic #zoom:mark36 @357.5,305,1,8
+             generic #zoom:mark37 @366.5,305,1,8
+             generic #zoom:mark38 @375.5,305,1,8
+             generic #zoom:mark39 @384.5,305,1,8
+             generic #zoom:mark40 @393.5,305,1,16
+             text #zoom:number40 @364,325,60,14 t="40 kg"
+             generic #zoom:mark41 @402.5,305,1,8
+             generic #zoom:mark42 @411.5,305,1,8
+             generic #zoom:mark43 @420.5,305,1,8
+             generic #zoom:mark44 @429.5,305,1,8
+             generic #zoom:mark45 @438.5,305,1,8
+             generic #zoom:mark46 @447.5,305,1,8
+             generic #zoom:mark47 @456.5,305,1,8
+             generic #zoom:mark48 @465.5,305,1,8
+             generic #zoom:mark49 @474.5,305,1,8
+             generic #zoom:mark50 @483.5,305,1,16
+             text #zoom:number50 @454,325,60,14 t="50 kg"
+             generic #zoom:mark51 @492.5,305,1,8
+             generic #zoom:mark52 @501.5,305,1,8
+             generic #zoom:mark53 @510.5,305,1,8
+             generic #zoom:mark54 @519.5,305,1,8
+             generic #zoom:mark55 @528.5,305,1,8
+             generic #zoom:mark56 @537.5,305,1,8
+             generic #zoom:mark57 @546.5,305,1,8
+             generic #zoom:mark58 @555.5,305,1,8
+             generic #zoom:mark59 @564.5,305,1,8
+             generic #zoom:mark60 @573.5,305,1,16
+             text #zoom:number60 @544,325,60,14 t="60 kg"
+             generic #zoom:mark61 @582.5,305,1,8
+             generic #zoom:mark62 @591.5,305,1,8
+             generic #zoom:mark63 @600.5,305,1,8
+             generic #zoom:mark64 @609.5,305,1,8
+             generic #zoom:mark65 @618.5,305,1,8
+             generic #zoom:mark66 @627.5,305,1,8
+             generic #zoom:mark67 @636.5,305,1,8
+             generic #zoom:mark68 @645.5,305,1,8
+             generic #zoom:mark69 @654.5,305,1,8
+             generic #zoom:mark70 @663.5,305,1,16
+             text #zoom:number70 @634,325,60,14 t="70 kg"
+             generic #zoom:mark71 @672.5,305,1,8
+             generic #zoom:mark72 @681.5,305,1,8
+             generic #zoom:mark73 @690.5,305,1,8
+             generic #zoom:mark74 @699.5,305,1,8
+             generic #zoom:mark75 @708.5,305,1,8
+             generic #zoom:mark76 @717.5,305,1,8
+             generic #zoom:mark77 @726.5,305,1,8
+             generic #zoom:mark78 @735.5,305,1,8
+             generic #zoom:mark79 @744.5,305,1,8
+             generic #zoom:mark80 @753.5,305,1,16
+             text #zoom:number80 @724,325,60,14 t="80 kg"
+             generic #zoom:mark81 @762.5,305,1,8
+             generic #zoom:mark82 @771.5,305,1,8
+             generic #zoom:mark83 @780.5,305,1,8
+             generic #zoom:mark84 @789.5,305,1,8
+             generic #zoom:mark85 @798.5,305,1,8
+             generic #zoom:mark86 @807.5,305,1,8
+             generic #zoom:mark87 @816.5,305,1,8
+             generic #zoom:mark88 @825.5,305,1,8
+             generic #zoom:mark89 @834.5,305,1,8
+             generic #zoom:mark90 @843.5,305,1,16
+             text #zoom:number90 @814,325,60,14 t="90 kg"
+             generic #zoom:mark91 @852.5,305,1,8
+             generic #zoom:mark92 @861.5,305,1,8
+             generic #zoom:mark93 @870.5,305,1,8
+             generic #zoom:mark94 @879.5,305,1,8
+             generic #zoom:mark95 @888.5,305,1,8
+             generic #zoom:mark96 @897.5,305,1,8
+             generic #zoom:mark97 @906.5,305,1,8
+             generic #zoom:mark98 @915.5,305,1,8
+             generic #zoom:mark99 @924.5,305,1,8
+             generic #zoom:mark100 @933.5,305,1,16
+             text #zoom:number100 @904,325,60,14 t="100 kg"
+             generic #zoom:mark101 @942.5,305,1,8
+             generic #zoom:mark102 @951.5,305,1,8
+             generic #zoom:mark103 @960.5,305,1,8
+             generic #zoom:mark104 @969.5,305,1,8
+             generic #zoom:mark105 @978.5,305,1,8
+             generic #zoom:mark106 @987.5,305,1,8
+             generic #zoom:mark107 @996.5,305,1,8
+             generic #zoom:mark108 @1005.5,305,1,8
+             generic #zoom:mark109 @1014.5,305,1,8
+             generic #zoom:mark110 @1023.5,305,1,16
+             text #zoom:number110 @994,325,60,14 t="110 kg"
+             generic #zoom:mark111 @1032.5,305,1,8
+             generic #zoom:mark112 @1041.5,305,1,8
+             generic #zoom:mark113 @1050.5,305,1,8
+             generic #zoom:mark114 @1059.5,305,1,8
+             generic #zoom:mark115 @1068.5,305,1,8
+             generic #zoom:mark116 @1077.5,305,1,8
+             generic #zoom:mark117 @1086.5,305,1,8
+             generic #zoom:mark118 @1095.5,305,1,8
+             generic #zoom:mark119 @1104.5,305,1,8
+             generic #zoom:mark120 @1113.5,305,1,16
+             text #zoom:number120 @1084,325,60,14 t="120 kg"
+             generic #zoom:mark121 @1122.5,305,1,8
+             generic #zoom:mark122 @1131.5,305,1,8
+             generic #zoom:mark123 @1140.5,305,1,8
+             generic #zoom:mark124 @1149.5,305,1,8
+             generic #zoom:mark125 @1158.5,305,1,8
+             generic #zoom:mark126 @1167.5,305,1,8
+             generic #zoom:mark127 @1176.5,305,1,8
+             generic #zoom:mark128 @1185.5,305,1,8
+             generic #zoom:mark129 @1194.5,305,1,8
+             generic #zoom:mark130 @1203.5,305,1,16
+             text #zoom:number130 @1174,325,60,14 t="130 kg"
+             generic #zoom:mark131 @1212.5,305,1,8
+             generic #zoom:mark132 @1221.5,305,1,8
+             generic #zoom:mark133 @1230.5,305,1,8
+            generic @331,298,48,54
+            generic @643,298,48,54
+            generic @509.5,301,3,24
+         generic @301,369,420,94
+          text @486.54,369,48.91,30 t="100"
+          generic @301,407,420,56
+           slider #zoom-off @331,407,360,56 lb="Height" dis
+            generic #zoom-off:strip @511,407,1,56 dis
+             generic #zoom-off:mark0 @510.5,415,1,16 dis
+             text #zoom-off:number0 @481,435,60,14 t="100" dis
+             generic #zoom-off:mark1 @519.5,415,1,8 dis
+             generic #zoom-off:mark2 @528.5,415,1,8 dis
+             generic #zoom-off:mark3 @537.5,415,1,8 dis
+             generic #zoom-off:mark4 @546.5,415,1,8 dis
+             generic #zoom-off:mark5 @555.5,415,1,8 dis
+             generic #zoom-off:mark6 @564.5,415,1,8 dis
+             generic #zoom-off:mark7 @573.5,415,1,8 dis
+             generic #zoom-off:mark8 @582.5,415,1,8 dis
+             generic #zoom-off:mark9 @591.5,415,1,8 dis
+             generic #zoom-off:mark10 @600.5,415,1,16 dis
+             text #zoom-off:number10 @571,435,60,14 t="110" dis
+             generic #zoom-off:mark11 @609.5,415,1,8 dis
+             generic #zoom-off:mark12 @618.5,415,1,8 dis
+             generic #zoom-off:mark13 @627.5,415,1,8 dis
+             generic #zoom-off:mark14 @636.5,415,1,8 dis
+             generic #zoom-off:mark15 @645.5,415,1,8 dis
+             generic #zoom-off:mark16 @654.5,415,1,8 dis
+             generic #zoom-off:mark17 @663.5,415,1,8 dis
+             generic #zoom-off:mark18 @672.5,415,1,8 dis
+             generic #zoom-off:mark19 @681.5,415,1,8 dis
+             generic #zoom-off:mark20 @690.5,415,1,16 dis
+             text #zoom-off:number20 @661,435,60,14 t="120" dis
+             generic #zoom-off:mark21 @699.5,415,1,8 dis
+             generic #zoom-off:mark22 @708.5,415,1,8 dis
+             generic #zoom-off:mark23 @717.5,415,1,8 dis
+             generic #zoom-off:mark24 @726.5,415,1,8 dis
+             generic #zoom-off:mark25 @735.5,415,1,8 dis
+             generic #zoom-off:mark26 @744.5,415,1,8 dis
+             generic #zoom-off:mark27 @753.5,415,1,8 dis
+             generic #zoom-off:mark28 @762.5,415,1,8 dis
+             generic #zoom-off:mark29 @771.5,415,1,8 dis
+             generic #zoom-off:mark30 @780.5,415,1,16 dis
+             text #zoom-off:number30 @751,435,60,14 t="130" dis
+             generic #zoom-off:mark31 @789.5,415,1,8 dis
+             generic #zoom-off:mark32 @798.5,415,1,8 dis
+             generic #zoom-off:mark33 @807.5,415,1,8 dis
+             generic #zoom-off:mark34 @816.5,415,1,8 dis
+             generic #zoom-off:mark35 @825.5,415,1,8 dis
+             generic #zoom-off:mark36 @834.5,415,1,8 dis
+             generic #zoom-off:mark37 @843.5,415,1,8 dis
+             generic #zoom-off:mark38 @852.5,415,1,8 dis
+             generic #zoom-off:mark39 @861.5,415,1,8 dis
+             generic #zoom-off:mark40 @870.5,415,1,16 dis
+             text #zoom-off:number40 @841,435,60,14 t="140" dis
+             generic #zoom-off:mark41 @879.5,415,1,8 dis
+             generic #zoom-off:mark42 @888.5,415,1,8 dis
+             generic #zoom-off:mark43 @897.5,415,1,8 dis
+             generic #zoom-off:mark44 @906.5,415,1,8 dis
+             generic #zoom-off:mark45 @915.5,415,1,8 dis
+             generic #zoom-off:mark46 @924.5,415,1,8 dis
+             generic #zoom-off:mark47 @933.5,415,1,8 dis
+             generic #zoom-off:mark48 @942.5,415,1,8 dis
+             generic #zoom-off:mark49 @951.5,415,1,8 dis
+             generic #zoom-off:mark50 @960.5,415,1,16 dis
+             text #zoom-off:number50 @931,435,60,14 t="150" dis
+             generic #zoom-off:mark51 @969.5,415,1,8 dis
+             generic #zoom-off:mark52 @978.5,415,1,8 dis
+             generic #zoom-off:mark53 @987.5,415,1,8 dis
+             generic #zoom-off:mark54 @996.5,415,1,8 dis
+             generic #zoom-off:mark55 @1005.5,415,1,8 dis
+             generic #zoom-off:mark56 @1014.5,415,1,8 dis
+             generic #zoom-off:mark57 @1023.5,415,1,8 dis
+             generic #zoom-off:mark58 @1032.5,415,1,8 dis
+             generic #zoom-off:mark59 @1041.5,415,1,8 dis
+             generic #zoom-off:mark60 @1050.5,415,1,16 dis
+             text #zoom-off:number60 @1021,435,60,14 t="160" dis
+             generic #zoom-off:mark61 @1059.5,415,1,8 dis
+             generic #zoom-off:mark62 @1068.5,415,1,8 dis
+             generic #zoom-off:mark63 @1077.5,415,1,8 dis
+             generic #zoom-off:mark64 @1086.5,415,1,8 dis
+             generic #zoom-off:mark65 @1095.5,415,1,8 dis
+             generic #zoom-off:mark66 @1104.5,415,1,8 dis
+             generic #zoom-off:mark67 @1113.5,415,1,8 dis
+             generic #zoom-off:mark68 @1122.5,415,1,8 dis
+             generic #zoom-off:mark69 @1131.5,415,1,8 dis
+             generic #zoom-off:mark70 @1140.5,415,1,16 dis
+             text #zoom-off:number70 @1111,435,60,14 t="170" dis
+             generic #zoom-off:mark71 @1149.5,415,1,8 dis
+             generic #zoom-off:mark72 @1158.5,415,1,8 dis
+             generic #zoom-off:mark73 @1167.5,415,1,8 dis
+             generic #zoom-off:mark74 @1176.5,415,1,8 dis
+             generic #zoom-off:mark75 @1185.5,415,1,8 dis
+             generic #zoom-off:mark76 @1194.5,415,1,8 dis
+             generic #zoom-off:mark77 @1203.5,415,1,8 dis
+             generic #zoom-off:mark78 @1212.5,415,1,8 dis
+             generic #zoom-off:mark79 @1221.5,415,1,8 dis
+             generic #zoom-off:mark80 @1230.5,415,1,16 dis
+             text #zoom-off:number80 @1201,435,60,14 t="180" dis
+            generic @331,408,48,54 dis
+            generic @643,408,48,54 dis
+            generic @509.5,411,3,24 dis
+      generic #weight-example:code @301,475,758,36
+       button #weight-example:code:header @301,475,758,36 lb="Code" tab
+        image #weight-example:code:header:chevron @313,486,14,14 deco
+        text @335,485,712,16 t="Code"
+       generic #weight-example:code:wrap @301,511,758,0

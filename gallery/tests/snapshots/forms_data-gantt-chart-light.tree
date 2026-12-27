@@ -1,0 +1,423 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,2264
+   navigation #nav @21,133,230,3010 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
+     image @227,502,14,14 deco
+    generic #nav:group:dates:wrap @21,527,230,746
+     generic #nav:group:dates:body @21,527,230,746
+      link #nav:/dates/date-input @21,527,230,32 lb="DateInput" tab
+       text @47,535,194,16 t="DateInput"
+      link #nav:/dates/date-picker @21,561,230,32 lb="DatePicker" tab
+       text @47,569,194,16 t="DatePicker"
+      link #nav:/dates/date-range-picker @21,595,230,32 lb="DateRangePicker" tab
+       text @47,603,194,16 t="DateRangePicker"
+      link #nav:/dates/date-presets @21,629,230,32 lb="DatePresets" tab
+       text @47,637,194,16 t="DatePresets"
+      link #nav:/dates/time-field @21,663,230,32 lb="TimeField" tab
+       text @47,671,194,16 t="TimeField"
+      link #nav:/dates/date-time-field @21,697,230,32 lb="DateTimeField" tab
+       text @47,705,194,16 t="DateTimeField"
+      link #nav:/dates/duration-input @21,731,230,32 lb="DurationInput" tab
+       text @47,739,194,16 t="DurationInput"
+      link #nav:/dates/time-zone-select @21,765,230,32 lb="TimeZoneSelect" tab
+       text @47,773,194,16 t="TimeZoneSelect"
+      link #nav:/dates/clock-picker @21,799,230,32 lb="ClockPicker" tab
+       text @47,807,194,16 t="ClockPicker"
+      link #nav:/dates/clock @21,833,230,32 lb="Clock" tab
+       text @47,841,194,16 t="Clock"
+      link #nav:/dates/time-slots @21,867,230,32 lb="TimeSlots" tab
+       text @47,875,194,16 t="TimeSlots"
+      link #nav:/dates/week-strip @21,901,230,32 lb="WeekStrip" tab
+       text @47,909,194,16 t="WeekStrip"
+      link #nav:/dates/week-picker @21,935,230,32 lb="WeekPicker" tab
+       text @47,943,194,16 t="WeekPicker"
+      link #nav:/dates/month-picker @21,969,230,32 lb="MonthPicker" tab
+       text @47,977,194,16 t="MonthPicker"
+      link #nav:/dates/quarter-picker @21,1003,230,32 lb="QuarterPicker" tab
+       text @47,1011,194,16 t="QuarterPicker"
+      link #nav:/dates/year-picker @21,1037,230,32 lb="YearPicker" tab
+       text @47,1045,194,16 t="YearPicker"
+      link #nav:/dates/year-in-days @21,1071,230,32 lb="YearInDays" tab
+       text @47,1079,194,16 t="YearInDays"
+      link #nav:/dates/date-tile @21,1105,230,32 lb="DateTile" tab
+       text @47,1113,194,16 t="DateTile"
+      link #nav:/dates/calendar @21,1139,230,32 lb="Calendar" tab
+       text @47,1147,194,16 t="Calendar"
+      link #nav:/dates/calendar-schedule @21,1173,230,32 lb="CalendarSchedule" tab
+       text @47,1181,194,16 t="CalendarSchedule"
+      link #nav:/dates/gantt-chart @21,1207,230,32 lb="GanttChart" tab
+       text @47,1215,194,16 t="GanttChart"
+      link #nav:/dates/cron-builder @21,1241,230,32 lb="CronBuilder" tab
+       text @47,1249,194,16 t="CronBuilder"
+    button #nav:group:sliders @21,1275,230,32 lb="Sliders & dials" tab
+     text @31,1283,188,16 t="Sliders & dials"
+     image @227,1284,14,14 deco
+    generic #nav:group:sliders:wrap @21,1309,230,0
+    button #nav:group:colour @21,1311,230,32 lb="Colour" tab
+     text @31,1319,188,16 t="Colour"
+     image @227,1320,14,14 deco
+    generic #nav:group:colour:wrap @21,1345,230,0
+    button #nav:group:lists @21,1347,230,32 lb="Lists & tables" tab
+     text @31,1355,188,16 t="Lists & tables"
+     image @227,1356,14,14 deco
+    generic #nav:group:lists:wrap @21,1381,230,0
+    button #nav:group:figures @21,1383,230,32 lb="Figures & meters" tab
+     text @31,1391,188,16 t="Figures & meters"
+     image @227,1392,14,14 deco
+    generic #nav:group:figures:wrap @21,1417,230,0
+    button #nav:group:charts @21,1419,230,32 lb="Charts" tab
+     text @31,1427,188,16 t="Charts"
+     image @227,1428,14,14 deco
+    generic #nav:group:charts:wrap @21,1453,230,1222
+     generic #nav:group:charts:body @21,1453,230,1222
+      link #nav:/charts/bar-chart @21,1453,230,32 lb="BarChart" tab
+       text @47,1461,194,16 t="BarChart"
+      link #nav:/charts/stacked-bar-chart @21,1487,230,32 lb="StackedBarChart" tab
+       text @47,1495,194,16 t="StackedBarChart"
+      link #nav:/charts/diverging-bars @21,1521,230,32 lb="DivergingBars" tab
+       text @47,1529,194,16 t="DivergingBars"
+      link #nav:/charts/bar-race @21,1555,230,32 lb="BarRace" tab
+       text @47,1563,194,16 t="BarRace"
+      link #nav:/charts/line-chart @21,1589,230,32 lb="LineChart" tab
+       text @47,1597,194,16 t="LineChart"
+      link #nav:/charts/line-bar-chart @21,1623,230,32 lb="LineBarChart" tab
+       text @47,1631,194,16 t="LineBarChart"
+      link #nav:/charts/stream-chart @21,1657,230,32 lb="StreamChart" tab
+       text @47,1665,194,16 t="StreamChart"
+      link #nav:/charts/pie-chart @21,1691,230,32 lb="PieChart" tab
+       text @47,1699,194,16 t="PieChart"
+      link #nav:/charts/sunburst-chart @21,1725,230,32 lb="SunburstChart" tab
+       text @47,1733,194,16 t="SunburstChart"
+      link #nav:/charts/petal-chart @21,1759,230,32 lb="PetalChart" tab
+       text @47,1767,194,16 t="PetalChart"
+      link #nav:/charts/polar-area-chart @21,1793,230,32 lb="PolarAreaChart" tab
+       text @47,1801,194,16 t="PolarAreaChart"
+      link #nav:/charts/radar-chart @21,1827,230,32 lb="RadarChart" tab
+       text @47,1835,194,16 t="RadarChart"
+      link #nav:/charts/funnel-chart @21,1861,230,32 lb="FunnelChart" tab
+       text @47,1869,194,16 t="FunnelChart"
+      link #nav:/charts/sankey-chart @21,1895,230,32 lb="SankeyChart" tab
+       text @47,1903,194,16 t="SankeyChart"
+      link #nav:/charts/chord-chart @21,1929,230,32 lb="ChordChart" tab
+       text @47,1937,194,16 t="ChordChart"
+      link #nav:/charts/treemap @21,1963,230,32 lb="Treemap" tab
+       text @47,1971,194,16 t="Treemap"
+      link #nav:/charts/marimekko-chart @21,1997,230,32 lb="MarimekkoChart" tab
+       text @47,2005,194,16 t="MarimekkoChart"
+      link #nav:/charts/dot-matrix @21,2031,230,32 lb="DotMatrix" tab
+       text @47,2039,194,16 t="DotMatrix"
+      link #nav:/charts/scatter-plot @21,2065,230,32 lb="ScatterPlot" tab
+       text @47,2073,194,16 t="ScatterPlot"
+      link #nav:/charts/histogram @21,2099,230,32 lb="Histogram" tab
+       text @47,2107,194,16 t="Histogram"
+      link #nav:/charts/density-plot @21,2133,230,32 lb="DensityPlot" tab
+       text @47,2141,194,16 t="DensityPlot"
+      link #nav:/charts/box-plot @21,2167,230,32 lb="BoxPlot" tab
+       text @47,2175,194,16 t="BoxPlot"
+      link #nav:/charts/violin-plot @21,2201,230,32 lb="ViolinPlot" tab
+       text @47,2209,194,16 t="ViolinPlot"
+      link #nav:/charts/beeswarm-plot @21,2235,230,32 lb="BeeswarmPlot" tab
+       text @47,2243,194,16 t="BeeswarmPlot"
+      link #nav:/charts/ridge-plot @21,2269,230,32 lb="RidgePlot" tab
+       text @47,2277,194,16 t="RidgePlot"
+      link #nav:/charts/dumbbell-plot @21,2303,230,32 lb="DumbbellPlot" tab
+       text @47,2311,194,16 t="DumbbellPlot"
+      link #nav:/charts/slope-chart @21,2337,230,32 lb="SlopeChart" tab
+       text @47,2345,194,16 t="SlopeChart"
+      link #nav:/charts/bump-chart @21,2371,230,32 lb="BumpChart" tab
+       text @47,2379,194,16 t="BumpChart"
+      link #nav:/charts/ranking-chart @21,2405,230,32 lb="RankingChart" tab
+       text @47,2413,194,16 t="RankingChart"
+      link #nav:/charts/bullet-chart @21,2439,230,32 lb="BulletChart" tab
+       text @47,2447,194,16 t="BulletChart"
+      link #nav:/charts/candlestick-chart @21,2473,230,32 lb="CandlestickChart" tab
+       text @47,2481,194,16 t="CandlestickChart"
+      link #nav:/charts/bridge-waterfall @21,2507,230,32 lb="BridgeWaterfall" tab
+       text @47,2515,194,16 t="BridgeWaterfall"
+      link #nav:/charts/heatmap @21,2541,230,32 lb="Heatmap" tab
+       text @47,2549,194,16 t="Heatmap"
+      link #nav:/charts/contribution-calendar @21,2575,230,32 lb="ContributionCalendar" tab
+       text @47,2583,194,16 t="ContributionCalendar"
+      link #nav:/charts/confusion-matrix @21,2609,230,32 lb="ConfusionMatrix" tab
+       text @47,2617,194,16 t="ConfusionMatrix"
+      link #nav:/charts/chart-parts @21,2643,230,32 lb="ChartParts" tab
+       text @47,2651,194,16 t="ChartParts"
+    button #nav:group:media @21,2677,230,32 lb="Media & files" tab
+     text @31,2685,188,16 t="Media & files"
+     image @227,2686,14,14 deco
+    generic #nav:group:media:wrap @21,2711,230,0
+    button #nav:group:people @21,2713,230,32 lb="People & social" tab
+     text @31,2721,188,16 t="People & social"
+     image @227,2722,14,14 deco
+    generic #nav:group:people:wrap @21,2747,230,0
+    button #nav:group:chat-ai @21,2749,230,32 lb="Chat & AI" tab
+     text @31,2757,188,16 t="Chat & AI"
+     image @227,2758,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,2783,230,0
+    button #nav:group:developer @21,2785,230,32 lb="Developer tools" tab
+     text @31,2793,188,16 t="Developer tools"
+     image @227,2794,14,14 deco
+    generic #nav:group:developer:wrap @21,2819,230,0
+    button #nav:group:editors @21,2821,230,32 lb="Editors & maps" tab
+     text @31,2829,188,16 t="Editors & maps"
+     image @227,2830,14,14 deco
+    generic #nav:group:editors:wrap @21,2855,230,0
+    button #nav:group:commerce @21,2857,230,32 lb="Commerce" tab
+     text @31,2865,188,16 t="Commerce"
+     image @227,2866,14,14 deco
+    generic #nav:group:commerce:wrap @21,2891,230,0
+    button #nav:group:page-sections @21,2893,230,32 lb="Page sections" tab
+     text @31,2901,188,16 t="Page sections"
+     image @227,2902,14,14 deco
+    generic #nav:group:page-sections:wrap @21,2927,230,0
+    button #nav:group:app-screens @21,2929,230,32 lb="App screens" tab
+     text @31,2937,188,16 t="App screens"
+     image @227,2938,14,14 deco
+    generic #nav:group:app-screens:wrap @21,2963,230,0
+    button #nav:group:devices @21,2965,230,32 lb="Devices" tab
+     text @31,2973,188,16 t="Devices"
+     image @227,2974,14,14 deco
+    generic #nav:group:devices:wrap @21,2999,230,0
+    button #nav:group:scrolling @21,3001,230,32 lb="Scrolling" tab
+     text @31,3009,188,16 t="Scrolling"
+     image @227,3010,14,14 deco
+    generic #nav:group:scrolling:wrap @21,3035,230,0
+    button #nav:group:motion @21,3037,230,32 lb="Motion & 3D" tab
+     text @31,3045,188,16 t="Motion & 3D"
+     image @227,3046,14,14 deco
+    generic #nav:group:motion:wrap @21,3071,230,0
+    button #nav:group:effects @21,3073,230,32 lb="Effects" tab
+     text @31,3081,188,16 t="Effects"
+     image @227,3082,14,14 deco
+    generic #nav:group:effects:wrap @21,3107,230,0
+    button #nav:group:engine @21,3109,230,32 lb="Engine" tab
+     text @31,3117,188,16 t="Engine"
+     image @227,3118,14,14 deco
+    generic #nav:group:engine:wrap @21,3143,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Dates & time / GanttChart"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,552
+    generic #page-gantt-chart @280,68,800,536
+     generic @280,68,800,92
+      heading @280,68,800,34 t="GanttChart"
+      text @280,110,800,22 t="Tasks as bars on a timeline, for planning a project."
+      generic @280,140,800,20
+       generic @280,140,86.77,20
+        text @289,143.5,68.77,13 t="Dates & time"
+       text @374.77,142,136,16 t="weft_kit::GanttChart"
+     generic #gantt-chart-basic @280,184,800,420
+      generic @301,205,758,60
+       heading @301,205,758,22 t="Tasks, dependencies, direct drag & milestones"
+       text @301,229,758,36 t="Bars run from start to end in bucket units with orthogonal dependency arrows, draggable rescheduling, edge resizing, and live progress scrubbing."
+      generic @301,277,758,258
+       generic @301,277,758,258
+        generic @301,277,758,228
+         generic @301,277,758,36
+          radiogroup #gantt-zoom @301,277,191,36 lb="Zoom"
+           radio #gantt-zoom:0 @305,281,91,28 lb="Fit" ck tab
+            generic #gantt-zoom:pill:0 @305,281,91,28
+            text @342.46,287,16.09,16 t="Fit"
+           radio #gantt-zoom:1 @397,281,91,28 lb="Expanded" ck=false tab
+            text @411.75,287,61.49,16 t="Expanded"
+         region #gantt-chart-demo @301,325,758,180 lb="Project roadmap"
+          generic @302,326,756,178
+           generic @302,326,756,30
+            text @314,334.5,152,13 t="Milestone"
+            generic @474,326,572,30
+             generic @474,326,143,30
+              generic @474,326,1,30
+              text @481,334.5,13.6,13 t="W1"
+             generic @617,326,143,30
+              generic @617,326,1,30
+              text @624,334.5,13.6,13 t="W2"
+             generic @760,326,143,30
+              generic @760,326,1,30
+              text @767,334.5,13.6,13 t="W3"
+             generic @903,326,143,30
+              generic @903,326,1,30
+              text @910,334.5,13.6,13 t="W4"
+             generic @474,348,572,8
+              generic @474,356,374.98,0
+              generic @848.97,350,6,6
+              generic @854.97,356,191.02,0
+           generic @302,356,756,1
+           generic @302,357,756,147
+            listitem #gantt-chart-demo:task:core @302,357,756,36 lb="Core and layout (100%)" tab
+             generic @314,361.5,152,27
+              text @314,361.5,152,13 t="Core and layout"
+              text @314,375.5,152,13 t="Engine"
+             generic @474,357,572,36
+              generic @474,357,572,36
+               generic @474,357,143,36
+                generic @474,357,1,36
+               generic @617,357,143,36
+                generic @617,357,1,36
+               generic @760,357,143,36
+                generic @760,357,1,36
+               generic @903,357,143,36
+                generic @903,357,1,36
+              generic @474,357,572,36
+               generic @474,357,377.96,36
+               generic @851.96,357,1.5,36
+               generic @853.46,357,192.54,36
+              generic @474,375,0,0
+              generic #gantt-chart-demo:bar:core @474,365,258.5,20 tip="Core and layout · 100% · Engine"
+               generic @475,366,256.5,18
+               generic @731.5,375,0,0
+               generic @481,366,27.2,18
+                text @481,368.5,27.2,13 t="100%"
+               generic #gantt-chart-demo:bar:core:resize-start @475,366,7,18
+               generic #gantt-chart-demo:bar:core:resize-end @724.5,366,7,18
+               generic #gantt-chart-demo:bar:core:progress @717.24,368,8,14
+              generic @732.5,375,313.5,0
+            generic @302,393,756,1
+            listitem #gantt-chart-demo:task:kit @302,394,756,36 lb="Kit components (82%)" tab
+             generic @314,398.5,152,27
+              text @314,398.5,152,13 t="Kit components"
+              text @314,412.5,152,13 t="Design"
+             generic @474,394,572,36
+              generic @474,394,572,36
+               generic @474,394,143,36
+                generic @474,394,1,36
+               generic @617,394,143,36
+                generic @617,394,1,36
+               generic @760,394,143,36
+                generic @760,394,1,36
+               generic @903,394,143,36
+                generic @903,394,1,36
+              generic @474,394,572,36
+               generic @474,394,377.96,36
+               generic @851.96,394,1.5,36
+               generic @853.46,394,192.54,36
+              generic @474,412,156.75,0
+              generic #gantt-chart-demo:bar:kit @630.75,402,301.25,20 tip="Kit components · 82% · Design"
+               generic @631.75,403,245.38,18
+               generic @877.14,412,53.87,0
+               generic @637.75,403,20.4,18
+                text @637.75,405.5,20.4,13 t="82%"
+               generic #gantt-chart-demo:bar:kit:resize-start @631.75,403,7,18
+               generic #gantt-chart-demo:bar:kit:resize-end @924,403,7,18
+               generic #gantt-chart-demo:bar:kit:progress @873.14,405,8,14
+              generic @932,412,114,0
+            generic @302,430,756,1
+            listitem #gantt-chart-demo:task:audit @302,431,756,36 lb="Visual QA (45%)" tab
+             generic @314,435.5,152,27
+              text @314,435.5,152,13 t="Visual QA"
+              text @314,449.5,152,13 t="Perf"
+             generic @474,431,572,36
+              generic @474,431,572,36
+               generic @474,431,143,36
+                generic @474,431,1,36
+               generic @617,431,143,36
+                generic @617,431,1,36
+               generic @760,431,143,36
+                generic @760,431,1,36
+               generic @903,431,143,36
+                generic @903,431,1,36
+              generic @474,431,572,36
+               generic @474,431,377.96,36
+               generic @851.96,431,1.5,36
+               generic @853.46,431,192.54,36
+              generic @474,449,342,0
+              generic #gantt-chart-demo:bar:audit @816,439,215.75,20 tip="Visual QA · 45% · Perf"
+               generic @817,440,96.19,18
+               generic @913.19,449,117.56,0
+               generic @823,440,20.4,18
+                text @823,442.5,20.4,13 t="45%"
+               generic #gantt-chart-demo:bar:audit:resize-start @817,440,7,18
+               generic #gantt-chart-demo:bar:audit:resize-end @1023.75,440,7,18
+               generic #gantt-chart-demo:bar:audit:progress @909.19,442,8,14
+              generic @1031.75,449,14.25,0
+            generic @302,467,756,1
+            listitem #gantt-chart-demo:task:ship @302,468,756,36 lb="v1.0 release (100%)" tab
+             generic @314,472.5,152,27
+              text @314,472.5,152,13 t="v1.0 release"
+              text @314,486.5,152,13 t="Release"
+             generic @474,468,572,36
+              generic @474,468,572,36
+               generic @474,468,143,36
+                generic @474,468,1,36
+               generic @617,468,143,36
+                generic @617,468,1,36
+               generic @760,468,143,36
+                generic @760,468,1,36
+               generic @903,468,143,36
+                generic @903,468,1,36
+              generic @474,468,572,36
+               generic @474,468,377.96,36
+               generic @851.96,468,1.5,36
+               generic @853.46,468,192.54,36
+              generic @474,486,538.56,0
+              generic #gantt-chart-demo:bar:ship @1010.28,478.22,15.56,15.56 tip="v1.0 release · 100% · Release"
+              generic @1023.56,486,22.44,0
+            generic @474,357,572,147
+             image @474,357,572,147 deco trim_end=1 trim_start=0
+        text #gantt-chart-note @301,517,758,18 t="Selected task kit"
+      generic #gantt-chart-basic:code @301,547,758,36
+       button #gantt-chart-basic:code:header @301,547,758,36 lb="Code" tab
+        image #gantt-chart-basic:code:header:chevron @313,558,14,14 deco
+        text @335,557,712,16 t="Code"
+       generic #gantt-chart-basic:code:wrap @301,583,758,0

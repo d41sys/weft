@@ -224,10 +224,17 @@ impl<R: Route> Router<R> {
     }
 
     /// What a link does, for `Markdown::on_link` and [`Mdx::on_link`](crate::Mdx::on_link):
-    /// [`Router::follow`] on the router `lens` finds.
+    /// [`Router::follow`] on the router `lens` finds, with an address of somewhere else opened by
+    /// [`Act::open_link`], as the app may not have written the text.
     pub fn link_handler<S: 'static>(lens: Lens<S, R>) -> impl Fn(&mut S, &mut Act, &str) + 'static {
         move |s, a, url| {
-            lens(s).follow(url, a);
+            let router = lens(s);
+            match router.target(url) {
+                RouteTarget::External(url) => a.open_link(&url),
+                _ => {
+                    router.follow(url, a);
+                }
+            }
         }
     }
 

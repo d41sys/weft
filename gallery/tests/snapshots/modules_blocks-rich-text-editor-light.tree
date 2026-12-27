@@ -1,0 +1,300 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1482
+   navigation #nav @21,133,230,2228 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
+     image @227,502,14,14 deco
+    generic #nav:group:dates:wrap @21,527,230,746
+     generic #nav:group:dates:body @21,527,230,746
+      link #nav:/dates/date-input @21,527,230,32 lb="DateInput" tab
+       text @47,535,194,16 t="DateInput"
+      link #nav:/dates/date-picker @21,561,230,32 lb="DatePicker" tab
+       text @47,569,194,16 t="DatePicker"
+      link #nav:/dates/date-range-picker @21,595,230,32 lb="DateRangePicker" tab
+       text @47,603,194,16 t="DateRangePicker"
+      link #nav:/dates/date-presets @21,629,230,32 lb="DatePresets" tab
+       text @47,637,194,16 t="DatePresets"
+      link #nav:/dates/time-field @21,663,230,32 lb="TimeField" tab
+       text @47,671,194,16 t="TimeField"
+      link #nav:/dates/date-time-field @21,697,230,32 lb="DateTimeField" tab
+       text @47,705,194,16 t="DateTimeField"
+      link #nav:/dates/duration-input @21,731,230,32 lb="DurationInput" tab
+       text @47,739,194,16 t="DurationInput"
+      link #nav:/dates/time-zone-select @21,765,230,32 lb="TimeZoneSelect" tab
+       text @47,773,194,16 t="TimeZoneSelect"
+      link #nav:/dates/clock-picker @21,799,230,32 lb="ClockPicker" tab
+       text @47,807,194,16 t="ClockPicker"
+      link #nav:/dates/clock @21,833,230,32 lb="Clock" tab
+       text @47,841,194,16 t="Clock"
+      link #nav:/dates/time-slots @21,867,230,32 lb="TimeSlots" tab
+       text @47,875,194,16 t="TimeSlots"
+      link #nav:/dates/week-strip @21,901,230,32 lb="WeekStrip" tab
+       text @47,909,194,16 t="WeekStrip"
+      link #nav:/dates/week-picker @21,935,230,32 lb="WeekPicker" tab
+       text @47,943,194,16 t="WeekPicker"
+      link #nav:/dates/month-picker @21,969,230,32 lb="MonthPicker" tab
+       text @47,977,194,16 t="MonthPicker"
+      link #nav:/dates/quarter-picker @21,1003,230,32 lb="QuarterPicker" tab
+       text @47,1011,194,16 t="QuarterPicker"
+      link #nav:/dates/year-picker @21,1037,230,32 lb="YearPicker" tab
+       text @47,1045,194,16 t="YearPicker"
+      link #nav:/dates/year-in-days @21,1071,230,32 lb="YearInDays" tab
+       text @47,1079,194,16 t="YearInDays"
+      link #nav:/dates/date-tile @21,1105,230,32 lb="DateTile" tab
+       text @47,1113,194,16 t="DateTile"
+      link #nav:/dates/calendar @21,1139,230,32 lb="Calendar" tab
+       text @47,1147,194,16 t="Calendar"
+      link #nav:/dates/calendar-schedule @21,1173,230,32 lb="CalendarSchedule" tab
+       text @47,1181,194,16 t="CalendarSchedule"
+      link #nav:/dates/gantt-chart @21,1207,230,32 lb="GanttChart" tab
+       text @47,1215,194,16 t="GanttChart"
+      link #nav:/dates/cron-builder @21,1241,230,32 lb="CronBuilder" tab
+       text @47,1249,194,16 t="CronBuilder"
+    button #nav:group:sliders @21,1275,230,32 lb="Sliders & dials" tab
+     text @31,1283,188,16 t="Sliders & dials"
+     image @227,1284,14,14 deco
+    generic #nav:group:sliders:wrap @21,1309,230,0
+    button #nav:group:colour @21,1311,230,32 lb="Colour" tab
+     text @31,1319,188,16 t="Colour"
+     image @227,1320,14,14 deco
+    generic #nav:group:colour:wrap @21,1345,230,0
+    button #nav:group:lists @21,1347,230,32 lb="Lists & tables" tab
+     text @31,1355,188,16 t="Lists & tables"
+     image @227,1356,14,14 deco
+    generic #nav:group:lists:wrap @21,1381,230,0
+    button #nav:group:figures @21,1383,230,32 lb="Figures & meters" tab
+     text @31,1391,188,16 t="Figures & meters"
+     image @227,1392,14,14 deco
+    generic #nav:group:figures:wrap @21,1417,230,0
+    button #nav:group:charts @21,1419,230,32 lb="Charts" tab
+     text @31,1427,188,16 t="Charts"
+     image @227,1428,14,14 deco
+    generic #nav:group:charts:wrap @21,1453,230,0
+    button #nav:group:media @21,1455,230,32 lb="Media & files" tab
+     text @31,1463,188,16 t="Media & files"
+     image @227,1464,14,14 deco
+    generic #nav:group:media:wrap @21,1489,230,0
+    button #nav:group:people @21,1491,230,32 lb="People & social" tab
+     text @31,1499,188,16 t="People & social"
+     image @227,1500,14,14 deco
+    generic #nav:group:people:wrap @21,1525,230,0
+    button #nav:group:chat-ai @21,1527,230,32 lb="Chat & AI" tab
+     text @31,1535,188,16 t="Chat & AI"
+     image @227,1536,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,1561,230,0
+    button #nav:group:developer @21,1563,230,32 lb="Developer tools" tab
+     text @31,1571,188,16 t="Developer tools"
+     image @227,1572,14,14 deco
+    generic #nav:group:developer:wrap @21,1597,230,0
+    button #nav:group:editors @21,1599,230,32 lb="Editors & maps" tab
+     text @31,1607,188,16 t="Editors & maps"
+     image @227,1608,14,14 deco
+    generic #nav:group:editors:wrap @21,1633,230,440
+     generic #nav:group:editors:body @21,1633,230,440
+      link #nav:/editors/rich-text-editor @21,1633,230,32 lb="RichTextEditor" tab
+       text @47,1641,194,16 t="RichTextEditor"
+      link #nav:/editors/note @21,1667,230,32 lb="Note" tab
+       text @47,1675,194,16 t="Note"
+      link #nav:/editors/canvas @21,1701,230,32 lb="Canvas" tab
+       text @47,1709,194,16 t="Canvas"
+      link #nav:/editors/zoom-pan @21,1735,230,32 lb="ZoomPan" tab
+       text @47,1743,194,16 t="ZoomPan"
+      link #nav:/editors/node-graph @21,1769,230,32 lb="NodeGraph" tab
+       text @47,1777,194,16 t="NodeGraph"
+      link #nav:/editors/schematic @21,1803,230,32 lb="Schematic" tab
+       text @47,1811,194,16 t="Schematic"
+      link #nav:/editors/scene @21,1837,230,32 lb="Scene" tab
+       text @47,1845,194,16 t="Scene"
+      link #nav:/editors/inspector @21,1871,230,32 lb="Inspector" tab
+       text @47,1879,194,16 t="Inspector"
+      link #nav:/editors/kanban-board @21,1905,230,32 lb="KanbanBoard" tab
+       text @47,1913,194,16 t="KanbanBoard"
+      link #nav:/editors/prototype-pin-stage @21,1939,230,32 lb="PrototypePinStage" tab
+       text @47,1947,194,16 t="PrototypePinStage"
+      link #nav:/editors/section-preview @21,1973,230,32 lb="SectionPreview" tab
+       text @47,1981,194,16 t="SectionPreview"
+      link #nav:/editors/map @21,2007,230,32 lb="Map" tab
+       text @47,2015,194,16 t="Map"
+      link #nav:/editors/geo-map @21,2041,230,32 lb="GeoMap" tab
+       text @47,2049,194,16 t="GeoMap"
+    button #nav:group:commerce @21,2075,230,32 lb="Commerce" tab
+     text @31,2083,188,16 t="Commerce"
+     image @227,2084,14,14 deco
+    generic #nav:group:commerce:wrap @21,2109,230,0
+    button #nav:group:page-sections @21,2111,230,32 lb="Page sections" tab
+     text @31,2119,188,16 t="Page sections"
+     image @227,2120,14,14 deco
+    generic #nav:group:page-sections:wrap @21,2145,230,0
+    button #nav:group:app-screens @21,2147,230,32 lb="App screens" tab
+     text @31,2155,188,16 t="App screens"
+     image @227,2156,14,14 deco
+    generic #nav:group:app-screens:wrap @21,2181,230,0
+    button #nav:group:devices @21,2183,230,32 lb="Devices" tab
+     text @31,2191,188,16 t="Devices"
+     image @227,2192,14,14 deco
+    generic #nav:group:devices:wrap @21,2217,230,0
+    button #nav:group:scrolling @21,2219,230,32 lb="Scrolling" tab
+     text @31,2227,188,16 t="Scrolling"
+     image @227,2228,14,14 deco
+    generic #nav:group:scrolling:wrap @21,2253,230,0
+    button #nav:group:motion @21,2255,230,32 lb="Motion & 3D" tab
+     text @31,2263,188,16 t="Motion & 3D"
+     image @227,2264,14,14 deco
+    generic #nav:group:motion:wrap @21,2289,230,0
+    button #nav:group:effects @21,2291,230,32 lb="Effects" tab
+     text @31,2299,188,16 t="Effects"
+     image @227,2300,14,14 deco
+    generic #nav:group:effects:wrap @21,2325,230,0
+    button #nav:group:engine @21,2327,230,32 lb="Engine" tab
+     text @31,2335,188,16 t="Engine"
+     image @227,2336,14,14 deco
+    generic #nav:group:engine:wrap @21,2361,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Editors & maps / RichTextEditor"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,4
+   generic #content-top @272,60,816,0
+   generic @272,60,816,832
+    generic #page-rich-text-editor @280,68,800,816
+     generic @280,68,800,92
+      heading @280,68,800,34 t="RichTextEditor"
+      text @280,110,800,22 t="A Markdown editor."
+      generic @280,140,800,20
+       generic @280,140,99.11,20
+        text @289,143.5,81.11,13 t="Editors & maps"
+       text @387.11,142,163.2,16 t="weft_kit::RichTextEditor"
+       text @558.3,142,170,16 t="weft_kit::RichTextToolbar"
+     generic #rich-text-editor-switch @280,184,800,371
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Source and preview"
+       text @301,229,758,18 t="A toolbar over the Markdown source, with a switch to its preview."
+      generic @301,259,758,197
+       generic @301,259,758,197
+        generic #rich-editor @301,259,758,171
+         generic @301,259,758,34
+          toolbar #rich-editor:toolbar @301,259,247,34 lb="Formatting"
+           button #rich-editor:toolbar:bold @304,262,28,28 lb="Bold" ck=false tab
+            image @311,269,14,14 deco
+           button #rich-editor:toolbar:italic @334,262,28,28 lb="Italic" ck=false tab
+            image @341,269,14,14 deco
+           button #rich-editor:toolbar:strike @364,262,28,28 lb="Strikethrough" ck=false tab
+            image @371,269,14,14 deco
+           button #rich-editor:toolbar:code @394,262,28,28 lb="Code" ck=false tab
+            image @401,269,14,14 deco
+           button #rich-editor:toolbar:link @424,262,28,28 lb="Link" ck=false tab
+            image @431,269,14,14 deco
+           generic @454,262,1,28
+           button #rich-editor:toolbar:heading @457,262,28,28 lb="Heading" ck=false tab
+            image @464,269,14,14 deco
+           button #rich-editor:toolbar:quote @487,262,28,28 lb="Quote" ck=false tab
+            image @494,269,14,14 deco
+           button #rich-editor:toolbar:list @517,262,28,28 lb="List" ck=false tab
+            image @524,269,14,14 deco
+          generic @556,276,320.8,0
+          radiogroup #rich-editor:mode @884.8,262,174.2,28 lb="View"
+           radio #rich-editor:mode:0 @888.8,266,82.6,20 lb="Write" ck tab
+            generic #rich-editor:mode:pill:0 @888.8,266,82.6,20
+            text @913.2,268,33.79,16 t="Write"
+           radio #rich-editor:mode:1 @972.4,266,82.6,20 lb="Preview" ck=false tab
+            text @989.23,268,48.93,16 t="Preview"
+         generic @301,301,758,129
+          textbox #rich-editor:source @301,301,758,129 lb="Release notes" v="# Release notes\n\nThe **canvas** snaps to edges, and the *map* draws bundled tiles.\n\n- Faster startup\n- Smaller binary\n" ph="Write in Markdown…" sel=[118,118] caret=118 multi tab sc=0,0,0,0 end
+        text #rich-text-editor-words @301,438,758,18 t="20 words"
+      generic @301,468,758,18
+       generic @301,468,758,18
+        text @301,468,6.06,18 t="•"
+        text @315.06,468,743.94,18 t="The button of a format that holds around the caret is lit."
+      generic #rich-text-editor-switch:code @301,498,758,36
+       button #rich-text-editor-switch:code:header @301,498,758,36 lb="Code" tab
+        image #rich-text-editor-switch:code:header:chevron @313,509,14,14 deco
+        text @335,508,712,16 t="Code"
+       generic #rich-text-editor-switch:code:wrap @301,534,758,0
+     generic #rich-text-editor-split @280,579,800,305
+      generic @301,600,758,42
+       heading @301,600,758,22 t="Split"
+       text @301,624,758,18 t="The source and the live preview side by side."
+      generic @301,654,758,161
+       generic #rich-editor-split @301,654,758,161
+        generic @301,654,758,30
+         toolbar #rich-editor-split:toolbar @301,654,85,30 lb="Formatting"
+          button #rich-editor-split:toolbar:bold @304,657,24,24 lb="Bold" ck=false tab
+           image @309,662,14,14 deco
+          button #rich-editor-split:toolbar:italic @330,657,24,24 lb="Italic" ck=false tab
+           image @335,662,14,14 deco
+          generic @356,657,1,24
+          button #rich-editor-split:toolbar:quote @359,657,24,24 lb="Quote" ck=false tab
+           image @364,662,14,14 deco
+        generic @301,692,758,123
+         textbox #rich-editor-split:source @301,692,372,123 lb="Meeting notes" v="## Meeting\n\nShip on **Friday**; see `CHANGELOG.md`.\n\n> Keep the scope small.\n" sel=[77,77] caret=77 multi tab sc=0,0,0,0 end
+         generic #rich-editor-split:preview-frame @685,692,374,123
+          generic #rich-editor-split:preview @698,705,348,97
+           heading #rich-editor-split:preview/b1 @698,705,348,28 t="Meeting"
+           text #rich-editor-split:preview/b2 @698,745,348,23 t="Ship on Friday; see CHANGELOG.md."
+           generic #rich-editor-split:preview/b3 @698,780,348,22
+            generic #rich-editor-split:preview/b3/bar @698,780,3,22
+            generic #rich-editor-split:preview/b3/body @713,780,333,22
+             text #rich-editor-split:preview/b3/0 @713,780,333,22 t="Keep the scope small."
+      generic #rich-text-editor-split:code @301,827,758,36
+       button #rich-text-editor-split:code:header @301,827,758,36 lb="Code" tab
+        image #rich-text-editor-split:code:header:chevron @313,838,14,14 deco
+        text @335,837,712,16 t="Code"
+       generic #rich-text-editor-split:code:wrap @301,863,758,0

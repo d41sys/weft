@@ -3,11 +3,12 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Color, Cx, El, Key, KeyEvent, text_field, wrap_row};
+use weft::motion::Transition;
+use weft::{Act, Align, Color, Cx, El, Key, KeyEvent, el, text_field, wrap_row};
 
 use crate::input_shell::InputShell;
-use crate::look::{Handler, Inset};
-use crate::tag::{Tag, TagSize};
+use crate::look::{Handler, Inset, expand_spring, pop_spring, quick};
+use crate::tag::{Tag, in_field_height};
 
 /// Multi-tag pill input: displays existing tags as removable [`Tag`](crate::Tag) pills alongside an inline
 /// input field. Pressing `Enter` or `,` commits a new tag; pressing `Backspace` on an empty draft
@@ -86,20 +87,30 @@ impl<S: 'static> TagInput<S> {
         // corners concentric with it, and as far apart as from its line.
         let nest = Inset::of(t);
         let apart = nest.pad(1.0);
-        let chip_h = TagSize::Large.height();
+        let chip_h = in_field_height(t);
         let mut inner = wrap_row().w_full().align(Align::Center).gap(apart);
+        // A chip is known by its words, so the one removed is the one that leaves and the
+        // others glide into the room it gave up.
+        let mut seen: Vec<String> = Vec::with_capacity(tag_count);
         for (i, tag) in self.tags.into_iter().enumerate() {
-            let mut chip = Tag::new(tag)
-                .size(TagSize::Large)
-                .radius(nest.radius)
-                .key(format!("{}:tag:{i}", self.key));
+            let again = seen.iter().filter(|w| **w == tag).count();
+            let chip_key = format!("{}:chip:{again}:{tag}", self.key);
+            seen.push(tag.clone());
+            let mut chip = Tag::in_field(t, tag).key(format!("{}:tag:{i}", self.key));
             if !self.disabled
                 && let Some(on_remove) = &self.on_remove
             {
                 let f = Rc::clone(on_remove);
                 chip = chip.on_remove(move |s, a| f(s, a, i));
             }
-            inner = inner.child(chip.build(cx));
+            inner = inner.child(
+                el().key(chip_key)
+                    .shrink(0.0)
+                    .animate(expand_spring())
+                    .enter(Transition::fade(pop_spring()).scale(0.9).blur(2.0))
+                    .exit(Transition::fade(quick(t)).scale(0.9).blur(2.0))
+                    .child(chip.build(cx)),
+            );
         }
 
         let mut field = text_field(format!("{}:input", self.key))
@@ -108,6 +119,8 @@ impl<S: 'static> TagInput<S> {
             .placeholder(&self.placeholder)
             .min_w(84.0)
             .grow(1.0)
+            // It glides along with the chips before it, so none is drawn over the words.
+            .animate(expand_spring())
             .h(chip_h)
             .pad_xy(t.spacing.s2 - apart, 0.0)
             .align(Align::Center)

@@ -1,0 +1,334 @@
+generic @0,0,1100,900 hov
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,2908
+   navigation #nav @21,133,230,3654 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,916
+     generic #nav:group:buttons:body @21,311,230,916
+      link #nav:/buttons/button @21,311,230,32 lb="Button" tab
+       text @47,319,194,16 t="Button"
+      link #nav:/buttons/icon-button @21,345,230,32 lb="IconButton" tab
+       text @47,353,194,16 t="IconButton"
+      link #nav:/buttons/toggle-button @21,379,230,32 lb="ToggleButton" tab
+       text @47,387,194,16 t="ToggleButton"
+      link #nav:/buttons/button-group @21,413,230,32 lb="ButtonGroup" tab
+       text @47,421,194,16 t="ButtonGroup"
+      link #nav:/buttons/toggle-group @21,447,230,32 lb="ToggleGroup" tab
+       text @47,455,194,16 t="ToggleGroup"
+      link #nav:/buttons/split-button @21,481,230,32 lb="SplitButton" tab
+       text @47,489,194,16 t="SplitButton"
+      link #nav:/buttons/copy-button @21,515,230,32 lb="CopyButton" tab
+       text @47,523,194,16 t="CopyButton"
+      link #nav:/buttons/reveal-key @21,549,230,32 lb="RevealKey" tab
+       text @47,557,194,16 t="RevealKey"
+      link #nav:/buttons/submit-button @21,583,230,32 lb="SubmitButton" tab
+       text @47,591,194,16 t="SubmitButton"
+      link #nav:/buttons/action-button @21,617,230,32 lb="ActionButton" tab
+       text @47,625,194,16 t="ActionButton"
+      link #nav:/buttons/confirm-button @21,651,230,32 lb="ConfirmButton" tab
+       text @47,659,194,16 t="ConfirmButton"
+      link #nav:/buttons/hold-to-confirm @21,685,230,32 lb="HoldToConfirm" tab
+       text @47,693,194,16 t="HoldToConfirm"
+      link #nav:/buttons/swipe-confirm @21,719,230,32 lb="SwipeConfirm" tab
+       text @47,727,194,16 t="SwipeConfirm"
+      link #nav:/buttons/undo-button @21,753,230,32 lb="UndoButton" tab
+       text @47,761,194,16 t="UndoButton"
+      link #nav:/buttons/resend-button @21,787,230,32 lb="ResendButton" tab
+       text @47,795,194,16 t="ResendButton"
+      link #nav:/buttons/refresh-button @21,821,230,32 lb="RefreshButton" tab
+       text @47,829,194,16 t="RefreshButton"
+      link #nav:/buttons/download-button @21,855,230,32 lb="DownloadButton" tab
+       text @47,863,194,16 t="DownloadButton"
+      link #nav:/buttons/icon-swap-button @21,889,230,32 lb="IconSwapButton" tab
+       text @47,897,194,16 t="IconSwapButton"
+      link #nav:/buttons/sort-button @21,923,230,32 lb="SortButton" tab
+       text @47,931,194,16 t="SortButton"
+      link #nav:/buttons/record-button @21,957,230,32 lb="RecordButton" tab
+       text @47,965,194,16 t="RecordButton"
+      link #nav:/buttons/call-button @21,991,230,32 lb="CallButton" tab
+       text @47,999,194,16 t="CallButton"
+      link #nav:/buttons/connect-button @21,1025,230,32 lb="ConnectButton" tab
+       text @47,1033,194,16 t="ConnectButton"
+      link #nav:/buttons/merge-button @21,1059,230,32 lb="MergeButton" tab
+       text @47,1067,194,16 t="MergeButton"
+      link #nav:/buttons/notification-bell @21,1093,230,32 lb="NotificationBell" tab
+       text @47,1101,194,16 t="NotificationBell"
+      link #nav:/buttons/micro-action-bar @21,1127,230,32 lb="MicroActionBar" tab
+       text @47,1135,194,16 t="MicroActionBar"
+      link #nav:/buttons/speed-dial @21,1161,230,32 lb="SpeedDial" tab
+       text @47,1169,194,16 t="SpeedDial"
+      link #nav:/buttons/bloom-menu @21,1195,230,32 lb="BloomMenu" tab
+       text @47,1203,194,16 t="BloomMenu"
+    button #nav:group:navigation @21,1229,230,32 lb="Navigation" tab
+     text @31,1237,188,16 t="Navigation"
+     image @227,1238,14,14 deco
+    generic #nav:group:navigation:wrap @21,1263,230,0
+    button #nav:group:overlays @21,1265,230,32 lb="Menus & overlays" tab
+     text @31,1273,188,16 t="Menus & overlays"
+     image @227,1274,14,14 deco
+    generic #nav:group:overlays:wrap @21,1299,230,0
+    button #nav:group:status @21,1301,230,32 lb="Status & feedback" tab
+     text @31,1309,188,16 t="Status & feedback"
+     image @227,1310,14,14 deco
+    generic #nav:group:status:wrap @21,1335,230,0
+    button #nav:group:text-fields @21,1337,230,32 lb="Forms & text fields" tab
+     text @31,1345,188,16 t="Forms & text fields"
+     image @227,1346,14,14 deco
+    generic #nav:group:text-fields:wrap @21,1371,230,0
+    button #nav:group:choices @21,1373,230,32 lb="Choices" tab
+     text @31,1381,188,16 t="Choices"
+     image @227,1382,14,14 deco
+    generic #nav:group:choices:wrap @21,1407,230,0
+    button #nav:group:dates @21,1409,230,32 lb="Dates & time" tab
+     text @31,1417,188,16 t="Dates & time"
+     image @227,1418,14,14 deco
+    generic #nav:group:dates:wrap @21,1443,230,0
+    button #nav:group:sliders @21,1445,230,32 lb="Sliders & dials" tab
+     text @31,1453,188,16 t="Sliders & dials"
+     image @227,1454,14,14 deco
+    generic #nav:group:sliders:wrap @21,1479,230,0
+    button #nav:group:colour @21,1481,230,32 lb="Colour" tab
+     text @31,1489,188,16 t="Colour"
+     image @227,1490,14,14 deco
+    generic #nav:group:colour:wrap @21,1515,230,0
+    button #nav:group:lists @21,1517,230,32 lb="Lists & tables" tab
+     text @31,1525,188,16 t="Lists & tables"
+     image @227,1526,14,14 deco
+    generic #nav:group:lists:wrap @21,1551,230,0
+    button #nav:group:figures @21,1553,230,32 lb="Figures & meters" tab
+     text @31,1561,188,16 t="Figures & meters"
+     image @227,1562,14,14 deco
+    generic #nav:group:figures:wrap @21,1587,230,0
+    button #nav:group:charts @21,1589,230,32 lb="Charts" tab
+     text @31,1597,188,16 t="Charts"
+     image @227,1598,14,14 deco
+    generic #nav:group:charts:wrap @21,1623,230,0
+    button #nav:group:media @21,1625,230,32 lb="Media & files" tab
+     text @31,1633,188,16 t="Media & files"
+     image @227,1634,14,14 deco
+    generic #nav:group:media:wrap @21,1659,230,950
+     generic #nav:group:media:body @21,1659,230,950
+      link #nav:/media/media @21,1659,230,32 lb="Media" tab
+       text @47,1667,194,16 t="Media"
+      link #nav:/media/image-zoom @21,1693,230,32 lb="ImageZoom" tab
+       text @47,1701,194,16 t="ImageZoom"
+      link #nav:/media/photo-viewer @21,1727,230,32 lb="PhotoViewer" tab
+       text @47,1735,194,16 t="PhotoViewer"
+      link #nav:/media/magnifier @21,1761,230,32 lb="Magnifier" tab
+       text @47,1769,194,16 t="Magnifier"
+      link #nav:/media/compare-image @21,1795,230,32 lb="CompareImage" tab
+       text @47,1803,194,16 t="CompareImage"
+      link #nav:/media/image-cropper @21,1829,230,32 lb="ImageCropper" tab
+       text @47,1837,194,16 t="ImageCropper"
+      link #nav:/media/hotspots @21,1863,230,32 lb="Hotspots" tab
+       text @47,1871,194,16 t="Hotspots"
+      link #nav:/media/iso-scene @21,1897,230,32 lb="IsoScene" tab
+       text @47,1905,194,16 t="IsoScene"
+      link #nav:/media/og-card @21,1931,230,32 lb="OgCard" tab
+       text @47,1939,194,16 t="OgCard"
+      link #nav:/media/media-players @21,1965,230,32 lb="MediaPlayers" tab
+       text @47,1973,194,16 t="MediaPlayers"
+      link #nav:/media/timeline-scrubber @21,1999,230,32 lb="TimelineScrubber" tab
+       text @47,2007,194,16 t="TimelineScrubber"
+      link #nav:/media/trim-slider @21,2033,230,32 lb="TrimSlider" tab
+       text @47,2041,194,16 t="TrimSlider"
+      link #nav:/media/scrubber @21,2067,230,32 lb="Scrubber" tab
+       text @47,2075,194,16 t="Scrubber"
+      link #nav:/media/waveform @21,2101,230,32 lb="Waveform" tab
+       text @47,2109,194,16 t="Waveform"
+      link #nav:/media/media-library @21,2135,230,32 lb="MediaLibrary" tab
+       text @47,2143,194,16 t="MediaLibrary"
+      link #nav:/media/media-upload @21,2169,230,32 lb="MediaUpload" tab
+       text @47,2177,194,16 t="MediaUpload"
+      link #nav:/media/file-dropzone @21,2203,230,32 lb="FileDropzone" tab
+       text @47,2211,194,16 t="FileDropzone"
+      link #nav:/media/avatar-upload @21,2237,230,32 lb="AvatarUpload" tab
+       text @47,2245,194,16 t="AvatarUpload"
+      link #nav:/media/upload-queue @21,2271,230,32 lb="UploadQueue" tab
+       text @47,2279,194,16 t="UploadQueue"
+      link #nav:/media/file-card @21,2305,230,32 lb="FileCard" tab
+       text @47,2313,194,16 t="FileCard"
+      link #nav:/media/file-icon @21,2339,230,32 lb="FileIcon" tab
+       text @47,2347,194,16 t="FileIcon"
+      link #nav:/media/attachment-list @21,2373,230,32 lb="Attachments" tab
+       text @47,2381,194,16 t="Attachments"
+      link #nav:/media/folder-card @21,2407,230,32 lb="FolderCard" tab
+       text @47,2415,194,16 t="FolderCard"
+      link #nav:/media/card-folder @21,2441,230,32 lb="CardFolder" tab
+       text @47,2449,194,16 t="CardFolder"
+      link #nav:/media/qr-code @21,2475,230,32 lb="QrCode" tab
+       text @47,2483,194,16 t="QrCode"
+      link #nav:/media/matrix-code @21,2509,230,32 lb="MatrixCode" tab
+       text @47,2517,194,16 t="MatrixCode"
+      link #nav:/media/barcode @21,2543,230,32 lb="Barcode" tab
+       text @47,2551,194,16 t="Barcode"
+      link #nav:/media/barcode-label @21,2577,230,32 lb="BarcodeLabel" tab
+       text @47,2585,194,16 t="BarcodeLabel"
+    button #nav:group:people @21,2611,230,32 lb="People & social" tab
+     text @31,2619,188,16 t="People & social"
+     image @227,2620,14,14 deco
+    generic #nav:group:people:wrap @21,2645,230,746
+     generic #nav:group:people:body @21,2645,230,746
+      link #nav:/people/avatar @21,2645,230,32 lb="Avatar" tab
+       text @47,2653,194,16 t="Avatar"
+      link #nav:/people/avatar-group @21,2679,230,32 lb="AvatarGroup" tab
+       text @47,2687,194,16 t="AvatarGroup"
+      link #nav:/people/avatar-with-badge @21,2713,230,32 lb="AvatarWithBadge" tab
+       text @47,2721,194,16 t="AvatarWithBadge"
+      link #nav:/people/generated-avatar @21,2747,230,32 lb="GeneratedAvatar" tab
+       text @47,2755,194,16 t="GeneratedAvatar"
+      link #nav:/people/presence-ring @21,2781,230,32 lb="PresenceRing" tab
+       text @47,2789,194,16 t="PresenceRing"
+      link #nav:/people/user @21,2815,230,32 lb="User" tab
+       text @47,2823,194,16 t="User"
+      link #nav:/people/profile-header @21,2849,230,32 lb="ProfileHeader" tab
+       text @47,2857,194,16 t="ProfileHeader"
+      link #nav:/people/team-roster @21,2883,230,32 lb="TeamRoster" tab
+       text @47,2891,194,16 t="TeamRoster"
+      link #nav:/people/team-grid @21,2917,230,32 lb="TeamGrid" tab
+       text @47,2925,194,16 t="TeamGrid"
+      link #nav:/people/invite-block @21,2951,230,32 lb="InviteBlock" tab
+       text @47,2959,194,16 t="InviteBlock"
+      link #nav:/people/peer-cursor @21,2985,230,32 lb="PeerCursor" tab
+       text @47,2993,194,16 t="PeerCursor"
+      link #nav:/people/comment-thread @21,3019,230,32 lb="CommentThread" tab
+       text @47,3027,194,16 t="CommentThread"
+      link #nav:/people/reaction-bar @21,3053,230,32 lb="ReactionBar" tab
+       text @47,3061,194,16 t="ReactionBar"
+      link #nav:/people/like-button @21,3087,230,32 lb="LikeButton" tab
+       text @47,3095,194,16 t="LikeButton"
+      link #nav:/people/clap-button @21,3121,230,32 lb="ClapButton" tab
+       text @47,3129,194,16 t="ClapButton"
+      link #nav:/people/vote-buttons @21,3155,230,32 lb="VoteButtons" tab
+       text @47,3163,194,16 t="VoteButtons"
+      link #nav:/people/follow-button @21,3189,230,32 lb="FollowButton" tab
+       text @47,3197,194,16 t="FollowButton"
+      link #nav:/people/share-button @21,3223,230,32 lb="ShareButton" tab
+       text @47,3231,194,16 t="ShareButton"
+      link #nav:/people/social-links @21,3257,230,32 lb="SocialLinks" tab
+       text @47,3265,194,16 t="SocialLinks"
+      link #nav:/people/verified-mark @21,3291,230,32 lb="VerifiedMark" tab
+       text @47,3299,194,16 t="VerifiedMark"
+      link #nav:/people/level-badge @21,3325,230,32 lb="LevelBadge" tab
+       text @47,3333,194,16 t="LevelBadge"
+      link #nav:/people/achievement-medal @21,3359,230,32 lb="AchievementMedal" tab
+       text @47,3367,194,16 t="AchievementMedal"
+    button #nav:group:chat-ai @21,3393,230,32 lb="Chat & AI" tab
+     text @31,3401,188,16 t="Chat & AI"
+     image @227,3402,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,3427,230,0
+    button #nav:group:developer @21,3429,230,32 lb="Developer tools" tab
+     text @31,3437,188,16 t="Developer tools"
+     image @227,3438,14,14 deco
+    generic #nav:group:developer:wrap @21,3463,230,0
+    button #nav:group:editors @21,3465,230,32 lb="Editors & maps" tab
+     text @31,3473,188,16 t="Editors & maps"
+     image @227,3474,14,14 deco
+    generic #nav:group:editors:wrap @21,3499,230,0
+    button #nav:group:commerce @21,3501,230,32 lb="Commerce" tab
+     text @31,3509,188,16 t="Commerce"
+     image @227,3510,14,14 deco
+    generic #nav:group:commerce:wrap @21,3535,230,0
+    button #nav:group:page-sections @21,3537,230,32 lb="Page sections" tab
+     text @31,3545,188,16 t="Page sections"
+     image @227,3546,14,14 deco
+    generic #nav:group:page-sections:wrap @21,3571,230,0
+    button #nav:group:app-screens @21,3573,230,32 lb="App screens" tab
+     text @31,3581,188,16 t="App screens"
+     image @227,3582,14,14 deco
+    generic #nav:group:app-screens:wrap @21,3607,230,0
+    button #nav:group:devices @21,3609,230,32 lb="Devices" tab
+     text @31,3617,188,16 t="Devices"
+     image @227,3618,14,14 deco
+    generic #nav:group:devices:wrap @21,3643,230,0
+    button #nav:group:scrolling @21,3645,230,32 lb="Scrolling" tab
+     text @31,3653,188,16 t="Scrolling"
+     image @227,3654,14,14 deco
+    generic #nav:group:scrolling:wrap @21,3679,230,0
+    button #nav:group:motion @21,3681,230,32 lb="Motion & 3D" tab
+     text @31,3689,188,16 t="Motion & 3D"
+     image @227,3690,14,14 deco
+    generic #nav:group:motion:wrap @21,3715,230,0
+    button #nav:group:effects @21,3717,230,32 lb="Effects" tab
+     text @31,3725,188,16 t="Effects"
+     image @227,3726,14,14 deco
+    generic #nav:group:effects:wrap @21,3751,230,0
+    button #nav:group:engine @21,3753,230,32 lb="Engine" tab
+     text @31,3761,188,16 t="Engine"
+     image @227,3762,14,14 deco
+    generic #nav:group:engine:wrap @21,3787,230,0
+ generic #content @272,12,816,876 hov
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Buttons / NotificationBell"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,322 hov
+    generic #page-notification-bell @280,68,800,306 hov
+     generic @280,68,800,92
+      heading @280,68,800,34 t="NotificationBell"
+      text @280,110,800,22 t="A bell that rings when something new arrives."
+      generic @280,140,800,20
+       generic @280,140,59.91,20
+        text @289,143.5,41.91,13 t="Buttons"
+       text @347.91,142,176.79,16 t="weft_kit::NotificationBell"
+     generic #bell @280,184,800,190 hov
+      generic @301,205,758,22
+       heading @301,205,758,22 t="Rings when the count grows"
+      generic @301,239,758,66
+       generic @301,239,758,66
+        generic @301,239,758,36
+         button #bell-live @301,239,36,36 lb="Notifications, 3 unread" tab
+          generic #bell-live:bell:1 @310,248,18,18
+           image @310,248,18,18 deco
+          generic #bell-live:count @318,241.16,18.28,16
+           text #bell-live:count:3 @323.5,242.66,7.28,13 t="3"
+         button #bell-dot @353,239,36,36 lb="Notifications, 3 unread" tab
+          generic #bell-dot:bell:1 @362,248,18,18
+           image @362,248,18,18 deco
+          generic #bell-dot:dot @373.16,245.84,9,9
+         button #bell-more @405,243,122.19,28 lb="One more arrives" tab
+          text @413,249,106.19,16 t="One more arrives"
+         button #bell-many @543.19,243,115.45,28 lb="A hundred more" tab
+          text @551.19,249,99.45,16 t="A hundred more"
+        text #notification-bell-note @301,287,758,18 t="Press the bell to read"
+      generic #bell:code @301,317,758,36 hov
+       button #bell:code:header @301,317,758,36 lb="Code" hov tab
+        image #bell:code:header:chevron @313,328,14,14 deco
+        text @335,327,712,16 t="Code"
+       generic #bell:code:wrap @301,353,758,0

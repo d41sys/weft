@@ -15,9 +15,12 @@ use crate::disclosure::Disclosure;
 use crate::divider::Divider;
 use crate::kbd::{Kbd, KbdVariant};
 use crate::look::{
-    Action, Handler, disclosure_body, held, hover, pressable, quick, selected_fill, tone_ink,
+    Action, Handler, collapse_exit, disclosure_body, eased_height, held, hover, pressable, quick,
+    reveal_slip, selected_fill, tone_ink,
 };
 use crate::tag::Tag;
+use crate::typography::TypeSize;
+use crate::values::{Face, rolling, written};
 
 // ---- Grip ----
 
@@ -515,7 +518,10 @@ impl<S: 'static> List<S> {
                     hover(t)
                 })
                 .pressed_fill(held(t))
-                .animate(quick(t));
+                .animate(quick(t))
+                // A row that comes slips in, one that goes fades, and the rows after it glide.
+                .enter(reveal_slip(-4.0))
+                .exit(collapse_exit(t));
 
             if let Some(g) = item.leading {
                 line = line.child(
@@ -583,24 +589,63 @@ impl<S: 'static> List<S> {
             });
             container = container.child(pressable(t, line, item.disabled));
         }
-        container
+        // The card follows as rows come and go, so what is under it does not jump.
+        eased_height(container)
     }
 }
 
 // ---- RollingText ----
 
+/// Animation style for [`RollingText`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum RollStyle {
+    /// Smooth eased odometer wheels for each numeric digit (default).
+    #[default]
+    Odometer,
+    /// Snappy spring physics on each numeric wheel.
+    Spring,
+    /// Departure-board mechanical split-flap tiles with center crease line.
+    SplitFlap,
+    /// Whole-word or phrase vertical roll-swap whenever the string value changes.
+    WordSwap,
+    /// Staggered per-character vertical slip for arbitrary alphanumeric words.
+    PerChar,
+    /// Only the figures that change move: each comes into place out of a blur as the old one
+    /// leaves. What [`RollingText::number`] uses.
+    Soft,
+}
+
+/// Direction a [`RollingText`] rolls when entering or stepping.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum RollDirection {
+    /// Default upward roll on increase / entrance.
+    #[default]
+    Auto,
+    /// Rolls upward from below.
+    Up,
+    /// Rolls downward from above.
+    Down,
+}
+
 /// Smooth odometer / rolling text widget: each digit rolls on its own wheel to its new figure
-/// whenever the value changes, slowing onto it with no overshoot. The wheels are keyed by place
-/// from the last digit, so a number that grows a digit rolls the ones it had and not their
-/// neighbours, and the last digit starts first, the ones before it a beat later. The figures
-/// are of one width, so the number never shifts what is beside it.
+/// whenever the value changes, slowing onto it with no overshoot. Also supports spring wheels,
+/// split-flap departure tiles, whole-word roll swaps, staggered per-character rolls, and figures
+/// that change out of a blur ([`RollStyle`]).
 pub struct RollingText {
     key: Key,
     value: String,
+    number: Option<(f64, usize)>,
+    previous: Option<f64>,
+    prefix: String,
+    suffix: String,
+    size: TypeSize,
     font_size: Option<f32>,
     bold: bool,
     tone: Option<Tone>,
     color: Option<Color>,
+    style: RollStyle,
+    direction: RollDirection,
+    duration: Option<f32>,
 }
 
 impl RollingText {
@@ -609,11 +654,78 @@ impl RollingText {
         RollingText {
             key: key.into(),
             value: value.into(),
+            number: None,
+            previous: None,
+            prefix: String::new(),
+            suffix: String::new(),
+            size: TypeSize::Lg,
             font_size: None,
             bold: false,
             tone: None,
             color: None,
+            style: RollStyle::Odometer,
+            direction: RollDirection::Auto,
+            duration: None,
         }
+    }
+
+    /// The number `value`, written as the person's number format does, in [`RollStyle::Soft`].
+    pub fn number(key: impl Into<Key>, value: f64) -> RollingText {
+        let mut out = RollingText::new(key, "").style(RollStyle::Soft).bold();
+        out.number = Some((value, 0));
+        out
+    }
+
+    /// Figures after the decimal point of a [`RollingText::number`] (default `0`, at most `6`).
+    pub fn decimals(mut self, n: usize) -> Self {
+        if let Some(number) = &mut self.number {
+            number.1 = n.min(6);
+        }
+        self
+    }
+
+    /// The number it was before, in [`RollStyle::Soft`]: a fall rolls the figures downwards.
+    pub fn since(mut self, previous: f64) -> Self {
+        self.previous = Some(previous);
+        self
+    }
+
+    /// Written before the value (`$`).
+    pub fn prefix(mut self, words: impl Into<String>) -> Self {
+        self.prefix = words.into();
+        self
+    }
+
+    /// Written after it (`%`).
+    pub fn suffix(mut self, words: impl Into<String>) -> Self {
+        self.suffix = words.into();
+        self
+    }
+
+    /// The text size (default [`TypeSize::Lg`]).
+    pub fn size(mut self, size: TypeSize) -> Self {
+        self.size = size;
+        self
+    }
+
+    /// Sets the rolling animation style ([`RollStyle::Odometer`] by default).
+    pub fn style(mut self, style: RollStyle) -> Self {
+        self.style = style;
+        self
+    }
+
+    /// Sets the vertical roll direction ([`RollDirection::Auto`] by default).
+    pub fn direction(mut self, direction: RollDirection) -> Self {
+        self.direction = direction;
+        self
+    }
+
+    /// Sets the animation duration in seconds for eased styles (default `0.42`).
+    pub fn duration(mut self, seconds: f32) -> Self {
+        if seconds.is_finite() {
+            self.duration = Some(seconds.clamp(0.08, 2.0));
+        }
+        self
     }
 
     /// Sets the font size in logical px.
@@ -641,9 +753,15 @@ impl RollingText {
     }
 
     /// Builds the rolling text element.
-    pub fn build<S>(self, cx: &Cx) -> El<S> {
+    pub fn build<S>(mut self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let sz = self.font_size.unwrap_or(t.text.lg.size);
+        if let Some((value, decimals)) = self.number {
+            self.value = written(cx, value, decimals);
+        }
+        if !(self.prefix.is_empty() && self.suffix.is_empty()) {
+            self.value = format!("{}{}{}", self.prefix, self.value, self.suffix);
+        }
+        let sz = self.font_size.unwrap_or(self.size.of(t).size);
         let cell = (sz * 1.3).round();
         let weight = if self.bold {
             t.text.weight.semibold
@@ -673,24 +791,134 @@ impl RollingText {
             .dir(Direction::Ltr)
             .align(Align::Center)
             .shrink(0.0);
-        let mut place = self.value.chars().filter(char::is_ascii_digit).count();
-        for ch in self.value.chars() {
-            out = out.child(match ch.to_digit(10) {
-                Some(d) => {
-                    place -= 1;
-                    digit_wheel(
-                        format!("{}:p{place}", self.key),
-                        d as f32,
-                        cell,
-                        // It slows onto its figure: no overshoot on a value.
-                        Some(Motion::ease(0.42).delay(place as f32 * 0.035)),
-                        &|d| glyph(d.to_string()),
-                    )
+        let sign = match self.direction {
+            RollDirection::Down => -1.0,
+            RollDirection::Auto | RollDirection::Up => 1.0,
+        };
+        let dur = self.duration.unwrap_or(0.42);
+        match self.style {
+            RollStyle::Soft => {
+                let was = self.previous.zip(self.number.map(|n| n.0));
+                let face = Face {
+                    size: sz,
+                    weight,
+                    color,
+                    falling: self.direction == RollDirection::Down
+                        || was.is_some_and(|(was, now)| now < was),
+                    still: was.is_some_and(|(was, now)| now == was),
+                };
+                out.child(rolling(
+                    cx,
+                    &format!("{}:figures", self.key),
+                    &self.value,
+                    face,
+                ))
+            }
+            RollStyle::WordSwap => {
+                let enter = weft::motion::Transition::fade(Motion::ease(dur * 0.85))
+                    .offset(0.0, cell * 0.55 * sign);
+                out.h(cell).clip().child(
+                    el().key(format!("{}:word:{}", self.key, self.value))
+                        .h(cell)
+                        .center()
+                        .enter(enter)
+                        .child(glyph(self.value)),
+                )
+            }
+            RollStyle::PerChar => {
+                for (i, ch) in self.value.chars().enumerate() {
+                    let delay = i as f32 * 0.025;
+                    let enter =
+                        weft::motion::Transition::fade(Motion::ease(dur * 0.8).delay(delay))
+                            .offset(0.0, cell * 0.6 * sign);
+                    out = out.child(
+                        el().h(cell).clip().child(
+                            el().key(format!("{}:ch:{i}:{ch}", self.key))
+                                .h(cell)
+                                .center()
+                                .enter(enter)
+                                .child(glyph(ch.to_string())),
+                        ),
+                    );
                 }
-                None => el().h(cell).center().child(glyph(ch.to_string())),
-            });
+                out
+            }
+            RollStyle::SplitFlap => {
+                let flap_w = (sz * 0.82).max(18.0).round();
+                let flap_h = (cell * 1.15).round();
+                let c = &t.colors;
+                let tile_bg = if t.scheme.is_dark() {
+                    c.overlay
+                } else {
+                    c.sunken
+                };
+                out = out.gap(3.0);
+                let mut place = self.value.chars().filter(char::is_ascii_digit).count();
+                for (i, ch) in self.value.chars().enumerate() {
+                    let inner = match ch.to_digit(10) {
+                        Some(d) => {
+                            place -= 1;
+                            digit_wheel(
+                                format!("{}:p{place}", self.key),
+                                d as f32,
+                                flap_h,
+                                Some(crate::look::snappy(t).delay(place as f32 * 0.03)),
+                                &|d| glyph(d.to_string()),
+                            )
+                        }
+                        None => el()
+                            .key(format!("{}:f:{i}:{ch}", self.key))
+                            .h(flap_h)
+                            .center()
+                            .child(glyph(ch.to_string())),
+                    };
+                    let tile = el()
+                        .size(flap_w, flap_h)
+                        .radius(t.radii.small)
+                        .fill(tile_bg)
+                        .border(1.0, c.line_strong)
+                        .clip()
+                        .center()
+                        .child(inner)
+                        .child(
+                            el().absolute()
+                                .left(0.0)
+                                .right(0.0)
+                                .top((flap_h * 0.5).floor())
+                                .h(1.0)
+                                .fill(c.line_strong.with_alpha(0.55))
+                                .a11y_hidden(true),
+                        );
+                    out = out.child(tile);
+                }
+                out
+            }
+            RollStyle::Odometer | RollStyle::Spring => {
+                let mut place = self.value.chars().filter(char::is_ascii_digit).count();
+                for ch in self.value.chars() {
+                    out = out.child(match ch.to_digit(10) {
+                        Some(d) => {
+                            place -= 1;
+                            let m = if self.style == RollStyle::Spring {
+                                crate::look::snappy(t).delay(place as f32 * 0.03)
+                            } else {
+                                // It slows onto its figure: no overshoot on a value.
+                                Motion::ease(dur).delay(place as f32 * 0.035)
+                            };
+                            digit_wheel(
+                                format!("{}:p{place}", self.key),
+                                d as f32,
+                                cell,
+                                Some(m),
+                                &|d| glyph(d.to_string()),
+                            )
+                        }
+                        None => el().h(cell).center().child(glyph(ch.to_string())),
+                    });
+                }
+                out
+            }
         }
-        out
     }
 }
 

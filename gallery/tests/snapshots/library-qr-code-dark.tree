@@ -1,0 +1,298 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1246
+   navigation #nav @21,133,230,1992 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
+     image @227,502,14,14 deco
+    generic #nav:group:dates:wrap @21,527,230,0
+    button #nav:group:sliders @21,529,230,32 lb="Sliders & dials" tab
+     text @31,537,188,16 t="Sliders & dials"
+     image @227,538,14,14 deco
+    generic #nav:group:sliders:wrap @21,563,230,0
+    button #nav:group:colour @21,565,230,32 lb="Colour" tab
+     text @31,573,188,16 t="Colour"
+     image @227,574,14,14 deco
+    generic #nav:group:colour:wrap @21,599,230,0
+    button #nav:group:lists @21,601,230,32 lb="Lists & tables" tab
+     text @31,609,188,16 t="Lists & tables"
+     image @227,610,14,14 deco
+    generic #nav:group:lists:wrap @21,635,230,0
+    button #nav:group:figures @21,637,230,32 lb="Figures & meters" tab
+     text @31,645,188,16 t="Figures & meters"
+     image @227,646,14,14 deco
+    generic #nav:group:figures:wrap @21,671,230,0
+    button #nav:group:charts @21,673,230,32 lb="Charts" tab
+     text @31,681,188,16 t="Charts"
+     image @227,682,14,14 deco
+    generic #nav:group:charts:wrap @21,707,230,0
+    button #nav:group:media @21,709,230,32 lb="Media & files" tab
+     text @31,717,188,16 t="Media & files"
+     image @227,718,14,14 deco
+    generic #nav:group:media:wrap @21,743,230,950
+     generic #nav:group:media:body @21,743,230,950
+      link #nav:/media/media @21,743,230,32 lb="Media" tab
+       text @47,751,194,16 t="Media"
+      link #nav:/media/image-zoom @21,777,230,32 lb="ImageZoom" tab
+       text @47,785,194,16 t="ImageZoom"
+      link #nav:/media/photo-viewer @21,811,230,32 lb="PhotoViewer" tab
+       text @47,819,194,16 t="PhotoViewer"
+      link #nav:/media/magnifier @21,845,230,32 lb="Magnifier" tab
+       text @47,853,194,16 t="Magnifier"
+      link #nav:/media/compare-image @21,879,230,32 lb="CompareImage" tab
+       text @47,887,194,16 t="CompareImage"
+      link #nav:/media/image-cropper @21,913,230,32 lb="ImageCropper" tab
+       text @47,921,194,16 t="ImageCropper"
+      link #nav:/media/hotspots @21,947,230,32 lb="Hotspots" tab
+       text @47,955,194,16 t="Hotspots"
+      link #nav:/media/iso-scene @21,981,230,32 lb="IsoScene" tab
+       text @47,989,194,16 t="IsoScene"
+      link #nav:/media/og-card @21,1015,230,32 lb="OgCard" tab
+       text @47,1023,194,16 t="OgCard"
+      link #nav:/media/media-players @21,1049,230,32 lb="MediaPlayers" tab
+       text @47,1057,194,16 t="MediaPlayers"
+      link #nav:/media/timeline-scrubber @21,1083,230,32 lb="TimelineScrubber" tab
+       text @47,1091,194,16 t="TimelineScrubber"
+      link #nav:/media/trim-slider @21,1117,230,32 lb="TrimSlider" tab
+       text @47,1125,194,16 t="TrimSlider"
+      link #nav:/media/scrubber @21,1151,230,32 lb="Scrubber" tab
+       text @47,1159,194,16 t="Scrubber"
+      link #nav:/media/waveform @21,1185,230,32 lb="Waveform" tab
+       text @47,1193,194,16 t="Waveform"
+      link #nav:/media/media-library @21,1219,230,32 lb="MediaLibrary" tab
+       text @47,1227,194,16 t="MediaLibrary"
+      link #nav:/media/media-upload @21,1253,230,32 lb="MediaUpload" tab
+       text @47,1261,194,16 t="MediaUpload"
+      link #nav:/media/file-dropzone @21,1287,230,32 lb="FileDropzone" tab
+       text @47,1295,194,16 t="FileDropzone"
+      link #nav:/media/avatar-upload @21,1321,230,32 lb="AvatarUpload" tab
+       text @47,1329,194,16 t="AvatarUpload"
+      link #nav:/media/upload-queue @21,1355,230,32 lb="UploadQueue" tab
+       text @47,1363,194,16 t="UploadQueue"
+      link #nav:/media/file-card @21,1389,230,32 lb="FileCard" tab
+       text @47,1397,194,16 t="FileCard"
+      link #nav:/media/file-icon @21,1423,230,32 lb="FileIcon" tab
+       text @47,1431,194,16 t="FileIcon"
+      link #nav:/media/attachment-list @21,1457,230,32 lb="Attachments" tab
+       text @47,1465,194,16 t="Attachments"
+      link #nav:/media/folder-card @21,1491,230,32 lb="FolderCard" tab
+       text @47,1499,194,16 t="FolderCard"
+      link #nav:/media/card-folder @21,1525,230,32 lb="CardFolder" tab
+       text @47,1533,194,16 t="CardFolder"
+      link #nav:/media/qr-code @21,1559,230,32 lb="QrCode" tab
+       text @47,1567,194,16 t="QrCode"
+      link #nav:/media/matrix-code @21,1593,230,32 lb="MatrixCode" tab
+       text @47,1601,194,16 t="MatrixCode"
+      link #nav:/media/barcode @21,1627,230,32 lb="Barcode" tab
+       text @47,1635,194,16 t="Barcode"
+      link #nav:/media/barcode-label @21,1661,230,32 lb="BarcodeLabel" tab
+       text @47,1669,194,16 t="BarcodeLabel"
+    button #nav:group:people @21,1695,230,32 lb="People & social" tab
+     text @31,1703,188,16 t="People & social"
+     image @227,1704,14,14 deco
+    generic #nav:group:people:wrap @21,1729,230,0
+    button #nav:group:chat-ai @21,1731,230,32 lb="Chat & AI" tab
+     text @31,1739,188,16 t="Chat & AI"
+     image @227,1740,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,1765,230,0
+    button #nav:group:developer @21,1767,230,32 lb="Developer tools" tab
+     text @31,1775,188,16 t="Developer tools"
+     image @227,1776,14,14 deco
+    generic #nav:group:developer:wrap @21,1801,230,0
+    button #nav:group:editors @21,1803,230,32 lb="Editors & maps" tab
+     text @31,1811,188,16 t="Editors & maps"
+     image @227,1812,14,14 deco
+    generic #nav:group:editors:wrap @21,1837,230,0
+    button #nav:group:commerce @21,1839,230,32 lb="Commerce" tab
+     text @31,1847,188,16 t="Commerce"
+     image @227,1848,14,14 deco
+    generic #nav:group:commerce:wrap @21,1873,230,0
+    button #nav:group:page-sections @21,1875,230,32 lb="Page sections" tab
+     text @31,1883,188,16 t="Page sections"
+     image @227,1884,14,14 deco
+    generic #nav:group:page-sections:wrap @21,1909,230,0
+    button #nav:group:app-screens @21,1911,230,32 lb="App screens" tab
+     text @31,1919,188,16 t="App screens"
+     image @227,1920,14,14 deco
+    generic #nav:group:app-screens:wrap @21,1945,230,0
+    button #nav:group:devices @21,1947,230,32 lb="Devices" tab
+     text @31,1955,188,16 t="Devices"
+     image @227,1956,14,14 deco
+    generic #nav:group:devices:wrap @21,1981,230,0
+    button #nav:group:scrolling @21,1983,230,32 lb="Scrolling" tab
+     text @31,1991,188,16 t="Scrolling"
+     image @227,1992,14,14 deco
+    generic #nav:group:scrolling:wrap @21,2017,230,0
+    button #nav:group:motion @21,2019,230,32 lb="Motion & 3D" tab
+     text @31,2027,188,16 t="Motion & 3D"
+     image @227,2028,14,14 deco
+    generic #nav:group:motion:wrap @21,2053,230,0
+    button #nav:group:effects @21,2055,230,32 lb="Effects" tab
+     text @31,2063,188,16 t="Effects"
+     image @227,2064,14,14 deco
+    generic #nav:group:effects:wrap @21,2089,230,0
+    button #nav:group:engine @21,2091,230,32 lb="Engine" tab
+     text @31,2099,188,16 t="Engine"
+     image @227,2100,14,14 deco
+    generic #nav:group:engine:wrap @21,2125,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Media & files / QrCode"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,742
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1570
+    generic #page-qr-code @280,68,800,1554
+     generic @280,68,800,92
+      heading @280,68,800,34 t="QrCode"
+      text @280,110,800,22 t="A QR code of a value, with module styles, a centre picture and a caption."
+      generic @280,140,800,20
+       generic @280,140,87.28,20
+        text @289,143.5,69.28,13 t="Media & files"
+       text @375.28,142,108.8,16 t="weft_kit::QrCode"
+     generic #qr-make @280,184,800,458
+      generic @301,205,758,42
+       heading @301,205,758,22 t="From a value"
+       text @301,229,758,18 t="Typing redraws the code; a higher level survives more damage."
+      generic @301,259,758,314
+       generic @301,259,758,314
+        generic #qr-value @301,259,320,36
+         textbox #qr-value:input @313,260,296,34 lb="Link" v="https://example.org/tickets/4821" ph="" sel=[32,32] caret=32 tab sc=0,0,0,0 end
+        generic @301,307,195.67,36
+         group #qr-level @301,307,195.67,36 lb="Error correction"
+          button #qr-level:L @305,311,39.43,28 lb="L" ck=false tab
+           text @321,317,7.43,16 t="L"
+          generic @347.43,315,1,20
+          button #qr-level:M @351.43,311,43.44,28 lb="M" ck=false tab
+           text @367.43,317,11.44,16 t="M"
+          generic @397.88,315,1,20
+          button #qr-level:Q @401.88,311,42.02,28 lb="Q" ck=false tab
+           text @417.88,317,10.02,16 t="Q"
+          generic @446.9,315,1,20
+          button #qr-level:H @450.9,311,41.77,28 lb="H" ck tab
+           text @466.9,317,9.77,16 t="H"
+        generic #qr-live:captioned @301,355,168,188
+         image #qr-live @301,355,168,168 lb="Code of the link"
+          image #qr-live:modules @317.39,371.39,135.22,135.22 deco trim_end=1 trim_start=0
+         text #qr-live:caption @345.17,527,79.65,16 t="Scan to open"
+        text #qr-note @301,555,44.64,18 t="Level H"
+      generic #qr-make:code @301,585,758,36
+       button #qr-make:code:header @301,585,758,36 lb="Code" tab
+        image #qr-make:code:header:chevron @313,596,14,14 deco
+        text @335,595,712,16 t="Code"
+       generic #qr-make:code:wrap @301,621,758,0
+     generic #qr-styles @280,666,800,248
+      generic @301,687,758,22
+       heading @301,687,758,22 t="Module and finder styles"
+      generic @301,721,758,172
+       generic @301,721,758,172
+        generic @301,721,148,172
+         image #qr-style-Square @301,721,148,148 lb="Square"
+          image #qr-style-Square:modules @318.94,738.94,112.12,112.12 deco trim_end=1 trim_start=0
+         text @356.55,877,36.9,16 t="Square"
+        generic @481,721,148,172
+         image #qr-style-Rounded @481,721,148,148 lb="Rounded"
+          image #qr-style-Rounded:modules @498.94,738.94,112.12,112.12 deco trim_end=1 trim_start=0
+         text @531.69,877,46.61,16 t="Rounded"
+        generic @661,721,148,172
+         image #qr-style-Dots @661,721,148,148 lb="Dots"
+          image #qr-style-Dots:modules @678.94,738.94,112.12,112.12 deco trim_end=1 trim_start=0
+         text @722.8,877,24.4,16 t="Dots"
+     generic #qr-special @280,938,800,320
+      generic @301,959,758,22
+       heading @301,959,758,22 t="Pictures and colours"
+      generic @301,993,758,192
+       generic @301,993,758,192
+        generic @301,993,168,192
+         image #qr-picture @301,993,168,168 lb="Code with a mark"
+          image #qr-picture:modules @317.39,1009.39,135.22,135.22 deco trim_end=1 trim_start=0
+          generic @372.71,1064.71,24.59,24.59
+           generic @372.71,1064.71,24.59,24.59
+            image @377,1069,16,16 deco
+         text @348.29,1169,73.41,16 t="With a picture"
+        generic @501,993,168,192
+         image #qr-ink @501,993,168,168 lb="Blue code"
+          image #qr-ink:modules @521.36,1013.36,127.27,127.27 deco trim_end=1 trim_start=0
+         text @544.97,1169,80.06,16 t="In the app's ink"
+        generic @701,993,168,192
+         image #qr-pale @701,993,168,168 lb="Refused colours"
+          image #qr-pale:modules @721.36,1013.36,127.27,127.27 deco trim_end=1 trim_start=0
+         text @721.59,1169,126.82,16 t="Pale colours are refused"
+      generic @301,1197,758,40
+       generic @301,1197,758,18
+        text @301,1197,6.06,18 t="•"
+        text @315.06,1197,743.94,18 t="A picture raises the level to H and takes under 6 % of the modules."
+       generic @301,1219,758,18
+        text @301,1219,6.06,18 t="•"
+        text @315.06,1219,743.94,18 t="Colours a camera could not tell apart fall back to black on white."
+     generic #qr-reveal @280,1282,800,340
+      generic @301,1303,758,22
+       heading @301,1303,758,22 t="Fading in once"
+      generic @301,1337,758,216
+       generic @301,1337,758,216
+        image #qr-reveal-0 @301,1337,168,168 lb="Code that fades in"
+         image #qr-reveal-0:modules @319.16,1355.16,131.68,131.68 deco trim_end=1 trim_start=0
+        button #qr-again @301,1517,139.82,36 lb="Show a new code" tab
+         text @317,1527,107.82,16 t="Show a new code"
+      generic #qr-reveal:code @301,1565,758,36
+       button #qr-reveal:code:header @301,1565,758,36 lb="Code" tab
+        image #qr-reveal:code:header:chevron @313,1576,14,14 deco
+        text @335,1575,712,16 t="Code"
+       generic #qr-reveal:code:wrap @301,1601,758,0

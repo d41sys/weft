@@ -9,7 +9,7 @@
 //! of the application is kept to be read (`take_app_requests`), the menus are looked at and
 //! chosen from with `menu_bar`, `press_menu` and `press_tray_item`.
 
-use weft_platform::{self as pf, Standard, WindowOptions};
+use weft_platform::{self as pf, Standard, WindowInfo, WindowOptions};
 
 use super::{Runtime, RuntimeCore};
 use crate::act::Act;
@@ -416,8 +416,13 @@ impl RuntimeCore {
         self.app.keep_running
     }
 
-    /// The window gained or lost the keys. Losing them runs the handler of `on_focus_lost`.
+    /// The window gained or lost the keys (`WindowInfo::focused`). Losing them runs the handler
+    /// of `on_focus_lost`.
     pub fn window_focus(&mut self, focused: bool) {
+        self.set_window_info(WindowInfo {
+            focused,
+            ..self.window_info().clone()
+        });
         if !focused && let Some(handler) = self.app.focus_lost.clone() {
             self.act(|s, a| handler(s, a));
         }

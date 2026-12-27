@@ -1,0 +1,505 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,2432
+   navigation #nav @21,133,230,3178 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
+     image @227,502,14,14 deco
+    generic #nav:group:dates:wrap @21,527,230,746
+     generic #nav:group:dates:body @21,527,230,746
+      link #nav:/dates/date-input @21,527,230,32 lb="DateInput" tab
+       text @47,535,194,16 t="DateInput"
+      link #nav:/dates/date-picker @21,561,230,32 lb="DatePicker" tab
+       text @47,569,194,16 t="DatePicker"
+      link #nav:/dates/date-range-picker @21,595,230,32 lb="DateRangePicker" tab
+       text @47,603,194,16 t="DateRangePicker"
+      link #nav:/dates/date-presets @21,629,230,32 lb="DatePresets" tab
+       text @47,637,194,16 t="DatePresets"
+      link #nav:/dates/time-field @21,663,230,32 lb="TimeField" tab
+       text @47,671,194,16 t="TimeField"
+      link #nav:/dates/date-time-field @21,697,230,32 lb="DateTimeField" tab
+       text @47,705,194,16 t="DateTimeField"
+      link #nav:/dates/duration-input @21,731,230,32 lb="DurationInput" tab
+       text @47,739,194,16 t="DurationInput"
+      link #nav:/dates/time-zone-select @21,765,230,32 lb="TimeZoneSelect" tab
+       text @47,773,194,16 t="TimeZoneSelect"
+      link #nav:/dates/clock-picker @21,799,230,32 lb="ClockPicker" tab
+       text @47,807,194,16 t="ClockPicker"
+      link #nav:/dates/clock @21,833,230,32 lb="Clock" tab
+       text @47,841,194,16 t="Clock"
+      link #nav:/dates/time-slots @21,867,230,32 lb="TimeSlots" tab
+       text @47,875,194,16 t="TimeSlots"
+      link #nav:/dates/week-strip @21,901,230,32 lb="WeekStrip" tab
+       text @47,909,194,16 t="WeekStrip"
+      link #nav:/dates/week-picker @21,935,230,32 lb="WeekPicker" tab
+       text @47,943,194,16 t="WeekPicker"
+      link #nav:/dates/month-picker @21,969,230,32 lb="MonthPicker" tab
+       text @47,977,194,16 t="MonthPicker"
+      link #nav:/dates/quarter-picker @21,1003,230,32 lb="QuarterPicker" tab
+       text @47,1011,194,16 t="QuarterPicker"
+      link #nav:/dates/year-picker @21,1037,230,32 lb="YearPicker" tab
+       text @47,1045,194,16 t="YearPicker"
+      link #nav:/dates/year-in-days @21,1071,230,32 lb="YearInDays" tab
+       text @47,1079,194,16 t="YearInDays"
+      link #nav:/dates/date-tile @21,1105,230,32 lb="DateTile" tab
+       text @47,1113,194,16 t="DateTile"
+      link #nav:/dates/calendar @21,1139,230,32 lb="Calendar" tab
+       text @47,1147,194,16 t="Calendar"
+      link #nav:/dates/calendar-schedule @21,1173,230,32 lb="CalendarSchedule" tab
+       text @47,1181,194,16 t="CalendarSchedule"
+      link #nav:/dates/gantt-chart @21,1207,230,32 lb="GanttChart" tab
+       text @47,1215,194,16 t="GanttChart"
+      link #nav:/dates/cron-builder @21,1241,230,32 lb="CronBuilder" tab
+       text @47,1249,194,16 t="CronBuilder"
+    button #nav:group:sliders @21,1275,230,32 lb="Sliders & dials" tab
+     text @31,1283,188,16 t="Sliders & dials"
+     image @227,1284,14,14 deco
+    generic #nav:group:sliders:wrap @21,1309,230,0
+    button #nav:group:colour @21,1311,230,32 lb="Colour" tab
+     text @31,1319,188,16 t="Colour"
+     image @227,1320,14,14 deco
+    generic #nav:group:colour:wrap @21,1345,230,0
+    button #nav:group:lists @21,1347,230,32 lb="Lists & tables" tab
+     text @31,1355,188,16 t="Lists & tables"
+     image @227,1356,14,14 deco
+    generic #nav:group:lists:wrap @21,1381,230,0
+    button #nav:group:figures @21,1383,230,32 lb="Figures & meters" tab
+     text @31,1391,188,16 t="Figures & meters"
+     image @227,1392,14,14 deco
+    generic #nav:group:figures:wrap @21,1417,230,0
+    button #nav:group:charts @21,1419,230,32 lb="Charts" tab
+     text @31,1427,188,16 t="Charts"
+     image @227,1428,14,14 deco
+    generic #nav:group:charts:wrap @21,1453,230,0
+    button #nav:group:media @21,1455,230,32 lb="Media & files" tab
+     text @31,1463,188,16 t="Media & files"
+     image @227,1464,14,14 deco
+    generic #nav:group:media:wrap @21,1489,230,950
+     generic #nav:group:media:body @21,1489,230,950
+      link #nav:/media/media @21,1489,230,32 lb="Media" tab
+       text @47,1497,194,16 t="Media"
+      link #nav:/media/image-zoom @21,1523,230,32 lb="ImageZoom" tab
+       text @47,1531,194,16 t="ImageZoom"
+      link #nav:/media/photo-viewer @21,1557,230,32 lb="PhotoViewer" tab
+       text @47,1565,194,16 t="PhotoViewer"
+      link #nav:/media/magnifier @21,1591,230,32 lb="Magnifier" tab
+       text @47,1599,194,16 t="Magnifier"
+      link #nav:/media/compare-image @21,1625,230,32 lb="CompareImage" tab
+       text @47,1633,194,16 t="CompareImage"
+      link #nav:/media/image-cropper @21,1659,230,32 lb="ImageCropper" tab
+       text @47,1667,194,16 t="ImageCropper"
+      link #nav:/media/hotspots @21,1693,230,32 lb="Hotspots" tab
+       text @47,1701,194,16 t="Hotspots"
+      link #nav:/media/iso-scene @21,1727,230,32 lb="IsoScene" tab
+       text @47,1735,194,16 t="IsoScene"
+      link #nav:/media/og-card @21,1761,230,32 lb="OgCard" tab
+       text @47,1769,194,16 t="OgCard"
+      link #nav:/media/media-players @21,1795,230,32 lb="MediaPlayers" tab
+       text @47,1803,194,16 t="MediaPlayers"
+      link #nav:/media/timeline-scrubber @21,1829,230,32 lb="TimelineScrubber" tab
+       text @47,1837,194,16 t="TimelineScrubber"
+      link #nav:/media/trim-slider @21,1863,230,32 lb="TrimSlider" tab
+       text @47,1871,194,16 t="TrimSlider"
+      link #nav:/media/scrubber @21,1897,230,32 lb="Scrubber" tab
+       text @47,1905,194,16 t="Scrubber"
+      link #nav:/media/waveform @21,1931,230,32 lb="Waveform" tab
+       text @47,1939,194,16 t="Waveform"
+      link #nav:/media/media-library @21,1965,230,32 lb="MediaLibrary" tab
+       text @47,1973,194,16 t="MediaLibrary"
+      link #nav:/media/media-upload @21,1999,230,32 lb="MediaUpload" tab
+       text @47,2007,194,16 t="MediaUpload"
+      link #nav:/media/file-dropzone @21,2033,230,32 lb="FileDropzone" tab
+       text @47,2041,194,16 t="FileDropzone"
+      link #nav:/media/avatar-upload @21,2067,230,32 lb="AvatarUpload" tab
+       text @47,2075,194,16 t="AvatarUpload"
+      link #nav:/media/upload-queue @21,2101,230,32 lb="UploadQueue" tab
+       text @47,2109,194,16 t="UploadQueue"
+      link #nav:/media/file-card @21,2135,230,32 lb="FileCard" tab
+       text @47,2143,194,16 t="FileCard"
+      link #nav:/media/file-icon @21,2169,230,32 lb="FileIcon" tab
+       text @47,2177,194,16 t="FileIcon"
+      link #nav:/media/attachment-list @21,2203,230,32 lb="Attachments" tab
+       text @47,2211,194,16 t="Attachments"
+      link #nav:/media/folder-card @21,2237,230,32 lb="FolderCard" tab
+       text @47,2245,194,16 t="FolderCard"
+      link #nav:/media/card-folder @21,2271,230,32 lb="CardFolder" tab
+       text @47,2279,194,16 t="CardFolder"
+      link #nav:/media/qr-code @21,2305,230,32 lb="QrCode" tab
+       text @47,2313,194,16 t="QrCode"
+      link #nav:/media/matrix-code @21,2339,230,32 lb="MatrixCode" tab
+       text @47,2347,194,16 t="MatrixCode"
+      link #nav:/media/barcode @21,2373,230,32 lb="Barcode" tab
+       text @47,2381,194,16 t="Barcode"
+      link #nav:/media/barcode-label @21,2407,230,32 lb="BarcodeLabel" tab
+       text @47,2415,194,16 t="BarcodeLabel"
+    button #nav:group:people @21,2441,230,32 lb="People & social" tab
+     text @31,2449,188,16 t="People & social"
+     image @227,2450,14,14 deco
+    generic #nav:group:people:wrap @21,2475,230,0
+    button #nav:group:chat-ai @21,2477,230,32 lb="Chat & AI" tab
+     text @31,2485,188,16 t="Chat & AI"
+     image @227,2486,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,2511,230,0
+    button #nav:group:developer @21,2513,230,32 lb="Developer tools" tab
+     text @31,2521,188,16 t="Developer tools"
+     image @227,2522,14,14 deco
+    generic #nav:group:developer:wrap @21,2547,230,0
+    button #nav:group:editors @21,2549,230,32 lb="Editors & maps" tab
+     text @31,2557,188,16 t="Editors & maps"
+     image @227,2558,14,14 deco
+    generic #nav:group:editors:wrap @21,2583,230,440
+     generic #nav:group:editors:body @21,2583,230,440
+      link #nav:/editors/rich-text-editor @21,2583,230,32 lb="RichTextEditor" tab
+       text @47,2591,194,16 t="RichTextEditor"
+      link #nav:/editors/note @21,2617,230,32 lb="Note" tab
+       text @47,2625,194,16 t="Note"
+      link #nav:/editors/canvas @21,2651,230,32 lb="Canvas" tab
+       text @47,2659,194,16 t="Canvas"
+      link #nav:/editors/zoom-pan @21,2685,230,32 lb="ZoomPan" tab
+       text @47,2693,194,16 t="ZoomPan"
+      link #nav:/editors/node-graph @21,2719,230,32 lb="NodeGraph" tab
+       text @47,2727,194,16 t="NodeGraph"
+      link #nav:/editors/schematic @21,2753,230,32 lb="Schematic" tab
+       text @47,2761,194,16 t="Schematic"
+      link #nav:/editors/scene @21,2787,230,32 lb="Scene" tab
+       text @47,2795,194,16 t="Scene"
+      link #nav:/editors/inspector @21,2821,230,32 lb="Inspector" tab
+       text @47,2829,194,16 t="Inspector"
+      link #nav:/editors/kanban-board @21,2855,230,32 lb="KanbanBoard" tab
+       text @47,2863,194,16 t="KanbanBoard"
+      link #nav:/editors/prototype-pin-stage @21,2889,230,32 lb="PrototypePinStage" tab
+       text @47,2897,194,16 t="PrototypePinStage"
+      link #nav:/editors/section-preview @21,2923,230,32 lb="SectionPreview" tab
+       text @47,2931,194,16 t="SectionPreview"
+      link #nav:/editors/map @21,2957,230,32 lb="Map" tab
+       text @47,2965,194,16 t="Map"
+      link #nav:/editors/geo-map @21,2991,230,32 lb="GeoMap" tab
+       text @47,2999,194,16 t="GeoMap"
+    button #nav:group:commerce @21,3025,230,32 lb="Commerce" tab
+     text @31,3033,188,16 t="Commerce"
+     image @227,3034,14,14 deco
+    generic #nav:group:commerce:wrap @21,3059,230,0
+    button #nav:group:page-sections @21,3061,230,32 lb="Page sections" tab
+     text @31,3069,188,16 t="Page sections"
+     image @227,3070,14,14 deco
+    generic #nav:group:page-sections:wrap @21,3095,230,0
+    button #nav:group:app-screens @21,3097,230,32 lb="App screens" tab
+     text @31,3105,188,16 t="App screens"
+     image @227,3106,14,14 deco
+    generic #nav:group:app-screens:wrap @21,3131,230,0
+    button #nav:group:devices @21,3133,230,32 lb="Devices" tab
+     text @31,3141,188,16 t="Devices"
+     image @227,3142,14,14 deco
+    generic #nav:group:devices:wrap @21,3167,230,0
+    button #nav:group:scrolling @21,3169,230,32 lb="Scrolling" tab
+     text @31,3177,188,16 t="Scrolling"
+     image @227,3178,14,14 deco
+    generic #nav:group:scrolling:wrap @21,3203,230,0
+    button #nav:group:motion @21,3205,230,32 lb="Motion & 3D" tab
+     text @31,3213,188,16 t="Motion & 3D"
+     image @227,3214,14,14 deco
+    generic #nav:group:motion:wrap @21,3239,230,0
+    button #nav:group:effects @21,3241,230,32 lb="Effects" tab
+     text @31,3249,188,16 t="Effects"
+     image @227,3250,14,14 deco
+    generic #nav:group:effects:wrap @21,3275,230,0
+    button #nav:group:engine @21,3277,230,32 lb="Engine" tab
+     text @31,3285,188,16 t="Engine"
+     image @227,3286,14,14 deco
+    generic #nav:group:engine:wrap @21,3311,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Editors & maps / KanbanBoard"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,640
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1468
+    generic #page-kanban-board @280,68,800,1452
+     generic @280,68,800,92
+      heading @280,68,800,34 t="KanbanBoard"
+      text @280,110,800,22 t="Columns of cards that move along a workflow, plus IssueList and IssueDetail trackers."
+      generic @280,140,800,20
+       generic @280,140,99.11,20
+        text @289,143.5,81.11,13 t="Editors & maps"
+       text @387.11,142,142.8,16 t="weft_kit::KanbanBoard"
+       text @537.9,142,129.2,16 t="weft_kit::IssueList"
+       text @675.1,142,142.8,16 t="weft_kit::IssueDetail"
+     generic #kanban-board-flow @280,184,800,643
+      generic @301,205,758,60
+       heading @301,205,758,22 t="Workflow"
+       text @301,229,758,36 t="Drag a card within a column or to another: it lifts, and a gap opens where it would land. Alt with the arrows moves the focused card."
+      generic @301,277,758,389
+       generic @301,277,758,389
+        region #kanban-board-main @301,277,758,363 lb="Release board"
+         list #kanban-board-main:lane:0 @301,277,244.67,363
+          generic @312,288,222.67,20
+           status @314,291,14,14 lb="To do"
+            generic @314,291,14,14
+             generic @317,294,8,8
+           text #kanban-board-main:title:0 @334,291.5,167.8,13 t="To do"
+           generic @507.8,288,24.86,20
+            text @516.8,291.5,6.86,13 t="2"
+          listitem #kanban-board-main:card:k2 @312,316,222.67,83 lb="Fix the gutter width" tab
+           text @323,327,200.67,13 t="k2"
+           text @323,346,200.67,16 t="Fix the gutter width"
+           generic @323,368,200.67,20
+            generic @323,368,39.01,20
+             text @332,371.5,21.01,13 t="Bug"
+            generic @368.01,378,155.66,0
+          listitem #kanban-board-main:card:n6 @312,407,222.67,63 lb="New card" tab
+           text @323,418,200.67,13 t="n6"
+           text @323,437,200.67,16 t="New card"
+           generic @323,459,200.67,0
+            generic @323,459,200.67,0
+          generic @312,478,222.67,111
+          button #kanban-board-main:add:0 @312,597,222.67,32 lb="Add card" tab
+           image @385.4,606,14,14 deco
+           text @405.4,605,55.87,16 t="Add card"
+         list #kanban-board-main:lane:1 @557.67,277,244.67,363
+          generic @568.67,288,222.67,20
+           status @570.67,291,14,14 lb="In progress"
+            generic @570.67,291,14,14
+             generic @573.67,294,8,8
+           text #kanban-board-main:title:1 @590.67,291.5,157.14,13 t="In progress"
+           generic @753.8,288,35.53,20
+            text @762.8,291.5,17.53,13 t="3/2"
+          listitem #kanban-board-main:card:k1 @568.67,316,222.67,83 lb="Write the map page" foc tab
+           text @579.67,327,200.67,13 t="k1"
+           text @579.67,346,200.67,16 t="Write the map page"
+           generic @579.67,368,200.67,20
+            generic @579.67,368,45.15,20
+             text @588.67,371.5,27.15,13 t="Docs"
+            generic @630.81,378,123.52,0
+            image @760.33,368,20,20 lb="AL"
+             generic @760.33,368,20,20
+              text @763.14,371.5,14.38,13 t="AL"
+          listitem #kanban-board-main:card:k3 @568.67,407,222.67,83 lb="Portable goldens" tab
+           text @579.67,418,200.67,13 t="k3"
+           text @579.67,437,200.67,16 t="Portable goldens"
+           generic @579.67,459,200.67,20
+            generic @579.67,459,29.25,20
+             text @588.67,462.5,11.25,13 t="CI"
+            generic @614.92,469,139.41,0
+            image @760.33,459,20,20 lb="ZS"
+             generic @760.33,459,20,20
+              text @762.95,462.5,14.78,13 t="ZS"
+          listitem #kanban-board-main:card:k5 @568.67,498,222.67,83 lb="Tile fade-in" tab
+           text @579.67,509,200.67,13 t="k5"
+           text @579.67,528,200.67,16 t="Tile fade-in"
+           generic @579.67,550,200.67,20
+            generic @579.67,560,174.67,0
+            image @760.33,550,20,20 lb="AL"
+             generic @760.33,550,20,20
+              text @763.14,553.5,14.38,13 t="AL"
+          generic @568.67,589,222.67,0
+          button #kanban-board-main:add:1 @568.67,597,222.67,32 lb="Add card" tab
+           image @642.06,606,14,14 deco
+           text @662.06,605,55.87,16 t="Add card"
+         list #kanban-board-main:lane:2 @814.33,277,244.67,363
+          generic @825.33,288,222.67,20
+           status @827.33,291,14,14 lb="Done"
+            generic @827.33,291,14,14
+             generic @830.33,294,8,8
+           text #kanban-board-main:title:2 @847.33,291.5,169.31,13 t="Done"
+           generic @1022.64,288,23.36,20
+            text @1031.64,291.5,5.36,13 t="1"
+          listitem #kanban-board-main:card:k4 @825.33,316,222.67,83 lb="Catalog tests" tab
+           text @836.33,327,200.67,13 t="k4"
+           text @836.33,346,200.67,16 t="Catalog tests"
+           generic @836.33,368,200.67,20
+            generic @836.33,378,174.67,0
+            image @1017,368,20,20 lb="AT"
+             generic @1017,368,20,20
+              text @1019.88,371.5,14.24,13 t="AT"
+          generic @825.33,407,222.67,182
+          button #kanban-board-main:add:2 @825.33,597,222.67,32 lb="Add card" tab
+           image @898.73,606,14,14 deco
+           text @918.73,605,55.87,16 t="Add card"
+        text #kanban-board-last @301,648,758,18 t="Added n6 to To do"
+      generic @301,678,758,80
+       generic @301,678,758,18
+        text @301,678,6.06,18 t="•"
+        text @315.06,678,743.94,18 t="The board only asks; the app moves the card in its own columns, with apply_kanban_move or its own code."
+       generic @301,700,758,18
+        text @301,700,6.06,18 t="•"
+        text @315.06,700,743.94,18 t="A column with a limit reads cards / limit, in the warning tone when full and the danger tone past it."
+       generic @301,722,758,36
+        text @301,722,6.06,36 t="•"
+        text @315.06,722,743.94,36 t="Alt with Up or Down moves the focused card in its column; Alt with Left or Right takes it to the column beside (mirrored right to left)."
+      generic #kanban-board-flow:code @301,770,758,36
+       button #kanban-board-flow:code:header @301,770,758,36 lb="Code" tab
+        image #kanban-board-flow:code:header:chevron @313,781,14,14 deco
+        text @335,780,712,16 t="Code"
+       generic #kanban-board-flow:code:wrap @301,806,758,0
+     generic #kanban-issue-tracker @280,851,800,669
+      generic @301,872,758,60
+       heading @301,872,758,22 t="IssueList & IssueDetail — project planning"
+       text @301,896,758,36 t="Compact issue planning list paired with an interactive detail inspector for priority, milestone, estimate, and one-click workflow transitions."
+      generic @301,944,758,507
+       generic @301,944,758,507
+        region #kanban-issues-list @301,944,758,206 lb="Sprint issues"
+         generic @302,945,756,40
+          text @314,958.5,610.03,13 t="Sprint 14 backlog"
+          generic @932.03,957,19.32,16
+           text @938.03,958.5,7.32,13 t="4"
+          button #kanban-issues-list:create @959.34,953,90.66,24 lb="New issue" tab
+           image @967.34,958,14,14 deco
+           text @987.34,958.5,54.66,13 t="New issue"
+         generic @302,985,756,1
+         generic @302,986,756,163
+          listitem #kanban-issues-list:issue:WFT-523 @302,986,756,40 lb="WFT-523 Add GitTree, PrReview, and sprint issue planning" tab
+           text @314,999.5,20,13 t="P1"
+           image @342,999,14,14 deco
+           text @364,999.5,47.6,13 t="WFT-523"
+           text @419.6,998,462.92,16 t="Add GitTree, PrReview, and sprint issue planning"
+           generic @890.52,998,33.02,16
+            text @896.52,999.5,21.02,13 t="feat"
+           generic @931.53,998,58.07,16
+            text @937.53,999.5,46.07,13 t="devtools"
+           text @997.6,999.5,20.4,13 t="5pt"
+           image @1026,996,20,20 lb="Devon Park"
+            generic @1026,996,20,20
+             text @1028.24,999.5,15.52,13 t="DP"
+          generic @302,1026,756,1
+          listitem #kanban-issues-list:issue:WFT-524 @302,1027,756,40 lb="WFT-524 Expose LaTeX math in MDX and build interactive Notebook" tab
+           text @314,1040.5,20,13 t="P0"
+           image @342,1040,14,14 deco
+           text @364,1040.5,47.6,13 t="WFT-524"
+           text @419.6,1039,479.94,16 t="Expose LaTeX math in MDX and build interactive Notebook"
+           generic @907.54,1039,39.14,16
+            text @913.54,1040.5,27.14,13 t="math"
+           generic @954.68,1039,34.92,16
+            text @960.68,1040.5,22.92,13 t="mdx"
+           text @997.6,1040.5,20.4,13 t="8pt"
+           image @1026,1037,20,20 lb="Mara Chen"
+            generic @1026,1037,20,20
+             text @1026.99,1040.5,18.02,13 t="MC"
+          generic @302,1067,756,1
+          listitem #kanban-issues-list:issue:WFT-518 @302,1068,756,40 lb="WFT-518 Translation-invariant GPU path mask caching" tab
+           text @314,1081.5,20,13 t="P1"
+           image @342,1081,14,14 deco
+           text @364,1081.5,47.6,13 t="WFT-518"
+           text @419.6,1080,527.61,16 t="Translation-invariant GPU path mask caching"
+           generic @955.21,1080,34.39,16
+            text @961.21,1081.5,22.39,13 t="perf"
+           text @997.6,1081.5,20.4,13 t="3pt"
+           image @1026,1078,20,20 lb="Hana Sato"
+            generic @1026,1078,20,20
+             text @1028.07,1081.5,15.85,13 t="HS"
+          generic @302,1108,756,1
+          listitem #kanban-issues-list:issue:WFT-529 @302,1109,756,40 lb="WFT-529 Keyboard triage shortcuts for backlog grooming" tab
+           text @314,1122.5,20,13 t="P2"
+           image @342,1122,14,14 deco
+           text @364,1122.5,47.6,13 t="WFT-529"
+           text @419.6,1121,565.28,16 t="Keyboard triage shortcuts for backlog grooming"
+           generic @992.88,1121,24.72,16
+            text @998.88,1122.5,12.72,13 t="ux"
+           text @1025.6,1122.5,20.4,13 t="2pt"
+        region #kanban-issue-detail @301,1162,758,289 lb="Selected issue detail"
+         generic @318,1179,724,18
+          text @318,1181.5,47.6,13 t="WFT-523"
+          text @373.6,1179,668.4,18 t="Add GitTree, PrReview, and sprint issue planning"
+         generic @318,1209,724,41
+          text @318,1209,724,13 t="Workflow"
+          generic @318,1226,724,24
+           button #kanban-issue-detail:st:Todo @318,1226,62.42,24 lb="Todo" tab
+            image @326,1231,14,14 deco
+            text @346,1231.5,26.42,13 t="Todo"
+           button #kanban-issue-detail:st:InProgress @384.42,1226,96.45,24 lb="In progress" tab
+            image @392.42,1231,14,14 deco
+            text @412.42,1231.5,60.45,13 t="In progress"
+           button #kanban-issue-detail:st:InReview @484.87,1226,84.04,24 lb="In review" tab
+            image @492.87,1231,14,14 deco
+            text @512.87,1231.5,48.04,13 t="In review"
+           button #kanban-issue-detail:st:Done @572.9,1226,63.95,24 lb="Done" tab
+            image @580.9,1231,14,14 deco
+            text @600.9,1231.5,27.95,13 t="Done"
+         text @318,1262,724,32 t="Provide first-class commit DAG visualization, pull request review tabs with inline code suggestions, and project planning issue lists."
+         generic @318,1306,724,16
+          generic @318,1306,33.02,16
+           text @324,1307.5,21.02,13 t="feat"
+          generic @355.02,1306,58.07,16
+           text @361.02,1307.5,46.07,13 t="devtools"
+         generic @318,1334,724,1
+         generic @318,1347,724,87
+          generic @318,1347,724,16
+           text @318,1348.5,84,13 t="Priority"
+           generic @410,1347,24.57,16
+            text @416,1348.5,12.57,13 t="P1"
+          generic @318,1371,724,18
+           text @318,1373.5,84,13 t="Assignee"
+           generic @410,1371,83.58,18
+            image @410,1371,18,18 lb="Devon Park"
+             generic @410,1371,18,18
+              text @411.95,1374,14.09,12 t="DP"
+            text @434,1373.5,59.58,13 t="Devon Park"
+          generic @318,1397,724,16
+           text @318,1398.5,84,13 t="Milestone"
+           generic @410,1397,75.23,16
+            image @416,1400,10,10 deco
+            text @431,1398.5,48.23,13 t="Sprint 14"
+          generic @318,1421,724,13
+           text @318,1421,84,13 t="Estimate"
+           text @410,1421,20.4,13 t="5pt"
+      generic #kanban-issue-tracker:code @301,1463,758,36
+       button #kanban-issue-tracker:code:header @301,1463,758,36 lb="Code" tab
+        image #kanban-issue-tracker:code:header:chevron @313,1474,14,14 deco
+        text @335,1473,712,16 t="Code"
+       generic #kanban-issue-tracker:code:wrap @301,1499,758,0

@@ -43,7 +43,7 @@ use objc2_foundation::{
     NSString, NSURL,
 };
 use objc2_metal::{MTLDevice, MTLPixelFormat, MTLTextureType};
-use weft_gfx::NativeTexture;
+use weft_gfx::{NativeTexture, RendererId};
 
 use super::{
     AudioPlayer, AudioPoll, Backend, CaptionTrack, Frame, MediaError, Permission, Pixels, Poll,
@@ -305,7 +305,12 @@ unsafe impl Send for Cache {}
 static CACHE: Mutex<Option<(usize, Cache)>> = Mutex::new(None);
 
 impl NativeTexture for Surface {
-    fn import(&self, device: &wgpu::Device, _queue: &wgpu::Queue) -> Option<wgpu::Texture> {
+    fn import(
+        &self,
+        _: &RendererId,
+        device: &wgpu::Device,
+        _queue: &wgpu::Queue,
+    ) -> Option<wgpu::Texture> {
         use wgpu::hal::api::Metal;
         // SAFETY: `as_hal::<Metal>()` borrows the underlying Metal device while `device` is alive.
         let hal = unsafe { device.as_hal::<Metal>() }?;

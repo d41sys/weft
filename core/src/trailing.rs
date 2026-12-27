@@ -24,8 +24,14 @@ pub(crate) struct Placed {
 /// The place of an element `w` by `h` (its margins included) at the end of `layout`, in a box
 /// `width` wide when that is known: at the end of the last line when that line and the element
 /// fit in `width`, else below the text; at the end of the box either way, which is the right
-/// edge, or the left when the line is set right to left.
-pub(crate) fn place(layout: &TextLayout, (w, h): (f32, f32), width: Option<f32>) -> Placed {
+/// edge, or the left when the line is set right to left. With `close` one on the last line is
+/// right after the last letter instead.
+pub(crate) fn place(
+    layout: &TextLayout,
+    (w, h): (f32, f32),
+    width: Option<f32>,
+    close: bool,
+) -> Placed {
     let last = layout.lines.last();
     let rtl = last.is_some_and(|l| l.rtl);
     let (top, line_h, start, end) = last.map_or((0.0, 0.0, 0.0, 0.0), |l| {
@@ -47,7 +53,15 @@ pub(crate) fn place(layout: &TextLayout, (w, h): (f32, f32), width: Option<f32>)
         let box_w = width.map_or(own, |room| room.max(own));
         Placed {
             size: (own, layout.size.h.max(y + h)),
-            at: Point::new(if rtl { 0.0 } else { box_w - w }, y),
+            at: Point::new(
+                match (rtl, close) {
+                    (true, true) => start - w,
+                    (true, false) => 0.0,
+                    (false, true) => end,
+                    (false, false) => box_w - w,
+                },
+                y,
+            ),
             inline: true,
         }
     } else {

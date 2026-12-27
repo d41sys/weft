@@ -1,0 +1,65 @@
+# The Surfaces page: a box that clips keeps its size, and what hangs out of it is cut.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/engine-surfaces.weft
+size 1140 948
+press nav:group:engine
+settle
+press nav:/engine/engine-surfaces
+settle
+expect page-engine-surfaces w = 840
+expect frame-open w = 96
+expect frame-clipped w = 96
+expect frame-open h = 64
+
+# Several shadows on one box do not change its size.
+expect shadows-pair w = 72
+expect shadows-ring h = 48
+
+# Corners: each its own radius. The shape of the box is the same whatever its corners.
+expect corner-tab-a h = 34
+expect corner-seg-a w = 64
+expect corner-seg-c h = 32
+expect corner-sent w = 88
+
+snapshot engine-surfaces-light
+dark on
+settle
+snapshot engine-surfaces-dark
+
+# Inset shadows lie inside the box and do not change its size (the window is made tall to
+# show the sections under the fold).
+dark off
+size 1140 1548
+settle
+expect inset-top w = 72
+expect inset-all h = 48
+
+# Gradients, frosted glass, blend and transforms sit at the bottom of the columns (the window is
+# taller for them). Layout does not see a transform: the bounds a tool reads are those of the
+# box as drawn, so a box turned 20° is as wide as 44 cos 20° + 28 sin 20° = 50.9 px, and one
+# scaled 1.4 across is 36 * 1.4 = 50.4.
+expect grad-linear w = 96
+expect grad-linear h = 64
+expect grad-radial w = 96
+expect glass-clear w = 96
+expect glass-blurred h = 44
+expect blend-multiply w = 56
+expect turn-rotated w > 50
+expect turn-rotated w < 51.5
+expect turn-scaled w > 50
+expect turn-scaled w < 51
+snapshot engine-surfaces-effects-light
+
+# A clip by a path keeps the box's size and cuts the picture; conic and slow gradients.
+dark off
+size 1140 1748
+settle
+expect clip-circle w = 80
+expect clip-star h = 80
+expect clip-hole w = 80
+expect grad-conic w = 96
+expect grad-dither w = 204
+snapshot engine-surfaces-paths-light
+dark on
+settle
+snapshot engine-surfaces-paths-dark

@@ -78,6 +78,37 @@ pub(crate) fn rows_height(model: &DiffModel, t: &Theme) -> f32 {
         .sum()
 }
 
+/// What a row copies, built or not: the code of its line (the two halves of a split row a tab
+/// apart), a comment's author and words, and nothing for a fold or a header.
+fn row_copy(data: &DiffData, comments: &[Comment], mode: DiffMode, r: VRow) -> String {
+    // An empty line is built as a space.
+    let code = |lines: &[String], l: usize| match lines[l].as_str() {
+        "" => " ".to_string(),
+        s => s.to_string(),
+    };
+    match r {
+        VRow::Fold { .. } | VRow::Hunk(_) => String::new(),
+        VRow::Note(n) => format!("{}\n\n{}", comments[n].author, comments[n].body),
+        VRow::Line(a) => match (mode, a.old, a.new) {
+            (DiffMode::Split, Some(o), Some(n)) => {
+                format!("{}\t{}", code(&data.old, o), code(&data.new, n))
+            }
+            (_, _, Some(n)) => code(&data.new, n),
+            (_, Some(o), None) => code(&data.old, o),
+            (_, None, None) => String::new(),
+        },
+    }
+}
+
+/// What a copy of all of a [`Diff`] of `model` gives.
+pub(crate) fn copy_of(model: &DiffModel) -> String {
+    let rows = model.rows.iter();
+    rows.map(|&r| row_copy(&model.data, model.comments(), model.mode(), r))
+        .filter(|s| !s.is_empty())
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
 /// A diff of the two texts of a [`DiffModel`], shown in the model's mode.
 ///
 /// The rows scroll up and down, and along when a line is wider than the view. Each run of shown
@@ -95,7 +126,7 @@ pub struct Diff<S> {
     data: Rc<DiffData>,
     comments: Rc<Vec<Comment>>,
     mode: DiffMode,
-    get_mut: ModelFn<S>,
+    get_mut: Option<ModelFn<S>>,
     labels: DiffLabels,
     height: Option<f32>,
     on_comment: Option<CommentFn<S>>,
@@ -121,7 +152,28 @@ impl<S: 'static> Diff<S> {
             data: Rc::clone(&model.data),
             comments: Rc::new(model.comments().to_vec()),
             mode: model.mode(),
-            get_mut: Rc::new(get_mut),
+            get_mut: Some(Rc::new(get_mut)),
+            labels: DiffLabels::default(),
+            height: None,
+            on_comment: None,
+            unfolded: model.unfolded.clone(),
+            counts: model.counts(),
+            title: None,
+            actions: Vec::new(),
+        }
+    }
+
+    /// A read-only diff named `label` of `model`, when the caller does not bind a mutable state
+    /// accessor for fold expansion.
+    pub fn readonly(key: impl Into<Key>, label: impl Into<String>, model: &DiffModel) -> Diff<S> {
+        Diff {
+            key: key.into(),
+            label: label.into(),
+            rows: Rc::clone(&model.rows),
+            data: Rc::clone(&model.data),
+            comments: Rc::new(model.comments().to_vec()),
+            mode: model.mode(),
+            get_mut: None,
             labels: DiffLabels::default(),
             height: None,
             on_comment: None,
@@ -216,7 +268,7 @@ impl<S: 'static> Diff<S> {
         .scroll()
         .selectable()
         // A copy of rows that are not built has their text as built rows give it.
-        .row_text(move |_: &S, i| copy.row_copy(i))
+        .row_text(move |_: &S, i| row_copy(&copy.data, &copy.comments, copy.mode, copy.rows[i]))
         .focusable()
         .focus_ring(t.colors.focus_ring);
         if let Some(h) = self.height {
@@ -272,6 +324,7 @@ impl<S: 'static> Diff<S> {
                     .weight(t.text.weight.semibold)
                     .color(c.text_strong)
                     .max_lines(1)
+                    .tooltip_when_cut()
                     .min_w(0.0)
                     .shrink(1.0),
             )
@@ -313,7 +366,7 @@ struct View<S> {
     data: Rc<DiffData>,
     comments: Rc<Vec<Comment>>,
     mode: DiffMode,
-    get_mut: ModelFn<S>,
+    get_mut: Option<ModelFn<S>>,
     labels: DiffLabels,
     on_comment: Option<CommentFn<S>>,
     size: f32,
@@ -585,31 +638,6 @@ impl<S: 'static> View<S> {
         words
     }
 
-    /// What row `i` copies, built or not: the code of its line (the two halves of a split row a
-    /// tab apart), a comment's author and words, and nothing for a fold or a header.
-    fn row_copy(&self, i: usize) -> String {
-        // An empty line is built as a space.
-        let code = |side, l| match self.text_of(side, l) {
-            "" => " ".to_string(),
-            s => s.to_string(),
-        };
-        match self.rows[i] {
-            VRow::Fold { .. } | VRow::Hunk(_) => String::new(),
-            VRow::Note(n) => {
-                let c = &self.comments[n];
-                format!("{}\n\n{}", c.author, c.body)
-            }
-            VRow::Line(a) => match (self.mode, a.old, a.new) {
-                (DiffMode::Split, Some(o), Some(n)) => {
-                    format!("{}\t{}", code(Side::Old, o), code(Side::New, n))
-                }
-                (_, _, Some(n)) => code(Side::New, n),
-                (_, Some(o), None) => code(Side::Old, o),
-                (_, None, None) => String::new(),
-            },
-        }
-    }
-
     fn row(self: &Rc<Self>, cx: &Cx, i: usize) -> El<S> {
         let t = cx.theme();
         let r = self.rows[i];
@@ -760,22 +788,24 @@ impl<S: 'static> View<S> {
             .cursor(Cursor::Pointer)
             .focusable()
             .focus_ring(c.focus_ring)
-            .unselectable()
-            .on_press_with(move |s, _| (this.get_mut)(s).expand(start))
-            .child(
-                row()
-                    .w(self.gutter_w * self.gutters() + MARK_W)
-                    .h_full()
-                    .shrink(0.0)
-                    .justify(Justify::Center)
-                    .align(Align::Center)
-                    .child(
-                        icon(Builtin::ChevronsUpDown)
-                            .size(14.0)
-                            .color(c.text_muted)
-                            .el(),
-                    ),
-            );
+            .unselectable();
+        if let Some(get_mut) = this.get_mut.as_ref().map(Rc::clone) {
+            fold = fold.on_press_with(move |s, _| get_mut(s).expand(start));
+        }
+        fold = fold.child(
+            row()
+                .w(self.gutter_w * self.gutters() + MARK_W)
+                .h_full()
+                .shrink(0.0)
+                .justify(Justify::Center)
+                .align(Align::Center)
+                .child(
+                    icon(Builtin::ChevronsUpDown)
+                        .size(14.0)
+                        .color(c.text_muted)
+                        .el(),
+                ),
+        );
         if let Some(h) = hunk {
             fold = fold.child(Self::hunk_text(t, h));
         }
@@ -816,6 +846,7 @@ impl<S: 'static> View<S> {
             .key(key)
             .role(Role::ListItem)
             .label(label)
+            .copy_after(CopySep::Line)
             .w_full()
             .fill(c.page);
         let gap = t.spacing.s4;

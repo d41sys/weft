@@ -1,0 +1,86 @@
+generic @0,0,460,1100 hov
+ generic #content @12,12,436,1076 hov
+  generic #top-bar @12,12,436,36
+   button #nav-toggle @12,12,36,36 lb="Components" tab
+    image @22,22,16,16 deco
+   text #top-bar-title @56,21,246,18 t="Commerce / ProductCard"
+   radiogroup #theme @310,14,94,32 lb="Appearance"
+    radio #theme:0 @314,18,28,24 lb="Light" ck=false tab
+     image @322,24,12,12 deco
+    radio #theme:1 @343,18,28,24 lb="Dark" ck=false tab
+     image @351,24,12,12 deco
+    radio #theme:2 @372,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @372,18,28,24
+     image @380,24,12,12 deco
+   button #style-toggle @412,12,36,36 lb="Style" ck=false tab
+    image @422,22,16,16 deco
+  generic #content-scroll @12,60,436,1028 hov sc=0,0,0,40
+   generic #content-top @12,60,436,0
+   generic @12,60,436,1068 hov
+    generic #page-product-card @20,68,420,1052
+     generic @20,68,420,114
+      heading @20,68,420,34 t="ProductCard"
+      text @20,110,420,44 t="A product with a second picture on hover, price, colours and save."
+      generic @20,162,420,20
+       generic @20,162,76.08,20
+        text @29,165.5,58.08,13 t="Commerce"
+       text @104.08,164,142.8,16 t="weft_kit::ProductCard"
+     generic #sf-cards @20,206,420,914
+      generic @41,227,378,42
+       heading @41,227,378,22 t="In a grid"
+       text @41,251,378,18 t="A second picture on hover, colours to pick and a heart to save."
+      generic @41,281,378,770
+       generic @41,281,378,770
+        generic @41,281,378,740
+         generic @41,281,280,366
+          group #lamp @41,281,280,366 lb="Arc desk lamp"
+           generic @45,285,272,272
+            button #lamp:open @45,285,272,272 lb="Arc desk lamp" tab
+             image @45,285,272,272
+             generic @45,285,272,272
+              image @45,285,272,272
+            generic @53,293,40.97,20
+             generic @53,293,40.97,20
+              text @62,296.5,22.97,13 t="Sale"
+            generic @279,293,30,30
+             button #lamp:save @279,293,30,30 lb="Save" ck tab
+              generic #lamp:heart:true @285.5,299.5,17,17
+               image @285.5,299.5,17,17 deco trim_end=1 trim_start=0
+           generic @45,561,272,82
+            generic @53,569,256,34
+             text @53,569,256,18 t="Arc desk lamp"
+             text @53,587,256,16 t="Brass and linen"
+            generic @53,611,256,24
+             text #lamp:price @53,613,107.53,20 lb="$89.00, was $119.00"
+              text @53,613,28.82,20 t="$89"
+              text @81.82,618,18.25,14 t=".00"
+              text @108.07,617,52.46,16 t="$119.00"
+             radiogroup @237,611,72,24 lb="Colour"
+              radio #lamp:color:0 @237,611,24,24 lb="Sand" ck=false tab
+               generic @242,616,14,14
+              radio #lamp:color:1 @261,611,24,24 lb="Clay" ck tab
+               generic @266,616,14,14
+              radio #lamp:color:2 @285,611,24,24 lb="Ink" ck=false tab
+               generic @290,616,14,14
+         generic @41,659,280,362
+          group #vase @41,659,280,362 lb="Ridge vase"
+           generic @45,663,272,272
+            generic #vase:open @45,663,272,272
+             image @45,663,272,272
+            generic @53,671,41.64,20
+             generic @53,671,41.64,20
+              text @62,674.5,23.64,13 t="New"
+           generic @45,939,272,78
+            generic @53,947,256,34
+             text @53,947,256,18 t="Ridge vase"
+             text @53,965,256,16 t="Hand thrown"
+            generic @53,989,256,20
+             text #vase:price @53,989,47.07,20 lb="$34.00"
+              text @53,989,28.82,20 t="$34"
+              text @81.82,994,18.25,14 t=".00"
+        text #product-card-note @41,1033,378,18 t="Colour 2"
+      generic #sf-cards:code @41,1063,378,36
+       button #sf-cards:code:header @41,1063,378,36 lb="Code" tab
+        image #sf-cards:code:header:chevron @53,1074,14,14 deco
+        text @75,1073,332,16 t="Code"
+       generic #sf-cards:code:wrap @41,1099,378,0

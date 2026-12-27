@@ -199,8 +199,8 @@ impl<S: 'static> Runtime<S> {
             Some(Rc::new(move |s, a, c| handler(downcast_mut::<S>(s), a, c)));
     }
 
-    /// Sets what is done when the window is full screen, zoomed, minimised, moved or resized, with
-    /// what it is now.
+    /// Sets what is done when the window is full screen, zoomed, minimised, moved or resized, or
+    /// gains or loses the keys, with what it is now.
     pub fn on_window_state(&mut self, handler: impl Fn(&mut S, &mut Act, &WindowInfo) + 'static) {
         self.core.shell.on_window = Some(Rc::new(move |s, a, info| {
             handler(downcast_mut::<S>(s), a, info)
@@ -317,7 +317,9 @@ impl RuntimeCore {
             weft_platform::power::on_power(move |p| events.send(Event::Power(p)));
         }
         let mut caught = None;
-        if self.shell.single {
+        // A window that plays its own keys is a run of its own beside a copy that is open.
+        let driven = weft_base::dev::var_os("WEFT_SELF_DRIVE").is_some();
+        if self.shell.single && !driven {
             match self.shell.app_id.clone() {
                 None => eprintln!("weft: single_instance needs set_app_id; running as it is"),
                 Some(id) => match weft_platform::instance::acquire(&id, || {

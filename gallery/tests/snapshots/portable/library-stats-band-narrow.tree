@@ -1,0 +1,94 @@
+generic @0,0,460,1100 hov
+ generic #content @12,12,436,1076 hov
+  generic #top-bar @12,12,436,36
+   button #nav-toggle @12,12,36,36 lb="Components" tab
+    image @22,22,16,16 deco
+   text #top-bar-title @56,21,246,18 t="Figures & meters / StatsBand"
+   radiogroup #theme @310,14,94,32 lb="Appearance"
+    radio #theme:0 @314,18,28,24 lb="Light" ck=false tab
+     image @322,24,12,12 deco
+    radio #theme:1 @343,18,28,24 lb="Dark" ck=false tab
+     image @351,24,12,12 deco
+    radio #theme:2 @372,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @372,18,28,24
+     image @380,24,12,12 deco
+   button #style-toggle @412,12,36,36 lb="Style" ck=false tab
+    image @422,22,16,16 deco
+  generic #content-scroll @12,60,436,1028 hov sc=0,0,0,0 end
+   generic #content-top @12,60,436,0
+   generic @12,60,436,462 hov
+    generic #page-stats-band @20,68,420,446
+     generic @20,68,420,92
+      heading @20,68,420,34 t="StatsBand"
+      text @20,110,420,22 t="A few large figures side by side."
+      generic @20,140,420,20
+       generic @20,140,106.68,20
+        text @29,143,88.68,14 t="Figures & meters"
+       text @134.68,142,99.33,16 t="weft_kit::StatsBand"
+     generic #sf-band @20,184,420,330
+      generic @41,205,378,42
+       heading @41,205,378,22 t="In numbers"
+       text @41,229,378,18 t="Large figures that roll when they change."
+      generic @41,259,378,186
+       group #stats @41,259,378,186 lb="In numbers"
+        text @54,284,176,56 lb="12400 teams"
+         generic @99.95,284,84.11,34
+          text #stats:0 @99.95,284,84.11,34 lb="12400"
+           generic #stats:0:figures @99.95,284,84.11,34
+            generic #stats:0:figures:slot:4 @99.95,284,16.82,34
+             text #stats:0:figures:4:1 @99.95,284,16.82,34 t="1"
+            generic #stats:0:figures:slot:3 @116.77,284,16.82,34
+             text #stats:0:figures:3:2 @116.77,284,16.82,34 t="2"
+            generic #stats:0:figures:slot:2 @133.59,284,16.82,34
+             text #stats:0:figures:2:4 @133.59,284,16.82,34 t="4"
+            generic #stats:0:figures:slot:1 @150.41,284,16.82,34
+             text #stats:0:figures:1:0 @150.41,284,16.82,34 t="0"
+            generic #stats:0:figures:slot:0 @167.23,284,16.82,34
+             text #stats:0:figures:0:0 @167.23,284,16.82,34 t="0"
+         text @62,322,160,18 t="teams"
+        text @230,284,176,56 lb="99.98% uptime over the year"
+         generic @267.81,284,100.38,34
+          text #stats:1 @267.81,284,100.38,34 lb="99.98%"
+           generic #stats:1:figures @267.81,284,100.38,34
+            generic #stats:1:figures:slot:5 @267.81,284,16.82,34
+             text #stats:1:figures:5:9 @267.81,284,16.82,34 t="9"
+            generic #stats:1:figures:slot:4 @284.63,284,16.82,34
+             text #stats:1:figures:4:9 @284.63,284,16.82,34 t="9"
+            generic #stats:1:figures:slot:3 @301.45,284,6.98,34
+             text #stats:1:figures:3:. @301.45,284,6.98,34 t="."
+            generic #stats:1:figures:slot:2 @308.43,284,16.82,34
+             text #stats:1:figures:2:9 @308.43,284,16.82,34 t="9"
+            generic #stats:1:figures:slot:1 @325.26,284,16.82,34
+             text #stats:1:figures:1:8 @325.26,284,16.82,34 t="8"
+            generic #stats:1:figures:slot:0 @342.08,284,26.11,34
+             text #"stats:1:figures:0:%" @342.08,284,26.11,34 t="%"
+         text @238,322,160,18 t="uptime over the year"
+        text @54,364,176,56 lb="38 countries"
+         generic @125.18,364,33.64,34
+          text #stats:2 @125.18,364,33.64,34 lb="38"
+           generic #stats:2:figures @125.18,364,33.64,34
+            generic #stats:2:figures:slot:1 @125.18,364,16.82,34
+             text #stats:2:figures:1:3 @125.18,364,16.82,34 t="3"
+            generic #stats:2:figures:slot:0 @142,364,16.82,34
+             text #stats:2:figures:0:8 @142,364,16.82,34 t="8"
+         text @62,402,160,18 t="countries"
+        text @230,364,176,56 lb="4 min minutes to first project"
+         generic @286.53,364,62.94,34
+          text #stats:3 @286.53,364,62.94,34 lb="4 min"
+           generic #stats:3:figures @286.53,364,62.94,34
+            generic #stats:3:figures:slot:4 @286.53,364,16.82,34
+             text #stats:3:figures:4:4 @286.53,364,16.82,34 t="4"
+            generic #stats:3:figures:slot:3 @303.35,364,0,34
+             text #"stats:3:figures:3: " @303.35,364,0,34 t=" "
+            generic #stats:3:figures:slot:2 @303.35,364,23.41,34
+             text #stats:3:figures:2:m @303.35,364,23.41,34 t="m"
+            generic #stats:3:figures:slot:1 @326.76,364,6.8,34
+             text #stats:3:figures:1:i @326.76,364,6.8,34 t="i"
+            generic #stats:3:figures:slot:0 @333.56,364,15.91,34
+             text #stats:3:figures:0:n @333.56,364,15.91,34 t="n"
+         text @238,402,160,18 t="minutes to first project"
+      generic #sf-band:code @41,457,378,36
+       button #sf-band:code:header @41,457,378,36 lb="Code" tab
+        image #sf-band:code:header:chevron @53,468,14,14 deco
+        text @75,467,332,16 t="Code"
+       generic #sf-band:code:wrap @41,493,378,0

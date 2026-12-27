@@ -203,6 +203,18 @@ pub fn url_is_openable(url: &str) -> bool {
         && !url.chars().any(|c| c.is_control() || c.is_whitespace())
 }
 
+/// Whether `url`, a link in text the app did not write, may be opened when the app has not said
+/// what its links do: `url_is_openable` says yes and it is an `http:`, `https:` or `mailto:`
+/// address. Any other scheme starts whichever program claims it.
+pub fn link_is_openable(url: &str) -> bool {
+    url_is_openable(url)
+        && url.split_once(':').is_some_and(|(scheme, _)| {
+            ["http", "https", "mailto"]
+                .iter()
+                .any(|s| scheme.eq_ignore_ascii_case(s))
+        })
+}
+
 /// Normalizes a filesystem path before passing it as a CLI argument so a relative path beginning
 /// with `-` cannot be interpreted as a command-line option by tools such as `/usr/bin/open` or
 /// `/usr/bin/qlmanage`.

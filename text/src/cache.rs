@@ -14,6 +14,13 @@ const CAPACITY: usize = 2048;
 /// Width-independent shaped paragraphs kept for fast rewrapping across Taffy measure passes
 /// and window resizes without inflating memory on long virtualized scrolls.
 const SHAPE_CAPACITY: usize = 96;
+/// How many bytes the layouts and the shaped paragraphs may take, about: a long text that grows
+/// (a block of code that streams, a file being typed in) is another entry at every step, and
+/// some hundred of them are a lot of memory long before they are too many entries.
+const BUDGET: usize = 32 << 20;
+const SHAPE_BUDGET: usize = 16 << 20;
+/// What the system's shaped form of a byte of text takes, about.
+const SHAPED_BYTE: usize = 64;
 
 /// Canonical bit representation for `f32` cache keys: all `NaN` payloads collapse to one value
 /// and `-0.0` collapses to `+0.0`, keeping hashing and key equality strictly consistent.
@@ -127,7 +134,37 @@ fn opts_eq(a: &LayoutOptions, b: &LayoutOptions) -> bool {
         && f32_key(*a_end_reserve) == f32_key(*b_end_reserve)
 }
 
+/// What the key of an entry takes, about, in bytes.
+fn key_bytes(text: &str, runs: &[TextRun]) -> usize {
+    text.len() + size_of_val(runs)
+}
+
+/// The `used` of the last entry to go so that `new` more bytes and one more entry fit, with a
+/// quarter of the room free after it so that this is not done at every insertion. `None` when
+/// there is room as it is.
+fn cutoff(
+    entries: impl Iterator<Item = (u64, usize)>,
+    (len, capacity): (usize, usize),
+    (bytes, budget): (usize, usize),
+    new: usize,
+) -> Option<u64> {
+    if len < capacity && bytes + new <= budget {
+        return None;
+    }
+    let mut by_age: Vec<(u64, usize)> = entries.collect();
+    by_age.sort_unstable();
+    let (mut len, mut bytes, mut last) = (len, bytes, None);
+    for (used, size) in by_age {
+        if len <= capacity * 3 / 4 && bytes + new <= budget * 3 / 4 {
+            break;
+        }
+        (len, bytes, last) = (len - 1, bytes - size, Some(used));
+    }
+    last
+}
+
 struct Entry {
+    bytes: usize,
     text: Box<str>,
     runs: Vec<TextRun>,
     opts: LayoutOptions,
@@ -139,6 +176,7 @@ struct Entry {
 pub(crate) struct LayoutCache {
     buckets: HashMap<u64, Vec<Entry>>,
     len: usize,
+    bytes: usize,
     tick: u64,
 }
 
@@ -201,11 +239,15 @@ impl LayoutCache {
             entry.used = self.tick;
             return;
         }
-        if self.len >= CAPACITY {
-            self.evict();
-        }
+        let bytes = key_bytes(text, runs)
+            + size_of_val(&*layout.glyphs)
+            + size_of_val(&*layout.lines)
+            + size_of::<TextLayout>();
+        self.make_room(bytes);
         self.tick += 1;
+        self.bytes += bytes;
         self.buckets.entry(hash).or_default().push(Entry {
+            bytes,
             text: text.into(),
             runs: runs.to_vec(),
             opts: opts.clone(),
@@ -215,20 +257,23 @@ impl LayoutCache {
         self.len += 1;
     }
 
-    fn evict(&mut self) {
-        let mut ticks: Vec<u64> = self.buckets.values().flatten().map(|e| e.used).collect();
-        ticks.sort_unstable();
-        let cutoff = ticks[ticks.len() / 4];
+    fn make_room(&mut self, new: usize) {
+        let all = self.buckets.values().flatten().map(|e| (e.used, e.bytes));
+        let Some(cutoff) = cutoff(all, (self.len, CAPACITY), (self.bytes, BUDGET), new) else {
+            return;
+        };
+        (self.len, self.bytes) = (0, 0);
         self.buckets.retain(|_, entries| {
             entries.retain(|e| e.used > cutoff);
+            self.len += entries.len();
+            self.bytes += entries.iter().map(|e| e.bytes).sum::<usize>();
             !entries.is_empty()
         });
-        self.len = self.buckets.values().map(Vec::len).sum();
     }
 
     pub(crate) fn clear(&mut self) {
         self.buckets.clear();
-        self.len = 0;
+        (self.len, self.bytes) = (0, 0);
     }
 }
 
@@ -241,6 +286,7 @@ fn hash_shape_key(text: &str, runs: &[TextRun], direction: Direction) -> u64 {
 }
 
 struct ShapeEntry<T> {
+    bytes: usize,
     text: Box<str>,
     runs: Vec<TextRun>,
     direction: Direction,
@@ -253,6 +299,7 @@ struct ShapeEntry<T> {
 pub(crate) struct ShapeCache<T> {
     buckets: HashMap<u64, Vec<ShapeEntry<T>>>,
     len: usize,
+    bytes: usize,
     tick: u64,
     #[cfg(test)]
     hits: u64,
@@ -263,6 +310,7 @@ impl<T> Default for ShapeCache<T> {
         ShapeCache {
             buckets: HashMap::new(),
             len: 0,
+            bytes: 0,
             tick: 0,
             #[cfg(test)]
             hits: 0,
@@ -294,14 +342,15 @@ impl<T> ShapeCache<T> {
             entry.used = tick;
             return &entry.value;
         }
-        if self.len >= SHAPE_CAPACITY {
-            self.evict();
-        }
+        let bytes = key_bytes(text, runs) + text.len() * SHAPED_BYTE;
+        self.make_room(bytes);
+        self.bytes += bytes;
         let value = build();
         self.tick += 1;
         let tick = self.tick;
         let bucket = self.buckets.entry(key).or_default();
         bucket.push(ShapeEntry {
+            bytes,
             text: text.into(),
             runs: runs.to_vec(),
             direction,
@@ -312,20 +361,28 @@ impl<T> ShapeCache<T> {
         &bucket.last().expect("just pushed").value
     }
 
-    fn evict(&mut self) {
-        let mut ticks: Vec<u64> = self.buckets.values().flatten().map(|e| e.used).collect();
-        ticks.sort_unstable();
-        let cutoff = ticks[ticks.len() / 4];
+    fn make_room(&mut self, new: usize) {
+        let all = self.buckets.values().flatten().map(|e| (e.used, e.bytes));
+        let Some(cutoff) = cutoff(
+            all,
+            (self.len, SHAPE_CAPACITY),
+            (self.bytes, SHAPE_BUDGET),
+            new,
+        ) else {
+            return;
+        };
+        (self.len, self.bytes) = (0, 0);
         self.buckets.retain(|_, entries| {
             entries.retain(|e| e.used > cutoff);
+            self.len += entries.len();
+            self.bytes += entries.iter().map(|e| e.bytes).sum::<usize>();
             !entries.is_empty()
         });
-        self.len = self.buckets.values().map(Vec::len).sum();
     }
 
     pub(crate) fn clear(&mut self) {
         self.buckets.clear();
-        self.len = 0;
+        (self.len, self.bytes) = (0, 0);
     }
 
     #[cfg(test)]
@@ -421,6 +478,32 @@ mod tests {
         };
         cache.insert("zero", &healthy_runs, &neg_zero_opts, dummy_layout(1.0));
         assert!(cache.get("zero", &healthy_runs, &pos_zero_opts).is_some());
+    }
+
+    #[test]
+    fn a_long_text_that_grows_does_not_fill_the_caches_with_its_past() {
+        let (mut layouts, mut shapes) = (LayoutCache::default(), ShapeCache::<usize>::default());
+        let opts = LayoutOptions::default();
+        layouts.insert("ab", &[], &opts, dummy_layout(1.0));
+        let step = "x".repeat(64 * 1024);
+        let mut text = String::new();
+        for i in 0..200 {
+            text.push_str(&step);
+            // What is still drawn is asked for again, and stays.
+            assert!(layouts.get("ab", &[], &opts).is_some(), "step {i}");
+            layouts.insert(&text, &[], &opts, dummy_layout(1.0));
+            assert_eq!(
+                *shapes.get_or_insert_with(&text, &[], Direction::Ltr, || i),
+                i
+            );
+        }
+        assert!(layouts.bytes <= BUDGET, "{}", layouts.bytes);
+        let kept = |e: &Entry| e.bytes;
+        let sum: usize = layouts.buckets.values().flatten().map(kept).sum();
+        assert_eq!(layouts.bytes, sum);
+        // One that is over the budget alone is kept, by itself: it is what is drawn.
+        assert!(layouts.get(&text, &[], &opts).is_some());
+        assert_eq!(shapes.len, 1);
     }
 
     #[test]

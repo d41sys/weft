@@ -41,7 +41,8 @@ mod diagram_extra;
 mod doc;
 pub mod highlight;
 mod html;
-mod math;
+pub mod math;
+mod plain;
 mod repair;
 mod reveal;
 mod style;
@@ -50,6 +51,6 @@ mod view;
 
 pub use component::{Component, slugify};
 pub use doc::{DocHeading, Markdown};
-pub use html::to_html;
+pub use html::{MAX_HTML_BYTES, to_html};
 pub use style::{CodeHeader, MdStyle, Quote, TableRules};
 pub use view::TaskToggle;

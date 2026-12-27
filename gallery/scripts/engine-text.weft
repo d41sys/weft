@@ -1,0 +1,42 @@
+# The Text page: the same paragraph wrapped at two widths, the narrower one taller.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/engine-text.weft
+size 1140 948
+press nav:group:engine
+settle
+press nav:/engine/engine-text
+settle
+expect page-engine-text w = 840
+expect-missing page-engine-layout
+expect wrap-220 w = 220
+expect wrap-150 w = 150
+expect wrap-220 h > 90
+expect wrap-220 h < 150
+expect wrap-150 h > 150
+
+# Letter spacing adds its room after each of the 13 letters of the label: 1 px more for each,
+# 13 px wider than none, and 26 for 2.
+coretext: expect track-0 w = 87.917
+portable: expect track-0 w = 86.158
+coretext: expect track-1 w = 100.917
+portable: expect track-1 w = 99.158
+coretext: expect track-2 w = 113.917
+portable: expect track-2 w = 112.158
+coretext: expect track-0 h = 13
+portable: expect track-0 h = 14
+expect serif-sample h > 30
+
+snapshot engine-text-light
+dark on
+settle
+snapshot engine-text-dark
+
+# Font features and the styles of lines (the window is made tall to show them). The figures of
+# the tabular column are as wide as each other, which the proportional ones are not.
+dark off
+size 1140 1548
+settle
+expect line-solid h > 10
+expect line-wavy h > 10
+expect feat-prop w > 20
+snapshot engine-text-features-light

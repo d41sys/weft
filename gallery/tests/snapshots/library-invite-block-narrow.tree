@@ -1,0 +1,63 @@
+generic @0,0,460,1100 hov
+ generic #content @12,12,436,1076 hov
+  generic #top-bar @12,12,436,36
+   button #nav-toggle @12,12,36,36 lb="Components" tab
+    image @22,22,16,16 deco
+   text #top-bar-title @56,21,246,18 t="People & social / InviteBlock"
+   radiogroup #theme @310,14,94,32 lb="Appearance"
+    radio #theme:0 @314,18,28,24 lb="Light" ck=false tab
+     image @322,24,12,12 deco
+    radio #theme:1 @343,18,28,24 lb="Dark" ck=false tab
+     image @351,24,12,12 deco
+    radio #theme:2 @372,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @372,18,28,24
+     image @380,24,12,12 deco
+   button #style-toggle @412,12,36,36 lb="Style" ck=false tab
+    image @422,22,16,16 deco
+  generic #content-scroll @12,60,436,1028 hov sc=0,0,0,0 end
+   generic #content-top @12,60,436,0
+   generic @12,60,436,560 hov
+    generic #page-invite-block @20,68,420,544 hov
+     generic @20,68,420,92
+      heading @20,68,420,34 t="InviteBlock"
+      text @20,110,420,22 t="Invite people by address or link."
+      generic @20,140,420,20
+       generic @20,140,100.01,20
+        text @29,143.5,82.01,13 t="People & social"
+       text @128.01,142,142.8,16 t="weft_kit::InviteBlock"
+     generic #sf-invite @20,184,420,428 hov
+      generic @41,205,378,42
+       heading @41,205,378,22 t="Invite"
+       text @41,229,378,18 t="An address and a role, who has not joined yet, and a link."
+      generic @41,259,378,284 hov
+       generic @41,259,378,284 hov
+        group #invite @41,259,378,254 lb="Invite your team" hov
+         generic @66,284,328,48
+          heading @66,284,328,26 t="Invite your team"
+          text @66,314,328,18 t="They get an email with a link to join."
+         generic @66,348,328,36
+          generic #invite:email @66,348,328,36
+           generic #invite:email:leading @70,352,28,28
+            image @77,359,14,14 deco
+           generic #invite:email:body @100,349,282,34
+            textbox #invite:email:input @100,349,282,34 lb="Email" v="" ph="name@example.org" tab sc=0,0,0,0 end
+         generic @66,400,328,36
+          radiogroup #invite:role @66,400,171,36 lb="Role"
+           radio #invite:role:0 @70,404,81,28 lb="Member" ck tab
+            generic #invite:role:pill:0 @70,404,81,28
+            text @84.49,410,52.02,16 t="Member"
+           radio #invite:role:1 @152,404,81,28 lb="Admin" ck=false tab
+            text @172.88,410,39.24,16 t="Admin"
+          button #invite:invite @293.25,400,100.75,36 lb="Send invite" dis
+           text @309.25,410,68.75,16 t="Send invite" dis
+         generic @66,452,328,36
+          image @78,463,14,14 deco
+          text @100,461,254,18 t="https://example.org/join/7Q2M"
+          button #invite:copy @362,456,28,28 lb="Copy invite link" tab
+           image #invite:copy:glyph:copy @369,463,14,14 deco
+        text #invite-block-note @41,525,378,18 t="Revoked sam@example.org"
+      generic #sf-invite:code @41,555,378,36
+       button #sf-invite:code:header @41,555,378,36 lb="Code" tab
+        image #sf-invite:code:header:chevron @53,566,14,14 deco
+        text @75,565,332,16 t="Code"
+       generic #sf-invite:code:wrap @41,591,378,0

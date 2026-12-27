@@ -1,0 +1,775 @@
+generic @0,0,1100,1500
+ generic @12,12,248,1476
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,1346 sc=0,0,0,408
+   navigation #nav @21,133,230,1754 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
+     image @227,502,14,14 deco
+    generic #nav:group:dates:wrap @21,527,230,0
+    button #nav:group:sliders @21,529,230,32 lb="Sliders & dials" tab
+     text @31,537,188,16 t="Sliders & dials"
+     image @227,538,14,14 deco
+    generic #nav:group:sliders:wrap @21,563,230,0
+    button #nav:group:colour @21,565,230,32 lb="Colour" tab
+     text @31,573,188,16 t="Colour"
+     image @227,574,14,14 deco
+    generic #nav:group:colour:wrap @21,599,230,0
+    button #nav:group:lists @21,601,230,32 lb="Lists & tables" tab
+     text @31,609,188,16 t="Lists & tables"
+     image @227,610,14,14 deco
+    generic #nav:group:lists:wrap @21,635,230,0
+    button #nav:group:figures @21,637,230,32 lb="Figures & meters" tab
+     text @31,645,188,16 t="Figures & meters"
+     image @227,646,14,14 deco
+    generic #nav:group:figures:wrap @21,671,230,0
+    button #nav:group:charts @21,673,230,32 lb="Charts" tab
+     text @31,681,188,16 t="Charts"
+     image @227,682,14,14 deco
+    generic #nav:group:charts:wrap @21,707,230,0
+    button #nav:group:media @21,709,230,32 lb="Media & files" tab
+     text @31,717,188,16 t="Media & files"
+     image @227,718,14,14 deco
+    generic #nav:group:media:wrap @21,743,230,0
+    button #nav:group:people @21,745,230,32 lb="People & social" tab
+     text @31,753,188,16 t="People & social"
+     image @227,754,14,14 deco
+    generic #nav:group:people:wrap @21,779,230,0
+    button #nav:group:chat-ai @21,781,230,32 lb="Chat & AI" tab
+     text @31,789,188,16 t="Chat & AI"
+     image @227,790,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,815,230,0
+    button #nav:group:developer @21,817,230,32 lb="Developer tools" tab
+     text @31,825,188,16 t="Developer tools"
+     image @227,826,14,14 deco
+    generic #nav:group:developer:wrap @21,851,230,0
+    button #nav:group:editors @21,853,230,32 lb="Editors & maps" tab
+     text @31,861,188,16 t="Editors & maps"
+     image @227,862,14,14 deco
+    generic #nav:group:editors:wrap @21,887,230,0
+    button #nav:group:commerce @21,889,230,32 lb="Commerce" tab
+     text @31,897,188,16 t="Commerce"
+     image @227,898,14,14 deco
+    generic #nav:group:commerce:wrap @21,923,230,0
+    button #nav:group:page-sections @21,925,230,32 lb="Page sections" tab
+     text @31,933,188,16 t="Page sections"
+     image @227,934,14,14 deco
+    generic #nav:group:page-sections:wrap @21,959,230,0
+    button #nav:group:app-screens @21,961,230,32 lb="App screens" tab
+     text @31,969,188,16 t="App screens"
+     image @227,970,14,14 deco
+    generic #nav:group:app-screens:wrap @21,995,230,0
+    button #nav:group:devices @21,997,230,32 lb="Devices" tab
+     text @31,1005,188,16 t="Devices"
+     image @227,1006,14,14 deco
+    generic #nav:group:devices:wrap @21,1031,230,0
+    button #nav:group:scrolling @21,1033,230,32 lb="Scrolling" tab
+     text @31,1041,188,16 t="Scrolling"
+     image @227,1042,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1067,230,0
+    button #nav:group:motion @21,1069,230,32 lb="Motion & 3D" tab
+     text @31,1077,188,16 t="Motion & 3D"
+     image @227,1078,14,14 deco
+    generic #nav:group:motion:wrap @21,1103,230,712
+     generic #nav:group:motion:body @21,1103,230,712
+      link #nav:/motion/animation @21,1103,230,32 lb="Animation" tab
+       text @47,1111,194,16 t="Animation"
+      link #nav:/motion/moving-icon @21,1137,230,32 lb="MovingIcon" tab
+       text @47,1145,194,16 t="MovingIcon"
+      link #nav:/motion/card-stack @21,1171,230,32 lb="CardStack" tab
+       text @47,1179,194,16 t="CardStack"
+      link #nav:/motion/swipe-deck @21,1205,230,32 lb="SwipeDeck" tab
+       text @47,1213,194,16 t="SwipeDeck"
+      link #nav:/motion/flip-fx @21,1239,230,32 lb="FlipFx" tab
+       text @47,1247,194,16 t="FlipFx"
+      link #nav:/motion/tilt-fx @21,1273,230,32 lb="TiltFx" tab
+       text @47,1281,194,16 t="TiltFx"
+      link #nav:/motion/magnetic @21,1307,230,32 lb="Magnetic" tab
+       text @47,1315,194,16 t="Magnetic"
+      link #nav:/motion/book @21,1341,230,32 lb="Book" tab
+       text @47,1349,194,16 t="Book"
+      link #nav:/motion/ring3d @21,1375,230,32 lb="Ring3d" tab
+       text @47,1383,194,16 t="Ring3d"
+      link #nav:/motion/cover-flow @21,1409,230,32 lb="CoverFlow" tab
+       text @47,1417,194,16 t="CoverFlow"
+      link #nav:/motion/helix3d @21,1443,230,32 lb="Helix3d" tab
+       text @47,1451,194,16 t="Helix3d"
+      link #nav:/motion/corridor @21,1477,230,32 lb="Corridor" tab
+       text @47,1485,194,16 t="Corridor"
+      link #nav:/motion/wall3d @21,1511,230,32 lb="Wall3d" tab
+       text @47,1519,194,16 t="Wall3d"
+      link #nav:/motion/panorama-view @21,1545,230,32 lb="PanoramaView" tab
+       text @47,1553,194,16 t="PanoramaView"
+      link #nav:/motion/cube3d @21,1579,230,32 lb="Cube3d" tab
+       text @47,1587,194,16 t="Cube3d"
+      link #nav:/motion/coin3d @21,1613,230,32 lb="Coin3d" tab
+       text @47,1621,194,16 t="Coin3d"
+      link #nav:/motion/dice3d @21,1647,230,32 lb="Dice3d" tab
+       text @47,1655,194,16 t="Dice3d"
+      link #nav:/motion/orbits @21,1681,230,32 lb="Orbits" tab
+       text @47,1689,194,16 t="Orbits"
+      link #nav:/motion/orbit-diagram @21,1715,230,32 lb="OrbitDiagram" tab
+       text @47,1723,194,16 t="OrbitDiagram"
+      link #nav:/motion/pull-cord @21,1749,230,32 lb="PullCord" tab
+       text @47,1757,194,16 t="PullCord"
+      link #nav:/motion/scratch-card @21,1783,230,32 lb="ScratchCard" tab
+       text @47,1791,194,16 t="ScratchCard"
+    button #nav:group:effects @21,1817,230,32 lb="Effects" tab
+     text @31,1825,188,16 t="Effects"
+     image @227,1826,14,14 deco
+    generic #nav:group:effects:wrap @21,1851,230,0
+    button #nav:group:engine @21,1853,230,32 lb="Engine" tab
+     text @31,1861,188,16 t="Engine"
+     image @227,1862,14,14 deco
+    generic #nav:group:engine:wrap @21,1887,230,0
+ generic #content @272,12,816,1476
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Motion & 3D / MovingIcon"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,1428 sc=0,0,0,554
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1982
+    generic #page-moving-icon @280,68,800,1966
+     generic @280,68,800,92
+      heading @280,68,800,34 t="MovingIcon"
+      text @280,110,800,22 t="Line icons that each make the one movement in their nature."
+      generic @280,140,800,20
+       generic @280,140,84.45,20
+        text @289,143.5,66.45,13 t="Motion & 3D"
+       text @372.45,142,136,16 t="weft_kit::MovingIcon"
+     generic #moving-all @280,184,800,1058
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Sixty-six icons"
+       text @301,229,758,18 t="Each makes the one movement that is in its nature."
+      generic @301,259,758,914
+       generic @301,259,758,914
+        generic @301,259,758,36
+         generic #moving-search @301,259,240,36
+          textbox #moving-search:input @313,260,216,34 lb="Search icons" v="" ph="Search icons" tab sc=0,0,0,0 end
+         switch #moving-loop @557,267,78.76,20 lb="Loop" ck=false tab
+          generic @557,267,36,20
+           generic #moving-loop:pre @560,277,0,0
+           generic #moving-loop:knob @560,270,14,14
+           generic #moving-loop:post @574,277,16,0
+          text @601,268,34.76,18 t="Loop"
+        generic #moving-wall @301,307,758,836
+         button #moving-Bell @301,307,96,80 lb="bell" tab
+          generic #icon-0 @333,319,32,32
+           generic #icon-0:play-1-000 @333,319,32,32
+            image @333,319,32,32 deco trim_end=1 trim_start=0
+            image @333,319,32,32 deco trim_end=1 trim_start=0
+            image @333,319,32,32 deco trim_end=1 trim_start=0
+          text @339.57,359,18.86,16 t="bell"
+         button #moving-Trash @401,307,96,80 lb="trash" tab
+          generic #icon-1 @433,319,32,32
+           generic #icon-1:play-0-000 @433,319,32,32
+            image @433,319,32,32 deco trim_end=1 trim_start=0
+            image @433,319,32,32 deco trim_end=1 trim_start=0
+            image @433,319,32,32 deco trim_end=1 trim_start=0
+          text @435.6,359,26.81,16 t="trash"
+         button #moving-Gear @501,307,96,80 lb="gear" tab
+          generic #icon-2 @533,319,32,32
+           generic #icon-2:play-0-000 @533,319,32,32
+            image @533,319,32,32 deco trim_end=1 trim_start=0
+            image @533,319,32,32 deco trim_end=1 trim_start=0
+          text @537.25,359,23.5,16 t="gear"
+         button #moving-Heart @601,307,96,80 lb="heart" tab
+          generic #icon-3 @633,319,32,32
+           generic #icon-3:play-0-000 @633,319,32,32
+            image @633,319,32,32 deco trim_end=1 trim_start=0
+            image @633,319,32,32 deco trim_end=1 trim_start=0
+          text @635.28,359,27.44,16 t="heart"
+         button #moving-Download @701,307,96,80 lb="download" tab
+          generic #icon-4 @733,319,32,32
+           generic #icon-4:play-0-000 @733,319,32,32
+            image @733,319,32,32 deco trim_end=1 trim_start=0
+            image @733,319,32,32 deco trim_end=1 trim_start=0
+          text @723.7,359,50.6,16 t="download"
+         button #moving-Upload @801,307,96,80 lb="upload" tab
+          generic #icon-5 @833,319,32,32
+           generic #icon-5:play-0-000 @833,319,32,32
+            image @833,319,32,32 deco trim_end=1 trim_start=0
+            image @833,319,32,32 deco trim_end=1 trim_start=0
+          text @831.19,359,35.63,16 t="upload"
+         button #moving-Eye @901,307,96,80 lb="eye" tab
+          generic #icon-6 @933,319,32,32
+           generic #icon-6:play-0-000 @933,319,32,32
+            image @933,319,32,32 deco trim_end=1 trim_start=0
+            image @933,319,32,32 deco trim_end=1 trim_start=0
+            image @933,319,32,32 deco trim_end=0 trim_start=0
+          text @939.79,359,18.41,16 t="eye"
+         button #moving-Lock @301,391,96,80 lb="lock" tab
+          generic #icon-7 @333,403,32,32
+           generic #icon-7:play-0-000 @333,403,32,32
+            image @333,403,32,32 deco trim_end=1 trim_start=0
+            image @333,403,32,32 deco trim_end=1 trim_start=0
+            image @333,403,32,32 deco trim_end=1 trim_start=0
+          text @338.17,443,21.67,16 t="lock"
+         button #moving-Search @401,391,96,80 lb="search" tab
+          generic #icon-8 @433,403,32,32
+           generic #icon-8:play-0-000 @433,403,32,32
+            image @433,403,32,32 deco trim_end=1 trim_start=0
+            image @433,403,32,32 deco trim_end=1 trim_start=0
+          text @431.42,443,35.15,16 t="search"
+         button #moving-Sun @501,391,96,80 lb="sun" tab
+          generic #icon-9 @533,403,32,32
+           generic #icon-9:play-0-000 @533,403,32,32
+            image @533,403,32,32 deco trim_end=1 trim_start=0
+            image @533,403,32,32 deco trim_end=1 trim_start=0
+          text @539.61,443,18.79,16 t="sun"
+         button #moving-Moon @601,391,96,80 lb="moon" tab
+          generic #icon-10 @633,403,32,32
+           generic #icon-10:play-0-000 @633,403,32,32
+            image @633,403,32,32 deco trim_end=1 trim_start=0
+          text @634.38,443,29.25,16 t="moon"
+         button #moving-Cloud @701,391,96,80 lb="cloud" tab
+          generic #icon-11 @733,403,32,32
+           generic #icon-11:play-0-000 @733,403,32,32
+            image @733,403,32,32 deco trim_end=1 trim_start=0
+          text @734.53,443,28.93,16 t="cloud"
+         button #moving-Battery @801,391,96,80 lb="battery" tab
+          generic #icon-12 @833,403,32,32
+           generic #icon-12:play-0-000 @833,403,32,32
+            image @833,403,32,32 deco trim_end=1 trim_start=0
+            image @833,403,32,32 deco trim_end=1 trim_start=0
+            image @833,403,32,32 deco trim_end=1 trim_start=0
+            image @833,403,32,32 deco trim_end=1 trim_start=0
+            image @833,403,32,32 deco trim_end=1 trim_start=0
+          text @830.16,443,37.69,16 t="battery"
+         button #moving-Wifi @901,391,96,80 lb="wifi" tab
+          generic #icon-13 @933,403,32,32
+           generic #icon-13:play-0-000 @933,403,32,32
+            image @933,403,32,32 deco trim_end=1 trim_start=0
+            image @933,403,32,32 deco trim_end=1 trim_start=0
+            image @933,403,32,32 deco trim_end=1 trim_start=0
+            image @933,403,32,32 deco trim_end=1 trim_start=0
+            image @933,403,32,32 deco trim_end=0 trim_start=0
+          text @939.9,443,18.19,16 t="wifi"
+         button #moving-Mail @301,475,96,80 lb="mail" tab
+          generic #icon-14 @333,487,32,32
+           generic #icon-14:play-0-000 @333,487,32,32
+            image @333,487,32,32 deco trim_end=1 trim_start=0
+            image @333,487,32,32 deco trim_end=1 trim_start=0
+          text @338.3,527,21.4,16 t="mail"
+         button #moving-Calendar @401,475,96,80 lb="calendar" tab
+          generic #icon-15 @433,487,32,32
+           generic #icon-15:play-0-000 @433,487,32,32
+            image @433,487,32,32 deco trim_end=1 trim_start=0
+            image @433,487,32,32 deco trim_end=1 trim_start=0
+            image @433,487,32,32 deco trim_end=1 trim_start=0
+          text @426.38,527,45.24,16 t="calendar"
+         button #moving-Cart @501,475,96,80 lb="cart" tab
+          generic #icon-16 @533,487,32,32
+           generic #icon-16:play-0-000 @533,487,32,32
+            image @533,487,32,32 deco trim_end=1 trim_start=0
+            image @533,487,32,32 deco trim_end=1 trim_start=0
+            image @533,487,32,32 deco trim_end=1 trim_start=0
+          text @538.61,527,20.78,16 t="cart"
+         button #moving-Truck @601,475,96,80 lb="truck" tab
+          generic #icon-17 @633,487,32,32
+           generic #icon-17:play-0-000 @633,487,32,32
+            image @633,487,32,32 deco trim_end=1 trim_start=0
+            image @633,487,32,32 deco trim_end=1 trim_start=0
+            image @633,487,32,32 deco trim_end=1 trim_start=0
+            image @633,487,32,32 deco trim_end=1 trim_start=0
+          text @635.47,527,27.05,16 t="truck"
+         button #moving-Chart @701,475,96,80 lb="chart" tab
+          generic #icon-18 @733,487,32,32
+           generic #icon-18:play-0-000 @733,487,32,32
+            image @733,487,32,32 deco trim_end=1 trim_start=0
+            image @733,487,32,32 deco trim_end=1 trim_start=0
+          text @735.34,527,27.31,16 t="chart"
+         button #moving-Refresh @801,475,96,80 lb="refresh" tab
+          generic #icon-19 @833,487,32,32
+           generic #icon-19:play-0-000 @833,487,32,32
+            image @833,487,32,32 deco trim_end=1 trim_start=0
+            image @833,487,32,32 deco trim_end=1 trim_start=0
+          text @830.36,527,37.29,16 t="refresh"
+         button #moving-PlayPause @901,475,96,80 lb="play pause" tab
+          generic #icon-20 @933,487,32,32
+           generic #icon-20:play-0-000 @933,487,32,32
+            image @933,487,32,32 deco trim_end=1 trim_start=0
+            image @933,487,32,32 deco trim_end=1 trim_start=0
+          text @920.85,527,56.31,16 t="play pause"
+         button #moving-Mic @301,559,96,80 lb="mic" tab
+          generic #icon-21 @333,571,32,32
+           generic #icon-21:play-0-000 @333,571,32,32
+            image @333,571,32,32 deco trim_end=1 trim_start=0
+            image @333,571,32,32 deco trim_end=1 trim_start=0
+            image @333,571,32,32 deco trim_end=0 trim_start=0
+          text @339.68,611,18.64,16 t="mic"
+         button #moving-Volume @401,559,96,80 lb="volume" tab
+          generic #icon-22 @433,571,32,32
+           generic #icon-22:play-0-000 @433,571,32,32
+            image @433,571,32,32 deco trim_end=1 trim_start=0
+            image @433,571,32,32 deco trim_end=1 trim_start=0
+            image @433,571,32,32 deco trim_end=1 trim_start=0
+            image @433,571,32,32 deco trim_end=0 trim_start=0
+          text @430.16,611,37.69,16 t="volume"
+         button #moving-Send @501,559,96,80 lb="send" tab
+          generic #icon-23 @533,571,32,32
+           generic #icon-23:play-0-000 @533,571,32,32
+            image @533,571,32,32 deco trim_end=1 trim_start=0
+          text @536.26,611,25.48,16 t="send"
+         button #moving-Star @601,559,96,80 lb="star" tab
+          generic #icon-24 @633,571,32,32
+           generic #icon-24:play-0-000 @633,571,32,32
+            image @633,571,32,32 deco trim_end=1 trim_start=0
+            image @633,571,32,32 deco trim_end=1 trim_start=0
+          text @638.89,611,20.22,16 t="star"
+         button #moving-Pin @701,559,96,80 lb="pin" tab
+          generic #icon-25 @733,571,32,32
+           generic #icon-25:play-0-000 @733,571,32,32
+            image @733,571,32,32 deco trim_end=1 trim_start=0
+            image @733,571,32,32 deco trim_end=1 trim_start=0
+            image @733,571,32,32 deco trim_end=1 trim_start=0
+          text @740.98,611,16.04,16 t="pin"
+         button #moving-Check @801,559,96,80 lb="check" tab
+          generic #icon-26 @833,571,32,32
+           generic #icon-26:play-0-000 @833,571,32,32
+            image @833,571,32,32 deco trim_end=1 trim_start=0
+            image @833,571,32,32 deco trim_end=1 trim_start=0
+          text @833.32,611,31.36,16 t="check"
+         button #moving-Close @901,559,96,80 lb="close" tab
+          generic #icon-27 @933,571,32,32
+           generic #icon-27:play-0-000 @933,571,32,32
+            image @933,571,32,32 deco trim_end=1 trim_start=0
+            image @933,571,32,32 deco trim_end=1 trim_start=0
+          text @935.1,611,27.8,16 t="close"
+         button #moving-MenuClose @301,643,96,80 lb="menu close" tab
+          generic #icon-28 @333,655,32,32
+           generic #icon-28:play-0-000 @333,655,32,32
+            image @333,655,32,32 deco trim_end=1 trim_start=0
+            image @333,655,32,32 deco trim_end=1 trim_start=0
+            image @333,655,32,32 deco trim_end=1 trim_start=0
+          text @319.05,695,59.91,16 t="menu close"
+         button #moving-PlusMinus @401,643,96,80 lb="plus minus" tab
+          generic #icon-29 @433,655,32,32
+           generic #icon-29:play-0-000 @433,655,32,32
+            image @433,655,32,32 deco trim_end=1 trim_start=0
+            image @433,655,32,32 deco trim_end=1 trim_start=0
+          text @420.85,695,56.29,16 t="plus minus"
+         button #moving-Sort @501,643,96,80 lb="sort" tab
+          generic #icon-30 @533,655,32,32
+           generic #icon-30:play-0-000 @533,655,32,32
+            image @533,655,32,32 deco trim_end=1 trim_start=0
+            image @533,655,32,32 deco trim_end=1 trim_start=0
+          text @538.6,695,20.81,16 t="sort"
+         button #moving-Filter @601,643,96,80 lb="filter" tab
+          generic #icon-31 @633,655,32,32
+           generic #icon-31:play-0-000 @633,655,32,32
+            image @633,655,32,32 deco trim_end=1 trim_start=0
+            image @633,655,32,32 deco trim_end=1 trim_start=0
+            image @633,655,32,32 deco trim_end=1 trim_start=0
+          text @636.87,695,24.26,16 t="filter"
+         button #moving-Link @701,643,96,80 lb="link" tab
+          generic #icon-32 @733,655,32,32
+           generic #icon-32:play-0-000 @733,655,32,32
+            image @733,655,32,32 deco trim_end=1 trim_start=0
+            image @733,655,32,32 deco trim_end=1 trim_start=0
+          text @739.93,695,18.15,16 t="link"
+         button #moving-Copy @801,643,96,80 lb="copy" tab
+          generic #icon-33 @833,655,32,32
+           generic #icon-33:play-0-000 @833,655,32,32
+            image @833,655,32,32 deco trim_end=1 trim_start=0
+            image @833,655,32,32 deco trim_end=1 trim_start=0
+          text @836.31,695,25.38,16 t="copy"
+         button #moving-Pencil @901,643,96,80 lb="pencil" tab
+          generic #icon-34 @933,655,32,32
+           generic #icon-34:play-0-000 @933,655,32,32
+            image @933,655,32,32 deco trim_end=1 trim_start=0
+            image @933,655,32,32 deco trim_end=1 trim_start=0
+          text @933.27,695,31.46,16 t="pencil"
+         button #moving-Camera @301,727,96,80 lb="camera" tab
+          generic #icon-35 @333,739,32,32
+           generic #icon-35:play-0-000 @333,739,32,32
+            image @333,739,32,32 deco trim_end=1 trim_start=0
+            image @333,739,32,32 deco trim_end=1 trim_start=0
+            image @333,739,32,32 deco trim_end=1 trim_start=0
+          text @329.64,779,38.73,16 t="camera"
+         button #moving-Clock @401,727,96,80 lb="clock" tab
+          generic #icon-36 @433,739,32,32
+           generic #icon-36:play-0-000 @433,739,32,32
+            image @433,739,32,32 deco trim_end=1 trim_start=0
+            image @433,739,32,32 deco trim_end=1 trim_start=0
+            image @433,739,32,32 deco trim_end=1 trim_start=0
+          text @435.06,779,27.89,16 t="clock"
+         button #moving-Hourglass @501,727,96,80 lb="hourglass" tab
+          generic #icon-37 @533,739,32,32
+           generic #icon-37:play-0-000 @533,739,32,32
+            image @533,739,32,32 deco trim_end=1 trim_start=0
+          text @523.52,779,50.96,16 t="hourglass"
+         button #moving-Key @601,727,96,80 lb="key" tab
+          generic #icon-38 @633,739,32,32
+           generic #icon-38:play-0-000 @633,739,32,32
+            image @633,739,32,32 deco trim_end=1 trim_start=0
+            image @633,739,32,32 deco trim_end=1 trim_start=0
+          text @639.98,779,18.05,16 t="key"
+         button #moving-Flag @701,727,96,80 lb="flag" tab
+          generic #icon-39 @733,739,32,32
+           generic #icon-39:play-0-000 @733,739,32,32
+            image @733,739,32,32 deco trim_end=1 trim_start=0
+            image @733,739,32,32 deco trim_end=1 trim_start=0
+          text @739.1,779,19.79,16 t="flag"
+         button #moving-Gift @801,727,96,80 lb="gift" tab
+          generic #icon-40 @833,739,32,32
+           generic #icon-40:play-0-000 @833,739,32,32
+            image @833,739,32,32 deco trim_end=1 trim_start=0
+            image @833,739,32,32 deco trim_end=1 trim_start=0
+            image @833,739,32,32 deco trim_end=1 trim_start=0
+            image @833,739,32,32 deco trim_end=1 trim_start=0
+          text @840.17,779,17.65,16 t="gift"
+         button #moving-Rocket @901,727,96,80 lb="rocket" tab
+          generic #icon-41 @933,739,32,32
+           generic #icon-41:play-0-000 @933,739,32,32
+            image @933,739,32,32 deco trim_end=1 trim_start=0
+            image @933,739,32,32 deco trim_end=1 trim_start=0
+            image @933,739,32,32 deco trim_end=1 trim_start=0
+            image @933,739,32,32 deco trim_end=1 trim_start=0
+          text @932.47,779,33.05,16 t="rocket"
+         button #moving-Coffee @301,811,96,80 lb="coffee" tab
+          generic #icon-42 @333,823,32,32
+           generic #icon-42:play-0-000 @333,823,32,32
+            image @333,823,32,32 deco trim_end=1 trim_start=0
+            image @333,823,32,32 deco trim_end=1 trim_start=0
+            image @333,823,32,32 deco trim_end=1 trim_start=0
+            image @333,823,32,32 deco trim_end=1 trim_start=0
+            image @333,823,32,32 deco trim_end=1 trim_start=0
+          text @332.34,863,33.33,16 t="coffee"
+         button #moving-Plug @401,811,96,80 lb="plug" tab
+          generic #icon-43 @433,823,32,32
+           generic #icon-43:play-0-000 @433,823,32,32
+            image @433,823,32,32 deco trim_end=1 trim_start=0
+            image @433,823,32,32 deco trim_end=1 trim_start=0
+          text @437.56,863,22.88,16 t="plug"
+         button #moving-Database @501,811,96,80 lb="database" tab
+          generic #icon-44 @533,823,32,32
+           generic #icon-44:play-0-000 @533,823,32,32
+            image @533,823,32,32 deco trim_end=1 trim_start=0
+            image @533,823,32,32 deco trim_end=1 trim_start=0
+            image @533,823,32,32 deco trim_end=1 trim_start=0
+            image @533,823,32,32 deco trim_end=1 trim_start=0
+          text @524.86,863,48.28,16 t="database"
+         button #moving-Terminal @601,811,96,80 lb="terminal" tab
+          generic #icon-45 @633,823,32,32
+           generic #icon-45:play-0-000 @633,823,32,32
+            image @633,823,32,32 deco trim_end=1 trim_start=0
+            image @633,823,32,32 deco trim_end=1 trim_start=0
+            image @633,823,32,32 deco trim_end=1 trim_start=0
+          text @627.71,863,42.57,16 t="terminal"
+         button #moving-Branch @701,811,96,80 lb="branch" tab
+          generic #icon-46 @733,823,32,32
+           generic #icon-46:play-0-000 @733,823,32,32
+            image @733,823,32,32 deco trim_end=1 trim_start=0
+            image @733,823,32,32 deco trim_end=1 trim_start=0
+            image @733,823,32,32 deco trim_end=1 trim_start=0
+            image @733,823,32,32 deco trim_end=1 trim_start=0
+            image @733,823,32,32 deco trim_end=1 trim_start=0
+          text @730.78,863,36.45,16 t="branch"
+         button #moving-ThumbUp @801,811,96,80 lb="thumb up" tab
+          generic #icon-47 @833,823,32,32
+           generic #icon-47:play-0-000 @833,823,32,32
+            image @833,823,32,32 deco trim_end=1 trim_start=0
+            image @833,823,32,32 deco trim_end=1 trim_start=0
+          text @824.02,863,49.96,16 t="thumb up"
+         button #moving-ThumbDown @901,811,96,80 lb="thumb down" tab
+          generic #icon-48 @933,823,32,32
+           generic #icon-48:play-0-000 @933,823,32,32
+            image @933,823,32,32 deco trim_end=1 trim_start=0
+            image @933,823,32,32 deco trim_end=1 trim_start=0
+          text @916.53,863,64.93,16 t="thumb down"
+         button #moving-Wand @301,895,96,80 lb="wand" tab
+          generic #icon-49 @333,907,32,32
+           generic #icon-49:play-0-000 @333,907,32,32
+            image @333,907,32,32 deco trim_end=1 trim_start=0
+            image @333,907,32,32 deco trim_end=1 trim_start=0
+            image @333,907,32,32 deco trim_end=1 trim_start=0
+            image @333,907,32,32 deco trim_end=1 trim_start=0
+          text @335.07,947,27.86,16 t="wand"
+         button #moving-Globe @401,895,96,80 lb="globe" tab
+          generic #icon-50 @433,907,32,32
+           generic #icon-50:play-0-000 @433,907,32,32
+            image @433,907,32,32 deco trim_end=1 trim_start=0
+            image @433,907,32,32 deco trim_end=1 trim_start=0
+            image @433,907,32,32 deco trim_end=1 trim_start=0
+          text @434.33,947,29.35,16 t="globe"
+         button #moving-Headphones @501,895,96,80 lb="headphones" tab
+          generic #icon-51 @533,907,32,32
+           generic #icon-51:play-0-000 @533,907,32,32
+            image @533,907,32,32 deco trim_end=1 trim_start=0
+            image @533,907,32,32 deco trim_end=1 trim_start=0
+            image @533,907,32,32 deco trim_end=1 trim_start=0
+          text @516.81,947,64.37,16 t="headphones"
+         button #moving-Tag @601,895,96,80 lb="tag" tab
+          generic #icon-52 @633,907,32,32
+           generic #icon-52:play-0-000 @633,907,32,32
+            image @633,907,32,32 deco trim_end=1 trim_start=0
+            image @633,907,32,32 deco trim_end=1 trim_start=0
+          text @640.52,947,16.96,16 t="tag"
+         button #moving-Bookmark @701,895,96,80 lb="bookmark" tab
+          generic #icon-53 @733,907,32,32
+           generic #icon-53:play-0-000 @733,907,32,32
+            image @733,907,32,32 deco trim_end=1 trim_start=0
+            image @733,907,32,32 deco trim_end=1 trim_start=0
+          text @722.98,947,52.05,16 t="bookmark"
+         button #moving-Home @801,895,96,80 lb="home" tab
+          generic #icon-54 @833,907,32,32
+           generic #icon-54:play-0-000 @833,907,32,32
+            image @833,907,32,32 deco trim_end=1 trim_start=0
+            image @833,907,32,32 deco trim_end=1 trim_start=0
+            image @833,907,32,32 deco trim_end=1 trim_start=0
+          text @834.46,947,29.08,16 t="home"
+         button #moving-User @901,895,96,80 lb="user" tab
+          generic #icon-55 @933,907,32,32
+           generic #icon-55:play-0-000 @933,907,32,32
+            image @933,907,32,32 deco trim_end=1 trim_start=0
+            image @933,907,32,32 deco trim_end=1 trim_start=0
+          text @937.55,947,22.91,16 t="user"
+         button #moving-Message @301,979,96,80 lb="message" tab
+          generic #icon-56 @333,991,32,32
+           generic #icon-56:play-0-000 @333,991,32,32
+            image @333,991,32,32 deco trim_end=1 trim_start=0
+            image @333,991,32,32 deco trim_end=1 trim_start=0
+            image @333,991,32,32 deco trim_end=1 trim_start=0
+            image @333,991,32,32 deco trim_end=1 trim_start=0
+          text @325.61,1031,46.77,16 t="message"
+         button #moving-Folder @401,979,96,80 lb="folder" tab
+          generic #icon-57 @433,991,32,32
+           generic #icon-57:play-0-000 @433,991,32,32
+            image @433,991,32,32 deco trim_end=1 trim_start=0
+            image @433,991,32,32 deco trim_end=1 trim_start=0
+          text @433.68,1031,30.64,16 t="folder"
+         button #moving-Bolt @501,979,96,80 lb="bolt" tab
+          generic #icon-58 @533,991,32,32
+           generic #icon-58:play-0-000 @533,991,32,32
+            image @533,991,32,32 deco trim_end=1 trim_start=0
+          text @538.85,1031,20.29,16 t="bolt"
+         button #moving-Lightbulb @601,979,96,80 lb="lightbulb" tab
+          generic #icon-59 @633,991,32,32
+           generic #icon-59:play-0-000 @633,991,32,32
+            image @633,991,32,32 deco trim_end=1 trim_start=0
+            image @633,991,32,32 deco trim_end=1 trim_start=0
+            image @633,991,32,32 deco trim_end=1 trim_start=0
+          text @626.02,1031,45.97,16 t="lightbulb"
+         button #moving-Compass @701,979,96,80 lb="compass" tab
+          generic #icon-60 @733,991,32,32
+           generic #icon-60:play-0-000 @733,991,32,32
+            image @733,991,32,32 deco trim_end=1 trim_start=0
+            image @733,991,32,32 deco trim_end=1 trim_start=0
+          text @725.57,1031,46.87,16 t="compass"
+         button #moving-Phone @801,979,96,80 lb="phone" tab
+          generic #icon-61 @833,991,32,32
+           generic #icon-61:play-0-000 @833,991,32,32
+            image @833,991,32,32 deco trim_end=1 trim_start=0
+            image @833,991,32,32 deco trim_end=1 trim_start=0
+            image @833,991,32,32 deco trim_end=1 trim_start=0
+          text @832.65,1031,32.71,16 t="phone"
+         button #moving-Thermometer @901,979,96,80 lb="thermometer" tab
+          generic #icon-62 @933,991,32,32
+           generic #icon-62:play-0-000 @933,991,32,32
+            image @933,991,32,32 deco trim_end=1 trim_start=0
+            image @933,991,32,32 deco trim_end=1 trim_start=0
+            image @933,991,32,32 deco trim_end=1 trim_start=0
+          text @914.96,1031,68.07,16 t="thermometer"
+         button #moving-Umbrella @301,1063,96,80 lb="umbrella" tab
+          generic #icon-63 @333,1075,32,32
+           generic #icon-63:play-0-000 @333,1075,32,32
+            image @333,1075,32,32 deco trim_end=1 trim_start=0
+            image @333,1075,32,32 deco trim_end=1 trim_start=0
+          text @326.4,1115,45.21,16 t="umbrella"
+         button #moving-Trophy @401,1063,96,80 lb="trophy" tab
+          generic #icon-64 @433,1075,32,32
+           generic #icon-64:play-0-000 @433,1075,32,32
+            image @433,1075,32,32 deco trim_end=1 trim_start=0
+            image @433,1075,32,32 deco trim_end=1 trim_start=0
+            image @433,1075,32,32 deco trim_end=1 trim_start=0
+            image @433,1075,32,32 deco trim_end=1 trim_start=0
+          text @432.07,1115,33.85,16 t="trophy"
+         button #moving-Target @501,1063,96,80 lb="target" tab
+          generic #icon-65 @533,1075,32,32
+           generic #icon-65:play-0-000 @533,1075,32,32
+            image @533,1075,32,32 deco trim_end=1 trim_start=0
+            image @533,1075,32,32 deco trim_end=1 trim_start=0
+            image @533,1075,32,32 deco trim_end=1 trim_start=0
+          text @533.27,1115,31.46,16 t="target"
+        text #moving-icon-note @301,1155,758,18 t="Played bell"
+      generic #moving-all:code @301,1185,758,36
+       button #moving-all:code:header @301,1185,758,36 lb="Code" tab
+        image #moving-all:code:header:chevron @313,1196,14,14 deco
+        text @335,1195,712,16 t="Code"
+       generic #moving-all:code:wrap @301,1221,758,0
+     generic #moving-states @280,1266,800,316
+      generic @301,1287,758,42
+       heading @301,1287,758,22 t="Two states"
+       text @301,1311,758,18 t="Press one: it moves from one state to the other."
+      generic @301,1341,758,172
+       generic @301,1341,758,172
+        switch #moving-two-PlayPause @301,1341,96,80 lb="play pause" ck=false tab
+         generic #icon-two-0 @333,1353,32,32
+          generic #icon-two-0:play-0-000 @333,1353,32,32
+           image @333,1353,32,32 deco trim_end=1 trim_start=0
+           image @333,1353,32,32 deco trim_end=1 trim_start=0
+         text @320.85,1393,56.31,16 t="play pause"
+        switch #moving-two-MenuClose @413,1341,96,80 lb="menu close" ck=false tab
+         generic #icon-two-1 @445,1353,32,32
+          generic #icon-two-1:play-0-000 @445,1353,32,32
+           image @445,1353,32,32 deco trim_end=1 trim_start=0
+           image @445,1353,32,32 deco trim_end=1 trim_start=0
+           image @445,1353,32,32 deco trim_end=1 trim_start=0
+         text @431.05,1393,59.91,16 t="menu close"
+        switch #moving-two-PlusMinus @525,1341,96,80 lb="plus minus" ck=false tab
+         generic #icon-two-2 @557,1353,32,32
+          generic #icon-two-2:play-0-000 @557,1353,32,32
+           image @557,1353,32,32 deco trim_end=1 trim_start=0
+           image @557,1353,32,32 deco trim_end=1 trim_start=0
+         text @544.85,1393,56.29,16 t="plus minus"
+        switch #moving-two-Lock @637,1341,96,80 lb="lock" ck tab
+         generic #icon-two-3 @669,1353,32,32
+          generic #icon-two-3:play-0-000 @669,1353,32,32
+           image @669,1353,32,32 deco trim_end=1 trim_start=0
+           image @669,1353,32,32 deco trim_end=1 trim_start=0
+           image @669,1353,32,32 deco trim_end=1 trim_start=0
+         text @674.17,1393,21.67,16 t="lock"
+        switch #moving-two-Mic @749,1341,96,80 lb="mic" ck=false tab
+         generic #icon-two-4 @781,1353,32,32
+          generic #icon-two-4:play-0-000 @781,1353,32,32
+           image @781,1353,32,32 deco trim_end=1 trim_start=0
+           image @781,1353,32,32 deco trim_end=1 trim_start=0
+           image @781,1353,32,32 deco trim_end=0 trim_start=0
+         text @787.68,1393,18.64,16 t="mic"
+        switch #moving-two-Volume @861,1341,96,80 lb="volume" ck=false tab
+         generic #icon-two-5 @893,1353,32,32
+          generic #icon-two-5:play-0-000 @893,1353,32,32
+           image @893,1353,32,32 deco trim_end=1 trim_start=0
+           image @893,1353,32,32 deco trim_end=1 trim_start=0
+           image @893,1353,32,32 deco trim_end=1 trim_start=0
+           image @893,1353,32,32 deco trim_end=0 trim_start=0
+         text @890.16,1393,37.69,16 t="volume"
+        switch #moving-two-Heart @301,1433,96,80 lb="heart" ck=false tab
+         generic #icon-two-6 @333,1445,32,32
+          generic #icon-two-6:play-0-000 @333,1445,32,32
+           image @333,1445,32,32 deco trim_end=1 trim_start=0
+           image @333,1445,32,32 deco trim_end=1 trim_start=0
+         text @335.28,1485,27.44,16 t="heart"
+        switch #moving-two-Bookmark @413,1433,96,80 lb="bookmark" ck=false tab
+         generic #icon-two-7 @445,1445,32,32
+          generic #icon-two-7:play-0-000 @445,1445,32,32
+           image @445,1445,32,32 deco trim_end=1 trim_start=0
+           image @445,1445,32,32 deco trim_end=1 trim_start=0
+         text @434.98,1485,52.05,16 t="bookmark"
+      generic #moving-states:code @301,1525,758,36
+       button #moving-states:code:header @301,1525,758,36 lb="Code" tab
+        image #moving-states:code:header:chevron @313,1536,14,14 deco
+        text @335,1535,712,16 t="Code"
+       generic #moving-states:code:wrap @301,1561,758,0
+     generic #moving-parent @280,1606,800,192
+      generic @301,1627,758,42
+       heading @301,1627,758,22 t="Played by what it belongs to"
+       text @301,1651,758,18 t="The row says when the pointer is on it."
+      generic @301,1681,758,48
+       generic #moving-row @301,1681,758,48
+        generic #row-icon @313,1693,24,24
+         generic #row-icon:play-0-000 @313,1693,24,24
+          image @313,1693,24,24 deco trim_end=1 trim_start=0
+          image @313,1693,24,24 deco trim_end=1 trim_start=0
+        text @349,1696,182.32,18 t="Download the yearly summary"
+      generic #moving-parent:code @301,1741,758,36
+       button #moving-parent:code:header @301,1741,758,36 lb="Code" tab
+        image #moving-parent:code:header:chevron @313,1752,14,14 deco
+        text @335,1751,712,16 t="Code"
+       generic #moving-parent:code:wrap @301,1777,758,0
+     generic #moving-looks @280,1822,800,212
+      generic @301,1843,758,22
+       heading @301,1843,758,22 t="Size, line and colour"
+      generic @301,1877,758,88
+       generic @301,1877,758,88
+        generic @301,1901,34,40
+         image #small @310,1901,16,16 lb="Alerts"
+          generic #small:play-0-000 @310,1901,16,16
+           image @310,1901,16,16 deco trim_end=1 trim_start=0
+           image @310,1901,16,16 deco trim_end=1 trim_start=0
+           image @310,1901,16,16 deco trim_end=1 trim_start=0
+         text @301,1925,34,16 t="16 px"
+        generic @351,1877,74.8,88
+         generic #large @356.4,1877,64,64
+          generic #large:play-0-010 @356.4,1877,64,64
+           image @356.4,1877,64,64 deco trim_end=1 trim_start=0
+           image @356.4,1877,64,64 deco trim_end=1 trim_start=0
+         text @351,1949,74.8,16 t="64 px, thin"
+        generic @441.8,1893,40.8,56
+         generic #danger @446.2,1893,32,32
+          generic #danger:play-0-010 @446.2,1893,32,32
+           image @446.2,1893,32,32 deco trim_end=1 trim_start=0
+           image @446.2,1893,32,32 deco trim_end=1 trim_start=0
+           image @446.2,1893,32,32 deco trim_end=1 trim_start=0
+         text @441.8,1933,40.8,16 t="Danger"
+        generic @498.6,1893,47.6,56
+         generic #working @506.4,1893,32,32
+          generic #working:play-0-010 @506.4,1893,32,32
+           image @506.4,1893,32,32 deco trim_end=1 trim_start=0
+           image @506.4,1893,32,32 deco trim_end=1 trim_start=0
+           image @506.4,1893,32,32 deco trim_end=1 trim_start=0
+           image @506.4,1893,32,32 deco trim_end=1 trim_start=0
+           image @506.4,1893,32,32 deco trim_end=1 trim_start=0
+         text @498.6,1933,47.6,16 t="Working"
+      generic #moving-looks:code @301,1977,758,36
+       button #moving-looks:code:header @301,1977,758,36 lb="Code" tab
+        image #moving-looks:code:header:chevron @313,1988,14,14 deco
+        text @335,1987,712,16 t="Code"
+       generic #moving-looks:code:wrap @301,2013,758,0

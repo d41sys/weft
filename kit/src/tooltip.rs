@@ -1,11 +1,13 @@
 //! Floating tooltip: a short explanation (and optional shortcut hint) shown on hover or keyboard
 //! focus after a brief delay.
 
-use weft::{Align, Cross, Cx, El, Key, KeyEvent, Placement, Role, Side, col, overlay, row, text};
+use weft::{
+    Align, ColorExt, Cross, Cx, El, Key, KeyEvent, Placement, Role, Side, col, overlay, row, text,
+};
 
 use crate::hover::HoverModel;
 use crate::kbd::{Kbd, KbdVariant};
-use crate::look::{popover_enter, popover_exit};
+use crate::look::overlay_origin;
 
 /// Delay before a pointer-hovered tooltip opens, in seconds.
 const DELAY: f32 = 0.4;
@@ -146,7 +148,7 @@ impl<S: 'static> Tooltip<S> {
         let surface = if rich { c.raised } else { c.text_strong };
         let ink = if rich { c.text_strong } else { c.page };
 
-        let mut bubble = overlay()
+        let mut bubble = overlay_origin(cx, overlay(), self.side, Cross::Center)
             .key(tip_key)
             .role(Role::Tooltip)
             .label(self.words.clone())
@@ -167,9 +169,7 @@ impl<S: 'static> Tooltip<S> {
                 },
             )
             .radius(if rich { t.radii.medium } else { t.radii.small })
-            .fill(surface)
-            .enter(popover_enter(t))
-            .exit(popover_exit(t));
+            .fill(surface);
 
         if let Some(get) = self.bind {
             bubble = bubble
@@ -199,15 +199,16 @@ impl<S: 'static> Tooltip<S> {
                 .color(ink),
         );
         if let Some(sc) = self.shortcut {
-            head = head.child(
+            head = head.child(if rich {
+                Kbd::new(sc).variant(KbdVariant::Boxed).build(cx)
+            } else {
+                // The bubble is the inverse of the page: its keys are a step quieter than its
+                // words, not the page's muted ink.
                 Kbd::new(sc)
-                    .variant(if rich {
-                        KbdVariant::Boxed
-                    } else {
-                        KbdVariant::Inline
-                    })
-                    .build(cx),
-            );
+                    .variant(KbdVariant::Inline)
+                    .build(cx)
+                    .color(ink.mix(surface, 0.3))
+            });
         }
         if let Some(desc) = self.description {
             bubble = bubble.child(

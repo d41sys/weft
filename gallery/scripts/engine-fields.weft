@@ -1,0 +1,141 @@
+# The Caret and marks page: typing, the caret and the selection told and set, undo, a field that
+# cannot be changed, composition, the menu a field has by itself, and marks. The fields of the
+# kit (Input, Textarea, Composer) have pages and scripts of their own.
+#
+#   cargo run -p weft-gallery -- --script gallery/scripts/engine-fields.weft
+size 1140 808
+press nav:group:engine
+settle
+press nav:/engine/engine-fields
+settle
+expect page-engine-fields w = 840
+expect-missing page-engine-text
+
+# Nothing has the focus yet: the fields show their placeholders and the ring is nowhere.
+expect name value = ""
+expect name placeholder = Your name
+expect read-only read_only = true
+expect caret-readout text = Focus the field to see its caret.
+snapshot engine-fields-light
+
+# Typed text is the app's state, and the field tells where its caret is.
+focus name
+type Ada Lovelace
+expect name value = Ada Lovelace
+expect name caret = 12
+expect caret-readout text = Caret at byte 12
+expect greeting text = Press Enter to say hello.
+key Enter
+expect greeting text = Hello, Ada Lovelace.
+key Home
+expect caret-readout text = Caret at byte 0
+key End
+
+# Caret keys and Shift extend; typing replaces what is selected; undo brings it back.
+key ArrowLeft shift alt
+expect name selection = 4,12
+expect caret-readout text = Selected bytes 4 to 12
+settle
+snapshot engine-fields-select-light
+type Byron
+expect name value = Ada Byron
+key z cmd
+expect name value = Ada Lovelace
+key z cmd shift
+expect name value = Ada Byron
+tick 1200
+
+# Letters with marks and an emoji are one step each.
+select-all
+type tiếng Việt 👍🏽
+expect name value = tiếng Việt 👍🏽
+key Backspace
+expect name value = "tiếng Việt "
+key Backspace alt
+expect name value = "tiếng "
+
+# A limit counts graphemes, not bytes.
+focus short
+type tiếng Việt, xin chào
+expect short value = "tiếng Việt, "
+
+# A field that cannot be changed still selects and copies.
+focus read-only
+type nothing
+expect read-only value = tiếng Việt, 日本語 and 👍🏽
+select-all
+key c cmd
+expect-clipboard tiếng Việt, 日本語 and 👍🏽
+expect read-only selection = 0,21
+
+# Composition: the text under the input method is underlined and is not the value until it is
+# committed; Enter does not submit while it goes on.
+focus name
+select-all
+key Backspace
+ime-preedit tie
+expect name value = ""
+expect name preedit = tie
+ime-preedit tiế
+ime-preedit tiến
+key Enter
+expect greeting text = Hello, Ada Lovelace.
+settle
+snapshot engine-fields-compose-light
+dark on
+settle
+snapshot engine-fields-compose-dark
+dark off
+settle
+ime-commit tiếng
+expect name value = tiếng
+expect name preedit = ""
+
+# The app sets the text and then the caret: at the end with the focus left where it is, or the
+# surname selected with the focus asked for.
+focus short
+press fill-end
+expect name value = Ada Lovelace
+expect name caret = 12
+expect name focused = false
+expect short focused = true
+press fill-surname
+expect name selection = 4,12
+expect name focused = true
+settle
+snapshot engine-fields-fill-light
+dark on
+settle
+snapshot engine-fields-dark
+dark off
+settle
+
+# A field with no menu of its own has Cut, Copy, Paste and Select All: with the surname
+# selected, Copy puts it on the clipboard.
+key F10 shift
+settle
+expect weft-field-menu role = menu
+expect weft-field-menu:4 label = "Select All"
+snapshot engine-fields-menu-light
+press weft-field-menu:1
+settle
+expect-missing weft-field-menu
+expect-clipboard Lovelace
+expect name focused = true
+
+# Marks: a mention that is an id in the text and a name on the screen, and a link. The caret goes
+# over a mark in one step, and Backspace takes all of it.
+expect marked value = Ask {user:7} about the docs, and see the report.
+focus marked
+key ArrowUp cmd
+expect marked caret = 0
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowRight
+expect marked caret = 4
+key ArrowRight
+expect marked caret = 12
+snapshot engine-fields-marks-light
+key Backspace
+expect marked value = Ask  about the docs, and see the report.

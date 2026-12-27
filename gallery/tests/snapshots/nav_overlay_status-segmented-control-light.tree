@@ -1,0 +1,421 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1314
+   navigation #nav @21,133,230,2060 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,1018
+     generic #nav:group:choices:body @21,491,230,1018
+      link #nav:/choices/checkbox @21,491,230,32 lb="Checkbox" tab
+       text @47,499,194,16 t="Checkbox"
+      link #nav:/choices/switch @21,525,230,32 lb="Switch" tab
+       text @47,533,194,16 t="Switch"
+      link #nav:/choices/radio-button @21,559,230,32 lb="RadioButton" tab
+       text @47,567,194,16 t="RadioButton"
+      link #nav:/choices/radio-group @21,593,230,32 lb="RadioGroup" tab
+       text @47,601,194,16 t="RadioGroup"
+      link #nav:/choices/radio-cards @21,627,230,32 lb="RadioCards" tab
+       text @47,635,194,16 t="RadioCards"
+      link #nav:/choices/choice-cards @21,661,230,32 lb="ChoiceCards" tab
+       text @47,669,194,16 t="ChoiceCards"
+      link #nav:/choices/segmented-control @21,695,230,32 lb="SegmentedControl" tab
+       text @47,703,194,16 t="SegmentedControl"
+      link #nav:/choices/option-pills @21,729,230,32 lb="OptionPills" tab
+       text @47,737,194,16 t="OptionPills"
+      link #nav:/choices/tag-choice @21,763,230,32 lb="TagChoice" tab
+       text @47,771,194,16 t="TagChoice"
+      link #nav:/choices/select @21,797,230,32 lb="Select" tab
+       text @47,805,194,16 t="Select"
+      link #nav:/choices/multi-select @21,831,230,32 lb="MultiSelect" tab
+       text @47,839,194,16 t="MultiSelect"
+      link #nav:/choices/combobox @21,865,230,32 lb="Combobox" tab
+       text @47,873,194,16 t="Combobox"
+      link #nav:/choices/list-box @21,899,230,32 lb="ListBox" tab
+       text @47,907,194,16 t="ListBox"
+      link #nav:/choices/cascader @21,933,230,32 lb="Cascader" tab
+       text @47,941,194,16 t="Cascader"
+      link #nav:/choices/tree-select @21,967,230,32 lb="TreeSelect" tab
+       text @47,975,194,16 t="TreeSelect"
+      link #nav:/choices/check-tree @21,1001,230,32 lb="CheckTree" tab
+       text @47,1009,194,16 t="CheckTree"
+      link #nav:/choices/wheel-picker @21,1035,230,32 lb="WheelPicker" tab
+       text @47,1043,194,16 t="WheelPicker"
+      link #nav:/choices/rating @21,1069,230,32 lb="Rating" tab
+       text @47,1077,194,16 t="Rating"
+      link #nav:/choices/rank-picker @21,1103,230,32 lb="RankPicker" tab
+       text @47,1111,194,16 t="RankPicker"
+      link #nav:/choices/mood-picker @21,1137,230,32 lb="MoodPicker" tab
+       text @47,1145,194,16 t="MoodPicker"
+      link #nav:/choices/emoji-picker @21,1171,230,32 lb="EmojiPicker" tab
+       text @47,1179,194,16 t="EmojiPicker"
+      link #nav:/choices/reaction-picker @21,1205,230,32 lb="ReactionPicker" tab
+       text @47,1213,194,16 t="ReactionPicker"
+      link #nav:/choices/icon-picker @21,1239,230,32 lb="IconPicker" tab
+       text @47,1247,194,16 t="IconPicker"
+      link #nav:/choices/font-picker @21,1273,230,32 lb="FontPicker" tab
+       text @47,1281,194,16 t="FontPicker"
+      link #nav:/choices/person-picker @21,1307,230,32 lb="PersonPicker" tab
+       text @47,1315,194,16 t="PersonPicker"
+      link #nav:/choices/alignment-matrix @21,1341,230,32 lb="AlignmentMatrix" tab
+       text @47,1349,194,16 t="AlignmentMatrix"
+      link #nav:/choices/transfer @21,1375,230,32 lb="Transfer" tab
+       text @47,1383,194,16 t="Transfer"
+      link #nav:/choices/sortable-list @21,1409,230,32 lb="SortableList" tab
+       text @47,1417,194,16 t="SortableList"
+      link #nav:/choices/filter-bar @21,1443,230,32 lb="FilterBar" tab
+       text @47,1451,194,16 t="FilterBar"
+      link #nav:/choices/query-builder @21,1477,230,32 lb="QueryBuilder" tab
+       text @47,1485,194,16 t="QueryBuilder"
+    button #nav:group:dates @21,1511,230,32 lb="Dates & time" tab
+     text @31,1519,188,16 t="Dates & time"
+     image @227,1520,14,14 deco
+    generic #nav:group:dates:wrap @21,1545,230,0
+    button #nav:group:sliders @21,1547,230,32 lb="Sliders & dials" tab
+     text @31,1555,188,16 t="Sliders & dials"
+     image @227,1556,14,14 deco
+    generic #nav:group:sliders:wrap @21,1581,230,0
+    button #nav:group:colour @21,1583,230,32 lb="Colour" tab
+     text @31,1591,188,16 t="Colour"
+     image @227,1592,14,14 deco
+    generic #nav:group:colour:wrap @21,1617,230,0
+    button #nav:group:lists @21,1619,230,32 lb="Lists & tables" tab
+     text @31,1627,188,16 t="Lists & tables"
+     image @227,1628,14,14 deco
+    generic #nav:group:lists:wrap @21,1653,230,0
+    button #nav:group:figures @21,1655,230,32 lb="Figures & meters" tab
+     text @31,1663,188,16 t="Figures & meters"
+     image @227,1664,14,14 deco
+    generic #nav:group:figures:wrap @21,1689,230,0
+    button #nav:group:charts @21,1691,230,32 lb="Charts" tab
+     text @31,1699,188,16 t="Charts"
+     image @227,1700,14,14 deco
+    generic #nav:group:charts:wrap @21,1725,230,0
+    button #nav:group:media @21,1727,230,32 lb="Media & files" tab
+     text @31,1735,188,16 t="Media & files"
+     image @227,1736,14,14 deco
+    generic #nav:group:media:wrap @21,1761,230,0
+    button #nav:group:people @21,1763,230,32 lb="People & social" tab
+     text @31,1771,188,16 t="People & social"
+     image @227,1772,14,14 deco
+    generic #nav:group:people:wrap @21,1797,230,0
+    button #nav:group:chat-ai @21,1799,230,32 lb="Chat & AI" tab
+     text @31,1807,188,16 t="Chat & AI"
+     image @227,1808,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,1833,230,0
+    button #nav:group:developer @21,1835,230,32 lb="Developer tools" tab
+     text @31,1843,188,16 t="Developer tools"
+     image @227,1844,14,14 deco
+    generic #nav:group:developer:wrap @21,1869,230,0
+    button #nav:group:editors @21,1871,230,32 lb="Editors & maps" tab
+     text @31,1879,188,16 t="Editors & maps"
+     image @227,1880,14,14 deco
+    generic #nav:group:editors:wrap @21,1905,230,0
+    button #nav:group:commerce @21,1907,230,32 lb="Commerce" tab
+     text @31,1915,188,16 t="Commerce"
+     image @227,1916,14,14 deco
+    generic #nav:group:commerce:wrap @21,1941,230,0
+    button #nav:group:page-sections @21,1943,230,32 lb="Page sections" tab
+     text @31,1951,188,16 t="Page sections"
+     image @227,1952,14,14 deco
+    generic #nav:group:page-sections:wrap @21,1977,230,0
+    button #nav:group:app-screens @21,1979,230,32 lb="App screens" tab
+     text @31,1987,188,16 t="App screens"
+     image @227,1988,14,14 deco
+    generic #nav:group:app-screens:wrap @21,2013,230,0
+    button #nav:group:devices @21,2015,230,32 lb="Devices" tab
+     text @31,2023,188,16 t="Devices"
+     image @227,2024,14,14 deco
+    generic #nav:group:devices:wrap @21,2049,230,0
+    button #nav:group:scrolling @21,2051,230,32 lb="Scrolling" tab
+     text @31,2059,188,16 t="Scrolling"
+     image @227,2060,14,14 deco
+    generic #nav:group:scrolling:wrap @21,2085,230,0
+    button #nav:group:motion @21,2087,230,32 lb="Motion & 3D" tab
+     text @31,2095,188,16 t="Motion & 3D"
+     image @227,2096,14,14 deco
+    generic #nav:group:motion:wrap @21,2121,230,0
+    button #nav:group:effects @21,2123,230,32 lb="Effects" tab
+     text @31,2131,188,16 t="Effects"
+     image @227,2132,14,14 deco
+    generic #nav:group:effects:wrap @21,2157,230,0
+    button #nav:group:engine @21,2159,230,32 lb="Engine" tab
+     text @31,2167,188,16 t="Engine"
+     image @227,2168,14,14 deco
+    generic #nav:group:engine:wrap @21,2193,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Choices / SegmentedControl"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,804
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1632
+    generic #page-segmented-control @280,68,800,1616
+     generic @280,68,800,92
+      heading @280,68,800,34 t="SegmentedControl"
+      text @280,110,800,22 t="One choice from a small set, on a sunken track whose raised pill slides to the one chosen."
+      generic @280,140,800,20
+       generic @280,140,61.17,20
+        text @289,143.5,43.17,13 t="Choices"
+       text @349.17,142,129.2,16 t="weft_kit::Segmented"
+       text @486.37,142,149.6,16 t="weft_kit::SegmentTrack"
+     generic #segmented-control-basic @280,184,800,240
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Basic"
+       text @301,229,758,18 t="One choice from a small set; the raised pill slides to the one chosen."
+      generic @301,259,758,66
+       generic @301,259,758,66
+        radiogroup #segmented-control-range @301,259,360,36 lb="Range"
+         radio #segmented-control-range:0 @305,263,87.25,28 lb="Day" ck=false tab
+          text @336.76,269,23.73,16 t="Day"
+         radio #segmented-control-range:1 @393.25,263,87.25,28 lb="Week" ck=false tab
+          text @419.74,269,34.26,16 t="Week"
+         radio #segmented-control-range:2 @481.5,263,87.25,28 lb="Month" ck tab
+          generic #segmented-control-range:pill:2 @481.5,263,87.25,28
+          text @505,269,40.25,16 t="Month"
+         radio #segmented-control-range:3 @569.75,263,87.25,28 lb="Year" ck=false tab
+          text @599.65,269,27.46,16 t="Year"
+        text #segmented-control-note @301,307,758,18 t="Range: Month"
+      generic @301,337,758,18
+       generic @301,337,758,18
+        text @301,337,6.06,18 t="•"
+        text @315.06,337,743.94,18 t="Left and Right walk the segments; each is keyed <key>:<n>."
+      generic #segmented-control-basic:code @301,367,758,36
+       button #segmented-control-basic:code:header @301,367,758,36 lb="Code" tab
+        image #segmented-control-basic:code:header:chevron @313,378,14,14 deco
+        text @335,377,712,16 t="Code"
+       generic #segmented-control-basic:code:wrap @301,403,758,0
+     generic #segmented-control-icons @280,448,800,190
+      generic @301,469,758,22
+       heading @301,469,758,22 t="Icons"
+      generic @301,503,758,36
+       generic @301,503,758,36
+        radiogroup #segmented-control-layout @301,503,271,36 lb="Layout"
+         radio #segmented-control-layout:0 @305,507,87,28 lb="List" ck tab
+          generic #segmented-control-layout:pill:0 @305,507,87,28
+          image @326.96,514,14,14 deco
+          text @346.96,513,23.08,16 t="List"
+         radio #segmented-control-layout:1 @393,507,87,28 lb="Grid" ck=false tab
+          image @413.38,514,14,14 deco
+          text @433.38,513,26.24,16 t="Grid"
+         radio #segmented-control-layout:2 @481,507,87,28 lb="Board" ck=false tab
+          image @496.15,514,14,14 deco
+          text @516.15,513,36.7,16 t="Board"
+        radiogroup #segmented-control-layout-icons @588,503,106,36 lb="Layout"
+         radio #segmented-control-layout-icons:0 @592,507,32,28 lb="List" ck tab
+          generic #segmented-control-layout-icons:pill:0 @592,507,32,28
+          image @601,514,14,14 deco
+         radio #segmented-control-layout-icons:1 @625,507,32,28 lb="Grid" ck=false tab
+          image @634,514,14,14 deco
+         radio #segmented-control-layout-icons:2 @658,507,32,28 lb="Board" ck=false tab
+          image @667,514,14,14 deco
+      generic @301,551,758,18
+       generic @301,551,758,18
+        text @301,551,6.06,18 t="•"
+        text @315.06,551,743.94,18 t="With icons_only the words are the segments' names for tools."
+      generic #segmented-control-icons:code @301,581,758,36
+       button #segmented-control-icons:code:header @301,581,758,36 lb="Code" tab
+        image #segmented-control-icons:code:header:chevron @313,592,14,14 deco
+        text @335,591,712,16 t="Code"
+       generic #segmented-control-icons:code:wrap @301,617,758,0
+     generic #segmented-control-sizes @280,662,800,344
+      generic @301,683,758,22
+       heading @301,683,758,22 t="Sizes and disabled"
+      generic @301,717,758,220
+       generic @301,717,758,220
+        radiogroup #segmented-control-compact @301,717,360,28 lb="Alignment"
+         radio #segmented-control-compact:0 @305,721,116.67,20 lb="Left" ck tab
+          generic #segmented-control-compact:pill:0 @305,721,116.67,20
+          text @350.88,723,24.9,16 t="Left"
+         radio #segmented-control-compact:1 @422.67,721,116.67,20 lb="Center" ck=false tab
+          text @460.01,723,41.99,16 t="Center"
+         radio #segmented-control-compact:2 @540.33,721,116.67,20 lb="Right" ck=false tab
+          text @582.36,723,32.62,16 t="Right"
+        radiogroup #segmented-control-small @301,757,360,32 lb="Alignment"
+         radio #segmented-control-small:0 @305,761,116.67,24 lb="Left" ck tab
+          generic #segmented-control-small:pill:0 @305,761,116.67,24
+          text @350.88,765,24.9,16 t="Left"
+         radio #segmented-control-small:1 @422.67,761,116.67,24 lb="Center" ck=false tab
+          text @460.01,765,41.99,16 t="Center"
+         radio #segmented-control-small:2 @540.33,761,116.67,24 lb="Right" ck=false tab
+          text @582.36,765,32.62,16 t="Right"
+        radiogroup #segmented-control-large @301,801,360,40 lb="Alignment"
+         radio #segmented-control-large:0 @305,805,116.67,32 lb="Left" ck tab
+          generic #segmented-control-large:pill:0 @305,805,116.67,32
+          text @349.26,812,28.15,18 t="Left"
+         radio #segmented-control-large:1 @422.67,805,116.67,32 lb="Center" ck=false tab
+          text @457.22,812,47.57,18 t="Center"
+         radio #segmented-control-large:2 @540.33,805,116.67,32 lb="Right" ck=false tab
+          text @580.21,812,36.9,18 t="Right"
+        radiogroup #segmented-control-partly @301,853,360,36 lb="Plan"
+         radio #segmented-control-partly:0 @305,857,116.67,28 lb="Free" ck tab
+          generic #segmented-control-partly:pill:0 @305,857,116.67,28
+          text @349.38,863,27.91,16 t="Free"
+         radio #segmented-control-partly:1 @422.67,857,116.67,28 lb="Pro" ck=false tab
+          text @470.47,863,21.06,16 t="Pro"
+         radio #segmented-control-partly:2 @540.33,857,116.67,28 lb="Team" ck=false dis
+          text @582,863,33.34,16 t="Team" dis
+        radiogroup #segmented-control-off @301,901,360,36 lb="Plan" dis
+         radio #segmented-control-off:0 @305,905,175.5,28 lb="Free" ck=false dis
+          text @379.04,911,27.42,16 t="Free" dis
+         radio #segmented-control-off:1 @481.5,905,175.5,28 lb="Pro" ck dis
+          generic #segmented-control-off:pill:1 @481.5,905,175.5,28 dis
+          text @558.5,911,21.49,16 t="Pro" dis
+      generic #segmented-control-sizes:code @301,949,758,36
+       button #segmented-control-sizes:code:header @301,949,758,36 lb="Code" tab
+        image #segmented-control-sizes:code:header:chevron @313,960,14,14 deco
+        text @335,959,712,16 t="Code"
+       generic #segmented-control-sizes:code:wrap @301,985,758,0
+     generic #segmented-control-track @280,1030,800,268
+      generic @301,1051,758,42
+       heading @301,1051,758,22 t="SegmentTrack"
+       text @301,1075,758,18 t="The track Segmented and pill Tabs are built on, for a strip of your own."
+      generic @301,1105,758,94
+       generic @301,1105,758,94
+        radiogroup #segmented-control-panel @301,1134,306.47,36 lb="Panel"
+         tab #segmented-control-panel:0 @305,1138,74.65,28 lb="Files"
+          image @318,1145,14,14 deco
+          text @338,1144,28.65,16 t="Files"
+         tab #segmented-control-panel:1 @380.65,1138,132.6,28 lb="Changes"
+          generic #segmented-control-panel:pill:1 @380.65,1138,132.6,28
+          image @393.65,1145,14,14 deco
+          text @413.65,1144,55.47,16 t="Changes"
+          generic @475.11,1142,25.13,20
+           text @484.11,1145.5,7.13,13 t="3"
+         tab #segmented-control-panel:2 @514.24,1138,89.22,28 lb="Search"
+          image @527.24,1145,14,14 deco
+          text @547.24,1144,43.22,16 t="Search"
+        radiogroup #segmented-control-side @623.47,1105,180,94 lb="Side"
+         generic #segmented-control-side:0 @627.47,1109,172,28 lb="Inbox"
+          generic #segmented-control-side:pill:0 @627.47,1109,172,28
+          image @640.47,1116,14,14 deco
+          text @660.47,1115,126,16 t="Inbox"
+         generic #segmented-control-side:1 @627.47,1138,172,28 lb="Sent"
+          image @640.47,1145,14,14 deco
+          text @660.47,1144,126,16 t="Sent"
+         generic #segmented-control-side:2 @627.47,1167,172,28 lb="Drafts"
+          image @640.47,1174,14,14 deco
+          text @660.47,1173,126,16 t="Drafts"
+      generic @301,1211,758,18
+       generic @301,1211,758,18
+        text @301,1211,6.06,18 t="•"
+        text @315.06,1211,743.94,18 t="build_with hands each built segment back to give it its key, role and press."
+      generic #segmented-control-track:code @301,1241,758,36
+       button #segmented-control-track:code:header @301,1241,758,36 lb="Code" tab
+        image #segmented-control-track:code:header:chevron @313,1252,14,14 deco
+        text @335,1251,712,16 t="Code"
+       generic #segmented-control-track:code:wrap @301,1277,758,0
+     generic #segmented-control-variants @280,1322,800,362
+      generic @301,1343,758,42
+       heading @301,1343,758,22 t="Styles: pill, outline, accent, ghost & underline"
+       text @301,1367,758,18 t="SegmentedVariant adds capsule Pill, bordered Outline, solid Accent, borderless Ghost, and bottom-ruled Underline."
+      generic @301,1397,758,218
+       generic @301,1397,758,218
+        radiogroup #segmented-var-pill @301,1397,360,36 lb="pill"
+         radio #segmented-var-pill:0 @305,1401,87.25,28 lb="Day" ck=false tab
+          text @336.76,1407,23.73,16 t="Day"
+         radio #segmented-var-pill:1 @393.25,1401,87.25,28 lb="Week" ck=false tab
+          text @419.74,1407,34.26,16 t="Week"
+         radio #segmented-var-pill:2 @481.5,1401,87.25,28 lb="Month" ck tab
+          generic #segmented-var-pill:pill:2 @481.5,1401,87.25,28
+          text @505,1407,40.25,16 t="Month"
+         radio #segmented-var-pill:3 @569.75,1401,87.25,28 lb="Year" ck=false tab
+          text @599.65,1407,27.46,16 t="Year"
+        radiogroup #segmented-var-outline @301,1445,360,36 lb="outline"
+         radio #segmented-var-outline:0 @305,1449,87.25,28 lb="Day" ck=false tab
+          text @336.76,1455,23.73,16 t="Day"
+         radio #segmented-var-outline:1 @393.25,1449,87.25,28 lb="Week" ck=false tab
+          text @419.74,1455,34.26,16 t="Week"
+         radio #segmented-var-outline:2 @481.5,1449,87.25,28 lb="Month" ck tab
+          generic #segmented-var-outline:pill:2 @481.5,1449,87.25,28
+          text @505,1455,40.25,16 t="Month"
+         radio #segmented-var-outline:3 @569.75,1449,87.25,28 lb="Year" ck=false tab
+          text @599.65,1455,27.46,16 t="Year"
+        radiogroup #segmented-var-accent @301,1493,360,36 lb="accent"
+         radio #segmented-var-accent:0 @305,1497,87.25,28 lb="Day" ck=false tab
+          text @336.76,1503,23.73,16 t="Day"
+         radio #segmented-var-accent:1 @393.25,1497,87.25,28 lb="Week" ck=false tab
+          text @419.74,1503,34.26,16 t="Week"
+         radio #segmented-var-accent:2 @481.5,1497,87.25,28 lb="Month" ck tab
+          generic #segmented-var-accent:pill:2 @481.5,1497,87.25,28
+          text @505,1503,40.25,16 t="Month"
+         radio #segmented-var-accent:3 @569.75,1497,87.25,28 lb="Year" ck=false tab
+          text @599.65,1503,27.46,16 t="Year"
+        radiogroup #segmented-var-ghost @301,1541,360,34 lb="ghost"
+         radio #segmented-var-ghost:0 @304,1544,87.75,28 lb="Day" ck=false tab
+          text @336.01,1550,23.73,16 t="Day"
+         radio #segmented-var-ghost:1 @392.75,1544,87.75,28 lb="Week" ck=false tab
+          text @419.49,1550,34.26,16 t="Week"
+         radio #segmented-var-ghost:2 @481.5,1544,87.75,28 lb="Month" ck tab
+          generic #segmented-var-ghost:pill:2 @481.5,1544,87.75,28
+          text @505.25,1550,40.25,16 t="Month"
+         radio #segmented-var-ghost:3 @570.25,1544,87.75,28 lb="Year" ck=false tab
+          text @600.4,1550,27.46,16 t="Year"
+        radiogroup #segmented-var-underline @301,1587,360,28 lb="underline"
+         radio #segmented-var-underline:0 @301,1587,89.25,28 lb="Day" ck=false tab
+          text @333.76,1593,23.73,16 t="Day"
+         radio #segmented-var-underline:1 @391.25,1587,89.25,28 lb="Week" ck=false tab
+          text @418.74,1593,34.26,16 t="Week"
+         radio #segmented-var-underline:2 @481.5,1587,89.25,28 lb="Month" ck tab
+          generic #segmented-var-underline:pill:2 @487.5,1613,77.25,2
+          text @506,1593,40.25,16 t="Month"
+         radio #segmented-var-underline:3 @571.75,1587,89.25,28 lb="Year" ck=false tab
+          text @602.65,1593,27.46,16 t="Year"
+      generic #segmented-control-variants:code @301,1627,758,36
+       button #segmented-control-variants:code:header @301,1627,758,36 lb="Code" tab
+        image #segmented-control-variants:code:header:chevron @313,1638,14,14 deco
+        text @335,1637,712,16 t="Code"
+       generic #segmented-control-variants:code:wrap @301,1663,758,0

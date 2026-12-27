@@ -57,6 +57,19 @@ pub(crate) fn place_buttons(window: &Window, options: &WindowOptions) {
     }
 }
 
+/// Whether the system moves the window from a press in its title bar. Under a full-size
+/// content the title bar lies over what the scene drew, and the system would move the window
+/// from a press on a tab or a button there too: the host turns this off while the pointer is
+/// over something that is not the scene's own title bar (`El::titlebar`), and on again over it.
+pub(crate) fn set_movable(window: &Window, on: bool) {
+    imp::set_movable(window, on);
+}
+
+/// Whether the person holds the primary button down now, also over another window.
+pub(crate) fn button_held() -> bool {
+    imp::button_held()
+}
+
 /// The room the window's buttons take over a full-size content.
 pub(crate) fn inset(window: &Window, options: &WindowOptions) -> Inset {
     imp::inset(window, options)
@@ -147,6 +160,22 @@ mod imp {
                 let _: () = msg_send![&**button, setFrameOrigin: origin];
             }
         }
+    }
+
+    pub(super) fn set_movable(window: &Window, on: bool) {
+        let Some(win) = ns_window(window) else {
+            return;
+        };
+        // SAFETY: a plain setter of the window, on the main thread.
+        unsafe {
+            let _: () = msg_send![&*win, setMovable: Bool::new(on)];
+        }
+    }
+
+    pub(super) fn button_held() -> bool {
+        // SAFETY: a plain getter of the class.
+        let buttons: usize = unsafe { msg_send![objc2::class!(NSEvent), pressedMouseButtons] };
+        buttons & 1 != 0
     }
 
     pub(super) fn inset(window: &Window, options: &WindowOptions) -> Inset {
@@ -445,6 +474,12 @@ mod imp {
 
     pub(super) fn place_buttons(_: &Window, _: (f32, f32)) {}
 
+    pub(super) fn set_movable(_: &Window, _: bool) {}
+
+    pub(super) fn button_held() -> bool {
+        false
+    }
+
     pub(super) fn inset(_: &Window, _: &WindowOptions) -> Inset {
         Inset::default()
     }
@@ -518,6 +553,12 @@ mod imp {
     use crate::panel::WindowOptions;
 
     pub(super) fn place_buttons(_: &Window, _: (f32, f32)) {}
+
+    pub(super) fn set_movable(_: &Window, _: bool) {}
+
+    pub(super) fn button_held() -> bool {
+        false
+    }
 
     pub(super) fn inset(_: &Window, _: &WindowOptions) -> Inset {
         Inset::default()

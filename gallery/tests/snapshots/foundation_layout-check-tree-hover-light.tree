@@ -1,0 +1,329 @@
+generic @0,0,1100,900 hov
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft"
+   text @29,53,214,16 t="580 components"
+  search #search @21,85,230,36 lb="Search components"
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @55,86,184,34
+    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1686
+   navigation #nav @21,133,230,2432 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
+     image @227,214,14,14 deco
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
+     image @227,250,14,14 deco
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,1018
+     generic #nav:group:choices:body @21,491,230,1018
+      link #nav:/choices/checkbox @21,491,230,32 lb="Checkbox" tab
+       text @47,499,194,16 t="Checkbox"
+      link #nav:/choices/switch @21,525,230,32 lb="Switch" tab
+       text @47,533,194,16 t="Switch"
+      link #nav:/choices/radio-button @21,559,230,32 lb="RadioButton" tab
+       text @47,567,194,16 t="RadioButton"
+      link #nav:/choices/radio-group @21,593,230,32 lb="RadioGroup" tab
+       text @47,601,194,16 t="RadioGroup"
+      link #nav:/choices/radio-cards @21,627,230,32 lb="RadioCards" tab
+       text @47,635,194,16 t="RadioCards"
+      link #nav:/choices/choice-cards @21,661,230,32 lb="ChoiceCards" tab
+       text @47,669,194,16 t="ChoiceCards"
+      link #nav:/choices/segmented-control @21,695,230,32 lb="SegmentedControl" tab
+       text @47,703,194,16 t="SegmentedControl"
+      link #nav:/choices/option-pills @21,729,230,32 lb="OptionPills" tab
+       text @47,737,194,16 t="OptionPills"
+      link #nav:/choices/tag-choice @21,763,230,32 lb="TagChoice" tab
+       text @47,771,194,16 t="TagChoice"
+      link #nav:/choices/select @21,797,230,32 lb="Select" tab
+       text @47,805,194,16 t="Select"
+      link #nav:/choices/multi-select @21,831,230,32 lb="MultiSelect" tab
+       text @47,839,194,16 t="MultiSelect"
+      link #nav:/choices/combobox @21,865,230,32 lb="Combobox" tab
+       text @47,873,194,16 t="Combobox"
+      link #nav:/choices/list-box @21,899,230,32 lb="ListBox" tab
+       text @47,907,194,16 t="ListBox"
+      link #nav:/choices/cascader @21,933,230,32 lb="Cascader" tab
+       text @47,941,194,16 t="Cascader"
+      link #nav:/choices/tree-select @21,967,230,32 lb="TreeSelect" tab
+       text @47,975,194,16 t="TreeSelect"
+      link #nav:/choices/check-tree @21,1001,230,32 lb="CheckTree" tab
+       text @47,1009,194,16 t="CheckTree"
+      link #nav:/choices/wheel-picker @21,1035,230,32 lb="WheelPicker" tab
+       text @47,1043,194,16 t="WheelPicker"
+      link #nav:/choices/rating @21,1069,230,32 lb="Rating" tab
+       text @47,1077,194,16 t="Rating"
+      link #nav:/choices/rank-picker @21,1103,230,32 lb="RankPicker" tab
+       text @47,1111,194,16 t="RankPicker"
+      link #nav:/choices/mood-picker @21,1137,230,32 lb="MoodPicker" tab
+       text @47,1145,194,16 t="MoodPicker"
+      link #nav:/choices/emoji-picker @21,1171,230,32 lb="EmojiPicker" tab
+       text @47,1179,194,16 t="EmojiPicker"
+      link #nav:/choices/reaction-picker @21,1205,230,32 lb="ReactionPicker" tab
+       text @47,1213,194,16 t="ReactionPicker"
+      link #nav:/choices/icon-picker @21,1239,230,32 lb="IconPicker" tab
+       text @47,1247,194,16 t="IconPicker"
+      link #nav:/choices/font-picker @21,1273,230,32 lb="FontPicker" tab
+       text @47,1281,194,16 t="FontPicker"
+      link #nav:/choices/person-picker @21,1307,230,32 lb="PersonPicker" tab
+       text @47,1315,194,16 t="PersonPicker"
+      link #nav:/choices/alignment-matrix @21,1341,230,32 lb="AlignmentMatrix" tab
+       text @47,1349,194,16 t="AlignmentMatrix"
+      link #nav:/choices/transfer @21,1375,230,32 lb="Transfer" tab
+       text @47,1383,194,16 t="Transfer"
+      link #nav:/choices/sortable-list @21,1409,230,32 lb="SortableList" tab
+       text @47,1417,194,16 t="SortableList"
+      link #nav:/choices/filter-bar @21,1443,230,32 lb="FilterBar" tab
+       text @47,1451,194,16 t="FilterBar"
+      link #nav:/choices/query-builder @21,1477,230,32 lb="QueryBuilder" tab
+       text @47,1485,194,16 t="QueryBuilder"
+    button #nav:group:dates @21,1511,230,32 lb="Dates & time" tab
+     text @31,1519,188,16 t="Dates & time"
+     image @227,1520,14,14 deco
+    generic #nav:group:dates:wrap @21,1545,230,0
+    button #nav:group:sliders @21,1547,230,32 lb="Sliders & dials" tab
+     text @31,1555,188,16 t="Sliders & dials"
+     image @227,1556,14,14 deco
+    generic #nav:group:sliders:wrap @21,1581,230,0
+    button #nav:group:colour @21,1583,230,32 lb="Colour" tab
+     text @31,1591,188,16 t="Colour"
+     image @227,1592,14,14 deco
+    generic #nav:group:colour:wrap @21,1617,230,0
+    button #nav:group:lists @21,1619,230,32 lb="Lists & tables" tab
+     text @31,1627,188,16 t="Lists & tables"
+     image @227,1628,14,14 deco
+    generic #nav:group:lists:wrap @21,1653,230,372
+     generic #nav:group:lists:body @21,1653,230,372
+      link #nav:/lists/list @21,1653,230,32 lb="List" tab
+       text @47,1661,194,16 t="List"
+      link #nav:/lists/swipe-actions @21,1687,230,32 lb="SwipeActions" tab
+       text @47,1695,194,16 t="SwipeActions"
+      link #nav:/lists/table @21,1721,230,32 lb="Table" tab
+       text @47,1729,194,16 t="Table"
+      link #nav:/lists/tree @21,1755,230,32 lb="Tree" tab
+       text @47,1763,194,16 t="Tree"
+      link #nav:/lists/tree-table @21,1789,230,32 lb="TreeTable" tab
+       text @47,1797,194,16 t="TreeTable"
+      link #nav:/lists/description-list @21,1823,230,32 lb="DescriptionList" tab
+       text @47,1831,194,16 t="DescriptionList"
+      link #nav:/lists/timeline @21,1857,230,32 lb="Timeline" tab
+       text @47,1865,194,16 t="Timeline"
+      link #nav:/lists/activity-feed @21,1891,230,32 lb="ActivityFeed" tab
+       text @47,1899,194,16 t="ActivityFeed"
+      link #nav:/lists/changelog-feed @21,1925,230,32 lb="ChangelogFeed" tab
+       text @47,1933,194,16 t="ChangelogFeed"
+      link #nav:/lists/transaction-ledger @21,1959,230,32 lb="TransactionLedger" tab
+       text @47,1967,194,16 t="TransactionLedger"
+      link #nav:/lists/org-chart @21,1993,230,32 lb="OrgChart" tab
+       text @47,2001,194,16 t="OrgChart"
+    button #nav:group:figures @21,2027,230,32 lb="Figures & meters" tab
+     text @31,2035,188,16 t="Figures & meters"
+     image @227,2036,14,14 deco
+    generic #nav:group:figures:wrap @21,2061,230,0
+    button #nav:group:charts @21,2063,230,32 lb="Charts" tab
+     text @31,2071,188,16 t="Charts"
+     image @227,2072,14,14 deco
+    generic #nav:group:charts:wrap @21,2097,230,0
+    button #nav:group:media @21,2099,230,32 lb="Media & files" tab
+     text @31,2107,188,16 t="Media & files"
+     image @227,2108,14,14 deco
+    generic #nav:group:media:wrap @21,2133,230,0
+    button #nav:group:people @21,2135,230,32 lb="People & social" tab
+     text @31,2143,188,16 t="People & social"
+     image @227,2144,14,14 deco
+    generic #nav:group:people:wrap @21,2169,230,0
+    button #nav:group:chat-ai @21,2171,230,32 lb="Chat & AI" tab
+     text @31,2179,188,16 t="Chat & AI"
+     image @227,2180,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,2205,230,0
+    button #nav:group:developer @21,2207,230,32 lb="Developer tools" tab
+     text @31,2215,188,16 t="Developer tools"
+     image @227,2216,14,14 deco
+    generic #nav:group:developer:wrap @21,2241,230,0
+    button #nav:group:editors @21,2243,230,32 lb="Editors & maps" tab
+     text @31,2251,188,16 t="Editors & maps"
+     image @227,2252,14,14 deco
+    generic #nav:group:editors:wrap @21,2277,230,0
+    button #nav:group:commerce @21,2279,230,32 lb="Commerce" tab
+     text @31,2287,188,16 t="Commerce"
+     image @227,2288,14,14 deco
+    generic #nav:group:commerce:wrap @21,2313,230,0
+    button #nav:group:page-sections @21,2315,230,32 lb="Page sections" tab
+     text @31,2323,188,16 t="Page sections"
+     image @227,2324,14,14 deco
+    generic #nav:group:page-sections:wrap @21,2349,230,0
+    button #nav:group:app-screens @21,2351,230,32 lb="App screens" tab
+     text @31,2359,188,16 t="App screens"
+     image @227,2360,14,14 deco
+    generic #nav:group:app-screens:wrap @21,2385,230,0
+    button #nav:group:devices @21,2387,230,32 lb="Devices" tab
+     text @31,2395,188,16 t="Devices"
+     image @227,2396,14,14 deco
+    generic #nav:group:devices:wrap @21,2421,230,0
+    button #nav:group:scrolling @21,2423,230,32 lb="Scrolling" tab
+     text @31,2431,188,16 t="Scrolling"
+     image @227,2432,14,14 deco
+    generic #nav:group:scrolling:wrap @21,2457,230,0
+    button #nav:group:motion @21,2459,230,32 lb="Motion & 3D" tab
+     text @31,2467,188,16 t="Motion & 3D"
+     image @227,2468,14,14 deco
+    generic #nav:group:motion:wrap @21,2493,230,0
+    button #nav:group:effects @21,2495,230,32 lb="Effects" tab
+     text @31,2503,188,16 t="Effects"
+     image @227,2504,14,14 deco
+    generic #nav:group:effects:wrap @21,2529,230,0
+    button #nav:group:engine @21,2531,230,32 lb="Engine" tab
+     text @31,2539,188,16 t="Engine"
+     image @227,2540,14,14 deco
+    generic #nav:group:engine:wrap @21,2565,230,0
+ generic #content @272,12,816,876 hov
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Choices / CheckTree"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,626 hov
+    generic #page-check-tree @280,68,800,610 hov
+     generic @280,68,800,92
+      heading @280,68,800,34 t="CheckTree"
+      text @280,110,800,22 t="A tree of checkboxes; a branch is on, off or mixed from its leaves."
+      generic @280,140,800,20
+       generic @280,140,61.17,20
+        text @289,143.5,43.17,13 t="Choices"
+       text @349.17,142,129.2,16 t="weft_kit::CheckTree"
+     generic #check-tree-basic @280,184,800,494 hov
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Tri-state checks"
+       text @301,229,758,18 t="A branch is on, off or mixed from its leaves; checking it checks them all."
+      generic @301,259,758,298 hov
+       generic @301,259,758,298 hov
+        list #check-tree-tree @301,259,758,268 hov
+         generic @308,266,744,126
+          listitem #check-tree-tree:row:crates @308,266,744,30
+           button #check-tree-tree:toggle:crates @316,273,16,16 lb="Workspace crates" tab
+            image @318,275,12,12 deco
+           checkbox #check-tree-tree:cb:crates @339,273,16,16 lb="Workspace crates" ck tab
+            generic @339,273,16,16
+             image #check-tree-tree:cb:crates:mark @341,275,12,12 deco trim_end=1 trim_start=0
+           image @362,274,14,14 deco
+           generic #check-tree-tree:label:crates @383,266,661,30
+            text @383,273,111.35,16 t="Workspace crates"
+          generic #check-tree-tree:branch:crates:wrap @308,296,744,96
+           generic #check-tree-tree:branch:crates:body @308,296,744,96
+            listitem #check-tree-tree:row:core @308,298,744,30
+             generic @334,313,16,0
+             checkbox #check-tree-tree:cb:core @357,305,16,16 lb="weft-core" ck tab
+              generic @357,305,16,16
+               image #check-tree-tree:cb:core:mark @359,307,12,12 deco trim_end=1 trim_start=0
+             image @380,306,14,14 deco
+             generic #check-tree-tree:label:core @401,298,643,30
+              text @401,305,59,16 t="weft-core"
+            listitem #check-tree-tree:row:kit @308,330,744,30
+             generic @334,345,16,0
+             checkbox #check-tree-tree:cb:kit @357,337,16,16 lb="weft-kit" ck tab
+              generic @357,337,16,16
+               image #check-tree-tree:cb:kit:mark @359,339,12,12 deco trim_end=1 trim_start=0
+             image @380,338,14,14 deco
+             generic #check-tree-tree:label:kit @401,330,643,30
+              text @401,337,46.93,16 t="weft-kit"
+            listitem #check-tree-tree:row:md @308,362,744,30
+             generic @334,377,16,0
+             checkbox #check-tree-tree:cb:md @357,369,16,16 lb="weft-md" ck tab
+              generic @357,369,16,16
+               image #check-tree-tree:cb:md:mark @359,371,12,12 deco trim_end=1 trim_start=0
+             image @380,370,14,14 deco
+             generic #check-tree-tree:label:md @401,362,643,30
+              text @401,369,51.31,16 t="weft-md"
+         generic @308,394,744,126 hov
+          listitem #check-tree-tree:row:targets @308,394,744,30 hov
+           button #check-tree-tree:toggle:targets @316,401,16,16 lb="Targets" tab
+            image @318,403,12,12 deco
+           checkbox #check-tree-tree:cb:targets @339,401,16,16 lb="Targets" ck=false tab
+            generic @339,401,16,16
+             generic #check-tree-tree:cb:targets:mixed @343,408,8,2
+           image @362,402,14,14 deco
+           generic #check-tree-tree:label:targets @383,394,661,30 hov
+            text @383,401,46.45,16 t="Targets"
+          generic #check-tree-tree:branch:targets:wrap @308,424,744,96
+           generic #check-tree-tree:branch:targets:body @308,424,744,96
+            listitem #check-tree-tree:row:metal @308,426,744,30
+             generic @334,441,16,0
+             checkbox #check-tree-tree:cb:metal @357,433,16,16 lb="macOS Metal" ck=false tab
+              generic @357,433,16,16
+               generic @365,441,0,0
+             image @380,434,14,14 deco
+             generic #check-tree-tree:label:metal @401,426,643,30
+              text @401,433,80.86,16 t="macOS Metal"
+            listitem #check-tree-tree:row:vulkan @308,458,744,30
+             generic @334,473,16,0
+             checkbox #check-tree-tree:cb:vulkan @357,465,16,16 lb="Linux Vulkan" ck=false tab
+              generic @357,465,16,16
+               generic @365,473,0,0
+             image @380,466,14,14 deco
+             generic #check-tree-tree:label:vulkan @401,458,643,30
+              text @401,465,76.27,16 t="Linux Vulkan"
+            listitem #check-tree-tree:row:web @308,490,744,30
+             generic @334,505,16,0
+             checkbox #check-tree-tree:cb:web @357,497,16,16 lb="Web" ck tab
+              generic @357,497,16,16
+               image #check-tree-tree:cb:web:mark @359,499,12,12 deco trim_end=1 trim_start=0
+             image @380,498,14,14 deco
+             generic #check-tree-tree:label:web @401,490,643,30
+              text @401,497,27.13,16 t="Web"
+        generic @301,539,758,18
+         text #check-tree-note @301,539,168.47,18 t="Checked: core, kit, md, web"
+      generic @301,569,758,40
+       generic @301,569,758,18
+        text @301,569,6.06,18 t="•"
+        text @315.06,569,743.94,18 t="The app keeps the checked leaves; toggle_check_node works out the next set without a tree."
+       generic @301,591,758,18
+        text @301,591,6.06,18 t="•"
+        text @315.06,591,743.94,18 t="A row is one rounded fill under the pointer; a press anywhere on a branch's row but its checkbox opens or closes it."
+      generic #check-tree-basic:code @301,621,758,36
+       button #check-tree-basic:code:header @301,621,758,36 lb="Code" tab
+        image #check-tree-basic:code:header:chevron @313,632,14,14 deco
+        text @335,631,712,16 t="Code"
+       generic #check-tree-basic:code:wrap @301,657,758,0

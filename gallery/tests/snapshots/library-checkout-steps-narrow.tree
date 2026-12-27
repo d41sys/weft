@@ -1,0 +1,77 @@
+generic @0,0,460,1100 hov
+ generic #content @12,12,436,1076 hov
+  generic #top-bar @12,12,436,36
+   button #nav-toggle @12,12,36,36 lb="Components" tab
+    image @22,22,16,16 deco
+   text #top-bar-title @56,21,246,18 t="Commerce / CheckoutSteps"
+   radiogroup #theme @310,14,94,32 lb="Appearance"
+    radio #theme:0 @314,18,28,24 lb="Light" ck=false tab
+     image @322,24,12,12 deco
+    radio #theme:1 @343,18,28,24 lb="Dark" ck=false tab
+     image @351,24,12,12 deco
+    radio #theme:2 @372,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @372,18,28,24
+     image @380,24,12,12 deco
+   button #style-toggle @412,12,36,36 lb="Style" ck=false tab
+    image @422,22,16,16 deco
+  generic #content-scroll @12,60,436,1028 hov sc=0,0,0,0 end
+   generic #content-top @12,60,436,0
+   generic @12,60,436,568 hov
+    generic #page-checkout-steps @20,68,420,552
+     generic @20,68,420,92
+      heading @20,68,420,34 t="CheckoutSteps"
+      text @20,110,420,22 t="A checkout one step at a time."
+      generic @20,140,420,20
+       generic @20,140,76.08,20
+        text @29,143.5,58.08,13 t="Commerce"
+       text @104.08,142,156.4,16 t="weft_kit::CheckoutSteps"
+     generic #sf-steps @20,184,420,436
+      generic @41,205,378,60
+       heading @41,205,378,22 t="One step at a time"
+       text @41,229,378,36 t="Done steps close to what was chosen there, with a press to change it."
+      generic @41,277,378,274
+       generic @41,277,378,274
+        list #checkout @41,277,378,244 lb="Checkout"
+         listitem #checkout:0:step @42,278,376,58 lb="Contact"
+          generic @42,278,376,58
+           generic #checkout:0:dot @58,294,26,26
+            image #checkout:0:check @64,300,14,14 deco trim_end=1 trim_start=0
+           generic @96,290,253.91,34
+            text @96,290,253.91,18 t="Contact"
+            generic #checkout:0:summary @96,308,253.91,16
+             text @96,308,253.91,16 t="nora@example.org"
+           button #checkout:0:edit @361.91,293,40.09,28 lb="Edit" tab
+            text @369.91,299,24.09,16 t="Edit"
+          generic #checkout:0:body:wrap @42,336,376,0
+         generic @42,336,376,1
+         listitem #checkout:1:step @42,337,376,58 lb="Delivery"
+          generic @42,337,376,58
+           generic #checkout:1:dot @58,353,26,26
+            image #checkout:1:check @64,359,14,14 deco trim_end=1 trim_start=0
+           generic @96,349,253.91,34
+            text @96,349,253.91,18 t="Delivery"
+            generic #checkout:1:summary @96,367,253.91,16
+             text @96,367,253.91,16 t="12 Harbour Lane, standard"
+           button #checkout:1:edit @361.91,352,40.09,28 lb="Edit" tab
+            text @369.91,358,24.09,16 t="Edit"
+          generic #checkout:1:body:wrap @42,395,376,0
+         generic @42,395,376,1
+         listitem #checkout:2:step @42,396,376,124 lb="Payment"
+          generic @42,396,376,50
+           generic #checkout:2:dot @58,408,26,26
+            text #checkout:2:number @67.36,414.5,7.28,13 t="3"
+           generic @96,412,306,18
+            text @96,412,306,18 t="Payment"
+          generic #checkout:2:body:wrap @42,446,376,74
+           generic #checkout:2:body:body @42,446,376,74
+            generic @58,446,344,58
+             text @58,446,344,18 t="How to pay."
+             generic @58,476,344,28
+              button #place @58,476,86.75,28 lb="Place order" tab
+               text @66,482,70.75,16 t="Place order"
+        text #checkout-steps-note @41,533,378,18 t="Step 3"
+      generic #sf-steps:code @41,563,378,36
+       button #sf-steps:code:header @41,563,378,36 lb="Code" tab
+        image #sf-steps:code:header:chevron @53,574,14,14 deco
+        text @75,573,332,16 t="Code"
+       generic #sf-steps:code:wrap @41,599,378,0

@@ -3,7 +3,7 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Cx, El, Key, KeyEvent, Placement, Popup, Role, col, icon, overlay, row,
+    Act, Align, Builtin, Cx, El, FieldList, Key, ListAsk, Placement, Role, col, icon, overlay, row,
     text, text_field,
 };
 
@@ -255,77 +255,42 @@ impl<S: 'static> Command<S> {
         let search_key = format!("{}:search", self.key);
         let list_key = format!("{}:list", self.key);
         let item_prefix = format!("{}:item:", self.key);
-        let active_item_key = visible_ids
-            .get(active)
-            .filter(|(_, disabled)| !*disabled)
-            .map(|(id, _)| format!("{item_prefix}{id}"));
+        let off = visible_ids.iter().map(|(_, off)| *off).collect();
+        let on_select = self.on_select;
+        let ids: Rc<[String]> = visible_ids.into_iter().map(|(id, _)| id).collect();
+        let keys = Rc::clone(&ids);
+        let walk = FieldList::new(search_key.clone(), list_key.clone(), count, move |i| {
+            format!("{item_prefix}{}", keys[i])
+        })
+        .lit(Some(active))
+        .off(off)
+        .on_ask(move |s, a, ask| match (ask, &on_select) {
+            (ListAsk::Light(i), _) => {
+                get(s).active = i;
+                true
+            }
+            (ListAsk::Take(i), Some(f)) => {
+                f(s, a, ids[i].clone());
+                true
+            }
+            _ => false,
+        });
 
         let focused = cx.focus_within(&search_key);
-        let on_select = self.on_select.clone();
-        let nav_ids = visible_ids.clone();
-        let mut search_input = text_field(search_key)
+        let search_input = text_field(search_key)
             .role(Role::ComboBox)
             .label("Command search")
             .placeholder(&self.placeholder)
             .value(&self.model.query)
             .expanded(true)
-            .has_popup(Popup::ListBox)
-            .controls(list_key.clone())
             .focus_ring(weft::Color::TRANSPARENT)
             .grow(1.0)
             .h_full()
             .min_w(0.0)
             .font_size(crate::look::input_font_size(t))
             .color(c.text_strong)
-            .on_change(move |s, _, v: &str| get(s).set_query(v))
-            .on_key_with(move |s, a, ev: &KeyEvent| {
-                let plain = !(ev.mods.ctrl || ev.mods.alt || ev.mods.cmd || ev.mods.shift);
-                match ev.key.as_str() {
-                    "ArrowDown" if plain => {
-                        get(s).step(1, count);
-                        if let Some((id, _)) = nav_ids.get(get(s).active()) {
-                            a.scroll_into_view(format!("{item_prefix}{id}"));
-                        }
-                        true
-                    }
-                    "ArrowUp" if plain => {
-                        get(s).step(-1, count);
-                        if let Some((id, _)) = nav_ids.get(get(s).active()) {
-                            a.scroll_into_view(format!("{item_prefix}{id}"));
-                        }
-                        true
-                    }
-                    "Home" if plain && count > 0 => {
-                        get(s).active = 0;
-                        if let Some((id, _)) = nav_ids.first() {
-                            a.scroll_into_view(format!("{item_prefix}{id}"));
-                        }
-                        true
-                    }
-                    "End" if plain && count > 0 => {
-                        get(s).active = count - 1;
-                        if let Some((id, _)) = nav_ids.last() {
-                            a.scroll_into_view(format!("{item_prefix}{id}"));
-                        }
-                        true
-                    }
-                    "Enter" => {
-                        let idx = get(s).active();
-                        if let Some((id, disabled)) = nav_ids.get(idx)
-                            && !*disabled
-                            && let Some(cb) = &on_select
-                        {
-                            cb(s, a, id.clone());
-                            return true;
-                        }
-                        false
-                    }
-                    _ => false,
-                }
-            });
-        if let Some(active_key) = active_item_key {
-            search_input = search_input.active_descendant(active_key);
-        }
+            .on_change(move |s, _, v: &str| get(s).set_query(v));
+        let search_input = walk.field(search_input);
 
         let header = row()
             .w_full()
@@ -371,7 +336,6 @@ impl<S: 'static> Command<S> {
                             .selected(is_active)
                             .highlighted(is_active)
                             .lead_slot(any_icon)
-                            .focusable(true)
                             .in_menu(true)
                             .disabled(item.disabled);
                     if let Some(g) = item.icon {
@@ -380,12 +344,7 @@ impl<S: 'static> Command<S> {
                     if let Some(sc) = item.shortcut {
                         opt = opt.shortcut(sc);
                     }
-                    if let Some(cb) = &self.on_select {
-                        let cb = Rc::clone(cb);
-                        let id = item.id;
-                        opt = opt.on_press(move |s, a| cb(s, a, id.clone()));
-                    }
-                    list = list.child(opt.build(cx));
+                    list = list.child(walk.row(idx, opt.build(cx)));
                 }
             }
         }

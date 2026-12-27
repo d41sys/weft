@@ -5,7 +5,10 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Color, Cx, El, Family, Key, Role, col, el, row, text};
+use weft::{
+    Act, Align, Color, Cursor, Cx, DragPhase, El, Family, Key, Path, Point, Rect, Role, col, el,
+    path, row, text,
+};
 
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
@@ -13,6 +16,22 @@ use crate::divider::Divider;
 use crate::look::{
     Handler, held, hover, pressable, quick, scaled, selected_fill, tone_color, tone_tint,
 };
+
+/// Snaps `value` to `step` increments inside `[min, max]`.
+pub fn snap_gantt_unit(value: f32, step: f32, min: f32, max: f32) -> f32 {
+    if !value.is_finite() {
+        return min;
+    }
+    let s = if step.is_finite() && step > 0.0 {
+        step
+    } else {
+        0.25
+    };
+    ((value / s).round() * s).clamp(min, max)
+}
+
+type GanttRangeHandler<S> = Rc<dyn Fn(&mut S, &mut Act, String, f32, f32)>;
+type GanttProgressHandler<S> = Rc<dyn Fn(&mut S, &mut Act, String, f32)>;
 
 /// One scheduled task bar (or release milestone diamond) inside a [`GanttChart`].
 #[derive(Clone, Debug, PartialEq)]
@@ -33,6 +52,8 @@ pub struct GanttTask {
     pub milestone: bool,
     /// Semantic bar color tone.
     pub tone: Tone,
+    /// Predecessor task IDs that draw dependency connectors into this task's start.
+    pub depends_on: Vec<String>,
 }
 
 impl GanttTask {
@@ -55,6 +76,7 @@ impl GanttTask {
             progress: progress.clamp(0.0, 1.0),
             milestone: false,
             tone: Tone::Accent,
+            depends_on: Vec::new(),
         }
     }
 
@@ -70,6 +92,7 @@ impl GanttTask {
             progress: 1.0,
             milestone: true,
             tone: Tone::Accent,
+            depends_on: Vec::new(),
         }
     }
 
@@ -84,9 +107,16 @@ impl GanttTask {
         self.tone = tone;
         self
     }
+
+    /// Adds a dependency on predecessor task `id`, drawn as a connector arrow.
+    pub fn depends_on(mut self, id: impl Into<String>) -> Self {
+        self.depends_on.push(id.into());
+        self
+    }
 }
 
-/// Interactive horizontal project timeline / Gantt chart.
+/// Interactive horizontal project timeline / Gantt chart with direct bar dragging, edge resizing,
+/// progress scrubbing, dependency connectors, and optional horizontal zoom/scrolling.
 pub struct GanttChart<S> {
     key: Key,
     buckets: Vec<String>,
@@ -94,7 +124,14 @@ pub struct GanttChart<S> {
     today_at: Option<f32>,
     selected: Option<String>,
     label_width: f32,
+    bucket_width: Option<f32>,
+    snap: f32,
+    header_label: Option<String>,
+    aria_label: Option<String>,
     on_select: Option<Handler<S, String>>,
+    on_move: Option<GanttRangeHandler<S>>,
+    on_resize: Option<GanttRangeHandler<S>>,
+    on_progress: Option<GanttProgressHandler<S>>,
 }
 
 impl<S: 'static> GanttChart<S> {
@@ -111,8 +148,51 @@ impl<S: 'static> GanttChart<S> {
             today_at: None,
             selected: None,
             label_width: 152.0,
+            bucket_width: None,
+            snap: 0.25,
+            header_label: None,
+            aria_label: None,
             on_select: None,
+            on_move: None,
+            on_resize: None,
+            on_progress: None,
         }
+    }
+
+    /// Sets the width of the task label column in px (default `152.0`).
+    pub fn label_width(mut self, px: f32) -> Self {
+        if px.is_finite() {
+            self.label_width = px.clamp(80.0, 360.0);
+        }
+        self
+    }
+
+    /// Sets a fixed pixel width per bucket and enables horizontal scrolling when zoomed in.
+    pub fn bucket_width(mut self, px: f32) -> Self {
+        if px.is_finite() {
+            self.bucket_width = Some(px.clamp(48.0, 320.0));
+        }
+        self
+    }
+
+    /// Sets the drag/resize snapping increment in bucket units (default `0.25`).
+    pub fn snap(mut self, step: f32) -> Self {
+        if step.is_finite() && step > 0.0 {
+            self.snap = step.clamp(0.05, 1.0);
+        }
+        self
+    }
+
+    /// Overrides the label column header text (localized by caller).
+    pub fn header_label(mut self, words: impl Into<String>) -> Self {
+        self.header_label = Some(words.into());
+        self
+    }
+
+    /// Overrides the accessible region label (localized by caller).
+    pub fn aria_label(mut self, words: impl Into<String>) -> Self {
+        self.aria_label = Some(words.into());
+        self
     }
 
     /// Draws a vertical "today" marker line and header pill at `unit` (in `0.0..=buckets.len()`).
@@ -130,6 +210,24 @@ impl<S: 'static> GanttChart<S> {
     /// Called with the clicked task ID.
     pub fn on_select(mut self, f: impl Fn(&mut S, &mut Act, String) + 'static) -> Self {
         self.on_select = Some(Rc::new(f));
+        self
+    }
+
+    /// Called with `(id, new_start, new_end)` when a task bar or milestone is dragged horizontally.
+    pub fn on_move(mut self, f: impl Fn(&mut S, &mut Act, String, f32, f32) + 'static) -> Self {
+        self.on_move = Some(Rc::new(f));
+        self
+    }
+
+    /// Called with `(id, new_start, new_end)` when a task bar's start or end edge is resized.
+    pub fn on_resize(mut self, f: impl Fn(&mut S, &mut Act, String, f32, f32) + 'static) -> Self {
+        self.on_resize = Some(Rc::new(f));
+        self
+    }
+
+    /// Called with `(id, new_progress)` (`0.0..=1.0`) when a task's progress handle is scrubbed.
+    pub fn on_progress(mut self, f: impl Fn(&mut S, &mut Act, String, f32) + 'static) -> Self {
+        self.on_progress = Some(Rc::new(f));
         self
     }
 
@@ -178,6 +276,16 @@ impl<S: 'static> GanttChart<S> {
             );
         }
 
+        let header_title = self.header_label.unwrap_or_else(|| "Milestone".to_string());
+        let region_label = self
+            .aria_label
+            .unwrap_or_else(|| "Project roadmap".to_string());
+        let row_h = scaled(t, 36.0);
+        let snap_step = self.snap;
+        let track_fixed_w = self.bucket_width.map(|bw| bw * total);
+        let est_track_w =
+            track_fixed_w.unwrap_or_else(|| (cx.size().0 - self.label_width - 96.0).max(240.0));
+
         let header = row()
             .w_full()
             .h(scaled(t, 30.0))
@@ -186,17 +294,31 @@ impl<S: 'static> GanttChart<S> {
             .align(Align::Center)
             .fill(c.sunken)
             .child(
-                text("Milestone")
+                text(header_title)
                     .w(self.label_width)
                     .shrink(0.0)
                     .font_size(t.text.xs.size)
                     .weight(t.text.weight.semibold)
                     .color(c.text_muted),
             )
-            .child(bucket_row);
+            .child(if let Some(tw) = track_fixed_w {
+                bucket_row.w(tw).shrink(0.0).grow(0.0)
+            } else {
+                bucket_row
+            });
+
+        // Precompute task positions so we can draw orthogonal dependency connectors cleanly.
+        let task_positions: Vec<(String, usize, f32, f32)> = self
+            .tasks
+            .iter()
+            .enumerate()
+            .map(|(idx, tk)| (tk.id.clone(), idx, tk.start, tk.end))
+            .collect();
+        let has_deps = self.tasks.iter().any(|tk| !tk.depends_on.is_empty());
+        let task_count = self.tasks.len();
 
         let mut rows_col = col().w_full();
-        for (i, task) in self.tasks.into_iter().enumerate() {
+        for (i, task) in self.tasks.iter().enumerate() {
             if i > 0 {
                 rows_col = rows_col.child(el().w_full().h(1.0).fill(c.line.with_alpha(0.55)));
             }
@@ -222,12 +344,14 @@ impl<S: 'static> GanttChart<S> {
                 );
             }
 
-            let mut track = row()
-                .w(0.0)
-                .grow(1.0)
-                .h_full()
-                .align(Align::Center)
-                .child(vgrid);
+            let mut track = if let Some(tw) = track_fixed_w {
+                row().w(tw).shrink(0.0)
+            } else {
+                row().w(0.0).grow(1.0)
+            }
+            .h_full()
+            .align(Align::Center)
+            .child(vgrid);
 
             if let Some(today) = self.today_at {
                 let tf = (today / total).clamp(0.0, 1.0);
@@ -245,17 +369,39 @@ impl<S: 'static> GanttChart<S> {
                 );
             }
 
+            let tip = match &task.owner {
+                Some(owner) => format!("{} · {:.0}% · {owner}", task.name, task.progress * 100.0),
+                None => format!("{} · {:.0}%", task.name, task.progress * 100.0),
+            };
+
             if task.milestone {
                 let mf = (task.start / total).clamp(0.02, 0.96);
+                let mut diamond = el()
+                    .key(format!("{key_str}:bar:{}", task.id))
+                    .size(11.0, 11.0)
+                    .shrink(0.0)
+                    .radius(2.0)
+                    .fill(bar_col)
+                    .rotate(45.0)
+                    .tooltip(tip);
+                if let Some(mv) = &self.on_move {
+                    let mv = Rc::clone(mv);
+                    let id = task.id.clone();
+                    let orig_start = task.start;
+                    diamond = diamond
+                        .cursor(Cursor::Grab)
+                        .on_drag_with(move |s, a, drag| {
+                            if !matches!(drag.phase, DragPhase::Move | DragPhase::End) {
+                                return;
+                            }
+                            let du = (drag.dx / est_track_w) * total;
+                            let next = snap_gantt_unit(orig_start + du, snap_step, 0.0, total);
+                            mv(s, a, id.clone(), next, (next + 0.1).min(total));
+                        });
+                }
                 track = track
                     .child(el().w(0.0).grow(mf))
-                    .child(
-                        el().size(11.0, 11.0)
-                            .shrink(0.0)
-                            .radius(2.0)
-                            .fill(bar_col)
-                            .rotate(45.0),
-                    )
+                    .child(diamond)
                     .child(el().w(0.0).grow((1.0 - mf).max(0.0)));
             } else {
                 let s_frac = (task.start / total).clamp(0.0, 0.96);
@@ -278,7 +424,8 @@ impl<S: 'static> GanttChart<S> {
                 } else {
                     Color::WHITE
                 };
-                let bar = row()
+                let mut bar = row()
+                    .key(format!("{key_str}:bar:{}", task.id))
                     .w(0.0)
                     .grow(w_frac)
                     .h(scaled(t, 20.0))
@@ -287,6 +434,7 @@ impl<S: 'static> GanttChart<S> {
                     .border(1.0, bar_col.with_alpha(0.35))
                     .clip()
                     .align(Align::Center)
+                    .tooltip(tip)
                     .child(
                         el().w(0.0)
                             .grow(task.progress.max(0.02))
@@ -301,6 +449,7 @@ impl<S: 'static> GanttChart<S> {
                             .top(0.0)
                             .bottom(0.0)
                             .align(Align::Center)
+                            .ignore_pointer()
                             .child(
                                 text(pct_txt)
                                     .family(Family::Mono)
@@ -313,6 +462,106 @@ impl<S: 'static> GanttChart<S> {
                                     }),
                             ),
                     );
+                if let Some(mv) = &self.on_move {
+                    let mv = Rc::clone(mv);
+                    let id = task.id.clone();
+                    let orig_s = task.start;
+                    let dur = (task.end - task.start).max(snap_step);
+                    bar = bar.cursor(Cursor::Grab).on_drag_with(move |s, a, drag| {
+                        if !matches!(drag.phase, DragPhase::Move | DragPhase::End) {
+                            return;
+                        }
+                        let bar_w = drag.size.w.max(16.0);
+                        let track_px = (bar_w / w_frac).max(120.0);
+                        let du = (drag.dx / track_px) * total;
+                        let ns =
+                            snap_gantt_unit(orig_s + du, snap_step, 0.0, (total - dur).max(0.0));
+                        let ne = (ns + dur).min(total);
+                        mv(s, a, id.clone(), ns, ne);
+                    });
+                }
+                if let Some(rz) = &self.on_resize {
+                    let rz_l = Rc::clone(rz);
+                    let rz_r = Rc::clone(rz);
+                    let id_l = task.id.clone();
+                    let id_r = task.id.clone();
+                    let orig_s = task.start;
+                    let orig_e = task.end;
+                    let left_h = el()
+                        .key(format!("{key_str}:bar:{}:resize-start", task.id))
+                        .absolute()
+                        .left(0.0)
+                        .top(0.0)
+                        .bottom(0.0)
+                        .w(7.0)
+                        .cursor(Cursor::ResizeX)
+                        .hover_fill(bar_col.with_alpha(0.35))
+                        .a11y_hidden(true)
+                        .on_drag_with(move |s, a, drag| {
+                            if !matches!(drag.phase, DragPhase::Move | DragPhase::End) {
+                                return;
+                            }
+                            let du = (drag.dx / est_track_w) * total;
+                            let ns = snap_gantt_unit(
+                                orig_s + du,
+                                snap_step,
+                                0.0,
+                                (orig_e - snap_step).max(0.0),
+                            );
+                            rz_l(s, a, id_l.clone(), ns, orig_e);
+                        });
+                    let right_h = el()
+                        .key(format!("{key_str}:bar:{}:resize-end", task.id))
+                        .absolute()
+                        .right(0.0)
+                        .top(0.0)
+                        .bottom(0.0)
+                        .w(7.0)
+                        .cursor(Cursor::ResizeX)
+                        .hover_fill(bar_col.with_alpha(0.35))
+                        .a11y_hidden(true)
+                        .on_drag_with(move |s, a, drag| {
+                            if !matches!(drag.phase, DragPhase::Move | DragPhase::End) {
+                                return;
+                            }
+                            let du = (drag.dx / est_track_w) * total;
+                            let ne = snap_gantt_unit(
+                                orig_e + du,
+                                snap_step,
+                                (orig_s + snap_step).min(total),
+                                total,
+                            );
+                            rz_r(s, a, id_r.clone(), orig_s, ne);
+                        });
+                    bar = bar.child(left_h).child(right_h);
+                }
+                if let Some(pr) = &self.on_progress {
+                    let pr = Rc::clone(pr);
+                    let id = task.id.clone();
+                    let orig_p = task.progress;
+                    let est_bar_w = (est_track_w * w_frac).max(24.0);
+                    let knob = el()
+                        .key(format!("{key_str}:bar:{}:progress", task.id))
+                        .absolute()
+                        .start_frac(task.progress.clamp(0.04, 0.96))
+                        .margin_start(-4.0)
+                        .top(2.0)
+                        .bottom(2.0)
+                        .w(8.0)
+                        .radius(4.0)
+                        .fill(c.raised)
+                        .border(1.5, bar_col)
+                        .cursor(Cursor::ResizeX)
+                        .a11y_hidden(true)
+                        .on_drag_with(move |s, a, drag| {
+                            if !matches!(drag.phase, DragPhase::Move | DragPhase::End) {
+                                return;
+                            }
+                            let next = ((orig_p + drag.dx / est_bar_w) * 20.0).round() / 20.0;
+                            pr(s, a, id.clone(), next.clamp(0.0, 1.0));
+                        });
+                    bar = bar.child(knob);
+                }
                 track = track
                     .child(el().w(0.0).grow(s_frac))
                     .child(bar)
@@ -326,9 +575,9 @@ impl<S: 'static> GanttChart<S> {
                     .color(c.text_strong)
                     .wrap(false),
             );
-            if let Some(owner) = task.owner {
+            if let Some(owner) = &task.owner {
                 label_col = label_col.child(
-                    text(owner)
+                    text(owner.clone())
                         .font_size(t.text.xs.size)
                         .color(c.text_muted)
                         .wrap(false),
@@ -341,7 +590,7 @@ impl<S: 'static> GanttChart<S> {
                 .label(format!("{} ({:.0}%)", task.name, task.progress * 100.0))
                 .selected(is_sel)
                 .w_full()
-                .h(scaled(t, 36.0))
+                .h(row_h)
                 .pad_xy(t.spacing.s3, 0.0)
                 .gap(8.0)
                 .align(Align::Center)
@@ -362,21 +611,79 @@ impl<S: 'static> GanttChart<S> {
 
             if let Some(cb) = &self.on_select {
                 let cb = Rc::clone(cb);
-                let id = task.id;
+                let id = task.id.clone();
                 r = r.on_press_with(move |s, a| cb(s, a, id.clone()));
             }
             rows_col = rows_col.child(pressable(t, r, false));
         }
 
+        if has_deps && task_count > 1 {
+            let total_h = task_count as f32 * row_h + (task_count.saturating_sub(1) as f32);
+            let vw = 1000.0f32;
+            let mut dep_path = Path::new();
+            for (to_idx, task) in self.tasks.iter().enumerate() {
+                for dep_id in &task.depends_on {
+                    if let Some(&(_, from_idx, _, from_end)) =
+                        task_positions.iter().find(|(id, _, _, _)| id == dep_id)
+                    {
+                        let x0 = (from_end / total).clamp(0.0, 1.0) * vw;
+                        let y0 = from_idx as f32 * (row_h + 1.0) + row_h * 0.5;
+                        let x1 = (task.start / total).clamp(0.0, 1.0) * vw;
+                        let y1 = to_idx as f32 * (row_h + 1.0) + row_h * 0.5;
+                        let mid_y = (y0 + y1) * 0.5;
+                        dep_path.move_to(Point::new(x0, y0));
+                        dep_path.line_to(Point::new(x0 + 8.0, y0));
+                        dep_path.line_to(Point::new(x0 + 8.0, mid_y));
+                        dep_path.line_to(Point::new((x1 - 8.0).max(0.0), mid_y));
+                        dep_path.line_to(Point::new((x1 - 8.0).max(0.0), y1));
+                        dep_path.line_to(Point::new(x1, y1));
+                        // Small arrowhead at target start
+                        dep_path.move_to(Point::new((x1 - 5.0).max(0.0), y1 - 3.5));
+                        dep_path.line_to(Point::new(x1, y1));
+                        dep_path.line_to(Point::new((x1 - 5.0).max(0.0), y1 + 3.5));
+                    }
+                }
+            }
+            if !dep_path.is_empty() {
+                let left_off = t.spacing.s3 + self.label_width + 8.0;
+                rows_col = rows_col.child(
+                    el().absolute()
+                        .left(left_off)
+                        .right(t.spacing.s3)
+                        .top(0.0)
+                        .h(total_h)
+                        .ignore_pointer()
+                        .a11y_hidden(true)
+                        .child(
+                            path(dep_path)
+                                .view_box_stretched(Rect::new(0.0, 0.0, vw, total_h))
+                                .w_full()
+                                .h(total_h)
+                                .path_stroke(c.text_muted.with_alpha(0.55), 1.25),
+                        ),
+                );
+            }
+        }
+
+        let body = col()
+            .w_full()
+            .child(header)
+            .child(Divider::horizontal().build(cx))
+            .child(rows_col);
+        let body = if let Some(tw) = track_fixed_w {
+            let full_w = self.label_width + tw + t.spacing.s3 * 2.0 + 8.0;
+            row().w_full().scroll_x().child(body.w(full_w))
+        } else {
+            body
+        };
+
         card_frame(t, CardStyle::Panel, col())
             .key(self.key)
             .role(Role::Region)
-            .label("Project roadmap")
+            .label(region_label)
             .w_full()
             .clip()
-            .child(header)
-            .child(Divider::horizontal().build(cx))
-            .child(rows_col)
+            .child(body)
     }
 }
 
@@ -392,5 +699,12 @@ mod tests {
         assert_eq!(t.progress, 1.0);
         let m = GanttTask::milestone("m", "v1.0", 3.5);
         assert!(m.milestone);
+    }
+
+    #[test]
+    fn snap_gantt_unit_snaps_and_clamps() {
+        assert_eq!(snap_gantt_unit(1.13, 0.25, 0.0, 4.0), 1.25);
+        assert_eq!(snap_gantt_unit(-0.5, 0.25, 0.0, 4.0), 0.0);
+        assert_eq!(snap_gantt_unit(5.0, 0.25, 0.0, 4.0), 4.0);
     }
 }

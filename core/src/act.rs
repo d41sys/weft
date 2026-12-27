@@ -4,7 +4,7 @@ use std::ops::Range;
 use std::path::PathBuf;
 
 use crate::a11y::Live;
-use crate::el::{Align, Key};
+use crate::el::{Align, AnyState, Key, downcast_mut};
 use crate::files::{FileAction, OpenOptions, SaveOptions};
 use crate::formats::Formats;
 use crate::image::Picture;
@@ -18,7 +18,7 @@ use weft_base::{Direction, Point, Size};
 use weft_platform::{ClipboardItem, EditCommand, Mods, WindowId};
 
 /// One thing a handler asked for, in the order it asked.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Debug)]
 pub(crate) enum Request {
     Focus(Key),
     Blur,
@@ -44,6 +44,7 @@ pub(crate) enum Request {
     Wheel(crate::scroll::WheelSettings),
     DoubleClick(Option<f32>),
     Pacing(weft_platform::Pacing),
+    UnsteeredFps(Option<u16>),
     Copy(String),
     CopyRich(Box<ClipboardItem>),
     CopyPicture(Picture),
@@ -84,6 +85,7 @@ pub(crate) enum Request {
     Aspect(Option<f32>),
     CloseContextMenu,
     FieldEdit(NodeId, EditCommand),
+    SelectionAction(NodeId),
     LookUp(String),
     SavePicture(Picture),
     MenuHover(Key, bool),
@@ -91,6 +93,24 @@ pub(crate) enum Request {
     MenuClose(Key, bool),
     CancelPress,
     Frame,
+    After(Later),
+    CancelAfter(Key),
+}
+
+/// What `Act::after` asked for.
+pub(crate) struct Later {
+    pub name: Key,
+    pub seconds: f32,
+    pub run: Once,
+}
+
+/// A handler that runs once.
+type Once = Box<dyn FnOnce(&mut AnyState, &mut Act)>;
+
+impl std::fmt::Debug for Later {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "Later({:?}, {} s)", self.name, self.seconds)
+    }
 }
 
 /// The window, as a handler sees it: the second argument of the `_with` forms of the handlers
@@ -228,6 +248,46 @@ impl Act {
     /// (`view_unchanged`), cleared for the next handler that shares this `Act`.
     pub(crate) fn take_kept(&mut self) -> bool {
         std::mem::take(&mut self.kept)
+    }
+
+    /// Runs `f` once, `seconds` from now, as a handler does. What waits under the same `name` is
+    /// dropped for it, so asking at every key runs `f` once the keys have stopped: a search
+    /// that waits for the person to pause, a draft that is saved when they have. The window
+    /// sleeps until then, and a script's clock counts (`wait`). It runs no earlier than asked;
+    /// what waits when the window closes does not run.
+    ///
+    /// ```
+    /// use weft_core::{Cx, El, text_field};
+    ///
+    /// #[derive(Default)]
+    /// struct App {
+    ///     words: String,
+    ///     searched: String,
+    /// }
+    ///
+    /// fn view(s: &App, _: &Cx) -> El<App> {
+    ///     text_field("search").value(&s.words).on_change(|s: &mut App, a, v| {
+    ///         s.words = v.to_string();
+    ///         a.after("search", 0.25, |s: &mut App, _| s.searched = s.words.clone());
+    ///     })
+    /// }
+    /// ```
+    pub fn after<S: 'static>(
+        &mut self,
+        name: impl Into<Key>,
+        seconds: f32,
+        f: impl FnOnce(&mut S, &mut Act) + 'static,
+    ) {
+        self.requests.push(Request::After(Later {
+            name: name.into(),
+            seconds,
+            run: Box::new(move |s, a| f(downcast_mut::<S>(s), a)),
+        }));
+    }
+
+    /// Drops what waits under `name` (`after`), if anything does.
+    pub fn cancel_after(&mut self, name: impl Into<Key>) {
+        self.requests.push(Request::CancelAfter(name.into()));
     }
 
     /// Notes where the pointer is in the window and the size of the box of the element told,
@@ -425,6 +485,12 @@ impl Act {
         self.requests.push(Request::Pacing(pacing));
     }
 
+    /// The most frames a second for motion in this window that nobody is steering (`None`: the
+    /// display's rate), with the rest of its pacing left as it is.
+    pub fn set_unsteered_fps(&mut self, fps: Option<u16>) {
+        self.requests.push(Request::UnsteeredFps(fps));
+    }
+
     /// The most seconds between the presses of a double click in this window; `None` follows
     /// the system's.
     pub fn set_double_click_interval(&mut self, seconds: Option<f32>) {
@@ -588,6 +654,14 @@ impl Act {
     /// address is dropped, as is one the system finds nothing to open with; nothing says so.
     pub fn open_url(&mut self, url: impl Into<String>) {
         self.requests.push(Request::OpenUrl(url.into()));
+    }
+
+    /// Opens a link of text the app did not write (a message, a model's answer): as
+    /// [`Act::open_url`] for an `http:`, `https:` or `mailto:` address; any other is dropped.
+    pub fn open_link(&mut self, url: &str) {
+        if weft_platform::link_is_openable(url) {
+            self.open_url(url);
+        }
     }
 
     /// Shows the system's share sheet for `text` (on a phone; the person picks where it goes).
@@ -984,6 +1058,12 @@ impl Act {
     /// Does an edit command to the text field with this node id (the menu's own items use it).
     pub(crate) fn field_edit(&mut self, id: NodeId, command: EditCommand) {
         self.requests.push(Request::FieldEdit(id, command));
+    }
+
+    /// Runs the `selection_action` of the element with this node id on what is selected by then
+    /// (the menu's own item uses it).
+    pub(crate) fn run_selection_action(&mut self, id: NodeId) {
+        self.requests.push(Request::SelectionAction(id));
     }
 
     /// Asks for a frame to be drawn. A handler that returns already gets one; this is for a
