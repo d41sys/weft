@@ -88,11 +88,7 @@ fn covers(st: &ListState, count: usize, overscan: f32, v0: f64, v1: f64) -> bool
 impl RuntimeCore {
     /// The list `li` has placeholders, and the frame can still afford to build rows for them.
     pub(super) fn wants_more_rows(&self, li: usize) -> bool {
-        self.nodes[li]
-            .list
-            .as_deref()
-            .is_some_and(|l| !l.placeholders.is_empty())
-            && self.row_budget.allowance(self.stats.texts_shaped) > 0
+        self.has_placeholders(li) && self.row_budget.allowance(self.stats.texts_shaped) > 0
     }
 
     /// Where row 0 of the list `li` starts, in the content of the scroll view `si` it is in
@@ -456,11 +452,15 @@ impl RuntimeCore {
 
     /// Some list has rows that are placeholders.
     fn any_placeholders(&self) -> bool {
-        self.nodes.iter().any(|n| {
-            n.list
-                .as_deref()
-                .is_some_and(|l| !l.placeholders.is_empty())
-        })
+        (0..self.nodes.len()).any(|i| self.has_placeholders(i))
+    }
+
+    /// Whether `i` is a list with rows it still shows as placeholders.
+    pub(super) fn has_placeholders(&self, i: usize) -> bool {
+        self.nodes[i]
+            .list
+            .as_deref()
+            .is_some_and(|l| !l.placeholders.is_empty())
     }
 
     /// Builds what the lists still show as placeholders, however many texts it takes: what a

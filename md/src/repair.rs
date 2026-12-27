@@ -460,8 +460,8 @@ fn math_end(b: &[u8], from: usize, n: usize) -> Option<usize> {
 }
 
 /// Deepest open TeX brace, `\left` or `\begin{...}` stack tracked while repairing a streaming
-/// formula.
-const MAX_TEX_ENV_DEPTH: usize = 14;
+/// formula. What closes more than this does not fit in the suffix.
+const MAX_TEX_ENV_DEPTH: usize = MAX_TEX_REPAIR_SUFFIX_BYTES;
 /// Maximum byte length of a TeX environment name (`\begin{name}`) tracked by streaming repair.
 const MAX_TEX_ENV_NAME_BYTES: usize = 24;
 /// Maximum byte length of the TeX closing suffix appended to an unclosed streaming formula.
@@ -503,6 +503,7 @@ fn repair_tex(tex: &str) -> (usize, String) {
     let mut stack: Vec<TexFrame<'_>> = Vec::new();
     // What was opened past the depth that is tracked: its closers are not those of the stack.
     let mut deeper = 0_usize;
+    let mut groups = 0_usize;
     let mut keep = tex.len();
     let mut i = 0;
 
@@ -511,6 +512,7 @@ fn repair_tex(tex: &str) -> (usize, String) {
             b'{' => {
                 if stack.len() < MAX_TEX_ENV_DEPTH {
                     stack.push(TexFrame::Brace);
+                    groups += 1;
                 } else {
                     deeper += 1;
                 }
@@ -519,8 +521,10 @@ fn repair_tex(tex: &str) -> (usize, String) {
             b'}' => {
                 if deeper > 0 {
                     deeper -= 1;
-                } else if matches!(stack.last(), Some(TexFrame::Brace)) {
-                    stack.pop();
+                } else if groups > 0 {
+                    // A group ends with what is still open in it.
+                    while stack.pop().is_some_and(|f| f != TexFrame::Brace) {}
+                    groups -= 1;
                 }
                 i += 1;
             }
@@ -578,6 +582,9 @@ fn repair_tex(tex: &str) -> (usize, String) {
                                 let ch_len = tex[dj..].chars().next().map_or(0, char::len_utf8);
                                 dj + ch_len
                             }
+                        } else if matches!(b[d], b'{' | b'}') {
+                            // Written for `\{`: it opens or closes a group all the same.
+                            d
                         } else {
                             let ch_len = tex[d..].chars().next().map_or(0, char::len_utf8);
                             d + ch_len
@@ -590,10 +597,8 @@ fn repair_tex(tex: &str) -> (usize, String) {
                             }
                         } else if deeper > 0 {
                             deeper -= 1;
-                        } else if let Some(pos) =
-                            stack.iter().rposition(|f| matches!(f, TexFrame::Left))
-                        {
-                            stack.truncate(pos);
+                        } else if stack.last() == Some(&TexFrame::Left) {
+                            stack.pop();
                         }
                         i = next_i;
                     }
@@ -627,11 +632,8 @@ fn repair_tex(tex: &str) -> (usize, String) {
                                     }
                                 } else if deeper > 0 {
                                     deeper -= 1;
-                                } else if let Some(pos) = stack
-                                    .iter()
-                                    .rposition(|f| matches!(f, TexFrame::Env(n) if *n == env_name))
-                                {
-                                    stack.truncate(pos);
+                                } else if stack.last() == Some(&TexFrame::Env(env_name)) {
+                                    stack.pop();
                                 }
                                 i = e + 1;
                             } else {
@@ -772,10 +774,19 @@ fn dest_end(b: &[u8], open: usize) -> Result<usize, u8> {
 
 #[cfg(test)]
 mod tests {
+    use pulldown_cmark::{Event, Options, Parser};
+
     use super::*;
 
     fn shown(s: &str) -> String {
         visible(s).into_owned()
+    }
+
+    /// Whether this text is one formula to what reads the Markdown, and not words with dollar
+    /// signs: that takes as many groups closed as were opened.
+    fn is_formula(s: &str) -> bool {
+        let events: Vec<_> = Parser::new_ext(s, Options::ENABLE_MATH).collect();
+        matches!(&events[..], [_, Event::DisplayMath(tex), _] if crate::math::parse(tex).is_some())
     }
 
     #[test]
@@ -928,15 +939,28 @@ mod tests {
             shown("$$\\begin{aligned} x }"),
             "$$\\begin{aligned} x }\\end{aligned}$$"
         );
-        // Matching `\end{name}` or `\right` unwinds back to its opener.
-        assert_eq!(
-            shown("$$\\begin{aligned} \\left( x \\end{aligned}"),
-            "$$\\begin{aligned} \\left( x \\end{aligned}$$"
-        );
-        assert_eq!(
-            shown("$$\\begin{aligned} \\left( { x \\right)"),
-            "$$\\begin{aligned} \\left( { x \\right)\\end{aligned}$$"
-        );
+        // `\end{name}` and `\right` close what was opened last, as they do when it is drawn: one
+        // that comes inside another construct leaves that open.
+        for (tex, close) in [
+            (
+                "\\begin{aligned} \\left( x \\end{aligned}",
+                "\\right.\\end{aligned}",
+            ),
+            (
+                "\\begin{aligned} \\left( { x \\right)",
+                "}\\right.\\end{aligned}",
+            ),
+            ("\\left( { x \\right) + 1", "}\\right."),
+            ("\\begin{aligned} { x \\end{aligned}", "}\\end{aligned}"),
+            ("{ \\sqrt{ \\left( x } + 1", "}"),
+            ("\\sqrt{\\left{}", "\\right.}"),
+            ("\\left{ a, b", "}\\right."),
+            ("{ \\begin{aligned} x } \\left( y", "\\right."),
+        ] {
+            let out = shown(&format!("$${tex}"));
+            assert_eq!(out, format!("$${tex}{close}$$"));
+            assert!(is_formula(&out), "{out}");
+        }
         // Invalid or >24-byte environment names are not pushed as `Env`.
         assert_eq!(shown("$$\\begin{} x"), "$$\\begin{} x$$");
         assert_eq!(shown("$$\\begin{123} x"), "$$\\begin{123} x$$");
@@ -1043,7 +1067,7 @@ mod tests {
             out_envs[nested_envs.len()..]
                 .matches("\\end{aligned}")
                 .count(),
-            MAX_TEX_ENV_DEPTH
+            MAX_TEX_REPAIR_SUFFIX_BYTES / "\\end{aligned}".len()
         );
 
         let long_name = "a".repeat(MAX_TEX_ENV_NAME_BYTES);
@@ -1066,8 +1090,19 @@ mod tests {
         );
         assert_eq!(
             out_lefts[nested_lefts.len()..].matches("\\right.").count(),
-            MAX_TEX_ENV_DEPTH
+            MAX_TEX_REPAIR_SUFFIX_BYTES / "\\right.".len()
         );
+    }
+
+    #[test]
+    fn a_formula_with_many_groups_open_is_drawn_while_it_streams() {
+        for open in ["{", "\\cfrac{1}{1+", "\\sqrt{"] {
+            for n in [14, 15, 40] {
+                let out = shown(&format!("$${}x", open.repeat(n)));
+                assert!(out.ends_with(&("x".to_owned() + &"}".repeat(n) + "$$")));
+                assert!(is_formula(&out), "{out}");
+            }
+        }
     }
 
     #[test]
@@ -1080,7 +1115,8 @@ mod tests {
             let tex = open.repeat(MAX_TEX_ENV_DEPTH + 3) + "x" + &close.repeat(5);
             let (keep, suffix) = repair_tex(&tex);
             assert_eq!(keep, tex.len());
-            assert_eq!(suffix, end.repeat(MAX_TEX_ENV_DEPTH - 2), "{tex}");
+            let fits = MAX_TEX_REPAIR_SUFFIX_BYTES / end.len();
+            assert_eq!(suffix, end.repeat(fits.min(MAX_TEX_ENV_DEPTH - 2)), "{tex}");
         }
     }
 }

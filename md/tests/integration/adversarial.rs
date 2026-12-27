@@ -255,10 +255,10 @@ fn adversarial_streaming_tex_nesting_caps_depth_and_suffix_amplification() {
 
     let long_closer = format!("\\end{{{long_env_name}}}");
     // Oversized (> MAX_LEN) streaming blocks fall back to plain mono text holding the repaired TeX.
-    for (raw, closer, max_closers) in [
-        (&nested_envs_raw, "\\end{aligned}", 14usize),
-        (&nested_long_envs_raw, long_closer.as_str(), 8usize),
-        (&nested_lefts_raw, "\\right.", 14usize),
+    for (raw, closer) in [
+        (&nested_envs_raw, "\\end{aligned}"),
+        (&nested_long_envs_raw, long_closer.as_str()),
+        (&nested_lefts_raw, "\\right."),
     ] {
         let mut md: Markdown<State> = Markdown::new();
         md.push_str("$$\n");
@@ -276,11 +276,8 @@ fn adversarial_streaming_tex_nesting_caps_depth_and_suffix_amplification() {
             added <= 256,
             "closing suffix amplified by {added} bytes (> 256) for closer {closer:?}"
         );
-        let closers = trimmed.matches(closer).count();
-        assert_eq!(
-            closers, max_closers,
-            "expected {max_closers} bounded closers for {closer:?}, got {closers}"
-        );
+        // As many as fit in 256 bytes.
+        assert_eq!(trimmed.matches(closer).count(), 256 / closer.len());
     }
 
     // Under-MAX_LEN (~4.5 KB) streaming blocks typeset via `math::parse` and expose repaired TeX
@@ -295,7 +292,10 @@ fn adversarial_streaming_tex_nesting_caps_depth_and_suffix_amplification() {
         .and_then(|n| n["label"].as_str())
         .expect("typeset display math should carry repaired TeX label");
     assert!(label.len().saturating_sub(mid_envs.len()) <= 256);
-    assert_eq!(label.matches("\\end{aligned}").count(), 14);
+    assert_eq!(
+        label.matches("\\end{aligned}").count(),
+        256 / "\\end{aligned}".len()
+    );
 
     assert!(
         t0.elapsed().as_secs() < 2,

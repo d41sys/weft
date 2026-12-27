@@ -190,6 +190,8 @@ pub(crate) struct Scroll {
     pub content: (f32, f32),
     /// A vertical scroller that sticks to its end is at it, and goes with it as it grows.
     pub stuck: bool,
+    /// It was asked to go to its end, and the rows there are not all built and measured yet.
+    pub arriving: bool,
     pub anchor: Option<Anchor>,
     /// What `El::on_scroll` was last told, so that it is told again only when it changed.
     pub reported: Option<ScrollState>,
@@ -226,6 +228,7 @@ impl Scroll {
             view: (0.0, 0.0),
             content: (0.0, 0.0),
             stuck: stick,
+            arriving: false,
             anchor: None,
             reported: None,
             idle: f32::INFINITY,

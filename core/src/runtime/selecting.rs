@@ -171,7 +171,7 @@ impl RuntimeCore {
     }
 
     /// The nearest node around `i` that scrolls up and down.
-    fn y_scroller_above(&self, mut i: usize) -> Option<usize> {
+    pub(super) fn y_scroller_above(&self, mut i: usize) -> Option<usize> {
         loop {
             if self.nodes[i].scroll.is_some() && self.nodes[i].props.scroll.y {
                 return Some(i);
@@ -1355,12 +1355,18 @@ impl RuntimeCore {
         let dragged = !sel.is_empty();
         self.set_selection(Some(sel));
         if dragged {
-            if let Some(sp) = self.press.as_mut().and_then(|pr| pr.select.as_mut()) {
-                sp.dragged = true;
-            }
+            let begins = self
+                .press
+                .as_mut()
+                .and_then(|pr| pr.select.as_mut())
+                .is_some_and(|sp| !std::mem::replace(&mut sp.dragged, true));
             // The next layout keeps in place what the drag is at now.
             let mut at = Some(i);
             while let Some(si) = at {
+                // What is dragged over now is of more use than the end that was asked for before.
+                if begins && let Some(sc) = self.nodes[si].scroll.as_deref_mut() {
+                    sc.arriving = false;
+                }
                 if self.drag_holds(si) {
                     self.pick_anchor(si);
                 }

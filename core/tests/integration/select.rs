@@ -868,6 +868,163 @@ fn lines_added_under_a_drag_leave_the_text_under_the_pointer() {
     }
 }
 
+/// The end of a view was asked for before text in it is dragged, or while it is, and the rows of
+/// another view, or of its own, come faster than they are built.
+#[test]
+fn a_view_that_got_to_its_end_holds_what_is_dragged_while_rows_wait_to_be_built() {
+    fn view(rows: &[usize; 2], _: &Cx) -> El<[usize; 2]> {
+        let log = |n: usize| {
+            let rows = list(
+                format!("lines{n}"),
+                rows[n],
+                move |i| format!("{n}r{i}"),
+                move |_: &[usize; 2], _: &Cx, i| {
+                    let says = text(row_says(i)).key(format!("{n}t{i}"));
+                    row().h(20.0).child(says)
+                },
+            );
+            let log = col().key(format!("log{n}")).size(300.0, 200.0);
+            let rows = rows.row_text(|_, i| row_says(i));
+            log.align(Align::Start).stick_to_end().child(rows)
+        };
+        col().selectable().child(log(0)).child(log(1))
+    }
+    for (more, asked_under_the_drag) in [([1, 40], false), ([1, 40], true), ([3, 0], false)] {
+        let mut rt = Runtime::new([60, 60], view, (400.0, 400.0), 1.0, false);
+        rt.finish_rows();
+        rt.set_row_budget(1);
+        let step = |rt: &mut Runtime<[usize; 2]>, more: [usize; 2]| {
+            rt.update(|rows, _| {
+                rows[0] += more[0];
+                rows[1] += more[1];
+            });
+            rt.advance(1.0 / 60.0);
+            rt.frame();
+        };
+        let drag = |rt: &mut Runtime<[usize; 2]>| {
+            let seen = |rt: &mut Runtime<_>, i| {
+                let r = rt.rect_of(&format!("0t{i}"));
+                r.is_some_and(|r| r.y > 60.0 && r.y < 140.0)
+            };
+            let row = (0..rt.state()[0]).find(|&i| seen(rt, i)).unwrap();
+            let key = format!("0t{row}");
+            let (x, y) = spot(rt, &key, 0.2);
+            rt.pointer_down(x, y);
+            rt.pointer_move(x + 40.0, y);
+            key
+        };
+        // Rows wait to be built before the end is asked for, and all the time after.
+        let before = if asked_under_the_drag {
+            [0, more[1]]
+        } else {
+            more
+        };
+        (0..5).for_each(|_| step(&mut rt, before));
+        let early = asked_under_the_drag.then(|| drag(&mut rt));
+        rt.scroll_to_end("log0");
+        (0..20).for_each(|_| step(&mut rt, before));
+        let key = early.unwrap_or_else(|| drag(&mut rt));
+        let was = rt.rect_of(&key);
+        assert!(was.is_some());
+        (0..30).for_each(|_| step(&mut rt, more));
+        assert_eq!(rt.rect_of(&key), was, "{more:?} {asked_under_the_drag}");
+    }
+}
+
+/// The rows that wait to be built are of a view inside the one whose end was asked for.
+#[test]
+fn a_view_that_got_to_its_end_does_not_wait_for_the_rows_of_one_inside_it() {
+    fn view(rows: &[usize; 2], _: &Cx) -> El<[usize; 2]> {
+        let lines = |n: usize| {
+            list(
+                format!("lines{n}"),
+                rows[n],
+                move |i| format!("{n}r{i}"),
+                move |_: &[usize; 2], _: &Cx, i| {
+                    let says = text(row_says(i)).key(format!("{n}t{i}"));
+                    row().h(20.0).child(says)
+                },
+            )
+            .row_text(|_, i| row_says(i))
+        };
+        let inner = col().key("inner").size(300.0, 100.0).shrink(0.0);
+        let inner = inner.stick_to_end().child(lines(1));
+        let outer = col().key("outer").size(300.0, 300.0).selectable();
+        outer.stick_to_end().child(lines(0)).child(inner)
+    }
+    let mut rt = Runtime::new([60, 60], view, (400.0, 400.0), 1.0, false);
+    rt.finish_rows();
+    rt.set_row_budget(1);
+    let step = |rt: &mut Runtime<[usize; 2]>, more: [usize; 2]| {
+        rt.update(|rows, _| {
+            rows[0] += more[0];
+            rows[1] += more[1];
+        });
+        rt.advance(1.0 / 60.0);
+        rt.frame();
+    };
+    (0..5).for_each(|_| step(&mut rt, [0, 40]));
+    let (x, y) = spot(&mut rt, "0t55", 0.2);
+    rt.pointer_down(x, y);
+    rt.pointer_move(x + 40.0, y);
+    rt.scroll_to_end("outer");
+    (0..60).for_each(|_| step(&mut rt, [0, 40]));
+    let was = rt.rect_of("0t55");
+    assert!(was.is_some());
+    (0..30).for_each(|_| step(&mut rt, [1, 40]));
+    assert_eq!(rt.rect_of("0t55"), was);
+}
+
+/// The rows at the end are built over many frames, each a little taller than was guessed.
+#[test]
+fn a_view_asked_for_its_end_under_a_drag_gets_there_however_few_rows_a_frame_builds() {
+    fn view(rows: &usize, _: &Cx) -> El<usize> {
+        let rows = list(
+            "lines",
+            *rows,
+            |i| format!("r{i}"),
+            |_: &usize, _: &Cx, i| {
+                let says = text(row_says(i)).key(format!("t{i}"));
+                row().h(20.0 + (i * 7 % 5 * 13) as f32).child(says)
+            },
+        );
+        let log = col().key("log").size(300.0, 200.0).align(Align::Start);
+        let log = log.stick_to_end().child(rows.row_text(|_, i| row_says(i)));
+        col().pad(50.0).selectable().child(log)
+    }
+    for budget in [1, 2, 5, 200] {
+        for asked_by_the_app in [false, true] {
+            let mut rt = Runtime::new(300, view, (400.0, 300.0), 1.0, false);
+            rt.finish_rows();
+            rt.set_row_budget(budget);
+            let key = (0..300)
+                .map(|i| format!("t{i}"))
+                .find(|k| rt.rect_of(k).is_some_and(|r| r.y > 80.0))
+                .unwrap();
+            let (x, y) = spot(&mut rt, &key, 0.2);
+            rt.pointer_down(x, y);
+            rt.pointer_move(x + 40.0, y);
+            rt.update(|rows, _| *rows += 200);
+            run(&mut rt, 0.1);
+            assert!(!rt.scroll_state("log").unwrap().at_end);
+            if asked_by_the_app {
+                rt.update(|_, a| a.scroll_to_end("log"));
+            } else {
+                rt.scroll_to_end("log");
+            }
+            run(&mut rt, 2.0);
+            let end = rt.rect_of("r499").map(|r| r.bottom());
+            assert_eq!(end, Some(250.0), "{budget} {asked_by_the_app}");
+
+            // Once there, what comes in under the drag leaves it where it is again.
+            let was = rt.rect_of("t499");
+            rt.update(|rows, _| *rows += 20);
+            run(&mut rt, 0.5);
+            assert_eq!(rt.rect_of("t499"), was, "{budget} {asked_by_the_app}");
+        }
+    }
+}
+
 #[test]
 fn lines_added_under_a_pointer_at_rest_near_the_end_do_not_scroll_to_it() {
     for rows in [false, true] {
