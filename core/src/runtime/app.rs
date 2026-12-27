@@ -416,15 +416,18 @@ impl RuntimeCore {
         self.app.keep_running
     }
 
-    /// The window gained or lost the keys (`WindowInfo::focused`). Losing them runs the handler
-    /// of `on_focus_lost`.
+    /// The window gained or lost the keys (`WindowInfo::focused`). Losing them ends a drag that
+    /// selects text, which stays selected, and runs the handler of `on_focus_lost`.
     pub fn window_focus(&mut self, focused: bool) {
         self.set_window_info(WindowInfo {
             focused,
             ..self.window_info().clone()
         });
-        if !focused && let Some(handler) = self.app.focus_lost.clone() {
-            self.act(|s, a| handler(s, a));
+        if !focused {
+            self.end_select_drag();
+            if let Some(handler) = self.app.focus_lost.clone() {
+                self.act(|s, a| handler(s, a));
+            }
         }
     }
 }

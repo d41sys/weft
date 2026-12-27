@@ -462,7 +462,9 @@ impl<S> El<S> {
 
     /// A vertical scroller that is at its end stays at its end when its content grows. Scrolling
     /// away from the end (more than a few px) lets go, and reaching the end again takes hold.
-    /// It starts at its end. `Act::scroll_to_end` takes hold from anywhere. Implies `scroll_y`.
+    /// It starts at its end. `Act::scroll_to_end` takes hold from anywhere. Content that grows
+    /// while a drag selects text in it lets go too: the text stays under the pointer. Implies
+    /// `scroll_y`.
     #[track_caller]
     pub fn stick_to_end(mut self) -> Self {
         self.p().scroll.stick = true;
