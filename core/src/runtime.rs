@@ -2362,6 +2362,8 @@ impl RuntimeCore {
                     });
                 }
                 Request::OpenUrl(url) => self.open_link(url),
+                Request::ShowAddress(name) => self.show_address(name),
+                Request::Travel(by) => self.travel(by),
                 Request::Share(text) => self.share_text(text),
                 Request::OpenWindow(opening) => self.open_asked(opening),
                 Request::CloseWindow(id) => self.close_asked(id),

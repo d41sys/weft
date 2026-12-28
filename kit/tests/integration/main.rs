@@ -85,6 +85,7 @@ mod scroll_fx;
 mod scrolling_motion;
 mod select_truncate;
 mod settings_status_a11y;
+mod shaders;
 mod shell;
 mod shortcut_media_a11y;
 mod sliders_a11y;

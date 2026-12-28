@@ -23,6 +23,7 @@ use crate::shell::{
 use weft_platform::credentials::{self, CredentialError, Secret};
 
 type OpenHandler = Rc<dyn Fn(&mut AnyState, &mut Act, &OpenTarget)>;
+type AddressHandler = Rc<dyn Fn(&mut AnyState, &mut Act, &str)>;
 type CloseHandler = Rc<dyn Fn(&mut AnyState, &mut Act) -> bool>;
 type QuitHandler = Rc<dyn Fn(&mut AnyState, &mut Act, QuitReason) -> bool>;
 type PowerHandler = Rc<dyn Fn(&mut AnyState, &mut Act, Power)>;
@@ -39,6 +40,7 @@ pub(crate) struct Shell {
     /// Notifications, secrets, links and the login item go to the system.
     pub system: bool,
     on_open: Option<OpenHandler>,
+    on_address: Option<AddressHandler>,
     on_close_request: Option<CloseHandler>,
     on_back: Option<CloseHandler>,
     on_forward: Option<CloseHandler>,
@@ -55,6 +57,8 @@ pub(crate) struct Shell {
     pub single: bool,
     /// The schemes the application claimed: a link of one in the arguments is a link to open.
     pub schemes: Vec<String>,
+    /// Without a system: what the app made the address name last.
+    address: Option<String>,
     /// Without a system: the notifications shown and not yet answered, oldest first, and what the
     /// person has allowed.
     posted: Vec<Notification>,
@@ -81,6 +85,7 @@ impl Shell {
             events: Arc::new(Events::new()),
             system: false,
             on_open: None,
+            on_address: None,
             on_close_request: None,
             on_back: None,
             on_forward: None,
@@ -94,6 +99,7 @@ impl Shell {
             app_id: None,
             single: false,
             schemes: Vec::new(),
+            address: None,
             posted: Vec::new(),
             permission: NotificationPermission::Granted,
             store: HashMap::new(),
@@ -118,6 +124,17 @@ impl<S: 'static> Runtime<S> {
     /// copy (`single_instance`).
     pub fn on_open(&mut self, handler: impl Fn(&mut S, &mut Act, &OpenTarget) + 'static) {
         self.core.shell.on_open = Some(Rc::new(move |s, a, t| handler(downcast_mut::<S>(s), a, t)));
+    }
+
+    /// Sets what is done when the page's address in a browser names another place: the handler is
+    /// told the name after the `#`, percent-encoded, empty for none. It runs for the browser's
+    /// Back and Forward, for an address typed or a link followed, and for `Act::show_address`,
+    /// whose place is shown already. The address the page was opened with is
+    /// [`page_address`](crate::page_address).
+    pub fn on_address(&mut self, handler: impl Fn(&mut S, &mut Act, &str) + 'static) {
+        self.core.shell.on_address = Some(Rc::new(move |s, a, name| {
+            handler(downcast_mut::<S>(s), a, name)
+        }));
     }
 
     /// Sets what decides whether this window may be closed when the person asks (the close
@@ -316,6 +333,10 @@ impl RuntimeCore {
             let events = Arc::clone(&self.shell.events);
             weft_platform::power::on_power(move |p| events.send(Event::Power(p)));
         }
+        if self.shell.on_address.is_some() {
+            let events = Arc::clone(&self.shell.events);
+            weft_platform::address::on_change(move |name| events.send(Event::Address(name)));
+        }
         let mut caught = None;
         // A window that plays its own keys is a run of its own beside a copy that is open.
         let driven = weft_base::dev::var_os("WEFT_SELF_DRIVE").is_some();
@@ -353,6 +374,31 @@ impl RuntimeCore {
     /// cannot open a file with it.
     pub fn open_targets(&mut self, targets: Vec<OpenTarget>) {
         self.shell.events.send(Event::Open(targets));
+    }
+
+    /// Does what a browser does when the page's address comes to name `name`: for a test or a
+    /// script.
+    pub fn open_address(&mut self, name: impl Into<String>) {
+        self.shell.events.send(Event::Address(name.into()));
+    }
+
+    /// What `Act::show_address` last made the address name, when there is no system.
+    pub fn shown_address(&self) -> Option<&str> {
+        self.shell.address.as_deref()
+    }
+
+    pub(super) fn show_address(&mut self, name: String) {
+        if self.shell.system {
+            weft_platform::address::show(&name);
+        } else {
+            self.shell.address = Some(name);
+        }
+    }
+
+    pub(super) fn travel(&mut self, by: i32) {
+        if self.shell.system {
+            weft_platform::address::travel(by);
+        }
     }
 
     /// Does what the system does when the machine goes to sleep or wakes: for a test or a script.
@@ -760,6 +806,11 @@ impl RuntimeCore {
                                 a.view_unchanged();
                             }
                         });
+                    }
+                }
+                Event::Address(name) => {
+                    if let Some(handler) = self.shell.on_address.clone() {
+                        self.act(|s, a| handler(s, a, &name));
                     }
                 }
                 Event::Notification(event) => {

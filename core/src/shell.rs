@@ -111,6 +111,8 @@ pub(crate) struct CredentialCall {
 #[derive(Debug)]
 pub(crate) enum Event {
     Open(Vec<OpenTarget>),
+    /// The address of the page names another place.
+    Address(String),
     Notification(NotificationEvent),
     Permission(NotificationPermission),
     Power(Power),

@@ -273,10 +273,12 @@ impl Page {
             Rc::new(move || drop(proxy.send_event(HostEvent::Page(PageEvent::Media))))
         }));
         // The mouse's side buttons are back and forward for the scene (the window library turns
-        // them into `MouseButton::Back` and `Forward`); the page's own history does not move.
+        // them into `MouseButton::Back` and `Forward`); the page's own history does not move. It
+        // would move at the release, whose `mouseup` a browser leaves out once the window library
+        // has held back the `pointerdown`: the `pointerup` is what is always there.
         {
             let canvas: web_sys::EventTarget = canvas.clone().into();
-            for kind in ["mousedown", "mouseup", "auxclick"] {
+            for kind in ["mousedown", "pointerup", "mouseup", "auxclick"] {
                 listeners.push(Listener::new(&canvas, kind, true, |e: MouseEvent| {
                     if browser::is_history_button(e.button()) {
                         e.prevent_default();

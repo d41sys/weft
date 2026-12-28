@@ -11,7 +11,8 @@
 //! ```
 //!
 //! `--page <id>` opens the page of a catalog entry (see `catalog.rs`); every other argument is
-//! weft's own (`Args`).
+//! weft's own (`Args`). In a browser `#<id>` after the page's address does the same, and the
+//! browser's Back and Forward go from page to page.
 //!
 //! In a window the Map page fetches OpenStreetMap tiles past the bundled zooms 0 to 2, into
 //! `weft-kit-gallery/tiles` in the person's cache directory (`~/Library/Caches` on macOS,
@@ -35,7 +36,7 @@ use std::path::PathBuf;
 use weft::motion::{Motion, Transition};
 use weft::{
     Act, Align, Args, Builtin, Cx, El, Runtime, SchemeChoice, Shortcuts, WheelSettings, app_folder,
-    col, el, row,
+    col, el, page_address, row,
 };
 use weft_kit::{
     Card, CardStyle, Edge, Heading, IconButton, Nav, NavDensity, NavGroup, NavIcon, NavItem,
@@ -125,12 +126,28 @@ impl App {
     /// Shows `entry`'s page from its top.
     fn go(&mut self, entry: &'static Entry, a: &mut Act) {
         if self.router.push(entry) {
+            a.show_address(entry.id);
             a.scroll_into_view("content-top");
         }
     }
 
-    /// Back a page, shown from its top; `false` when there is none.
+    /// Shows the page the browser's address names, from its top.
+    fn arrive(&mut self, a: &mut Act, name: &str) {
+        if self.router.push(addressed(name)) {
+            self.nav_open = false;
+            a.scroll_into_view("content-top");
+        } else {
+            a.view_unchanged();
+        }
+    }
+
+    /// Back a page, shown from its top; `false` when there is none. In a browser the history is
+    /// the browser's: it goes back, and `arrive` shows the page.
     fn back(&mut self, a: &mut Act) -> bool {
+        if page_address().is_some() {
+            a.travel(-1);
+            return true;
+        }
         let moved = self.router.back();
         if moved {
             a.scroll_into_view("content-top");
@@ -138,8 +155,12 @@ impl App {
         moved
     }
 
-    /// Forward a page, shown from its top; `false` when there is none.
+    /// Forward a page, as [`App::back`].
     fn forward(&mut self, a: &mut Act) -> bool {
+        if page_address().is_some() {
+            a.travel(1);
+            return true;
+        }
         let moved = self.router.forward();
         if moved {
             a.scroll_into_view("content-top");
@@ -379,10 +400,16 @@ fn view(s: &App, cx: &Cx) -> El<App> {
     root
 }
 
-/// Takes `--page <id>` out of the arguments: the entry the gallery opens on.
+/// The entry the page's address names, or the first one when it names none.
+fn addressed(name: &str) -> &'static Entry {
+    catalog::find(name).unwrap_or_else(catalog::home)
+}
+
+/// Takes `--page <id>` out of the arguments: the entry the gallery opens on. A browser gives no
+/// arguments, and the page's address names the entry.
 fn page_arg(args: &mut Vec<String>) -> Result<&'static Entry, String> {
     let Some(at) = args.iter().position(|a| a == "--page") else {
-        return Ok(catalog::home());
+        return Ok(addressed(&page_address().unwrap_or_default()));
     };
     args.remove(at);
     if at >= args.len() {
@@ -450,6 +477,7 @@ fn setup(rt: &mut Runtime<App>, online: bool) {
         pages::engine::opened(s, target);
         follow(s, a, target);
     });
+    rt.on_address(App::arrive);
     rt.on_back(App::back);
     rt.on_forward(App::forward);
     let keys = Shortcuts::new()
@@ -480,6 +508,30 @@ mod tests {
         {
             keys(child, out);
         }
+    }
+
+    /// A page and the browser's address of it say the same, whichever of them changes.
+    #[test]
+    fn the_address_of_a_page_shows_it() {
+        let app = App::new(catalog::home());
+        let mut rt = Runtime::new(app, view, (500.0, 900.0), 1.0, false);
+        setup(&mut rt, false);
+        let card = catalog::find("metric-card").unwrap();
+        rt.update(|s, a| s.go(card, a));
+        assert_eq!(rt.shown_address(), Some("metric-card"));
+
+        rt.update(|s, _| s.nav_open = true);
+        rt.open_address("dot-globe");
+        rt.frame();
+        assert_eq!(rt.state().router.current().id, "dot-globe");
+        assert!(!rt.state().nav_open, "the drawer is not left over the page");
+
+        for nowhere in ["", "no-such-page"] {
+            rt.open_address(nowhere);
+            rt.frame();
+            assert_eq!(rt.state().router.current().id, catalog::home().id);
+        }
+        assert_eq!(rt.shown_address(), Some("metric-card"), "not written back");
     }
 
     /// Every catalog entry has a page, and every page builds and lays out without panicking,

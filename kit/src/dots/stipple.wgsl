@@ -4,7 +4,7 @@
 
 fn scatter(cell: vec2f) -> vec4f {
     let c = vec2u(vec2i(cell));
-    var h = c.x * 1597334677u ^ c.y * 3812015801u;
+    var h = (c.x * 1597334677u) ^ (c.y * 3812015801u);
     h = (h ^ (h >> 15u)) * 2246822519u;
     h = (h ^ (h >> 13u)) * 3266489917u;
     h = h ^ (h >> 16u);

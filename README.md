@@ -51,6 +51,8 @@ cargo test --workspace                                              # unit tests
 scripts/build-web.sh                                                # build gallery for WebGPU / WebGL2
 ```
 
+On the web, `#<id>` after the gallery's address opens the page of a component, so it can be linked to: `index.html#metric-card`.
+
 A minimal Weft app is a state struct and a view function:
 
 ```rust

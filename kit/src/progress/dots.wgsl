@@ -6,7 +6,7 @@ const TURN = 6.28318530718;
 
 fn luck(cell: vec2f) -> f32 {
     let c = vec2u(cell);
-    var h = c.x * 1597334677u ^ c.y * 3812015801u;
+    var h = (c.x * 1597334677u) ^ (c.y * 3812015801u);
     h = (h ^ (h >> 15u)) * 2246822519u;
     return f32((h ^ (h >> 13u)) & 0xffffu) / 65535.0;
 }
