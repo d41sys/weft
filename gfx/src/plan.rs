@@ -543,6 +543,8 @@ pub(crate) struct Planner<'a> {
     sheets: Vec<Sheet>,
     /// Whether the frame has so many layers that small ones share textures.
     pub share: bool,
+    /// The texts of the list that were drawn without some of their glyphs.
+    pub unfinished: Vec<usize>,
 }
 
 impl<'a> Planner<'a> {
@@ -596,6 +598,7 @@ impl<'a> Planner<'a> {
                 .filter(|c| matches!(c, Cmd::PushLayer(_) | Cmd::PushPathClip { .. }))
                 .nth(SHEET_WORTH - 1)
                 .is_some(),
+            unfinished: Vec::new(),
         }
     }
 
@@ -650,7 +653,12 @@ impl<'a> Planner<'a> {
                     origin,
                     layout,
                     colors,
-                } => self.text(origin, layout, colors),
+                } => {
+                    self.text(origin, layout, colors);
+                    if self.atlas.take_left_out() {
+                        self.unfinished.push(i);
+                    }
+                }
                 Cmd::Image {
                     rect,
                     radii,

@@ -1,0 +1,216 @@
+//! A frame that is given little time for new glyphs, and those after it that add the rest.
+
+#![forbid(unsafe_code)]
+#![cfg(not(target_family = "wasm"))]
+
+use std::future::Future;
+use std::pin::pin;
+use std::sync::Arc;
+use std::task::{Context, Poll, Waker};
+use std::time::Duration;
+
+use weft_base::{BlendMode, Color, Point, Projective, Radii, Rect, Size};
+use weft_gfx::{Cmd, DisplayList, FrameStats, Layer, Paint, Renderer};
+use weft_text::{FontSystem, LayoutOptions, TextRun, TextStyle};
+
+const SIZE: (u32, u32) = (256, 128);
+
+fn block_on<F: Future>(fut: F) -> F::Output {
+    let mut fut = pin!(fut);
+    let mut cx = Context::from_waker(Waker::noop());
+    loop {
+        match fut.as_mut().poll(&mut cx) {
+            Poll::Ready(out) => return out,
+            Poll::Pending => std::thread::yield_now(),
+        }
+    }
+}
+
+struct Rig {
+    device: wgpu::Device,
+    queue: wgpu::Queue,
+    fonts: FontSystem,
+    renderer: Renderer,
+    target: wgpu::Texture,
+}
+
+fn rig() -> Option<Rig> {
+    let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
+    let Ok(adapter) = block_on(instance.request_adapter(&Default::default())) else {
+        eprintln!("no GPU adapter: skipped");
+        return None;
+    };
+    let (device, queue) = block_on(adapter.request_device(&Default::default())).expect("a device");
+    let target = device.create_texture(&wgpu::TextureDescriptor {
+        label: Some("new glyphs target"),
+        size: wgpu::Extent3d {
+            width: SIZE.0,
+            height: SIZE.1,
+            depth_or_array_layers: 1,
+        },
+        mip_level_count: 1,
+        sample_count: 1,
+        dimension: wgpu::TextureDimension::D2,
+        format: wgpu::TextureFormat::Rgba8Unorm,
+        usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
+        view_formats: &[],
+    });
+    Some(Rig {
+        renderer: Renderer::new(&device, &queue, target.format()),
+        fonts: FontSystem::new(),
+        device,
+        queue,
+        target,
+    })
+}
+
+impl Rig {
+    fn draw(&mut self, list: &DisplayList) -> FrameStats {
+        let view = self.target.create_view(&Default::default());
+        self.renderer.render(
+            &self.device,
+            &self.queue,
+            &mut self.fonts,
+            list,
+            &view,
+            SIZE.0,
+            SIZE.1,
+        )
+    }
+
+    fn text(&mut self, at: (f32, f32), text: &str, size: f32) -> Cmd {
+        let style = TextStyle {
+            size,
+            ..TextStyle::default()
+        };
+        self.styled(at, text, style)
+    }
+
+    fn styled(&mut self, at: (f32, f32), text: &str, style: TextStyle) -> Cmd {
+        let run = TextRun {
+            range: 0..text.len(),
+            style,
+        };
+        Cmd::Text {
+            origin: Point::new(at.0, at.1),
+            layout: self.fonts.layout(text, &[run], &LayoutOptions::default()),
+            colors: Arc::from([Color::BLACK]),
+        }
+    }
+
+    /// The pixels of the target; a row of them is as long as a copy needs it.
+    fn pixels(&self) -> Vec<u8> {
+        let buffer = self.device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("new glyphs pixels"),
+            size: u64::from(SIZE.0 * SIZE.1 * 4),
+            usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+            mapped_at_creation: false,
+        });
+        let mut encoder = self.device.create_command_encoder(&Default::default());
+        encoder.copy_texture_to_buffer(
+            self.target.as_image_copy(),
+            wgpu::TexelCopyBufferInfo {
+                buffer: &buffer,
+                layout: wgpu::TexelCopyBufferLayout {
+                    offset: 0,
+                    bytes_per_row: Some(SIZE.0 * 4),
+                    rows_per_image: None,
+                },
+            },
+            self.target.size(),
+        );
+        self.queue.submit(Some(encoder.finish()));
+        buffer.map_async(wgpu::MapMode::Read, .., |read| read.expect("the pixels"));
+        self.device
+            .poll(wgpu::PollType::wait_indefinitely())
+            .expect("the copy completes");
+        buffer
+            .slice(..)
+            .get_mapped_range()
+            .expect("the pixels")
+            .to_vec()
+    }
+}
+
+fn list(cmds: Vec<Cmd>) -> DisplayList {
+    DisplayList {
+        cmds,
+        clear: Color::WHITE,
+        size: Size::new(SIZE.0 as f32, SIZE.1 as f32),
+        scale: 1.0,
+    }
+}
+
+/// Text on the window, in a turned layer, and larger than glyphs are kept at.
+#[test]
+fn what_a_frame_leaves_out_comes_with_those_after_it() {
+    let Some(mut rig) = rig() else { return };
+    let mut cmds = vec![
+        rig.text((8.0, 4.0), "abcdefgh", 16.0),
+        Cmd::PushLayer(Layer {
+            id: 1,
+            bounds: Rect::new(8.0, 30.0, 120.0, 40.0),
+            radii: Radii::ZERO,
+            opacity: 0.5,
+            transform: Projective::rotate(0.1),
+            blend: BlendMode::Normal,
+            filters: Vec::new(),
+            effect: None,
+            backdrop: Vec::new(),
+        }),
+        rig.text((10.0, 34.0), "ijklmnop", 16.0),
+        Cmd::PopLayer,
+        rig.text((120.0, 0.0), "QR", 100.0),
+    ];
+    let dot = |x: f32| Cmd::Rect {
+        rect: Rect::new(x, 120.0, 4.0, 4.0),
+        radii: Radii::ZERO,
+        paint: Paint::Solid(Color::BLACK),
+    };
+    cmds.push(dot(0.0));
+    rig.draw(&list(vec![dot(0.0)]));
+    rig.renderer.limit_new_glyphs(Some(Duration::ZERO));
+
+    let mut frames = 0;
+    while rig.draw(&list(cmds.clone())).unfinished {
+        frames += 1;
+        assert!(frames < 40, "each frame adds a glyph");
+        // Something else moves meanwhile.
+        *cmds.last_mut().expect("the dot") = dot(frames as f32 * 4.0);
+    }
+    assert!(frames >= 10, "{frames} frames for 18 glyphs");
+    assert!(rig.draw(&list(cmds.clone())).damage.is_none());
+    let filled_in = rig.pixels();
+    rig.renderer.release();
+    assert!(!rig.draw(&list(cmds)).unfinished, "a first frame is whole");
+    // The edges of the turned layer round by a step where a frame is drawn in part.
+    let off = |(a, b): (&u8, &u8)| a.abs_diff(*b);
+    let off = filled_in.iter().zip(&rig.pixels()).map(off).max();
+    assert!(
+        off <= Some(2),
+        "it is the picture drawn at once: off by {off:?}"
+    );
+}
+
+/// A glyph that is on the screen does not go away while its size or weight changes, for which
+/// some fonts have other faces.
+#[test]
+fn a_glyph_that_was_drawn_is_never_left_out() {
+    let Some(mut rig) = rig() else { return };
+    let small = rig.text((8.0, 8.0), "abcdefgh", 16.0);
+    rig.draw(&list(vec![small]));
+    rig.renderer.limit_new_glyphs(Some(Duration::ZERO));
+    for size in [17.0, 18.5, 40.0] {
+        let grown = rig.text((8.0, 8.0), "abcdefgh", size);
+        assert!(!rig.draw(&list(vec![grown])).unfinished, "at {size}");
+    }
+    let bold = TextStyle {
+        size: 16.0,
+        weight: 700,
+        ..TextStyle::default()
+    };
+    let bold = rig.styled((8.0, 8.0), "abcdefgh", bold);
+    assert!(!rig.draw(&list(vec![bold])).unfinished, "in bold");
+    let new = rig.text((8.0, 8.0), "abcdefghijk", 16.0);
+    assert!(rig.draw(&list(vec![new])).unfinished);
+}

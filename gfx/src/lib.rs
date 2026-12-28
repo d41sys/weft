@@ -26,7 +26,7 @@ mod timing;
 use std::num::NonZeroU64;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
-use web_time::Instant;
+use web_time::{Duration, Instant};
 
 use weft_base::{BlendMode, Color, Edges, Filter, Point, Projective, Radii, Rect, Size, Transform};
 use weft_text::{FontSystem, TextLayout};
@@ -420,6 +420,9 @@ pub struct FrameStats {
     pub damage_rects: u32,
     /// CPU time spent in `render`, ms.
     pub cpu_ms: f32,
+    /// Some of the text lacks glyphs, left out to keep to `Renderer::limit_new_glyphs`: drawing
+    /// the same list again adds them.
+    pub unfinished: bool,
 }
 
 /// What a `Renderer` holds on the GPU (see `Renderer::usage`).
@@ -538,6 +541,9 @@ pub struct Renderer {
     /// The effects it has begun to compile, by how many had been made.
     effects_seen: u64,
     space: OutputSpace,
+    new_glyphs: Option<Duration>,
+    /// The texts of the frame being drawn that lack glyphs.
+    unfinished: Vec<usize>,
     /// Gives every layer a texture of its own, for a test to compare with.
     #[cfg(test)]
     apart: bool,
@@ -572,6 +578,8 @@ impl Renderer {
             frame: 0,
             effects_seen: 0,
             space: OutputSpace::Srgb,
+            new_glyphs: None,
+            unfinished: Vec::new(),
             #[cfg(test)]
             apart: false,
         }
@@ -615,6 +623,14 @@ impl Renderer {
             self.space = space;
             self.prev = None;
         }
+    }
+
+    /// How long each frame from now on may rasterize glyphs that were never drawn. The rest of
+    /// them it leaves out, for the frames after to add (`FrameStats::unfinished`), at least one
+    /// in each. `None`, as at first, is for frames that are whole however long they take, as the
+    /// first one of each window size always is.
+    pub fn limit_new_glyphs(&mut self, limit: Option<Duration>) {
+        self.new_glyphs = limit;
     }
 
     /// The colour space frames are drawn in.
@@ -689,6 +705,7 @@ impl Renderer {
             y1: height as i32,
         };
         let dmg = self.plan_damage(list, recreated, viewport);
+        self.atlas.begin(self.new_glyphs.filter(|_| !recreated));
 
         let mut draw_calls = 0;
         let mut damage = None;
@@ -770,8 +787,16 @@ impl Renderer {
             draw_calls += 1;
             queue.submit(Some(encoder.finish()));
         }
+        let unfinished = !self.unfinished.is_empty();
         if dmg.is_some() {
-            self.prev = Some(list.clone());
+            let mut drawn = list.clone();
+            // A text that lacks glyphs is not the one in the list, so the next frame draws it.
+            for i in self.unfinished.drain(..) {
+                if let Cmd::Text { colors, .. } = &mut drawn.cmds[i] {
+                    *colors = Arc::from([]);
+                }
+            }
+            self.prev = Some(drawn);
         }
         self.images.evict(self.frame);
         self.masks.evict(self.frame);
@@ -787,6 +812,7 @@ impl Renderer {
             damage,
             damage_rects,
             cpu_ms: t0.elapsed().as_secs_f32() * 1000.0,
+            unfinished,
         };
         (self.stats, timing)
     }
@@ -803,6 +829,7 @@ impl Renderer {
         let t0 = Instant::now();
         let (w, h) = image_target_dims(list.size, list.scale, self.gpu.max_dim);
         self.frame += 1;
+        self.atlas.begin(None);
         self.set_layers(list);
         let root = self.pool.alloc(device, &self.gpu, w, h, self.frame);
         let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
@@ -909,6 +936,7 @@ impl Renderer {
             damage: Some(Rect::new(0.0, 0.0, list.size.w, list.size.h)),
             damage_rects: 1,
             cpu_ms: t0.elapsed().as_secs_f32() * 1000.0,
+            unfinished: false,
         };
         RgbaImage {
             width: w,
@@ -1088,6 +1116,7 @@ impl Renderer {
                 planner.share = false;
             }
             planner.run(root, w, h, damage, full);
+            self.unfinished.append(&mut planner.unfinished);
         }
         self.encode(device, queue, encoder, start)
     }

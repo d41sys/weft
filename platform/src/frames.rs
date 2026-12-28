@@ -145,6 +145,8 @@ pub(crate) struct FrameClock {
     steered_at: Option<Instant>,
     /// Start of the current paced run; ticks snap to `phase + k * interval`.
     phase: Option<Instant>,
+    /// Frames that lacked glyphs, less those since that did not.
+    behind: u32,
 }
 
 impl Default for FrameClock {
@@ -156,6 +158,7 @@ impl Default for FrameClock {
             paced: true,
             steered_at: None,
             phase: None,
+            behind: 0,
         };
         clock.set_refresh(None);
         clock
@@ -217,6 +220,29 @@ impl FrameClock {
     pub(crate) fn steered(&self, now: Instant) -> bool {
         self.steered_at
             .is_some_and(|at| now.saturating_duration_since(at) < STEER_WINDOW)
+    }
+
+    /// How long a frame of a motion, started at `now`, may take for glyphs never drawn before
+    /// (see `Renderer::limit_new_glyphs`): a third of a refresh, which leaves it time for the
+    /// rest, and more with each frame that had too little, as text that comes faster than it is
+    /// drawn would leave the window empty. `None` when the frame `before` is a while ago: nothing
+    /// moves that would be seen to stop, and a whole frame is better than one that fills in.
+    pub(crate) fn new_glyphs(&mut self, before: Option<Instant>, now: Instant) -> Option<Duration> {
+        let recent = self.interval(now) * 4;
+        if before.is_none_or(|at| now.saturating_duration_since(at) >= recent) {
+            self.behind = 0;
+            return None;
+        }
+        Some(self.refresh / 3 + self.refresh / 6 * self.behind)
+    }
+
+    /// A frame was drawn, without some of its new glyphs when `unfinished`.
+    pub(crate) fn drew(&mut self, unfinished: bool) {
+        self.behind = if unfinished {
+            self.behind + 1
+        } else {
+            self.behind.saturating_sub(1)
+        };
     }
 
     /// Seconds between the frames of motion now: the display's refresh, or the ceiling's when
@@ -628,6 +654,29 @@ mod tests {
         assert_eq!(clock.refresh.as_micros(), 16_666);
         clock.set_refresh(Some(u32::MAX));
         assert_eq!(clock.refresh.as_micros(), 16_666);
+    }
+
+    #[test]
+    fn text_that_comes_faster_than_it_is_drawn_gets_more_time() {
+        let mut clock = FrameClock::default();
+        clock.set_refresh(Some(100_000));
+        let t0 = Instant::now();
+        let limit = |clock: &mut FrameClock, after| clock.new_glyphs(Some(t0), t0 + ms(after));
+        // The first frame, and one after a rest, take the time they need.
+        assert_eq!(clock.new_glyphs(None, t0), None);
+        assert_eq!(limit(&mut clock, 100), None);
+        let at_first = limit(&mut clock, 10).expect("one of a motion");
+        clock.drew(true);
+        clock.drew(true);
+        assert!(limit(&mut clock, 10) > Some(at_first + ms(3)));
+        for _ in 0..3 {
+            clock.drew(false);
+        }
+        assert_eq!(limit(&mut clock, 10), Some(at_first));
+        // A rest ends the debt of the motion before it.
+        clock.drew(true);
+        assert_eq!(limit(&mut clock, 100), None);
+        assert_eq!(limit(&mut clock, 10), Some(at_first));
     }
 
     #[test]
