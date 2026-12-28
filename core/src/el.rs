@@ -117,9 +117,10 @@ pub struct DragEvent {
 /// The wheel or trackpad scrolling over an element, in logical px as the system reports it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct WheelEvent {
-    /// Horizontal scroll delta in logical px.
+    /// How far the content goes to the right, in logical px: add it to where the content is.
     pub dx: f32,
-    /// Vertical scroll delta in logical px.
+    /// How far the content goes down, in logical px: a wheel that scrolls a page down is
+    /// negative.
     pub dy: f32,
     /// The modifier keys held.
     pub mods: Mods,
@@ -128,6 +129,14 @@ pub struct WheelEvent {
     pub at: Point,
     /// The size of that element's box.
     pub size: Size,
+}
+
+impl WheelEvent {
+    /// What this wheel multiplies a zoom by, for an element that zooms on it: more than 1 (closer)
+    /// for a wheel turned away from the person, which scrolls a page up.
+    pub fn zoom_factor(&self) -> f32 {
+        (1.0 + self.dy * 0.002).clamp(0.8, 1.25)
+    }
 }
 
 /// A request for the context menu of an element: a secondary click (the right button, or Ctrl

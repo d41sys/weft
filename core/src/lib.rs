@@ -238,7 +238,7 @@ pub use weft_platform::{CountingAlloc, Dragged, HeapUse, ProcessMemory, heap_use
 pub use weft_platform::{GestureEvent, GestureKind, GesturePhase};
 pub use weft_text::{FontFeatures, FontSystem, Ligatures, SmallCaps, first_strong};
 pub use window::Window;
-pub use zoom::{ZoomView, picture_view};
+pub use zoom::{GestureStep, ZoomView, picture_view};
 
 use weft_platform::Scene;
 

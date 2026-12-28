@@ -2,8 +2,8 @@
 
 use serde_json::Value;
 use weft_core::{
-    Align, Color, Cursor, Cx, DragEvent, DragPhase, El, Justify, KeyEvent, Point, Runtime, Size,
-    WheelEvent, col, el, row, text,
+    Align, Color, Cursor, Cx, DragEvent, DragPhase, El, GestureEvent, GesturePhase, GestureStep,
+    Justify, KeyEvent, Point, Runtime, Size, WheelEvent, col, el, row, text,
 };
 use weft_gfx::{Cmd, DisplayList, Paint};
 
@@ -21,6 +21,7 @@ struct Ui {
     locked: bool,
     drags: Vec<DragEvent>,
     wheels: Vec<WheelEvent>,
+    gestures: Vec<GestureStep>,
 }
 
 fn switch(key: &'static str, disabled: bool) -> El<Ui> {
@@ -69,6 +70,7 @@ fn ui(s: &Ui, _: &Cx) -> El<Ui> {
                 .cursor(Cursor::Grab)
                 .on_drag(|s: &mut Ui, e| s.drags.push(e))
                 .on_wheel(|s: &mut Ui, e| s.wheels.push(e))
+                .on_gesture(|s: &mut Ui, e| s.gestures.push(*e))
                 .child(
                     el().key("inner")
                         .size(20.0, 20.0)
@@ -381,6 +383,18 @@ fn the_wheel_goes_to_the_deepest_handler_under_the_pointer() {
         "over nothing that listens"
     );
     assert_eq!(rt.state().wheels.len(), 1);
+}
+
+#[test]
+fn a_gesture_says_where_it_is_from_the_corner_of_the_element_that_hears_it() {
+    let mut rt = rt();
+    let pad = rt.rect_of("pad").unwrap();
+    let inner = rt.rect_of("inner").unwrap().center();
+    assert!(rt.gesture(&GestureEvent::pinch(GesturePhase::Begin, inner, 1.5)));
+    let step = rt.state().gestures[0];
+    assert_eq!(step.at, Point::new(inner.x - pad.x, inner.y - pad.y));
+    assert_eq!(step.size, Size::new(pad.w, pad.h));
+    assert_eq!(step.pinch(), Some(1.5));
 }
 
 #[test]

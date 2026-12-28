@@ -219,7 +219,7 @@ generic @0,0,1100,900
      generic #zoom-pan-basic @280,184,800,444
       generic @301,205,758,42
        heading @301,205,758,22 t="A diagram"
-       text @301,229,758,18 t="Drag to pan, scroll or use the buttons to zoom; the HUD shows the level and resets it."
+       text @301,229,758,18 t="Drag or scroll to pan, pinch or use the buttons to zoom; the HUD shows the level and resets it."
       generic @301,259,758,270
        generic @301,259,758,270
         group #zoom @301,259,758,240 lb="Render pipeline" tab

@@ -54,7 +54,7 @@ fn a_drag_orbits_and_the_wheel_zooms() {
 
     rt.wheel_with(
         Point::new(r.x + 100.0, r.y + 90.0),
-        WheelDelta::Pixels(0.0, -100.0),
+        WheelDelta::Pixels(0.0, 100.0),
         Default::default(),
     );
     assert!(rt.state().cam.distance < 4.0);

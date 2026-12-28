@@ -355,7 +355,7 @@ pub fn image_zoom(s: &App, cx: &Cx) -> El<App> {
                         format!("Zoom {:.0}%", st.zoom.zoom * 100.0),
                     )),
             )
-            .description("Scroll or pinch to zoom, drag to pan, or use the buttons in the corner.")
+            .description("Pinch to zoom, scroll or drag to pan, or use the buttons in the corner.")
             .code(
                 r#"ImageZoom::new("viewer", picture, &s.zoom, |s: &mut App| &mut s.zoom)
     .title("weft-256.png")

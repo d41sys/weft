@@ -11,7 +11,8 @@ use crate::zoom_pan::{ZoomPan, ZoomPanModel};
 
 type Callback<S> = Rc<dyn Fn(&mut S)>;
 
-/// Clean interactive image viewer with wheel zoom, drag pan, floating HUD, and optional header.
+/// Clean interactive image viewer that pans and zooms as [`ZoomPan`] does, with a floating HUD
+/// and optional header.
 pub struct ImageZoom<S> {
     key: Key,
     picture: Picture,

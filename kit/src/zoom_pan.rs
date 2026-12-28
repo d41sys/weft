@@ -1,9 +1,9 @@
-//! Interactive 2D [`ZoomPan`] viewport with wheel-zoom, drag-pan,
-//! and compact floating zoom controls.
+//! Interactive 2D [`ZoomPan`] viewport: a drag or the wheel pans, a pinch or the wheel with Cmd
+//! or Ctrl held zooms, and there are compact floating zoom controls.
 
 use weft::{
-    Align, Builtin, Cursor, Cx, DragEvent, DragPhase, El, Key, KeyEvent, Point, Role, Size,
-    WheelEvent, el, row,
+    Align, Builtin, Cursor, Cx, DragEvent, DragPhase, El, GestureStep, Key, KeyEvent, Point, Role,
+    Size, WheelEvent, el, row,
 };
 
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
@@ -88,14 +88,21 @@ impl ZoomPanModel {
         }
     }
 
-    /// Applies a wheel scroll event: Cmd/Ctrl zooms about the pointer, plain scroll pans.
+    /// Applies a wheel scroll event: Cmd/Ctrl zooms about the pointer, plain scroll moves the
+    /// content as a page would.
     pub fn handle_wheel(&mut self, ev: &WheelEvent) {
         if ev.mods.cmd || ev.mods.ctrl {
-            let factor = (1.0 - ev.dy * 0.002).clamp(0.8, 1.25);
-            self.zoom_at(factor, ev.at, ev.size);
+            self.zoom_at(ev.zoom_factor(), ev.at, ev.size);
         } else {
-            self.pan_x -= ev.dx;
-            self.pan_y -= ev.dy;
+            self.pan_x += ev.dx;
+            self.pan_y += ev.dy;
+        }
+    }
+
+    /// Follows a pinch: it zooms about the point between the fingers.
+    pub fn handle_gesture(&mut self, ev: &GestureStep) {
+        if let Some(factor) = ev.pinch() {
+            self.zoom_at(factor, ev.at, ev.size);
         }
     }
 }
@@ -175,6 +182,7 @@ impl<S: 'static> ZoomPan<S> {
                 .on_wheel_with(move |s, _, ev: WheelEvent| {
                     get(s).handle_wheel(&ev);
                 })
+                .on_gesture_with(move |s, _, ev| get(s).handle_gesture(ev))
                 .on_key_with(move |s, _, ev: &KeyEvent| {
                     if ev.mods.cmd || ev.mods.ctrl || ev.mods.alt {
                         return false;
