@@ -269,10 +269,15 @@ impl Walk<'_> {
             Some(Role::Status) => Some(Live::Polite),
             _ => None,
         };
-        if !hidden && let Some(live) = p.a11y.live.or(implied).filter(|l| *l != Live::Off) {
+        // A hidden region says nothing. One that was asked for (`El::live`) is still kept, so that
+        // what it holds is news when it stops being hidden.
+        if let Some(live) = p.a11y.live.or(implied).filter(|l| *l != Live::Off)
+            && (!hidden || p.a11y.live.is_some())
+        {
+            let says = if hidden { Vec::new() } else { self.blocks(i) };
             self.built
                 .lives
-                .push((n.id, live, self.blocks(i), p.a11y.live.is_none()));
+                .push((n.id, live, says, p.a11y.live.is_none()));
         }
         if n.field.is_some() {
             let id = self.field(i, acc, r, disabled, hidden);

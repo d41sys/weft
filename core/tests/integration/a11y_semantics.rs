@@ -695,6 +695,30 @@ fn hidden_live_regions_and_hidden_live_children_do_not_announce() {
 }
 
 #[test]
+fn a_live_region_that_was_hidden_says_what_changed_when_it_shows() {
+    fn v(shown: &Option<bool>, _: &Cx) -> El<Option<bool>> {
+        let words = if shown.is_some() { "Saved" } else { "idle" };
+        let region = text(words).key("note").live(Live::Polite);
+        col().child(region.a11y_hidden(*shown != Some(true)))
+    }
+    let mut rt = Runtime::new(None, v, (320.0, 200.0), 1.0, false);
+    rt.set_a11y_active(true);
+    rt.a11y_update().expect("the tree");
+    let mut show = |to: bool| {
+        rt.update(|s, _| *s = Some(to));
+        let mut said = Vec::new();
+        for _ in 0..2 {
+            let update = rt.a11y_update();
+            said.extend(update.as_ref().map(announced).unwrap_or_default());
+            rt.advance(1.0);
+        }
+        said
+    };
+    assert!(show(false).is_empty(), "a hidden region is silent");
+    assert_eq!(show(true), [(Live::Polite, "Saved".to_string())]);
+}
+
+#[test]
 fn hidden_nodes_carry_hidden_state_and_suppress_all_actions() {
     #[derive(Default)]
     struct S {
