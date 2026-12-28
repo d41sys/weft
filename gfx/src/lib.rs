@@ -636,12 +636,16 @@ impl Renderer {
         width: u32,
         height: u32,
     ) -> FrameStats {
+        let target = Target::Here(target.clone());
         self.render_with_timing(device, queue, fonts, list, target, width, height, None)
             .0
     }
 
-    /// Like [`Self::render`], with an optional timer that samples from the first render pass
-    /// through the final blit. A busy timer returns no sample without delaying the draw.
+    /// Like [`Self::render`], into a target that may be asked for late, with an optional timer
+    /// that samples from the first render pass through the final blit. A busy timer returns no
+    /// sample, and is not waited for. With a timer a [`Target::Late`] is asked for before
+    /// anything is drawn, so that the wait for it is not in the sample; without one to be had
+    /// nothing is drawn.
     #[allow(clippy::too_many_arguments)]
     pub fn render_with_timing(
         &mut self,
@@ -649,19 +653,23 @@ impl Renderer {
         queue: &wgpu::Queue,
         fonts: &mut FontSystem,
         list: &DisplayList,
-        target: &wgpu::TextureView,
+        target: Target<'_>,
         width: u32,
         height: u32,
         timer: Option<&mut FrameTimer>,
     ) -> (FrameStats, Option<GpuTiming>) {
-        let t0 = Instant::now();
-        if width == 0 || height == 0 {
+        let target = match target {
+            Target::Late(ask) if timer.is_some() => ask().map(Target::Here),
+            target => Some(target),
+        };
+        let mut t0 = Instant::now();
+        let Some(target) = target.filter(|_| width > 0 && height > 0) else {
             self.stats = FrameStats {
                 cmds: list.cmds.len() as u32,
                 ..FrameStats::default()
             };
             return (self.stats, None);
-        }
+        };
         drawn::warm_effects(&mut self.effects_seen, &self.gpu.renderer, device);
         if self.gpu.renderer.0.take_ready() {
             // The list may be the last one's, and what was left out of it can be drawn now.
@@ -695,7 +703,8 @@ impl Renderer {
             // Each rectangle has a pass of its own, submitted before the next is planned: what a
             // plan uploads (the instances, the clips) is in the queue ahead of its own commands
             // only, and the next plan overwrites it. The final rectangle shares its command
-            // encoder with the present blit so single-damage frames issue one GPU submission.
+            // encoder with the blit to a target that is here, so single-damage frames issue one
+            // GPU submission; one still to be asked for is not waited for with work to submit.
             for (idx, &d) in rects.iter().enumerate() {
                 let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
                     label: Some("weft frame"),
@@ -713,8 +722,10 @@ impl Renderer {
                     &mut encoder,
                     &mut start,
                 );
-                if idx == last {
-                    self.blit(device, &mut encoder, target, timer, start.is_some());
+                if idx == last
+                    && let Target::Here(view) = &target
+                {
+                    self.blit(device, &mut encoder, view, timer, start.is_some());
                     draw_calls += 1;
                     blitted = true;
                 }
@@ -741,11 +752,21 @@ impl Renderer {
         } else {
             0
         };
-        if !blitted {
+        let view = match target {
+            _ if blitted => None,
+            Target::Here(view) => Some(view),
+            Target::Late(ask) => {
+                let asked = Instant::now();
+                let view = ask();
+                t0 += asked.elapsed();
+                view
+            }
+        };
+        if let Some(view) = &view {
             let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
                 label: Some("weft blit"),
             });
-            self.blit(device, &mut encoder, target, timer, start.is_some());
+            self.blit(device, &mut encoder, view, timer, start.is_some());
             draw_calls += 1;
             queue.submit(Some(encoder.finish()));
         }
@@ -1310,6 +1331,17 @@ impl Renderer {
             timer.sampled_after(&pass);
         }
     }
+}
+
+/// Where a frame is copied to once it is drawn.
+pub enum Target<'a> {
+    /// Known before anything is drawn.
+    Here(wgpu::TextureView),
+    /// Asked for once the drawing is submitted, unless the frame is timed. The next picture of a window may only be free
+    /// some milliseconds into the refresh, which left the GPU too little of it when the drawing
+    /// waited too. `None` when there is none: the frame is kept, and the next one draws only
+    /// what changed since.
+    Late(&'a mut dyn FnMut() -> Option<wgpu::TextureView>),
 }
 
 /// Returns `1.0 / scale` for positive finite scales whose reciprocal is finite, else `1.0`.

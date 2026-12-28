@@ -5,8 +5,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use crate::frames::{Vsync, present_mode, waits_at_present};
 use crate::scene::DrawReport;
-use web_time::Instant;
-use weft_gfx::{DisplayList, FrameTimer, OutputSpace, Renderer};
+use web_time::{Duration, Instant};
+use weft_gfx::{DisplayList, FrameTimer, OutputSpace, Renderer, Target};
 use weft_text::FontSystem;
 use winit::window::Window;
 
@@ -287,6 +287,9 @@ fn make_ready(renderer: &Renderer, device: &wgpu::Device, window: &Arc<Window>) 
 pub struct Surf {
     /// Hardware timestamps of the frames it draws, where the device has them.
     timer: Option<FrameTimer>,
+    /// The window is covered or hidden, as far as is known: there may be no drawable, so the
+    /// next frame asks for one before it draws anything.
+    unseen: bool,
     pub window: Arc<Window>,
     surface: wgpu::Surface<'static>,
     config: wgpu::SurfaceConfiguration,
@@ -350,6 +353,7 @@ impl Surf {
             lost: gpu.lost.clone(),
             renderer,
             timer: None,
+            unseen: false,
             alpha_modes: caps.alpha_modes,
             present_modes: caps.present_modes,
             vsync: Vsync::On,
@@ -464,6 +468,8 @@ impl Surf {
     /// that is hidden or minimised (see `Renderer::release`).
     pub fn release(&mut self) {
         self.renderer.release();
+        // Or the next frame would take it all again before it asked for a drawable.
+        self.unseen = true;
     }
 
     /// Lets what is behind the window show through the parts of the picture that are
@@ -536,8 +542,48 @@ impl Surf {
         if let Some(timer) = &mut self.timer {
             timer.poll(&self.device, &self.queue);
         }
+        if time_gpu && self.timer.is_none() {
+            self.timer = FrameTimer::new(&self.device, &self.queue);
+        }
+        let timer = self.timer.as_mut().filter(|_| time_gpu);
+        let Surf {
+            surface,
+            device,
+            queue,
+            config,
+            renderer,
+            ..
+        } = self;
         let started = Instant::now();
-        let frame = match self.surface.get_current_texture() {
+        let mut waited = Duration::ZERO;
+        let mut got = None;
+        let mut take = || {
+            let asked = Instant::now();
+            let got = got.insert(surface.get_current_texture());
+            waited = asked.elapsed();
+            match got {
+                wgpu::CurrentSurfaceTexture::Success(frame)
+                | wgpu::CurrentSurfaceTexture::Suboptimal(frame) => Some(
+                    frame
+                        .texture
+                        .create_view(&wgpu::TextureViewDescriptor::default()),
+                ),
+                _ => None,
+            }
+        };
+        let target = if self.unseen {
+            take().map(Target::Here)
+        } else {
+            Some(Target::Late(&mut take))
+        };
+        let gpu_timing = target.and_then(|target| {
+            let (width, height) = (config.width, config.height);
+            renderer
+                .render_with_timing(device, queue, fonts, list, target, width, height, timer)
+                .1
+        });
+        self.unseen = false;
+        let frame = match got? {
             wgpu::CurrentSurfaceTexture::Success(frame) => frame,
             wgpu::CurrentSurfaceTexture::Suboptimal(frame) => {
                 self.configure();
@@ -552,31 +598,11 @@ impl Surf {
                 return None;
             }
             // Occluded or timed out: winit reports when drawing can resume; asking again here would spin.
-            _ => return None,
-        };
-        let waited = started.elapsed();
-        let view = frame
-            .texture
-            .create_view(&wgpu::TextureViewDescriptor::default());
-        let (width, height) = (frame.texture.width(), frame.texture.height());
-        let timer = if time_gpu {
-            if self.timer.is_none() {
-                self.timer = FrameTimer::new(&self.device, &self.queue);
+            _ => {
+                self.unseen = true;
+                return None;
             }
-            self.timer.as_mut()
-        } else {
-            None
         };
-        let (_, gpu_timing) = self.renderer.render_with_timing(
-            &self.device,
-            &self.queue,
-            fonts,
-            list,
-            &view,
-            width,
-            height,
-            timer,
-        );
         self.window.pre_present_notify();
         self.queue.present(frame);
         Some(DrawReport {
@@ -691,7 +717,14 @@ mod tests {
         let list = picture();
         let mut render = |timer: Option<&mut FrameTimer>| {
             renderer.render_with_timing(
-                device, queue, &mut fonts, &list, &target, width, height, timer,
+                device,
+                queue,
+                &mut fonts,
+                &list,
+                Target::Here(target.clone()),
+                width,
+                height,
+                timer,
             )
         };
         let (first, full) = render(timer.as_mut());
@@ -723,6 +756,88 @@ mod tests {
         read(timer, full.expect("the first frame has a timing"));
         let (_, blit) = render(Some(timer));
         read(timer, blit.expect("the blit also has a timing"));
+    }
+
+    /// A frame with nowhere to be shown is kept: the next one shows it without drawing it
+    /// again, and a timer it was given is free for that one. One that finds its drawable late
+    /// is shown in it.
+    #[test]
+    fn a_frame_without_a_drawable_is_shown_by_the_next() {
+        let Ok(gpu) = Gpu::headless() else {
+            eprintln!("no GPU adapter: skipped");
+            return;
+        };
+        let (device, queue) = (&gpu.device, &gpu.queue);
+        let (width, height) = (96, 64);
+        let texture = device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("late target"),
+            size: wgpu::Extent3d {
+                width,
+                height,
+                depth_or_array_layers: 1,
+            },
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format: wgpu::TextureFormat::Rgba8Unorm,
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
+            view_formats: &[],
+        });
+        let mut renderer = Renderer::new(device, queue, texture.format());
+        let mut fonts = FontSystem::new();
+        let first = picture();
+        let mut next = picture();
+        next.clear = Color::BLACK;
+        let mut timer = FrameTimer::new(device, queue);
+        let mut render = |list: &DisplayList, seen: bool, timer: Option<&mut FrameTimer>| {
+            let mut ask = || seen.then(|| texture.create_view(&Default::default()));
+            let target = Target::Late(&mut ask);
+            renderer.render_with_timing(
+                device, queue, &mut fonts, list, target, width, height, timer,
+            )
+        };
+        assert!(render(&first, false, timer.as_mut()).1.is_none());
+        assert!(
+            render(&first, false, None).0.damage.is_some(),
+            "it is drawn"
+        );
+        let (shown, timing) = render(&first, true, timer.as_mut());
+        assert!(shown.damage.is_none(), "it is not drawn again");
+        assert_eq!(timing.is_some(), timer.is_some(), "the timer is free");
+        assert!(render(&next, true, None).0.damage.is_some());
+
+        let row = (width * 4).next_multiple_of(wgpu::COPY_BYTES_PER_ROW_ALIGNMENT);
+        let pixels = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("late target pixels"),
+            size: u64::from(row * height),
+            usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+            mapped_at_creation: false,
+        });
+        let mut encoder = device.create_command_encoder(&Default::default());
+        encoder.copy_texture_to_buffer(
+            texture.as_image_copy(),
+            wgpu::TexelCopyBufferInfo {
+                buffer: &pixels,
+                layout: wgpu::TexelCopyBufferLayout {
+                    offset: 0,
+                    bytes_per_row: Some(row),
+                    rows_per_image: None,
+                },
+            },
+            texture.size(),
+        );
+        queue.submit(Some(encoder.finish()));
+        pixels.map_async(wgpu::MapMode::Read, .., |read| read.expect("the pixels"));
+        device
+            .poll(wgpu::PollType::wait_indefinitely())
+            .expect("the copy completes");
+        let bytes = pixels.slice(..).get_mapped_range().expect("the pixels");
+        let at = |x: u32, y: u32| {
+            let i = (y * row + x * 4) as usize;
+            [bytes[i], bytes[i + 1], bytes[i + 2]]
+        };
+        assert_eq!(at(2, 2), [0, 0, 0], "the ground of the next");
+        assert_ne!(at(40, 30), [0, 0, 0], "its box");
     }
 
     /// A device lost after the timestamps were read back but before the timer looked at them
@@ -761,7 +876,7 @@ mod tests {
             queue,
             &mut fonts,
             &picture(),
-            &target,
+            Target::Here(target),
             96,
             64,
             Some(&mut timer),
