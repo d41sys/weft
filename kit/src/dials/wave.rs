@@ -131,7 +131,13 @@ impl<S: 'static> WaveSlider<S> {
             }) as Handler<S, SliderEvent>
         });
         // One stop for the keyboard; the words end where the track does.
-        let root = col().key(self.key).w(w).gap(6.0).radius(t.radii.small);
+        // The wave is drawn from the left in every script, so the keys and the strip are too.
+        let root = col()
+            .key(self.key)
+            .dir(weft::Direction::Ltr)
+            .w(w)
+            .gap(6.0)
+            .radius(t.radii.small);
         let slider = slider_node(
             t,
             root,

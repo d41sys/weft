@@ -365,3 +365,22 @@ fn the_words_of_a_rail_stay_in_their_tiles_at_large_text() {
         }
     }
 }
+
+#[test]
+fn a_trace_keeps_its_durations_in_a_narrow_window_with_large_text() {
+    // The narrowest bar for each size: a little room is left even at twice the size.
+    for (text_scale, least) in [(1.0, 60.0), (1.5, 20.0), (2.0, 8.0)] {
+        let mut rt = Runtime::new((), view_trace_waterfall, (400.0, 500.0), 1.0, false);
+        rt.set_system(SystemSettings {
+            text_scale,
+            ..SystemSettings::default()
+        });
+        let bar = rt.rect_of("dev-trace:bar:root").expect("the bar");
+        let end = rt.frame().cmds.iter().fold(0.0_f32, |end, cmd| match cmd {
+            Cmd::Text { layout, origin, .. } => end.max(origin.x + layout.size.w),
+            _ => end,
+        });
+        assert!(bar.w > least, "at {text_scale} the bar is {} px", bar.w);
+        assert!(end <= 400.0, "at {text_scale} the text ends at {end}");
+    }
+}

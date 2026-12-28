@@ -617,13 +617,13 @@ impl<S: 'static> Schematic<S> {
                         .left(below - 2.0)
                         // Clear of a port on the part's lower edge.
                         .top(r.y + r.h + PORT)
+                        .max_w(r.w.max(cell * 3.0))
                         .pad_xy(2.0, 0.0)
                         .fill(paper)
                         .child(
                             Text::new(note.clone())
                                 .size(TypeSize::Xs)
                                 .ink(TextInk::Muted)
-                                .wrap(false)
                                 .build(cx)
                                 .color(match part.state {
                                     PartState::Normal => c.text_muted,

@@ -195,6 +195,7 @@ impl Motion {
                     });
                 }
                 Some(Run::Spring {
+                    from,
                     response,
                     damping: ratio,
                     age: -wait,
@@ -328,6 +329,7 @@ enum Run {
         easing: Easing,
     },
     Spring {
+        from: f32,
         response: f32,
         damping: f32,
         age: f32,
@@ -403,6 +405,12 @@ impl Chan {
             Some(l) if l.back => l.home,
             _ => self.target,
         }
+    }
+
+    /// It is on its way to or from a value below zero, or rests at one.
+    fn below_zero(&self) -> bool {
+        self.target < 0.0
+            || matches!(self.run, Some(Run::Ease { from, .. } | Run::Spring { from, .. }) if from < 0.0)
     }
 
     /// A repeating motion moves it.
@@ -483,7 +491,7 @@ impl Chan {
         }
         self.value += by;
         self.target = to;
-        if let Some(Run::Ease { from, .. }) = &mut self.run {
+        if let Some(Run::Ease { from, .. } | Run::Spring { from, .. }) = &mut self.run {
             *from += by;
         }
     }
@@ -622,6 +630,7 @@ impl Chan {
                 true
             }
             Some(Run::Spring {
+                from,
                 response,
                 damping,
                 age,
@@ -630,6 +639,7 @@ impl Chan {
                     // Still waiting out its delay.
                     self.vel = 0.0;
                     self.run = Some(Run::Spring {
+                        from,
                         response,
                         damping,
                         age: age + dt,
@@ -656,6 +666,7 @@ impl Chan {
                 self.value = s.value;
                 self.vel = s.velocity;
                 self.run = Some(Run::Spring {
+                    from,
                     response,
                     damping,
                     age,
@@ -1188,6 +1199,7 @@ impl Anim {
     pub fn shake(&mut self) {
         self.shake.vel = SHAKE_VELOCITY;
         self.shake.run = Some(Run::Spring {
+            from: 0.0,
             response: SHAKE_RESPONSE,
             damping: SHAKE_DAMPING,
             age: 0.0,
@@ -1369,10 +1381,10 @@ impl Anim {
         );
         let s = finite_or(self.away_scale.value, 1.0).max(0.0);
         // A spring that overshoots zero does not turn the element over; one that is meant to be
-        // mirrored (`El::scale_xy` with a negative side) is.
+        // mirrored (`El::scale_xy` with a negative side) is, and on its way there and back.
         let side = |c: &Chan| {
             let v = finite_or(c.value * s, 1.0);
-            if c.target < 0.0 { v } else { v.max(0.0) }
+            if c.below_zero() { v } else { v.max(0.0) }
         };
         let scale = Point::new(side(&self.sx), side(&self.sy));
         let rot = finite_or(self.rot.value + self.away_turn.value, 0.0);

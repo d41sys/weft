@@ -320,7 +320,7 @@ impl<S: 'static> TraceWaterfall<S> {
             .fill(c.sunken)
             .child(
                 text(self.labels.span.clone())
-                    .w(scaled(t, self.label_width))
+                    .w(self.label_width)
                     .shrink(0.0)
                     .font_size(t.text.xs.size)
                     .weight(t.text.weight.semibold)
@@ -340,7 +340,7 @@ impl<S: 'static> TraceWaterfall<S> {
         // The lines of the ticks behind the rows, in the room the bars have.
         let mut grid = row()
             .absolute()
-            .start(pad + scaled(t, self.label_width) + gap)
+            .start(pad + self.label_width + gap)
             .end(pad + scaled(t, DUR_W) + gap)
             .top(0.0)
             .bottom(0.0);
@@ -474,7 +474,7 @@ impl<S: 'static> TraceWaterfall<S> {
         let ms = |v: f64| self.labels.ms.format(cx, v);
 
         let mut name = row()
-            .w(scaled(t, self.label_width))
+            .w(self.label_width)
             .shrink(0.0)
             .h_full()
             .align(Align::Center)

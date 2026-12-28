@@ -428,11 +428,13 @@ impl<S: 'static> FunnelChart<S> {
                 (Some(count), None)
             };
 
+            // The same on both sides, so that the bar stays in the middle.
+            let side_gap = if beside.is_some() { 8.0 } else { 0.0 };
             let bar_track = row()
                 .grow(1.0)
                 .h(26.0)
                 .align(Align::Center)
-                .child(el().w(0.0).grow(pad_frac))
+                .child(el().w(0.0).grow(pad_frac).pad_start(side_gap))
                 .child(
                     row()
                         .w(0.0)
@@ -452,7 +454,7 @@ impl<S: 'static> FunnelChart<S> {
                     row()
                         .w(0.0)
                         .grow(pad_frac)
-                        .pad_start(if beside.is_some() { 8.0 } else { 0.0 })
+                        .pad_start(side_gap)
                         .children(beside),
                 );
 
