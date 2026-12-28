@@ -183,7 +183,13 @@ impl Walk<'_> {
     }
 
     /// The nodes the children of `i` make, in order. The rows of a list know their place.
-    fn children(&mut self, i: usize, inner: &Projective, disabled: bool, hidden: bool) -> Vec<AkId> {
+    fn children(
+        &mut self,
+        i: usize,
+        inner: &Projective,
+        disabled: bool,
+        hidden: bool,
+    ) -> Vec<AkId> {
         let rt = self.rt;
         let n = &rt.nodes[i];
         let rows = n.list.as_deref().map(|l| &l.idx);
