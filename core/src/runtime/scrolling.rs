@@ -6,7 +6,7 @@ use weft_base::Point;
 
 use super::{Press, RuntimeCore};
 use crate::el::{Align, Key, KeyEvent};
-use crate::keep::NodeId;
+use crate::keep::{Node, NodeId};
 use crate::scroll::{
     Anchor, Axis, BAR_EXPAND_SECS, LINE, OVERSCROLL_HOLD_SECS, PAGE, SNAP_HOLD_SECS, STICK_SLOP,
     ScrollState, bars, into_view, rubber_band, snap_offset, unrubber_band,
@@ -412,7 +412,8 @@ impl RuntimeCore {
     /// True when a handler ran or the view is to run again, which asks for another pass.
     pub(super) fn report_scrolls(&mut self) -> bool {
         let mut told = Vec::new();
-        for n in self.nodes.iter_mut().map(|n| &mut **n) {
+        for &i in &self.stateful {
+            let n = &mut *self.nodes[i];
             if n.leaving {
                 continue;
             }
@@ -449,7 +450,7 @@ impl RuntimeCore {
     /// built yet, or whose view is not laid out yet, is not told. True when a handler ran.
     fn report_rows(&mut self) -> bool {
         let mut told = Vec::new();
-        for li in 0..self.nodes.len() {
+        for &li in &self.stateful {
             let n = &self.nodes[li];
             if n.leaving {
                 continue;
@@ -658,12 +659,12 @@ impl RuntimeCore {
     /// what was being read, does what was asked, and tells which rows of the lists are wanted.
     /// True when another layout (or rows built) is needed to get it right.
     pub(super) fn settle(&mut self) -> bool {
-        let lists: Vec<usize> = (0..self.nodes.len())
-            .filter(|&i| self.nodes[i].list.is_some())
-            .collect();
-        let views: Vec<usize> = (0..self.nodes.len())
-            .filter(|&i| self.nodes[i].scroll.is_some())
-            .collect();
+        let with = |state: fn(&Node) -> bool| -> Vec<usize> {
+            let has = |&i: &usize| state(&self.nodes[i]);
+            self.stateful.iter().copied().filter(has).collect()
+        };
+        let lists = with(|n| n.list.is_some());
+        let views = with(|n| n.scroll.is_some());
         let mut again = false;
         for &li in &lists {
             again |= self.measure_rows(li);

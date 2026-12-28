@@ -12,8 +12,9 @@ use crate::{LayoutOptions, TextLayout, TextRun, TextStyle};
 /// Layouts kept; the least recently used quarter goes when this is exceeded.
 const CAPACITY: usize = 2048;
 /// Width-independent shaped paragraphs kept for fast rewrapping across Taffy measure passes
-/// and window resizes without inflating memory on long virtualized scrolls.
-const SHAPE_CAPACITY: usize = 96;
+/// and window resizes. More than a page has, or a page that is laid out in turn would find none
+/// of them; the memory of long ones is held by `SHAPE_BUDGET`.
+const SHAPE_CAPACITY: usize = 4096;
 /// How many bytes the layouts and the shaped paragraphs may take, about: a long text that grows
 /// (a block of code that streams, a file being typed in) is another entry at every step, and
 /// some hundred of them are a lot of memory long before they are too many entries.
@@ -504,6 +505,26 @@ mod tests {
         // One that is over the budget alone is kept, by itself: it is what is drawn.
         assert!(layouts.get(&text, &[], &opts).is_some());
         assert_eq!(shapes.len, 1);
+    }
+
+    #[test]
+    fn a_page_of_paragraphs_reflowed_each_frame_is_shaped_once() {
+        let runs = [TextRun {
+            range: 0..40,
+            style: TextStyle::default(),
+        }];
+        let paragraphs: Vec<String> = (0..360).map(|i| format!("{i:040}")).collect();
+        let mut cache = ShapeCache::<usize>::default();
+        let mut builds = 0usize;
+        for _frame in 0..3 {
+            for p in &paragraphs {
+                cache.get_or_insert_with(p, &runs, Direction::Ltr, || {
+                    builds += 1;
+                    builds
+                });
+            }
+        }
+        assert_eq!(builds, paragraphs.len());
     }
 
     #[test]
