@@ -7,7 +7,6 @@
 //   node scripts/check-web.mjs target/web/gallery map color  # these pages
 //
 // It needs Chrome (the one `CHROME` names, else the installed one), a GPU, and no package.
-// Chrome's software GPU will do, and takes half an hour for all the pages.
 
 import { spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
