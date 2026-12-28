@@ -8,7 +8,7 @@ use weft_base::{Direction, TextAlign, TextWrap};
 
 use super::fonts::Fonts;
 use super::shape::{self, Bidi, Cluster, Glyph, Para, Span};
-use crate::cache::ShapeCache;
+use crate::cache::{ShapeCache, hash_shape_key};
 use crate::{FontKey, GlyphPos, LayoutOptions, LineInfo, TextLayout, TextRun, TextStyle};
 
 /// Slack (px) before a line counts as wider than its container.
@@ -301,9 +301,22 @@ pub(crate) fn layout(
     runs: &[TextRun],
     opts: &LayoutOptions,
 ) -> TextLayout {
-    let prep = cache.get_or_insert_with(text, runs, opts.direction, || {
-        prepare(fonts, text, runs, opts.direction)
-    });
+    let key = hash_shape_key(text, runs, opts.direction);
+    if let Some(prep) = cache.get(key, text, runs, opts.direction) {
+        return lay_out(fonts, prep, text, runs, opts);
+    }
+    let prep = prepare(fonts, text, runs, opts.direction);
+    let prep = cache.insert(key, text, runs, opts.direction, prep);
+    lay_out(fonts, prep, text, runs, opts)
+}
+
+fn lay_out(
+    fonts: &mut Fonts,
+    prep: &PreparedPortable,
+    text: &str,
+    runs: &[TextRun],
+    opts: &LayoutOptions,
+) -> TextLayout {
     let mut l = Layouter {
         fonts,
         prep,

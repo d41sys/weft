@@ -545,7 +545,7 @@ impl Gpu {
             &self.queue,
             fonts,
             list,
-            &self.target,
+            weft_gfx::Target::Here(self.target.clone()),
             WIDE,
             HIGH,
             Some(&mut self.timer),

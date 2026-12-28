@@ -4323,7 +4323,7 @@ type RowLimit = Option<(f32, Option<f32>)>;
 /// its content, what is in it does not give way to the view, a list is as long as its rows are
 /// together, a row kept built for the focus is out of the flow, where it would be, and the
 /// viewport of an area is as tall as its rows, between its least and its most.
-fn adjust_style(nodes: &[Node], i: usize, st: &mut tf::Style, limits: &[RowLimit]) {
+fn adjust_style(nodes: &[Node], i: usize, st: &mut tf::Style, limits: &[RowLimit]) -> bool {
     let n = &nodes[i];
     if n.props.scroll.x {
         st.overflow.x = tf::Overflow::Hidden;
@@ -4432,6 +4432,41 @@ fn adjust_style(nodes: &[Node], i: usize, st: &mut tf::Style, limits: &[RowLimit
             st.max_size.width = tf::LengthPercentageAuto::percent(1.0);
         }
     }
+    let fixed = fixed_text(nodes, i, st);
+    if fixed {
+        // The least a flex item may be is what is in it, up to its own size: for one that
+        // neither shrinks nor grows that says nothing, and the text would be shaped to find it
+        // out. On both axes, whichever its parent lays it out along.
+        for least in [&mut st.min_size.width, &mut st.min_size.height] {
+            if least.is_auto() {
+                *least = tf::LengthPercentageAuto::length(0.0);
+            }
+        }
+    }
+    fixed
+}
+
+/// Whether the node at `i` is text in a box that is as large as its style says, whatever the
+/// text is: nothing around it is laid out again for other words.
+fn fixed_text(nodes: &[Node], i: usize, st: &tf::Style) -> bool {
+    let n = &nodes[i];
+    let (Some(_), Some(p)) = (&n.props.text, n.parent) else {
+        return false;
+    };
+    let (Some(w), Some(h)) = (st.size.width.into_option(), st.size.height.into_option()) else {
+        return false;
+    };
+    let edge = 2.0 * n.props.border.map_or(0.0, |(w, _)| w);
+    let (start, end) = crate::direction::pad_of(&n.props, n.rtl);
+    st.position == tf::Position::Relative
+        && st.flex_shrink == 0.0
+        && st.flex_grow == 0.0
+        && st.aspect_ratio.is_none()
+        && st.max_size.width.is_auto()
+        && st.max_size.height.is_auto()
+        && nodes[p].props.grid.is_none()
+        && start + end + edge <= w
+        && n.props.pad.y() + edge <= h
 }
 
 /// The decoded intrinsic pixel size of an image or video node, when known.

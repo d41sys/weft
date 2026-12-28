@@ -15,9 +15,11 @@ mod cf;
 mod fonts;
 mod raster;
 mod shape;
+mod words;
 
 pub(crate) struct Engine {
     fonts: fonts::Fonts,
+    words: words::Words,
     shaped: ShapeCache<shape::Prepared>,
 }
 
@@ -42,6 +44,7 @@ fn warm() {
     fonts.resolve(&style);
     shape::layout(
         &mut fonts,
+        &mut words::Words::default(),
         &mut shaped,
         text,
         &runs,
@@ -59,6 +62,7 @@ impl Engine {
         });
         Engine {
             fonts: fonts::Fonts::new(),
+            words: words::Words::default(),
             shaped: ShapeCache::default(),
         }
     }
@@ -79,11 +83,19 @@ impl Backend for Engine {
     fn register_font(&mut self, data: Vec<u8>) -> Result<Vec<String>, String> {
         let families = self.fonts.register(&data)?;
         self.shaped.clear();
+        self.words.clear();
         Ok(families)
     }
 
     fn layout(&mut self, text: &str, runs: &[TextRun], opts: &LayoutOptions) -> TextLayout {
-        shape::layout(&mut self.fonts, &mut self.shaped, text, runs, opts)
+        shape::layout(
+            &mut self.fonts,
+            &mut self.words,
+            &mut self.shaped,
+            text,
+            runs,
+            opts,
+        )
     }
 
     fn metrics(&mut self, style: &TextStyle) -> FontMetrics {
@@ -120,6 +132,7 @@ impl Backend for Engine {
 
     fn trim(&mut self) {
         self.shaped.clear();
+        self.words.clear();
         self.fonts.trim();
     }
 

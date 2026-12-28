@@ -282,8 +282,9 @@ impl FrameClock {
 /// `refresh_millihertz`. One keeps input close to what is shown. On macOS from 144 Hz a frame
 /// lasts no more than 7 ms, so a second costs less than one frame does at 70 Hz, and it is
 /// needed there: the system gives back the drawable that was shown about 2.5 ms after a
-/// refresh, so with one frame in flight each frame of 5 ms at 200 Hz waits for it and misses
-/// refreshes. On a slower one there is a second while `behind` (`FrameQueue::wants_two`).
+/// refresh, so with one frame in flight each frame of 5 ms at 200 Hz waited for it and missed
+/// refreshes (measured when all of a frame waited, not only its copy to the drawable). On a
+/// slower one there is a second while `behind` (`FrameQueue::wants_two`).
 /// Elsewhere neither was measured, and one stays.
 pub(crate) fn frame_latency(refresh_millihertz: Option<u32>, behind: bool) -> u32 {
     let fast = refresh_millihertz.is_some_and(|mhz| mhz >= 144_000);

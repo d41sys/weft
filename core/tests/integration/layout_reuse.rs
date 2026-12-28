@@ -2,7 +2,7 @@
 //! has lived through a run of changes must place everything where a runtime that was just made
 //! with the same state does, and a change to one element must not cost the whole tree.
 
-use weft_core::{Align, Color, Cx, El, Runtime, col, row, text};
+use weft_core::{Align, Color, Cx, El, Runtime, Track, col, row, text};
 
 #[derive(Clone, Default)]
 struct Page {
@@ -260,4 +260,63 @@ fn a_new_theme_measures_the_text_again() {
     assert_eq!(dark, other.tree());
     rt.set_dark(false);
     assert_eq!(rt.tree(), fresh(&page(20), (400.0, 800.0)));
+}
+
+/// Cells of a size of their own between ones that are as wide as their words, in rows that are as
+/// wide as what is in them and in one that is too narrow. The number says how they are laid out.
+type Cells = (usize, [String; 6]);
+
+fn cells((way, words): &Cells, _: &Cx) -> El<Cells> {
+    let line = |narrow: bool| {
+        let line = match way {
+            0 => row(),
+            1 => col(),
+            _ => row().grid([Track::Auto, Track::Auto, Track::Fr(1.0)]),
+        };
+        let line = line
+            .gap(8.0)
+            .children(words.iter().enumerate().map(|(i, w)| {
+                let cell = text(w.clone()).key(format!("cell-{i}"));
+                match i {
+                    0 => cell.w(60.0).h(18.0).shrink(0.0),
+                    1 => cell.w(60.0).h(18.0),
+                    2 => cell.w(20.0).h(6.0).pad(8.0).shrink(0.0),
+                    3 => cell.w(60.0).h(18.0).shrink(0.0).grow(0.01),
+                    4 => cell.w(60.0).h(18.0).shrink(0.0).margin_start(-70.0),
+                    _ => cell,
+                }
+            }));
+        if narrow { line.w(90.0) } else { line }
+    };
+    col().align(Align::Start).children([
+        line(false).key("own"),
+        line(true).key("narrow"),
+        line(false).w(380.0).key("wide"),
+        col().key("down").child(line(false)),
+    ])
+}
+
+#[test]
+fn new_words_in_a_box_of_a_fixed_size_are_placed_where_a_new_layout_has_them() {
+    let size = (400.0, 300.0);
+    let state = |n: usize| -> Cells {
+        let words = [
+            "12",
+            "a good deal wider than the box",
+            "x",
+            "two\nlines",
+            "",
+        ];
+        let at = |cell: usize| words[(n / 5usize.pow(cell as u32 % 5) + cell / 5) % 5].into();
+        (n / 4 % 3, std::array::from_fn(at))
+    };
+    let mut rt = Runtime::new(state(0), cells, size, 1.0, false);
+    let _ = rt.frame();
+    for n in (0..3125).step_by(4).map(|n| n * 1373 % 3125) {
+        rt.update(|s, _| *s = state(n));
+        let _ = rt.frame();
+        let mut new = Runtime::new(state(n), cells, size, 1.0, false);
+        let _ = new.frame();
+        assert_eq!(rt.tree(), new.tree(), "{:?}", state(n));
+    }
 }
