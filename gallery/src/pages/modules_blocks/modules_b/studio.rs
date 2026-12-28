@@ -221,7 +221,7 @@ pub fn zoom_pan(s: &App, cx: &Cx) -> El<App> {
                     ],
                 ),
             )
-            .description("Drag to pan, scroll or use the buttons to zoom; the HUD shows the level and resets it.")
+            .description("Drag or scroll to pan, pinch or use the buttons to zoom; the HUD shows the level and resets it.")
             .code(
                 r#"ZoomPan::new(
     "zoom",

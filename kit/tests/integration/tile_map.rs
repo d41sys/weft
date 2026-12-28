@@ -123,7 +123,7 @@ fn dragging_pans_and_cmd_wheel_zooms_about_the_pointer() {
     };
     rt.wheel_with(
         Point::new(m.x + at.x, m.y + at.y),
-        WheelDelta::Pixels(0.0, -100.0),
+        WheelDelta::Pixels(0.0, 100.0),
         cmd,
     );
     let v = &rt.state().view;

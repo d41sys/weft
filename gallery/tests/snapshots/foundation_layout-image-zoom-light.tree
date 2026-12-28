@@ -210,7 +210,7 @@ generic @0,0,1100,900
      generic #image-zoom-basic @280,184,800,544
       generic @301,205,758,42
        heading @301,205,758,22 t="Zoom and pan"
-       text @301,229,758,18 t="Scroll or pinch to zoom, drag to pan, or use the buttons in the corner."
+       text @301,229,758,18 t="Pinch to zoom, scroll or drag to pan, or use the buttons in the corner."
       generic @301,259,758,370
        generic @301,259,758,370
         generic #image-zoom-viewer @301,259,758,340

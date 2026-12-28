@@ -14,8 +14,7 @@ use std::rc::Rc;
 
 use weft::{
     Act, Align, Builtin, Cap, Color, ColorExt, Cursor, Cx, DragEvent, DragPhase, El, Family,
-    GestureKind, Justify, Key, KeyEvent, Path, Point, Rect, Role, Size, col, el, memo, path, row,
-    text,
+    Justify, Key, KeyEvent, Path, Point, Rect, Role, Size, col, el, memo, path, row, text,
 };
 
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
@@ -1921,17 +1920,16 @@ impl<S: 'static> Board<S> {
                 .on_wheel_with(move |s, _, ev| {
                     let m = get(s);
                     if (ev.mods.cmd || ev.mods.ctrl) && !still {
-                        let factor = (1.0 - ev.dy * 0.002).clamp(0.8, 1.25);
-                        m.glide_zoom(factor, ev.at, ev.size);
+                        m.glide_zoom(ev.zoom_factor(), ev.at, ev.size);
                     } else {
                         m.view.handle_wheel(&ev);
                     }
                 })
                 .on_gesture_with(move |s, _, ev| {
-                    if ev.kind == GestureKind::Pinch && ev.scale.is_finite() && ev.scale > 0.0 {
+                    if ev.pinch().is_some() {
                         let m = get(s);
                         m.glide = None;
-                        m.view.zoom_at(ev.scale, ev.at, size);
+                        m.view.handle_gesture(ev);
                     }
                 })
                 .on_key_with(move |s, a, ev: &KeyEvent| {

@@ -135,9 +135,9 @@ pub struct CropperLabels {
 /// A picture with a frame over it that is dragged and sized; what is outside is dimmed.
 ///
 /// The frame is focusable: arrows move it, Shift with arrows sizes it, `+` and `-` zoom, `r`
-/// turns, Home resets and Escape gives a drag up. The wheel zooms, and an enlarged picture is
-/// moved under the frame by dragging it outside the frame. The picture itself is never
-/// read; [`CropperModel::crop`] is the answer, and [`crop_pixels`] applies it.
+/// turns, Home resets and Escape gives a drag up. The wheel and a pinch zoom, and an enlarged
+/// picture is moved under the frame by dragging it outside the frame. The picture itself is
+/// never read; [`CropperModel::crop`] is the answer, and [`crop_pixels`] applies it.
 pub struct ImageCropper<S> {
     key: Key,
     picture: Picture,
@@ -501,9 +501,17 @@ impl<S: 'static> ImageCropper<S> {
         }
         if let Some(f) = emit.clone() {
             let zoom = m.zoom;
-            stage = stage.claims_wheel(|_| true).on_wheel_with(move |s, a, ev| {
-                f(s, a, CropEvent::Zoom(zoom * (-ev.dy * 0.004).exp()));
-            });
+            let pinched = Rc::clone(&f);
+            stage = stage
+                .claims_wheel(|_| true)
+                .on_wheel_with(move |s, a, ev| {
+                    f(s, a, CropEvent::Zoom(zoom * (ev.dy * 0.004).exp()));
+                })
+                .on_gesture_with(move |s, a, ev| {
+                    if let Some(factor) = ev.pinch() {
+                        pinched(s, a, CropEvent::Zoom(zoom * factor));
+                    }
+                });
         }
 
         let mut bar = row().w(sw).align(Align::Center).gap(t.spacing.s2);

@@ -105,4 +105,5 @@ mod tree_menu_link_a11y;
 mod tree_overlays_a11y;
 mod user;
 mod values;
+mod wheel_and_pinch;
 mod workspace;

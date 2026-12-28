@@ -13,8 +13,8 @@ use std::rc::Rc;
 use std::sync::{Arc, OnceLock};
 
 use weft::{
-    Color, Cursor, Cx, DragEvent, DragPhase, El, GestureKind, GpuMesh, Key, KeyEvent, MeshView,
-    Role, Shader, Size, Vertex, WheelEvent, el, mesh,
+    Color, Cursor, Cx, DragEvent, DragPhase, El, GpuMesh, Key, KeyEvent, MeshView, Role, Shader,
+    Size, Vertex, WheelEvent, el, mesh,
 };
 
 use crate::card::{CardStyle, card_frame};
@@ -350,9 +350,9 @@ impl OrbitCamera {
         }
     }
 
-    /// Follows the wheel: it comes closer as the content would scroll up.
+    /// Follows the wheel: it comes closer as a page would scroll up.
     pub fn handle_wheel(&mut self, ev: &WheelEvent) {
-        self.zoom_by((1.0 + ev.dy * 0.002).clamp(0.8, 1.25));
+        self.zoom_by(1.0 / ev.zoom_factor());
     }
 
     /// Whether a drag holds it.
@@ -538,8 +538,8 @@ impl<S: 'static> Scene3D<S> {
                 .on_drag_with(move |s, _, ev| get(s).handle_drag(ev))
                 .on_wheel_with(move |s, _, ev| get(s).handle_wheel(&ev))
                 .on_gesture_with(move |s, _, ev| {
-                    if ev.kind == GestureKind::Pinch && ev.scale > 0.0 {
-                        get(s).zoom_by(1.0 / ev.scale);
+                    if let Some(factor) = ev.pinch() {
+                        get(s).zoom_by(1.0 / factor);
                     }
                 })
                 .on_key_with(move |s, _, ev: &KeyEvent| {

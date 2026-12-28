@@ -16,8 +16,8 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use weft::{
-    Act, Builtin, Cursor, Cx, DragEvent, DragPhase, El, ImageFit, Key, KeyEvent, Picture,
-    PictureState, Point, Rect, Role, Size, Transition, WheelEvent, col, el, image, row,
+    Act, Builtin, Cursor, Cx, DragEvent, DragPhase, El, GestureStep, ImageFit, Key, KeyEvent,
+    Picture, PictureState, Point, Rect, Role, Size, Transition, WheelEvent, col, el, image, row,
 };
 
 use crate::button::{ButtonSize, IconButton};
@@ -405,14 +405,21 @@ impl MapView {
         }
     }
 
-    /// Follows the wheel: with Cmd or Ctrl held (a trackpad's pinch comes so) it zooms about the
-    /// pointer, else it pans.
+    /// Follows the wheel: with Cmd or Ctrl held it zooms about the pointer, else the map moves as
+    /// a page would.
     pub fn handle_wheel(&mut self, ev: &WheelEvent) {
         if ev.mods.cmd || ev.mods.ctrl {
-            let factor = (1.0 - ev.dy * 0.002).clamp(0.8, 1.25);
-            self.zoom_at(factor.log2(), ev.at, ev.size);
+            self.zoom_at(ev.zoom_factor().log2(), ev.at, ev.size);
         } else {
-            self.pan_by(-ev.dx, -ev.dy);
+            self.pan_by(ev.dx, ev.dy);
+        }
+    }
+
+    /// Follows a pinch: it zooms about the point between the fingers.
+    pub fn handle_gesture(&mut self, ev: &GestureStep) {
+        if let Some(factor) = ev.pinch() {
+            self.stop();
+            self.zoom_at(factor.log2(), ev.at, ev.size);
         }
     }
 
@@ -855,6 +862,7 @@ impl<S: 'static> TileMap<S> {
                     }
                 })
                 .on_wheel_with(move |s, _, ev| get(s).handle_wheel(&ev))
+                .on_gesture_with(move |s, _, ev| get(s).handle_gesture(ev))
                 .on_key_with(move |s, a, ev: &KeyEvent| {
                     if ev.mods.cmd || ev.mods.ctrl || ev.mods.alt {
                         return false;
