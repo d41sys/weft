@@ -1,6 +1,8 @@
 //! Paragraph layout: attributed string, `CTTypesetter` line breaking, glyph
 //! extraction, CSS-style line boxes, alignment, truncation.
 
+use std::cell::OnceCell;
+use std::ops::Range;
 use std::ptr::{self, NonNull};
 
 use objc2_core_foundation::*;
@@ -23,10 +25,18 @@ struct Span {
     run: usize,
 }
 
+/// Where the glyphs of a visual line come from.
+enum Drawing<'a> {
+    /// The line is empty.
+    Nothing,
+    Line(CFRetained<CTLine>),
+    /// Some of the glyphs of the whole hard line.
+    Cut(&'a Flow, Range<usize>),
+}
+
 /// One visual line before glyph extraction.
-struct Piece {
-    /// `None` for an empty line.
-    line: Option<CFRetained<CTLine>>,
+struct Piece<'a> {
+    drawing: Drawing<'a>,
     /// UTF-16 range the line represents (a truncated line spans the dropped text too).
     start: usize,
     end: usize,
@@ -56,6 +66,117 @@ fn valid_line_height(line_height: Option<f32>) -> Option<f32> {
     line_height.filter(|h| h.is_finite() && *h > 0.0)
 }
 
+/// The glyphs of a line, in the order they are drawn, `x` left at zero.
+#[derive(Default)]
+struct Drawn {
+    glyphs: Vec<GlyphPos>,
+    /// Where each glyph is from the start of the line.
+    at: Vec<f64>,
+    /// The glyphs drawn with one font end here, and the box the font needs where its text asks
+    /// for no height of its own.
+    fonts: Vec<(usize, Option<LineBox>)>,
+}
+
+impl Drawn {
+    /// The box the fonts of the glyphs in `cut` need.
+    fn fonts_box(&self, cut: &Range<usize>) -> LineBox {
+        let first = self.fonts.partition_point(|(end, _)| *end <= cut.start);
+        let mut bx = LineBox::default();
+        let mut start = cut.start;
+        for (end, font_box) in &self.fonts[first..] {
+            if start >= cut.end {
+                break;
+            }
+            bx = font_box.map_or(bx, |b| bx.max(b));
+            start = *end;
+        }
+        bx
+    }
+}
+
+/// A place in a hard line where a visual line may end.
+struct Stop {
+    /// UTF-16 index of what comes after it.
+    at: usize,
+    /// The glyph that comes after it.
+    glyph: usize,
+    /// How far the text before it reaches, the spaces before it left out.
+    reach: f64,
+    kind: StopKind,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum StopKind {
+    /// After a space, between two words: a line breaks here.
+    Words,
+    /// After a space, next to a mark that may forbid it: CoreText knows.
+    Space,
+    /// Inside a word, next to a mark that may allow it: CoreText knows.
+    Mark,
+}
+
+/// A hard line shaped whole, and where it can be broken: the lines it makes at any width are
+/// cut from it, which CoreText would find the places for and shape again at each width. Only for
+/// text where a cut after a space changes no letter next to it (see `Shaper::flow`).
+struct Flow {
+    /// UTF-16 index of its first letter.
+    start: usize,
+    drawn: Drawn,
+    stops: Vec<Stop>,
+    /// How far the whole line reaches, the spaces at its end left out.
+    reach: f64,
+}
+
+impl Flow {
+    fn stop(&self, at: usize) -> Option<&Stop> {
+        let i = self.stops.partition_point(|s| s.at < at);
+        self.stops
+            .get(i)
+            .filter(|s| s.at == at && s.kind != StopKind::Mark)
+    }
+
+    /// Where the text at `pos` starts on the line, when a cut can start there.
+    fn offset(&self, pos: usize) -> Option<f64> {
+        if pos == self.start {
+            return Some(0.0);
+        }
+        self.stop(pos).map(|s| self.drawn.at[s.glyph])
+    }
+
+    /// The glyphs of the text in `range` of a line that ends at `he`, and how wide they are.
+    fn cut(&self, range: Range<usize>, he: usize) -> Option<(Drawing<'_>, f64)> {
+        let from = self.offset(range.start)?;
+        let first = self.stop(range.start).map_or(0, |s| s.glyph);
+        let (last, reach) = if range.end == he {
+            (self.drawn.glyphs.len(), self.reach)
+        } else {
+            let stop = self.stop(range.end)?;
+            (stop.glyph, stop.reach)
+        };
+        Some((Drawing::Cut(self, first..last), (reach - from).max(0.0)))
+    }
+}
+
+/// What a word is made of that no line breaks in.
+fn is_letter(u: u16) -> bool {
+    matches!(u, 0x30..=0x39 | 0x41..=0x5A | 0x61..=0x7A
+        | 0xC0..=0xD6 | 0xD8..=0xF6 | 0xF8..=0x24F | 0x1EA0..=0x1EF9
+        | 0x388..=0x3FF | 0x400..=0x481 | 0x48A..=0x52F)
+}
+
+/// Whether `Flow` knows how text with `u` in it is drawn: a letter of its own, left to right.
+fn flows(u: u16) -> bool {
+    is_letter(u) || matches!(u, 0x20..=0x7E | 0x2013 | 0x2014 | 0x2018..=0x201D | 0x2026)
+}
+
+/// Whether a line can end between `a` and `b`, neither a space: `false` is certain.
+fn may_break(a: u16, b: u16) -> bool {
+    let stop = |u: u16| matches!(u, 0x2C | 0x2E | 0x3A | 0x3B);
+    let before = is_letter(a) || stop(a);
+    let after = is_letter(b) || stop(b);
+    !(before && after)
+}
+
 /// CSS inline box of a font: its content area plus half-leading, with
 /// integer ascent/descent like browsers use so baselines land on whole pixels.
 fn line_box(font: &CTFont, line_height: Option<f32>) -> LineBox {
@@ -83,9 +204,16 @@ pub(crate) struct Prepared {
     byte_of: Vec<u32>,
     spans: Vec<Span>,
     span_fonts: Vec<CFRetained<CTFont>>,
+    /// The line box of each of `span_fonts` with the line height its text asks for.
+    span_boxes: Vec<LineBox>,
     attr: CFRetained<CFMutableAttributedString>,
-    ts: Option<CFRetained<CTTypesetter>>,
+    /// Made for the first line that is not the whole text.
+    ts: OnceCell<CFRetained<CTTypesetter>>,
     hard: Vec<(usize, usize)>,
+    /// Each hard line shaped whole, once it was laid out; `None` for one that cannot be cut.
+    flows: Vec<OnceCell<Option<Flow>>>,
+    /// Whether the hard lines may be cut at all.
+    cuts: bool,
 }
 
 // SAFETY: `Prepared` owns its retained CoreText/CoreFoundation objects and is only accessed
@@ -263,8 +391,15 @@ fn prepare(fonts: &mut Fonts, text: &str, runs: &[TextRun], direction: Direction
         span_fonts.push(fonts.resolve(style));
     }
 
-    // SAFETY: `attr` is a valid retained `CFAttributedString` with non-zero length.
-    let ts = (n16 > 0).then(|| unsafe { CTTypesetter::with_attributed_string(attr.as_ref()) });
+    let span_boxes = span_fonts
+        .iter()
+        .enumerate()
+        .map(|(i, font)| {
+            let run = runs.get(spans.get(i).map_or(0, |s| s.run));
+            line_box(font, run.and_then(|r| r.style.line_height))
+        })
+        .collect();
+
     let mut hard = Vec::new();
     let mut s = 0;
     for i in 0..n16 {
@@ -279,14 +414,18 @@ fn prepare(fonts: &mut Fonts, text: &str, runs: &[TextRun], direction: Direction
         }
     }
     hard.push((s, n16));
+    let cuts = direction != Direction::Rtl && !runs.iter().any(|r| r.style.no_break);
     Prepared {
         text16,
         byte_of,
         spans,
         span_fonts,
+        span_boxes,
         attr,
-        ts,
+        ts: OnceCell::new(),
+        flows: hard.iter().map(|_| OnceCell::new()).collect(),
         hard,
+        cuts,
     }
 }
 
@@ -300,6 +439,16 @@ pub(crate) fn layout(
     let prep = cache.get_or_insert_with(text, runs, opts.direction, || {
         prepare(fonts, text, runs, opts.direction)
     });
+    lay_out(fonts, prep, text, runs, opts)
+}
+
+fn lay_out(
+    fonts: &mut Fonts,
+    prep: &Prepared,
+    text: &str,
+    runs: &[TextRun],
+    opts: &LayoutOptions,
+) -> TextLayout {
     let mut shaper = Shaper {
         fonts,
         runs,
@@ -314,7 +463,7 @@ pub(crate) fn layout(
     shaper.run(text, opts)
 }
 
-impl Shaper<'_> {
+impl<'a> Shaper<'a> {
     fn run(&mut self, text: &str, opts: &LayoutOptions) -> TextLayout {
         let mw = opts
             .max_width
@@ -323,17 +472,42 @@ impl Shaper<'_> {
         let (pieces, truncated) = self.build_pieces(opts, mw);
 
         let mut lines: Vec<LineInfo> = Vec::with_capacity(pieces.len());
-        let mut glyphs: Vec<GlyphPos> = Vec::new();
+        let cut = |p: &Piece| match &p.drawing {
+            Drawing::Cut(_, cut) => cut.len(),
+            _ => 0,
+        };
+        let mut glyphs: Vec<GlyphPos> = Vec::with_capacity(pieces.iter().map(cut).sum());
         let mut y = 0.0f32;
         for piece in &pieces {
             let first = glyphs.len();
             let mut bx = self.intrinsic_box(piece.start, piece.end);
-            if let Some(line) = &piece.line {
-                self.collect(line, piece, &mut glyphs, &mut bx);
+            let whole;
+            let (drawn, cut) = match &piece.drawing {
+                Drawing::Nothing => (None, 0..0),
+                Drawing::Line(line) => {
+                    whole = self.drawn(line, piece.base);
+                    (Some(&whole), 0..whole.glyphs.len())
+                }
+                Drawing::Cut(flow, cut) => (Some(&flow.drawn), cut.clone()),
+            };
+            if let Some(drawn) = drawn {
+                bx = bx.max(drawn.fonts_box(&cut));
             }
             let baseline = y + bx.above;
-            for g in &mut glyphs[first..] {
-                g.y += baseline;
+            if let Some(drawn) = drawn {
+                // A cut starts where its first glyph is.
+                let from = if cut.start > 0 {
+                    drawn.at[cut.start]
+                } else {
+                    0.0
+                };
+                glyphs.extend(drawn.glyphs[cut.clone()].iter().zip(&drawn.at[cut]).map(
+                    |(g, at)| GlyphPos {
+                        x: (at - from) as f32,
+                        y: g.y + baseline,
+                        ..*g
+                    },
+                ));
             }
             let height = bx.above + bx.below;
             lines.push(LineInfo {
@@ -380,43 +554,122 @@ impl Shaper<'_> {
 
     /// Line box from the styles of the text on the line (also for empty lines).
     fn intrinsic_box(&self, start: usize, end: usize) -> LineBox {
-        let mut bx = LineBox::default();
         let first = self.prep.spans.partition_point(|s| s.end <= start);
-        let mut any = false;
-        for i in first..self.prep.spans.len() {
-            if self.prep.spans[i].start >= end.max(start + 1) {
-                break;
+        let on_line = self.prep.spans[first..]
+            .iter()
+            .take_while(|s| s.start < end.max(start + 1))
+            .count();
+        let boxes = &self.prep.span_boxes;
+        if on_line == 0 {
+            return boxes[self.span_at(start).unwrap_or(0).min(boxes.len() - 1)];
+        }
+        boxes[first..first + on_line]
+            .iter()
+            .fold(LineBox::default(), |a, b| a.max(*b))
+    }
+
+    /// The hard line `hi` shaped whole with the places it can be cut at, when the lines CoreText
+    /// makes of it are cuts of it: letters, digits and common marks, left to right.
+    fn flow(&mut self, hi: usize) -> Option<&'a Flow> {
+        let prep = self.prep;
+        let slot = &prep.flows[hi];
+        if slot.get().is_none() {
+            let made = self.make_flow(prep.hard[hi]);
+            let _ = slot.set(made);
+        }
+        slot.get().and_then(Option::as_ref)
+    }
+
+    fn make_flow(&mut self, (hs, he): (usize, usize)) -> Option<Flow> {
+        /// A longer line is not kept whole: it is one of data, not of words.
+        const LONGEST: usize = 16 * 1024;
+        let prep = self.prep;
+        let text = &prep.text16[..he];
+        if !prep.cuts || hs == he || he - hs > LONGEST || !text[hs..].iter().all(|u| flows(*u)) {
+            return None;
+        }
+        let line = self.make_line(hs, he);
+        let drawn = self.drawn(&line, 0);
+        // Each glyph after the one before it, in the text and on the line.
+        let clusters = drawn
+            .glyphs
+            .windows(2)
+            .all(|g| g[0].cluster <= g[1].cluster);
+        if !clusters || !drawn.at.windows(2).all(|x| x[0] <= x[1]) {
+            return None;
+        }
+        let mut stops = Vec::new();
+        let mut glyph = 0;
+        let mut glyph_at = |i: usize| {
+            let byte = prep.byte_of[i];
+            while drawn.glyphs.get(glyph).is_some_and(|g| g.cluster < byte) {
+                glyph += 1;
             }
-            bx = bx.max(line_box(
-                &self.prep.span_fonts[i],
-                self.style_of_span(i).line_height,
-            ));
-            any = true;
+            drawn
+                .glyphs
+                .get(glyph)
+                .is_some_and(|g| g.cluster == byte)
+                .then_some(glyph)
+        };
+        const SPACE: u16 = 0x20;
+        let mut i = hs;
+        while i < he {
+            if text[i] == SPACE {
+                let word_end = i;
+                let reach = drawn.at[glyph_at(i)?];
+                while i < he && text[i] == SPACE {
+                    i += 1;
+                }
+                if i == he {
+                    break;
+                }
+                let plain =
+                    |u: u16| is_letter(u) || b",.;:!?)]%".iter().any(|m| u16::from(*m) == u);
+                let words = word_end > hs && plain(text[word_end - 1]) && is_letter(text[i]);
+                stops.push(Stop {
+                    at: i,
+                    glyph: glyph_at(i)?,
+                    reach,
+                    kind: if words {
+                        StopKind::Words
+                    } else {
+                        StopKind::Space
+                    },
+                });
+            } else if i > hs && text[i - 1] != SPACE && may_break(text[i - 1], text[i]) {
+                let glyph = glyph_at(i)?;
+                stops.push(Stop {
+                    at: i,
+                    glyph,
+                    reach: drawn.at[glyph],
+                    kind: StopKind::Mark,
+                });
+            }
+            i += 1;
         }
-        if !any {
-            let i = self
-                .span_at(start)
-                .unwrap_or(0)
-                .min(self.prep.span_fonts.len() - 1);
-            let lh = if self.prep.spans.is_empty() {
-                self.runs.first().and_then(|r| r.style.line_height)
-            } else {
-                self.style_of_span(i).line_height
-            };
-            bx = line_box(&self.prep.span_fonts[i], lh);
-        }
-        bx
+        Some(Flow {
+            start: hs,
+            reach: visible_width(&line),
+            drawn,
+            stops,
+        })
+    }
+
+    fn typesetter(&self) -> &'a CTTypesetter {
+        let prep = self.prep;
+        // SAFETY: `attr` is a valid retained `CFAttributedString`.
+        prep.ts
+            .get_or_init(|| unsafe { CTTypesetter::with_attributed_string(prep.attr.as_ref()) })
     }
 
     fn make_line(&self, start: usize, end: usize) -> CFRetained<CTLine> {
-        let ts = self
-            .prep
-            .ts
-            .as_ref()
-            .expect("typesetter for non-empty text");
+        if (start, end) == (0, self.prep.text16.len()) && self.prep.ts.get().is_none() {
+            // SAFETY: `attr` is a valid retained `CFAttributedString`.
+            return unsafe { CTLine::with_attributed_string(self.prep.attr.as_ref()) };
+        }
         // SAFETY: `start..end` is a valid UTF-16 range within the typesetter's attributed string.
         unsafe {
-            ts.line(CFRange {
+            self.typesetter().line(CFRange {
                 location: start as CFIndex,
                 length: (end - start) as CFIndex,
             })
@@ -425,11 +678,7 @@ impl Shaper<'_> {
 
     /// Where the line starting at `pos` ends, never past `he` and never splitting a surrogate pair.
     fn break_at(&self, pos: usize, he: usize, width: f64, by_cluster: bool) -> usize {
-        let ts = self
-            .prep
-            .ts
-            .as_ref()
-            .expect("typesetter for non-empty text");
+        let ts = self.typesetter();
         // SAFETY: `pos` is a valid UTF-16 index within the typesetter's string.
         let n = unsafe {
             if by_cluster {
@@ -443,6 +692,48 @@ impl Shaper<'_> {
             end += 1;
         }
         end
+    }
+
+    /// Where the visual line starting at `pos` ends, as `words_to_fit` and `break_at` say, when
+    /// `flow` is enough to know it.
+    fn cut_at(
+        &self,
+        flow: &Flow,
+        (pos, he): (usize, usize),
+        width: f64,
+        wrap: TextWrap,
+    ) -> Option<usize> {
+        /// Nearer than this to the width, CoreText decides what fits.
+        const NEAR: f64 = 0.05;
+        if wrap == TextWrap::Anywhere {
+            return None;
+        }
+        let from = flow.offset(pos)?;
+        let later = &flow.stops[flow.stops.partition_point(|s| s.at <= pos)..];
+        if wrap == TextWrap::WordsOnly {
+            let fits = |reach: f64| reach - from <= width + EPS;
+            if fits(flow.reach) {
+                return Some(he);
+            }
+            let mut spaces = later.iter().filter(|s| s.kind != StopKind::Mark);
+            let mut end = spaces.next().map_or(he, |s| s.at);
+            for s in spaces {
+                if !fits(s.reach) {
+                    return Some(end);
+                }
+                end = s.at;
+            }
+            // What is left after the last space does not fit.
+            return Some(end);
+        }
+        let room = |reach: f64| width - (reach - from);
+        if room(flow.reach) >= NEAR {
+            return Some(he);
+        }
+        let k = later.partition_point(|s| room(s.reach) >= NEAR);
+        let next = later.get(k).map_or(flow.reach, |s| s.reach);
+        let last = later[..k].last()?;
+        (room(next) <= -NEAR && last.kind == StopKind::Words).then_some(last.at)
     }
 
     /// Where the word that starts at `pos` ends, with the spaces after it. A run of CJK
@@ -497,54 +788,51 @@ impl Shaper<'_> {
         unsafe { CTLine::with_attributed_string(&self.token_string(start, end)) }
     }
 
-    fn build_pieces(&mut self, opts: &LayoutOptions, mw: Option<f64>) -> (Vec<Piece>, bool) {
+    fn build_pieces(&mut self, opts: &LayoutOptions, mw: Option<f64>) -> (Vec<Piece<'a>>, bool) {
         let hard = &self.prep.hard;
         let limit = opts.max_lines.map(|m| m.max(1) as usize);
-        let wrapping = mw.is_some() && opts.wrap != TextWrap::None;
-        let by_cluster = opts.wrap == TextWrap::Anywhere;
+        let wrap_at = mw.filter(|_| opts.wrap != TextWrap::None);
+        let wrapping = wrap_at.is_some();
         let mut pieces: Vec<Piece> = Vec::with_capacity(hard.len());
         let mut truncated = false;
 
         'outer: for (hi, &(hs, he)) in hard.iter().enumerate() {
+            let flow = self.flow(hi);
             let mut pos = hs;
             loop {
                 let mut end = he;
-                let mut line = None;
+                let mut drawing = Drawing::Nothing;
+                let mut width = 0.0;
                 if pos < he {
-                    if wrapping {
-                        let width = mw.unwrap_or(0.0);
-                        end = if opts.wrap == TextWrap::WordsOnly {
-                            self.words_to_fit(pos, he, width)
-                        } else {
-                            self.break_at(pos, he, width, by_cluster)
-                        };
-                        let mut l = self.make_line(pos, end);
-                        if !by_cluster
-                            && opts.wrap != TextWrap::WordsOnly
-                            && end - pos > 1
-                            && visible_width(&l) > width + EPS
-                        {
-                            let narrower = self.break_at(pos, he, width, true);
-                            if narrower > pos && narrower < end {
-                                end = narrower;
-                                l = self.make_line(pos, end);
+                    let mut line = None;
+                    if let Some(at) = wrap_at {
+                        match flow.and_then(|f| self.cut_at(f, (pos, he), at, opts.wrap)) {
+                            Some(cut) => end = cut,
+                            None => {
+                                let (e, l) = self.fit(pos, he, at, opts.wrap);
+                                end = e;
+                                line = Some(l);
                             }
                         }
-                        line = Some(l);
-                    } else {
-                        line = Some(self.make_line(pos, he));
                     }
+                    (drawing, width) = match flow.and_then(|f| f.cut(pos..end, he)) {
+                        Some(cut) => cut,
+                        None => {
+                            let l = line.unwrap_or_else(|| self.make_line(pos, end));
+                            let width = visible_width(&l);
+                            (Drawing::Line(l), width)
+                        }
+                    };
                 }
                 let last_in_hard = end >= he;
                 let more = !last_in_hard || hi + 1 < hard.len();
                 let mut piece = Piece {
-                    line,
+                    drawing,
                     start: pos,
                     end,
                     base: 0,
-                    width: 0.0,
+                    width,
                 };
-                piece.width = piece.line.as_deref().map_or(0.0, visible_width);
 
                 if limit.is_some_and(|l| pieces.len() + 1 >= l) && more {
                     truncated = true;
@@ -563,23 +851,22 @@ impl Shaper<'_> {
                 if opts.ellipsis && mw.is_some_and(|m| piece.width > m + EPS) {
                     let tok = self.token_line(piece.start, piece.end);
                     // SAFETY: `l` and `tok` are valid retained `CTLine` objects.
-                    let cut = piece.line.as_deref().and_then(|l| unsafe {
+                    let cut = self.line_of(&piece).and_then(|l| unsafe {
                         l.truncated_line(mw.unwrap_or(0.0), CTLineTruncationType::End, Some(&tok))
                     });
                     if let Some(cut) = cut {
                         piece.width = visible_width(&cut);
-                        piece.line = Some(cut);
+                        piece.drawing = Drawing::Line(cut);
                         truncated = true;
                     }
                 } else if opts.align == TextAlign::Justify && !last_in_hard && wrapping {
                     // SAFETY: `l` is a valid retained `CTLine`.
-                    let justified = piece
-                        .line
-                        .as_deref()
+                    let justified = self
+                        .line_of(&piece)
                         .and_then(|l| unsafe { l.justified_line(1.0, mw.unwrap_or(0.0)) });
                     if let Some(j) = justified {
                         piece.width = visible_width(&j);
-                        piece.line = Some(j);
+                        piece.drawing = Drawing::Line(j);
                     }
                 }
                 pieces.push(piece);
@@ -590,6 +877,37 @@ impl Shaper<'_> {
             }
         }
         (pieces, truncated)
+    }
+
+    /// The line of `piece` as CoreText has it.
+    fn line_of(&self, piece: &Piece) -> Option<CFRetained<CTLine>> {
+        match &piece.drawing {
+            Drawing::Nothing => None,
+            Drawing::Line(line) => Some(line.clone()),
+            Drawing::Cut(..) => Some(self.make_line(piece.start, piece.end)),
+        }
+    }
+
+    /// Where the visual line starting at `pos` ends when it is `width` wide, and the line.
+    fn fit(
+        &self,
+        pos: usize,
+        he: usize,
+        width: f64,
+        wrap: TextWrap,
+    ) -> (usize, CFRetained<CTLine>) {
+        let end = match wrap {
+            TextWrap::WordsOnly => self.words_to_fit(pos, he, width),
+            _ => self.break_at(pos, he, width, wrap == TextWrap::Anywhere),
+        };
+        let line = self.make_line(pos, end);
+        if wrap == TextWrap::Word && end - pos > 1 && visible_width(&line) > width + EPS {
+            let narrower = self.break_at(pos, he, width, true);
+            if narrower > pos && narrower < end {
+                return (narrower, self.make_line(pos, narrower));
+            }
+        }
+        (end, line)
     }
 
     /// Ends the last kept line with "…" when more text follows it (`max_lines`).
@@ -604,7 +922,7 @@ impl Shaper<'_> {
                 rest.truncated_line(mw.unwrap_or(0.0), CTLineTruncationType::End, Some(&tok))
             };
             piece.width = visible_width(cut.as_deref().unwrap_or(&rest));
-            piece.line = Some(cut.unwrap_or(rest));
+            piece.drawing = Drawing::Line(cut.unwrap_or(rest));
             piece.end = he;
             piece.base = 0;
             return;
@@ -612,7 +930,7 @@ impl Shaper<'_> {
         // The line is complete; text hidden below it still needs the mark, so append it.
         if piece.start == piece.end {
             piece.width = visible_width(&tok);
-            piece.line = Some(tok);
+            piece.drawing = Drawing::Line(tok);
             piece.base = piece.end;
             return;
         }
@@ -650,17 +968,17 @@ impl Shaper<'_> {
             && mw.is_none_or(|m| visible_width(&line) <= m + EPS)
         {
             piece.width = visible_width(&line);
-            piece.line = Some(line);
+            piece.drawing = Drawing::Line(line);
             piece.base = piece.start;
             return;
         }
-        if let (Some(full), Some(m)) = (piece.line.as_deref(), mw)
+        if let (Some(full), Some(m)) = (self.line_of(piece), mw)
             && let Some(cut) =
                 // SAFETY: `full` and `tok` are valid retained `CTLine` objects.
                 unsafe { full.truncated_line(m, CTLineTruncationType::End, Some(&tok)) }
         {
             piece.width = visible_width(&cut);
-            piece.line = Some(cut);
+            piece.drawing = Drawing::Line(cut);
         }
     }
 
@@ -673,9 +991,10 @@ impl Shaper<'_> {
         key
     }
 
-    /// Appends the glyphs of `line` (x from the line start, y from the baseline, up positive
-    /// flipped to down) and widens `bx` by fonts the line fell back to.
-    fn collect(&mut self, line: &CTLine, piece: &Piece, out: &mut Vec<GlyphPos>, bx: &mut LineBox) {
+    /// The glyphs of `line` (y from the baseline, up positive flipped to down), whose string
+    /// indices are `base` short of the paragraph's.
+    fn drawn(&mut self, line: &CTLine, base: usize) -> Drawn {
+        let mut out = Drawn::default();
         // SAFETY: `line` is a live `CTLine`; `glyph_runs` returns an array of `CTRun`.
         let runs = cf::typed_array::<CTRun>(unsafe { line.glyph_runs() });
         let n16 = self.prep.text16.len();
@@ -705,7 +1024,7 @@ impl Shaper<'_> {
             }
             // SAFETY: `run` is live and `attributes` returns its string-keyed CFDictionary.
             let attrs = cf::string_keyed(unsafe { run.attributes() });
-            let first = (piece.base + self.indices[0].max(0) as usize).min(n16.saturating_sub(1));
+            let first = (base + self.indices[0].max(0) as usize).min(n16.saturating_sub(1));
             let first_span = self
                 .span_at(first)
                 .unwrap_or(0)
@@ -715,35 +1034,37 @@ impl Shaper<'_> {
                 .get(unsafe { kCTFontAttributeName })
                 .and_then(|v| v.downcast::<CTFont>().ok())
                 .unwrap_or_else(|| self.prep.span_fonts[first_span].clone());
-            if !self.prep.spans.is_empty()
-                && valid_line_height(self.style_of_span(first_span).line_height).is_none()
-            {
-                *bx = bx.max(line_box(&font, None));
-            }
+            let own_height = self.prep.spans.is_empty()
+                || valid_line_height(self.style_of_span(first_span).line_height).is_some();
+            let font_box = (!own_height).then(|| line_box(&font, None));
             let key = self.key_of(&font);
             // SAFETY: `font` is a valid retained `CTFont`.
             let size = unsafe { font.size() } as f32;
-            out.reserve(n);
+            out.glyphs.reserve(n);
+            out.at.reserve(n);
             for i in 0..n {
-                let idx = (piece.base + self.indices[i].max(0) as usize).min(n16);
+                let idx = (base + self.indices[i].max(0) as usize).min(n16);
                 let run_index = if single_span {
                     only_run
                 } else {
                     self.span_at(idx.min(n16.saturating_sub(1)))
                         .map_or(0, |s| self.prep.spans[s].run)
                 };
-                out.push(GlyphPos {
+                out.at.push(self.positions[i].x);
+                out.glyphs.push(GlyphPos {
                     font: key,
                     size,
                     id: self.ids[i],
-                    x: self.positions[i].x as f32,
+                    x: 0.0,
                     y: -self.positions[i].y as f32,
                     advance: self.advances[i].width as f32,
                     cluster: self.prep.byte_of[idx],
                     run: run_index.min(u16::MAX as usize) as u16,
                 });
             }
+            out.fonts.push((out.glyphs.len(), font_box));
         }
+        out
     }
 }
 
@@ -754,4 +1075,131 @@ fn visible_width(line: &CTLine) -> f64 {
         unsafe { line.typographic_bounds(ptr::null_mut(), ptr::null_mut(), ptr::null_mut()) };
     // SAFETY: `line` is a valid retained `CTLine`.
     (total - unsafe { line.trailing_whitespace_width() }).max(0.0)
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Arc;
+
+    use super::*;
+    use crate::FontFeatures;
+
+    /// Words, marks between and inside them, and letters that change next to each other.
+    const TEXTS: &[&str] = &[
+        "Fern lantern, orbit To. AV Ta Yo fi ffi office: quartz 3.14 and 1,000 left; Two Words",
+        "well-known and/or (see note) e.g. \u{201c}quoted words\u{201d} don't \u{2018}so\u{2019} \u{2014} yes\u{2026} no",
+        "  two  spaces   before    each word  ",
+        "caf\u{e9} fa\u{e7}ade Ti\u{1ebf}ng Vi\u{1ec7}t \u{41f}\u{440}\u{438}\u{432}\u{435}\u{442} \u{3b1}\u{3b2}\u{3b3} \u{3a9}",
+        "a ! b ? c ) d ( e [ f ] g 50 % h $ 20 #tag @me x=1 y+2 100% -> => != /usr/local/bin ok",
+        "https://example.com/a/very/long/path?with=query&and=more#end after Averyveryverylongwordthatfitsnowhere x",
+        "one\ntwo words here\n\nT V A W Y, last line of it\r\nend ",
+        "mixed \u{4f60}\u{597d} text \u{1f600} with \u{5e9}\u{5dc}\u{5d5}\u{5dd} others\nand a plain line",
+        "x",
+        "$1,234.56",
+        "+12.5%",
+        "12-34 a-b -5 5- \"q\" 'r' it's 10:30 a:b a.b a,b ... .. . , ;",
+    ];
+
+    fn style(name: &str, size: f32) -> TextStyle {
+        TextStyle {
+            families: Arc::new(vec![name.to_string()]),
+            size,
+            ..TextStyle::default()
+        }
+    }
+
+    /// Runs over `text`, a new one every `every` letters.
+    fn runs(text: &str, styles: &[TextStyle], every: usize) -> Vec<TextRun> {
+        let mut ends: Vec<usize> = text.char_indices().map(|(i, _)| i).step_by(every).collect();
+        ends.push(text.len());
+        ends.windows(2)
+            .enumerate()
+            .map(|(i, e)| TextRun {
+                range: e[0]..e[1],
+                style: styles[i % styles.len()].clone(),
+            })
+            .collect()
+    }
+
+    /// Lines cut from the line shaped whole are the ones CoreText makes.
+    #[test]
+    fn cut_lines_are_the_lines_the_system_makes() {
+        let spaced = TextStyle {
+            letter_spacing: 1.3,
+            ..style("Helvetica", 15.0)
+        };
+        let tall = TextStyle {
+            line_height: Some(24.0),
+            weight: 700,
+            ..TextStyle::default()
+        };
+        let digits = TextStyle {
+            features: FontFeatures {
+                tabular_nums: true,
+                ..FontFeatures::NONE
+            },
+            italic: true,
+            ..TextStyle::default()
+        };
+        let sets: &[&[TextStyle]] = &[
+            &[TextStyle::default()],
+            &[style("Helvetica", 14.0)],
+            &[style("Times New Roman", 17.0)],
+            &[style("Menlo", 12.0)],
+            &[spaced],
+            &[TextStyle::default(), tall, digits, style("Georgia", 20.0)],
+        ];
+        let mut fonts = Fonts::new();
+        let (mut cut, mut all) = (0, 0);
+        for text in TEXTS {
+            for (styles, every) in sets.iter().flat_map(|s| [(*s, 1000), (*s, 7)]) {
+                let runs = runs(text, styles, every);
+                let kept = prepare(&mut fonts, text, &runs, Direction::Auto);
+                let mut asked = prepare(&mut fonts, text, &runs, Direction::Auto);
+                asked.cuts = false;
+                // SAFETY: `attr` is a valid retained `CFAttributedString`.
+                let ts = unsafe { CTTypesetter::with_attributed_string(asked.attr.as_ref()) };
+                let _ = asked.ts.set(ts);
+                for wrap in [
+                    TextWrap::Word,
+                    TextWrap::WordsOnly,
+                    TextWrap::Anywhere,
+                    TextWrap::None,
+                ] {
+                    for step in 0..60 {
+                        let width = step as f32 * 7.3;
+                        for (align, max_lines) in [
+                            (TextAlign::Start, None),
+                            (TextAlign::Justify, None),
+                            (TextAlign::Center, Some(2)),
+                        ] {
+                            let opts = LayoutOptions {
+                                max_width: Some(width),
+                                wrap,
+                                align,
+                                max_lines,
+                                ellipsis: max_lines.is_some(),
+                                ..LayoutOptions::default()
+                            };
+                            let a = lay_out(&mut fonts, &kept, text, &runs, &opts);
+                            let b = lay_out(&mut fonts, &asked, text, &runs, &opts);
+                            let lines = |l: &TextLayout| -> Vec<_> {
+                                l.lines.iter().map(|l| (l.range.clone(), l.width)).collect()
+                            };
+                            assert_eq!(lines(&a), lines(&b), "{text:?} {styles:?} {opts:?}");
+                            assert_eq!(a, b, "{text:?} {styles:?} {opts:?}");
+                        }
+                    }
+                }
+                all += kept.flows.len();
+                cut += kept
+                    .flows
+                    .iter()
+                    .filter(|f| matches!(f.get(), Some(Some(_))))
+                    .count();
+            }
+        }
+        // Not all of them asked of CoreText.
+        assert!(cut * 2 > all, "{cut} of {all}");
+    }
 }
