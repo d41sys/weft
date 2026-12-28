@@ -1,11 +1,11 @@
-//! Buttons: with words and with a picture, in the four looks and three sizes the kit has, with a
-//! state for work in progress and a danger tone.
+//! Buttons with words or a picture: theme-driven appearances, three sizes, and a busy state.
 
 use std::rc::Rc;
 
 use weft::{Act, Builtin, Color, ColorExt, Cursor, Cx, El, Key, Role, Theme, icon, row, text};
 
-use crate::look::{Action, held, hover, pressable, quick};
+use crate::choice::Tone;
+use crate::look::{Action, DISABLED_OPACITY, held, hover, pressable, quick, tone_ink};
 use crate::progress::Spinner;
 
 /// How a button is drawn, from the one that asks most to the one that asks least.
@@ -20,6 +20,25 @@ pub enum ButtonVariant {
     Outline,
     /// Nothing but its words until the pointer is on it.
     Ghost,
+    /// A raised button with warning text, for an action that deserves caution.
+    Warning,
+    /// A strong neutral fill that stands out from nearby controls.
+    Contrast,
+    /// A high-contrast neutral fill for form submission without an accent.
+    Submit,
+    /// A ghost button with muted text.
+    GhostMuted,
+    /// A ghost button with the quietest text.
+    GhostFaint,
+}
+
+/// A fixed visual sample, not a second focus target or an actionable control.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ButtonPreview {
+    Hover,
+    Pressed,
+    Focus,
+    Disabled,
 }
 
 /// How big a button is: its height, its text and its room round it.
@@ -89,13 +108,37 @@ fn skin(t: &Theme, variant: ButtonVariant, danger: bool) -> Skin {
             border: None,
             ink: c.on_accent,
         },
-        ButtonVariant::Secondary => Skin {
+        ButtonVariant::Secondary | ButtonVariant::Warning => Skin {
             fill: c.raised,
             hover: hover(t),
             pressed: held(t),
             border: Some(c.line_strong),
-            ink: if danger { c.danger } else { c.text_strong },
+            ink: if danger {
+                c.danger
+            } else if variant == ButtonVariant::Warning {
+                tone_ink(t, Tone::Warning)
+            } else {
+                c.text_strong
+            },
         },
+        ButtonVariant::Contrast | ButtonVariant::Submit => {
+            if danger {
+                return skin(t, ButtonVariant::Primary, true);
+            }
+            let soft = variant == ButtonVariant::Contrast && t.scheme.is_dark();
+            let fill = if soft {
+                c.text_strong.mix(c.page, 0.66)
+            } else {
+                c.text_strong
+            };
+            Skin {
+                fill,
+                hover: fill.mix(c.page, 0.12),
+                pressed: fill.mix(c.page, 0.24),
+                border: None,
+                ink: if soft { c.text_strong } else { c.page },
+            }
+        }
         ButtonVariant::Outline => Skin {
             fill: Color::TRANSPARENT,
             hover: tone.with_alpha(0.1),
@@ -103,12 +146,20 @@ fn skin(t: &Theme, variant: ButtonVariant, danger: bool) -> Skin {
             border: Some(tone),
             ink: tone,
         },
-        ButtonVariant::Ghost => Skin {
+        ButtonVariant::Ghost | ButtonVariant::GhostMuted | ButtonVariant::GhostFaint => Skin {
             fill: Color::TRANSPARENT,
             hover: hover(t),
             pressed: held(t),
             border: None,
-            ink: if danger { c.danger } else { c.text_strong },
+            ink: if danger {
+                c.danger
+            } else {
+                match variant {
+                    ButtonVariant::GhostMuted => c.text_body,
+                    ButtonVariant::GhostFaint => c.text_muted,
+                    _ => c.text_strong,
+                }
+            },
         },
     }
 }
@@ -139,25 +190,30 @@ impl<S: 'static> Parts<S> {
         }
     }
 
-    /// The button without its content: its box, its colours, and what a press does. `label` is
-    /// the name tools have of it.
-    fn frame(&self, cx: &Cx) -> (El<S>, Skin) {
-        let t = cx.theme();
-        let skin = skin(t, self.variant, self.danger);
+    /// The box and colours shared by live buttons and fixed samples.
+    fn background(&self, t: &Theme, skin: &Skin, fill: Color) -> El<S> {
         let mut b = row()
             .key(self.key.clone())
-            .role(Role::Button)
-            .label(self.label.clone())
             .h(self.size.height())
             .shrink(0.0)
             .center()
             .gap(t.spacing.s2)
             .radius(t.radii.medium)
-            .fill(skin.fill)
-            .animate(quick(t));
+            .fill(fill);
         if let Some(line) = skin.border {
             b = b.border(1.0, line);
         }
+        b
+    }
+
+    fn frame(&self, cx: &Cx) -> (El<S>, Skin) {
+        let t = cx.theme();
+        let skin = skin(t, self.variant, self.danger);
+        let mut b = self
+            .background(t, &skin, skin.fill)
+            .role(Role::Button)
+            .label(self.label.clone())
+            .animate(quick(t));
         if !self.disabled && !self.loading {
             b = b.hover_fill(skin.hover).pressed_fill(skin.pressed);
             if let Some(f) = &self.on_press {
@@ -238,20 +294,50 @@ impl<S: 'static> Button<S> {
     }
 
     pub fn build(self, cx: &Cx) -> El<S> {
-        let t = cx.theme();
         let (b, skin) = self.parts.frame(cx);
+        self.content(cx, b, skin.ink)
+    }
+
+    /// Builds a labeled, non-interactive sample with a fixed appearance.
+    pub fn preview(self, cx: &Cx, state: ButtonPreview) -> El<S> {
+        let t = cx.theme();
+        let skin = skin(t, self.parts.variant, self.parts.danger);
+        let disabled = self.parts.disabled || state == ButtonPreview::Disabled;
+        let fill = match state {
+            ButtonPreview::Hover if !disabled && !self.parts.loading => skin.hover,
+            ButtonPreview::Pressed if !disabled && !self.parts.loading => skin.pressed,
+            _ => skin.fill,
+        };
+        let b = self.parts.background(t, &skin, fill);
+        let b = self.content(cx, b, skin.ink);
+        if disabled {
+            b.opacity(DISABLED_OPACITY)
+        } else if state == ButtonPreview::Focus {
+            // Same two-point stroke and gap as the live focus ring.
+            row()
+                .pad(2.0)
+                .radius(t.radii.medium + 4.0)
+                .border(2.0, t.colors.focus_ring)
+                .child(b)
+        } else {
+            b
+        }
+    }
+
+    fn content(self, cx: &Cx, b: El<S>, ink: Color) -> El<S> {
+        let t = cx.theme();
         let size = self.parts.size;
         let mut b = b.pad_xy(size.pad(t), 0.0);
         if self.parts.loading {
-            b = b.child(self.parts.spinner(cx, skin.ink));
+            b = b.child(self.parts.spinner(cx, ink));
         } else if let Some(g) = self.glyph {
-            b = b.child(icon(g).size(size.glyph()).color(skin.ink).el());
+            b = b.child(icon(g).size(size.glyph()).color(ink).el());
         }
         b.child(
-            text(self.parts.label.clone())
+            text(self.parts.label)
                 .font_size(size.text(t))
                 .weight(t.text.weight.semibold)
-                .color(skin.ink),
+                .color(ink),
         )
     }
 }

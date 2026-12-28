@@ -527,16 +527,25 @@ pub fn data(s: &Kit, cx: &Cx) -> El<Kit> {
         .grow(1.0)
         .scroll_y()
         .gap(gap)
-        .pad_xy(0.0, t.spacing.s2)
-        .child(table(s, cx))
-        .child(
-            row()
-                .gap(gap)
-                .child(outline_tree(s, cx))
-                .child(file_tree(s, cx)),
-        )
-        .child(readout(t, "tree-note", s.data.tree_note.clone()))
-        .child(diff(s, cx));
+        .pad_xy(0.0, t.spacing.s2);
+    if s.wants("table") {
+        page = page.child(table(s, cx));
+    }
+    let mut trees = row().gap(gap);
+    if s.wants("tree") {
+        trees = trees.child(outline_tree(s, cx));
+    }
+    if s.wants("file-tree") {
+        trees = trees.child(file_tree(s, cx));
+    }
+    if s.wants("tree") || s.wants("file-tree") {
+        page = page
+            .child(trees)
+            .child(readout(t, "tree-note", s.data.tree_note.clone()));
+    }
+    if s.wants("diff") {
+        page = page.child(diff(s, cx));
+    }
     if s.data.has_loads() {
         // The branches asked for arrive after a moment, as they would from a disk or a server.
         page = page.child(

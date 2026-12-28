@@ -1,9 +1,10 @@
 #!/bin/sh
-# Builds the gallery for the browser into $TARGET/web/gallery (TARGET is CARGO_TARGET_DIR, or
-# `target`), ready to be served by any static file server:
+# Builds a gallery for the browser into $TARGET/web/{gallery,kit} (TARGET is CARGO_TARGET_DIR,
+# or `target`), ready to be served by any static file server:
 #
 #   scripts/build-web.sh            # a release build
 #   scripts/build-web.sh debug      # a debug build, which is large and slow
+#   scripts/build-web.sh release kit  # the component gallery
 #   python3 -m http.server -d target/web/gallery 8080
 #
 # It needs the `wasm32-unknown-unknown` target (`rustup target add wasm32-unknown-unknown`) and
@@ -18,15 +19,21 @@ profile="${1:-release}"
 case "$profile" in
   release) flag="--release" ;;
   debug) flag="" ;;
-  *) echo "usage: $0 [release|debug]" >&2; exit 2 ;;
+  *) echo "usage: $0 [release|debug] [gallery|kit]" >&2; exit 2 ;;
 esac
 
 target="${CARGO_TARGET_DIR:-target}"
-out="$target/web/gallery"
-wasm="$target/wasm32-unknown-unknown/$profile/weft-gallery.wasm"
+kind="${2:-gallery}"
+case "$kind" in
+  gallery) package=weft-gallery; bin=weft-gallery ;;
+  kit) package=weft-kit; bin=kit-gallery ;;
+  *) echo "usage: $0 [release|debug] [gallery|kit]" >&2; exit 2 ;;
+esac
+out="$target/web/$kind"
+wasm="$target/wasm32-unknown-unknown/$profile/$bin.wasm"
 version="$(awk '/^name = "wasm-bindgen"$/ { getline; gsub(/[^0-9.]/, "", $3); print $3; exit }' Cargo.lock)"
 
-cargo build -p weft-gallery --target wasm32-unknown-unknown $flag --locked
+cargo build -p "$package" --bin "$bin" --target wasm32-unknown-unknown $flag --locked
 
 if ! command -v wasm-bindgen >/dev/null 2>&1 || [ "$(wasm-bindgen --version | awk '{ print $2 }')" != "$version" ]; then
   cat >&2 <<MSG
@@ -44,6 +51,9 @@ fi
 mkdir -p "$out"
 wasm-bindgen --target web --no-typescript --out-dir "$out" --out-name weft-gallery "$wasm"
 cp gallery/web/index.html gallery/assets/icon/weft-256.png "$out/"
+if [ "$kind" = kit ]; then
+  cp gallery/assets/sample.mp4 "$out/"
+fi
 # Binaryen's optimiser makes the file smaller when it is there; the page works without it.
 if [ "$profile" = release ] && command -v wasm-opt >/dev/null 2>&1; then
   wasm-opt -O2 --all-features "$out/weft-gallery_bg.wasm" -o "$out/weft-gallery_bg.wasm"

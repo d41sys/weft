@@ -1,0 +1,76 @@
+generic @0,0,1100,900
+ generic @0,0,1100,48
+  heading @8,15,139.31,18 t="Component gallery"
+  radiogroup #gallery-appearance @155.31,8,189.28,32 lb="Appearance"
+   radio #gallery-appearance:0 @158.31,11,70.15,26 lb="System" ck=false tab
+    text @170.31,16,46.15,16 t="System"
+   radio #gallery-appearance:1 @230.45,11,55.44,26 lb="Light" ck=false tab
+    text @242.45,16,31.44,16 t="Light"
+   radio #gallery-appearance:2 @287.89,11,53.69,26 lb="Dark" ck tab
+    text @299.89,16,29.69,16 t="Dark"
+  button #gallery-motion @352.58,10,127.28,28 lb="Motion: reduced" tab
+   text @364.58,16,103.28,16 t="Motion: reduced"
+  generic @487.86,10,136,28
+   button #scene-prev @487.86,10,78.64,28 lb="Previous" tab
+    text @499.86,16,54.64,16 t="Previous"
+   button #scene-next @570.5,10,53.36,28 lb="Next" tab
+    text @582.5,16,29.36,16 t="Next"
+ generic @0,48,1100,852
+  generic #browse-panel @0,48,224,852
+   textbox #scene-search @8,56,208,36 lb="Find a component" v="TEXT input" ph="Find a component" sel=[10,10] caret=10 foc tab sc=0,0,0,0 end
+   list #scene-list @8,100,208,792 lb="Scenes" sc=0,0,0,0 end
+    heading @8,100,208,24 t="Form controls"
+    listitem #story-text-input @8,128,208,34 lb="Text input states" tab
+     text @16,137,100.24,16 t="Text input states"
+  generic #gallery-preview @232,48,868,852
+   generic @232,48,868,852
+    generic #text-states @232,48,868,852 sc=0,0,0,0 end
+     heading @256,72,820,30 t="Text input states"
+     text @256,114,820,16 t="Edit a value, copy it, or compare disabled and read-only input."
+     generic @256,142,280,52
+      group #field-0 @256,142,280,52
+       generic @256,142,280,16
+        text @256,142,44.89,16 t="Default"
+       textbox #sample-0 @256,162,280,32 lb="Default" v="" ph="Enter a value" tab sc=0,0,0,0 end
+     generic @256,206,280,52
+      group #field-1 @256,206,280,52
+       generic @256,206,280,16
+        text @256,206,64.98,16 t="With value"
+       textbox #sample-1 @256,226,280,32 lb="With value" v="Release notes" ph="Enter a value" sel=[13,13] caret=13 tab sc=0,0,0,0 end
+     generic @256,270,280,52
+      group #field-2 @256,270,280,52
+       generic @256,270,280,16
+        text @256,270,122.9,16 t="With copy and clear"
+       textbox #sample-2 @256,290,280,32 lb="With copy and clear" v="Project Atlas" ph="Enter a value" sel=[13,13] caret=13 tab sc=0,0,0,0 end
+      generic @476,292,56,28
+       button #copy-2 @476,292,28,28 lb="Copy With copy and clear" tab
+        image @483,299,14,14 deco
+       button #clear-value @504,292,28,28 lb="Clear value" tab
+        image @511,299,14,14 deco
+     generic @256,334,280,72
+      group #field-3 @256,334,280,72
+       generic @256,334,280,16
+        text @256,334,40.16,16 t="Invalid"
+       textbox #sample-3 @256,354,280,32 lb="Invalid" v="atlas" ph="Enter a value" sel=[5,5] caret=5 tab sc=0,0,0,0 end
+       alert #field-3:error @256,390,280,16 t="Enter an email address containing @."
+     generic @256,418,280,52
+      group #field-4 @256,418,280,52
+       generic @256,418,280,16
+        text @256,418,54.08,16 t="Disabled"
+       textbox #sample-4 @256,438,280,32 lb="Disabled" v="" ph="Enter a value" dis sc=0,0,0,0 end
+     generic @256,482,280,52
+      group #field-5 @256,482,280,52
+       generic @256,482,280,16
+        text @256,482,120.16,16 t="Disabled with value"
+       textbox #sample-5 @256,502,280,32 lb="Disabled with value" v="Archived release" ph="Enter a value" sel=[16,16] caret=16 dis sc=0,0,0,0 end
+      generic @504,504,28,28
+       button #copy-5 @504,504,28,28 lb="Copy Disabled with value" dis
+        image @511,511,14,14 deco dis
+     generic @256,546,280,52
+      group #field-6 @256,546,280,52
+       generic @256,546,280,16
+        text @256,546,63.49,16 t="Read-only"
+       textbox #sample-6 @256,566,280,32 lb="Read-only" v="https://example.com/releases" ph="Enter a value" sel=[28,28] caret=28 ro tab sc=0,0,0,0 end
+      generic @504,568,28,28
+       button #copy-6 @504,568,28,28 lb="Copy Read-only" tab
+        image @511,575,14,14 deco

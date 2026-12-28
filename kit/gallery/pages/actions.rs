@@ -352,19 +352,24 @@ pub fn actions(s: &Kit, cx: &Cx) -> El<Kit> {
         .radius(t.radii.large)
         .child(page.grow(1.0));
 
-    col().gap(gap).child(
-        wrap_row()
-            .gap(gap)
-            .line_gap(gap)
-            .child(specimen(t, "Variants, danger and disabled", looks).w(430.0))
-            .child(specimen(t, "Sizes and icon buttons", sizes))
-            .child(specimen(t, "Loading", loading))
-            .child(specimen(t, "Menu", menus))
-            .child(specimen(t, "Popover", popover))
-            .child(specimen(t, "Grouped select", selecting))
-            .child(specimen(t, "Tabs: close, pin, overflow", tabs).w(556.0))
-            .child(specimen(t, "Page", page).w(556.0)),
-    )
+    col()
+        .gap(gap)
+        .child(wrap_row().gap(gap).line_gap(gap).children(s.cards([
+            (
+                "button-variants",
+                specimen(t, "Variants, danger and disabled", looks).w(430.0),
+            ),
+            ("icon-buttons", specimen(t, "Sizes and icon buttons", sizes)),
+            ("button-loading", specimen(t, "Loading", loading)),
+            ("menu", specimen(t, "Menu", menus)),
+            ("popover", specimen(t, "Popover", popover)),
+            ("select", specimen(t, "Grouped select", selecting)),
+            (
+                "file-tabs",
+                specimen(t, "Tabs: close, pin, overflow", tabs).w(556.0),
+            ),
+            ("page", specimen(t, "Page", page).w(556.0)),
+        ])))
 }
 
 fn capital(s: &str) -> String {

@@ -9,9 +9,10 @@
 use std::process::Command;
 
 /// Runs `scripts/<name>.weft` the way a person would, with the goldens next to it.
-fn run(name: &str) {
+fn run(name: &str, args: &[&str]) {
     let script = format!("scripts/{name}.weft");
     let out = Command::new(env!("CARGO_BIN_EXE_kit-gallery"))
+        .args(args)
         .args(["--script", &script])
         .output()
         .expect("the gallery starts");
@@ -23,11 +24,11 @@ fn run(name: &str) {
 }
 
 macro_rules! scripts {
-    ($($name:ident),* $(,)?) => {
+    ($($name:ident $(=> [$($arg:literal),*])?),* $(,)?) => {
         $(
             #[test]
             fn $name() {
-                run(stringify!($name));
+                run(stringify!($name), &[$($($arg),*)?]);
             }
         )*
 
@@ -35,7 +36,19 @@ macro_rules! scripts {
     };
 }
 
-scripts!(actions, controls, feedback, shell, chat, media, data);
+scripts!(
+    actions,
+    controls,
+    feedback,
+    shell,
+    chat,
+    media,
+    data,
+    button_states => ["--scene", "button-states"],
+    text_states => ["--scene", "text-input"],
+    text_area => ["--scene", "text-area"],
+    explorer => ["--explorer"]
+);
 
 #[test]
 fn every_script_in_the_folder_is_run_by_a_test() {

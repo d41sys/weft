@@ -60,7 +60,7 @@ mod tree;
 
 pub use badge::{Avatar, Badge};
 pub use breadcrumb::{Breadcrumb, Crumb};
-pub use button::{Button, ButtonSize, ButtonVariant, IconButton};
+pub use button::{Button, ButtonPreview, ButtonSize, ButtonVariant, IconButton};
 pub use check::{Check, Checkbox, RadioGroup, Switch};
 pub use choice::{Choice, Tone};
 pub use combo::{ComboEvent, ComboModel, Combobox};

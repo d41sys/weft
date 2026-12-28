@@ -230,32 +230,35 @@ pub fn shell(s: &Kit, cx: &Cx) -> El<Kit> {
             s.sheet = Some(Edge::Bottom)
         }));
 
-    col()
-        .gap(gap)
-        .child(toolbar)
-        .child(crumbs)
-        .child(readout(
-            t,
-            "shell-readout",
-            format!(
-                "Last: {} · {} · {}",
-                s.last,
-                if s.bold { "bold" } else { "plain" },
-                s.open_row.as_deref().unwrap_or("none")
-            ),
-        ))
-        .child(
-            wrap_row()
-                .gap(gap)
-                .line_gap(gap)
-                .child(specimen(t, "Tabs", tabs).w(556.0))
-                .child(specimen(t, "Keyboard hints", hints))
-                .child(specimen(t, "Card", cards).w(556.0))
-                .child(specimen(t, "Hover card", hover))
-                .child(specimen(t, "Dialog and sheet", opening).w(556.0))
-                .child(specimen(t, "Split view", col().h(160.0).child(split)).w(556.0))
-                .child(specimen(t, "Sidebar", col().h(330.0).child(side))),
-        )
+    let mut page = col().gap(gap);
+    if s.wants("toolbar") {
+        page = page.child(toolbar).child(crumbs);
+    }
+    page.child(readout(
+        t,
+        "shell-readout",
+        format!(
+            "Last: {} · {} · {}",
+            s.last,
+            if s.bold { "bold" } else { "plain" },
+            s.open_row.as_deref().unwrap_or("none")
+        ),
+    ))
+    .child(wrap_row().gap(gap).line_gap(gap).children(s.cards([
+        ("tabs", specimen(t, "Tabs", tabs).w(556.0)),
+        ("shortcut", specimen(t, "Keyboard hints", hints)),
+        ("card", specimen(t, "Card", cards).w(556.0)),
+        ("hover-card", specimen(t, "Hover card", hover)),
+        ("dialog", specimen(t, "Dialog and sheet", opening).w(556.0)),
+        (
+            "split",
+            specimen(t, "Split view", col().h(160.0).child(split)).w(556.0),
+        ),
+        (
+            "sidebar",
+            specimen(t, "Sidebar", col().h(330.0).child(side)),
+        ),
+    ])))
 }
 
 /// A pane of the split view demo.

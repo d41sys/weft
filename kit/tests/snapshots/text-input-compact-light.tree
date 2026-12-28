@@ -1,0 +1,52 @@
+generic @0,0,280,720
+ generic @0,0,280,720
+  generic #text-states @0,0,280,720 sc=0,0,0,0 end
+   heading @24,24,232,30 t="Text input states"
+   text @24,66,232,32 t="Edit a value, copy it, or compare disabled and read-only input."
+   generic @24,110,232,52
+    group #field-0 @24,110,232,52
+     generic @24,110,232,16
+      text @24,110,44.89,16 t="Default"
+     textbox #sample-0 @24,130,232,32 lb="Default" v="" ph="Enter a value" tab sc=0,0,0,0 end
+   generic @24,174,232,52
+    group #field-1 @24,174,232,52
+     generic @24,174,232,16
+      text @24,174,64.98,16 t="With value"
+     textbox #sample-1 @24,194,232,32 lb="With value" v="Release notes" ph="Enter a value" sel=[13,13] caret=13 tab sc=0,0,0,0 end
+   generic @24,238,232,52
+    group #field-2 @24,238,232,52
+     generic @24,238,232,16
+      text @24,238,122.9,16 t="With copy and clear"
+     textbox #sample-2 @24,258,232,32 lb="With copy and clear" v="Project Atlas" ph="Enter a value" sel=[13,13] caret=13 tab sc=0,0,0,0 end
+    generic @196,260,56,28
+     button #copy-2 @196,260,28,28 lb="Copy With copy and clear" tab
+      image @203,267,14,14 deco
+     button #clear-value @224,260,28,28 lb="Clear value" tab
+      image @231,267,14,14 deco
+   generic @24,302,232,72
+    group #field-3 @24,302,232,72
+     generic @24,302,232,16
+      text @24,302,40.16,16 t="Invalid"
+     textbox #sample-3 @24,322,232,32 lb="Invalid" v="atlas" ph="Enter a value" sel=[5,5] caret=5 tab sc=0,0,0,0 end
+     alert #field-3:error @24,358,232,16 t="Enter an email address containing @."
+   generic @24,386,232,52
+    group #field-4 @24,386,232,52
+     generic @24,386,232,16
+      text @24,386,54.08,16 t="Disabled"
+     textbox #sample-4 @24,406,232,32 lb="Disabled" v="" ph="Enter a value" dis sc=0,0,0,0 end
+   generic @24,450,232,52
+    group #field-5 @24,450,232,52
+     generic @24,450,232,16
+      text @24,450,120.16,16 t="Disabled with value"
+     textbox #sample-5 @24,470,232,32 lb="Disabled with value" v="Archived release" ph="Enter a value" sel=[16,16] caret=16 dis sc=0,0,0,0 end
+    generic @224,472,28,28
+     button #copy-5 @224,472,28,28 lb="Copy Disabled with value" dis
+      image @231,479,14,14 deco dis
+   generic @24,514,232,52
+    group #field-6 @24,514,232,52
+     generic @24,514,232,16
+      text @24,514,63.49,16 t="Read-only"
+     textbox #sample-6 @24,534,232,32 lb="Read-only" v="https://example.com/releases" ph="Enter a value" sel=[28,28] caret=28 ro tab sc=0,0,0,0 end
+    generic @224,536,28,28
+     button #copy-6 @224,536,28,28 lb="Copy Read-only" tab
+      image @231,543,14,14 deco

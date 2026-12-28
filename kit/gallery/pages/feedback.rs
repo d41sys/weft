@@ -181,17 +181,18 @@ pub fn feedback(s: &Kit, cx: &Cx) -> El<Kit> {
         .child(Banner::new("banner-success", Tone::Success, "Everything is up to date.").build(cx))
         .child(readout(t, "banner-readout", format!("Last: {}", s.last)));
 
-    col().gap(gap).child(banners).child(
-        wrap_row()
-            .gap(gap)
-            .line_gap(gap)
-            .child(specimen(t, "Progress bar", progress))
-            .child(specimen(t, "Spinner", spinners))
-            .child(specimen(t, "Badge", badges))
-            .child(specimen(t, "Avatar", avatars))
-            .child(specimen(t, "Toast", toasts))
-            .child(specimen(t, "Empty state", empty)),
-    )
+    let mut page = col().gap(gap);
+    if s.wants("notices") {
+        page = page.child(banners);
+    }
+    page.child(wrap_row().gap(gap).line_gap(gap).children(s.cards([
+        ("progress", specimen(t, "Progress bar", progress)),
+        ("spinner", specimen(t, "Spinner", spinners)),
+        ("badge", specimen(t, "Badge", badges)),
+        ("avatar", specimen(t, "Avatar", avatars)),
+        ("toast", specimen(t, "Toast", toasts)),
+        ("notices", specimen(t, "Empty state", empty)),
+    ])))
 }
 
 /// The toasts, in a corner of the window.

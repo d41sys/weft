@@ -1,0 +1,63 @@
+# The state sheet has real values, not placeholders posing as values.
+size 720 720
+reduced on
+a11y on
+settle
+expect sample-1 value = Release notes
+expect sample-5 value = Archived release
+expect sample-5 disabled = true
+expect copy-5 disabled = true
+expect-a11y sample-3 states contains invalid
+snapshot text-input-light
+dark on
+settle
+snapshot text-input-dark
+
+# At less than the desktop specimen width, the field shrinks and the actions stay operable.
+size 280 720
+settle
+expect sample-6 w < 260
+expect copy-6 x < 245
+snapshot text-input-compact-dark
+press copy-6
+expect-clipboard https://example.com/releases
+dark off
+settle
+snapshot text-input-compact-light
+size 720 720
+settle
+
+press copy-2
+expect-clipboard Project Atlas
+focus sample-2
+key Tab
+expect copy-2 focused = true
+key Tab
+expect clear-value focused = true
+expect-a11y clear-value name = Clear value
+focus sample-2
+key a cmd
+type Project Lima
+press copy-2
+expect-clipboard Project Lima
+focus clear-value
+key Space
+expect sample-2 value = ""
+expect sample-2 focused = true
+expect copy-2 disabled = true
+
+focus sample-3
+key Tab
+expect sample-6 focused = true
+key a cmd
+key c cmd
+expect-clipboard https://example.com/releases
+type do not insert
+key x cmd
+paste do not paste
+expect sample-6 value = https://example.com/releases
+
+focus sample-3
+key a cmd
+type atlas@example.com
+expect-missing field-3:error

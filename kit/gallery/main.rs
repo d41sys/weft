@@ -3,11 +3,19 @@
 //!
 //! ```text
 //! cargo run -p weft-kit --bin kit-gallery                                     # a window
+//! cargo run -p weft-kit --bin kit-gallery -- --explorer                      # browse the kit
+//! cargo run -p weft-kit --bin kit-gallery -- --scene button-states           # isolate a demo
 //! cargo run -p weft-kit --bin kit-gallery -- --snap out.png --size 1100x900 [--dark]
 //! cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/controls.weft
 //! ```
 
+mod button_states;
+mod explorer;
 mod pages;
+mod scenes;
+mod text_states;
+#[cfg(target_arch = "wasm32")]
+mod web;
 
 use weft::motion::Motion;
 use weft::{Act, Align, Args, Cursor, Cx, El, Key, KeyEvent, Role, col, row, text};
@@ -39,7 +47,7 @@ impl Page {
         Page::Data,
     ];
 
-    pub fn name(self) -> &'static str {
+    pub const fn name(self) -> &'static str {
         match self {
             Page::Actions => "Buttons and menus",
             Page::Controls => "Form controls",
@@ -95,6 +103,11 @@ impl Page {
 /// What the pages keep.
 pub struct Kit {
     pub page: Page,
+    scene: Option<scenes::Scene>,
+    explorer: explorer::Explorer,
+    button_last: Option<&'static str>,
+    input_samples: text_states::Samples,
+    area_samples: text_states::Samples,
     // Actions
     pub acted: String,
     pub loading: bool,
@@ -154,12 +167,65 @@ pub struct Kit {
 }
 
 impl Kit {
+    fn show(&mut self, scene: scenes::Scene) {
+        self.page = scene.page;
+        self.scene = Some(scene);
+        self.menu_open = false;
+        self.popover = false;
+        self.region_open = false;
+        self.dialog = false;
+        self.sheet = None;
+    }
+
+    fn wants(&self, id: &str) -> bool {
+        self.scene
+            .is_none_or(|scene| !scene.isolated || scene.id == id)
+    }
+
+    fn cards<const N: usize>(
+        &self,
+        cards: [(&'static str, El<Kit>); N],
+    ) -> impl Iterator<Item = El<Kit>> + use<N> {
+        let isolated = self
+            .scene
+            .filter(|scene| scene.isolated)
+            .map(|scene| scene.id);
+        cards
+            .into_iter()
+            .filter_map(move |(id, card)| match isolated {
+                None => Some(card),
+                Some(picked) if id == picked => Some(card.w_full()),
+                Some(_) => None,
+            })
+    }
+
+    fn samples(&self, multiline: bool) -> &text_states::Samples {
+        if multiline {
+            &self.area_samples
+        } else {
+            &self.input_samples
+        }
+    }
+
+    fn samples_mut(&mut self, multiline: bool) -> &mut text_states::Samples {
+        if multiline {
+            &mut self.area_samples
+        } else {
+            &mut self.input_samples
+        }
+    }
+
     fn new() -> Kit {
         let mut toasts = Toasts::new(3);
         // The gallery starts with none: scripts push the ones they want.
         toasts.clear();
         Kit {
             page: Page::Controls,
+            scene: None,
+            explorer: explorer::Explorer::default(),
+            button_last: None,
+            input_samples: text_states::Samples::new(false),
+            area_samples: text_states::Samples::new(true),
             acted: String::new(),
             loading: false,
             saves: 0,
@@ -213,11 +279,14 @@ impl Kit {
             find_status: None,
             composer: ComposerModel::new(),
             sent_files: 0,
-            // The clip the core gallery bundles, found beside the sources when they are there.
-            clip: weft::Video::from_file(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../gallery/assets/sample.mp4"
-            ))
+            clip: if cfg!(target_arch = "wasm32") {
+                weft::Video::from_url("sample.mp4")
+            } else {
+                weft::Video::from_file(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../gallery/assets/sample.mp4"
+                ))
+            }
             .looping(true),
             media: weft_kit::MediaModel::new(),
             media_note: "Nothing pressed yet".into(),
@@ -338,27 +407,27 @@ fn content(s: &Kit, cx: &Cx) -> El<Kit> {
         Page::Media => pages::media(s, cx),
         Page::Data => pages::data(s, cx),
     };
+    let mut heading = col().child(
+        text(s.scene.map_or_else(|| s.page.name(), |scene| scene.title))
+            .role(Role::Heading)
+            .font_size(t.text.xl.size)
+            .weight(t.text.weight.bold)
+            .color(c.text_strong),
+    );
+    if s.scene.is_none_or(|scene| !scene.isolated) {
+        heading = heading.child(
+            text(s.page.blurb())
+                .font_size(t.text.md.size)
+                .color(c.text_muted),
+        );
+    }
     col()
         .key(format!("page-{}", s.page.id()))
         .w(0.0)
         .grow(1.0)
         .pad(t.spacing.s2)
         .gap(t.spacing.s4)
-        .child(
-            col()
-                .child(
-                    text(s.page.name())
-                        .role(Role::Heading)
-                        .font_size(t.text.xl.size)
-                        .weight(t.text.weight.bold)
-                        .color(c.text_strong),
-                )
-                .child(
-                    text(s.page.blurb())
-                        .font_size(t.text.md.size)
-                        .color(c.text_muted),
-                ),
-        )
+        .child(heading)
         .child(body)
 }
 
@@ -367,22 +436,100 @@ fn view(s: &Kit, cx: &Cx) -> El<Kit> {
         return pages::full_window(s, cx);
     }
     let t = cx.theme();
-    let mut root = row()
+    let root = row()
         .fill(t.colors.page)
         .pad(12.0)
         .gap(12.0)
         .child(sidebar(s, cx))
         .child(content(s, cx));
+    with_overlays(root, s, cx)
+}
+
+fn with_overlays(mut root: El<Kit>, s: &Kit, cx: &Cx) -> El<Kit> {
     if s.page == Page::Shell {
         root = pages::shell_overlays(root, s, cx);
     }
-    root = root.child(pages::toasts(s, cx));
+    if s.scene.is_none() || s.page == Page::Feedback {
+        root = root.child(pages::toasts(s, cx));
+    }
     root
 }
 
+fn scene_content(s: &Kit, cx: &Cx) -> El<Kit> {
+    match s.scene.map(|scene| scene.id) {
+        Some("button-states") => button_states::view(s, cx),
+        Some("text-input") => text_states::view(s, cx, false),
+        Some("text-area") => text_states::view(s, cx, true),
+        _ if s.page == Page::Data => row().child(content(s, cx)),
+        _ => col().h(0.0).scroll_y().child(row().child(content(s, cx))),
+    }
+}
+
+fn isolated(s: &Kit, cx: &Cx) -> El<Kit> {
+    if s.page == Page::Media && s.media.is_full_window() {
+        return pages::full_window(s, cx);
+    }
+    let root = col()
+        .fill(cx.theme().colors.page)
+        .child(scene_content(s, cx).grow(1.0));
+    with_overlays(root, s, cx)
+}
+
+fn default_scene() -> scenes::Scene {
+    scenes::get("button-states").expect("the default gallery scene")
+}
+
 fn main() -> Result<(), String> {
-    let args = Args::from_env()?;
-    args.launch_with("weft kit", (1100.0, 900.0), Kit::new(), view, setup)
+    let mut args = std::env::args().skip(1).peekable();
+    let mut explorer = cfg!(target_arch = "wasm32");
+    let mut scene = None;
+    while let Some(flag) = args.peek().map(String::as_str) {
+        match flag {
+            "--explorer" => {
+                args.next();
+                explorer = true;
+            }
+            "--scene" => {
+                args.next();
+                let id = args.next().ok_or("--scene needs a scene ID")?;
+                scene = Some(
+                    scenes::get(&id)
+                        .ok_or_else(|| format!("unknown scene `{id}`; use --list-scenes"))?,
+                );
+            }
+            "--list-scenes" => {
+                for scene in scenes::ALL {
+                    println!("{}\t{}", scene.id, scene.title);
+                }
+                return Ok(());
+            }
+            _ => break,
+        }
+    }
+    let args = Args::parse(args)?;
+    #[cfg(target_arch = "wasm32")]
+    let scene = scene.or_else(web::scene);
+    let mut state = Kit::new();
+    if let Some(scene) = scene.or_else(|| explorer.then(default_scene)) {
+        state.show(scene);
+    }
+    let (render, size): (fn(&Kit, &Cx) -> El<Kit>, _) = if explorer {
+        (explorer::view, (1100.0, 900.0))
+    } else if scene.is_some() {
+        (isolated, (720.0, 720.0))
+    } else {
+        (view, (1100.0, 900.0))
+    };
+    let title = if explorer {
+        "weft component gallery"
+    } else {
+        "weft kit"
+    };
+    args.launch_with(title, size, state, render, |rt| {
+        setup(rt);
+        #[cfg(target_arch = "wasm32")]
+        web::setup(rt);
+    })
 }
 
 /// Cmd+F opens the find field of the chat, and what the search finds is told to the page.

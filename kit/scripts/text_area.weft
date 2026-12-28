@@ -1,0 +1,20 @@
+size 720 720
+reduced on
+settle
+focus sample-1
+key a cmd
+key c cmd
+expect-clipboard Release notes\nReady for review
+expect sample-5 disabled = true
+key ArrowRight
+key Enter
+type Published
+key a cmd
+key c cmd
+expect-clipboard Release notes\nReady for review\nPublished
+focus sample-6
+key a cmd
+key c cmd
+expect-clipboard https://example.com/releases
+key Enter
+expect sample-6 value = https://example.com/releases

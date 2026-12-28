@@ -1,0 +1,33 @@
+# The button sheet uses the live kit buttons and fixed samples of their other states.
+size 720 720
+reduced on
+a11y on
+settle
+snapshot button-states-light
+dark on
+settle
+snapshot button-states-dark
+
+# Tab visits live buttons rather than the previews. Both keyboard and pointer can activate them.
+key Tab
+expect neutral-default focused = true
+key Space
+expect button-last text = Pressed: Neutral
+key Tab
+expect danger-default focused = true
+key Enter
+expect button-last text = Pressed: Danger
+press-at 55 266
+expect button-last text = Pressed: Warning
+
+focus loading-default
+expect-a11y loading-default states contains busy
+key Space
+expect button-last text = Pressed: Warning
+
+# A narrow window wraps each row; the last samples are reachable by scrolling.
+size 390 720
+settle
+scroll-to-end button-sheet
+expect button-sheet at_end = true
+expect loading-disabled y < 720

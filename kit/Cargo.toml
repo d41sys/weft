@@ -16,6 +16,9 @@ path = "gallery/main.rs"
 weft.workspace = true
 weft-md.workspace = true
 
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen.workspace = true
+
 [dev-dependencies]
 accesskit.workspace = true
 weft-gfx.workspace = true

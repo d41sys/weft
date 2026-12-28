@@ -155,14 +155,16 @@ pub fn controls(s: &Kit, cx: &Cx) -> El<Kit> {
             format!("Text: {}", s.fruit.text()),
         ));
 
-    wrap_row()
-        .gap(gap)
-        .line_gap(gap)
-        .child(specimen(t, "Checkbox", checks))
-        .child(specimen(t, "Radio group and segmented control", choosing))
-        .child(specimen(t, "Switch", switches))
-        .child(specimen(t, "Slider", slider))
-        .child(specimen(t, "Stepper", stepper))
-        .child(specimen(t, "Labelled field", field))
-        .child(specimen(t, "Combobox", combo))
+    wrap_row().gap(gap).line_gap(gap).children(s.cards([
+        ("checkbox", specimen(t, "Checkbox", checks)),
+        (
+            "choices",
+            specimen(t, "Radio group and segmented control", choosing),
+        ),
+        ("switch", specimen(t, "Switch", switches)),
+        ("slider", specimen(t, "Slider", slider)),
+        ("stepper", specimen(t, "Stepper", stepper)),
+        ("field", specimen(t, "Labelled field", field)),
+        ("combobox", specimen(t, "Combobox", combo)),
+    ]))
 }

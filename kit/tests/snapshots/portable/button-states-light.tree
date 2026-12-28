@@ -1,0 +1,258 @@
+generic @0,0,720,720
+ generic @0,0,720,720
+  generic #button-sheet @0,0,720,720 sc=0,0,0,0 end
+   heading @24,24,672,31 t="Button states"
+   text @24,63,672,16 t="Use the Default buttons to try pointer and keyboard input. Other states are fixed."
+   text #button-last @24,87,672,16 t="No button pressed"
+   generic @24,111,672,52
+    heading @24,111,672,16 t="Neutral"
+    generic @24,127,672,36
+     generic @24,127,82,36
+      generic @24,127,79.5,36
+       button #neutral-default @28,131,71.5,28 lb="Neutral, Default" tab
+        text @41,137,45.5,16 t="Default"
+     generic @114,127,74,36
+      generic @114,127,71.6,36
+       generic #neutral-hover @118,131,63.6,28
+        text @131,137,37.6,16 t="Hover"
+     generic @196,127,87,36
+      generic @196,127,85.03,36
+       generic #neutral-pressed @200,131,77.03,28
+        text @213,137,51.03,16 t="Pressed"
+     generic @291,127,80,36
+      generic @291,127,71.81,36
+       generic #neutral-focus @295,131,63.81,28
+        text @308,137,37.81,16 t="Focus"
+     generic @379,127,89,36
+      generic @379,127,88.71,36
+       generic #neutral-disabled @383,131,80.71,28
+        text @396,137,54.71,16 t="Disabled"
+   generic @24,171,672,52
+    heading @24,171,672,16 t="Danger"
+    generic @24,187,672,36
+     generic @24,187,82,36
+      generic @24,187,79.5,36
+       button #danger-default @28,191,71.5,28 lb="Danger, Default" tab
+        text @41,197,45.5,16 t="Default"
+     generic @114,187,74,36
+      generic @114,187,71.6,36
+       generic #danger-hover @118,191,63.6,28
+        text @131,197,37.6,16 t="Hover"
+     generic @196,187,87,36
+      generic @196,187,85.03,36
+       generic #danger-pressed @200,191,77.03,28
+        text @213,197,51.03,16 t="Pressed"
+     generic @291,187,80,36
+      generic @291,187,71.81,36
+       generic #danger-focus @295,191,63.81,28
+        text @308,197,37.81,16 t="Focus"
+     generic @379,187,89,36
+      generic @379,187,88.71,36
+       generic #danger-disabled @383,191,80.71,28
+        text @396,197,54.71,16 t="Disabled"
+   generic @24,231,672,52
+    heading @24,231,672,16 t="Warning"
+    generic @24,247,672,36
+     generic @24,247,82,36
+      generic @24,247,79.5,36
+       button #warning-default @28,251,71.5,28 lb="Warning, Default" tab
+        text @41,257,45.5,16 t="Default"
+     generic @114,247,74,36
+      generic @114,247,71.6,36
+       generic #warning-hover @118,251,63.6,28
+        text @131,257,37.6,16 t="Hover"
+     generic @196,247,87,36
+      generic @196,247,85.03,36
+       generic #warning-pressed @200,251,77.03,28
+        text @213,257,51.03,16 t="Pressed"
+     generic @291,247,80,36
+      generic @291,247,71.81,36
+       generic #warning-focus @295,251,63.81,28
+        text @308,257,37.81,16 t="Focus"
+     generic @379,247,89,36
+      generic @379,247,88.71,36
+       generic #warning-disabled @383,251,80.71,28
+        text @396,257,54.71,16 t="Disabled"
+   generic @24,291,672,52
+    heading @24,291,672,16 t="Contrast"
+    generic @24,307,672,36
+     generic @24,307,82,36
+      generic @24,307,77.5,36
+       button #contrast-default @28,311,69.5,28 lb="Contrast, Default" tab
+        text @40,317,45.5,16 t="Default"
+     generic @114,307,74,36
+      generic @114,307,69.6,36
+       generic #contrast-hover @118,311,61.6,28
+        text @130,317,37.6,16 t="Hover"
+     generic @196,307,87,36
+      generic @196,307,83.03,36
+       generic #contrast-pressed @200,311,75.03,28
+        text @212,317,51.03,16 t="Pressed"
+     generic @291,307,80,36
+      generic @291,307,69.81,36
+       generic #contrast-focus @295,311,61.81,28
+        text @307,317,37.81,16 t="Focus"
+     generic @379,307,89,36
+      generic @379,307,86.71,36
+       generic #contrast-disabled @383,311,78.71,28
+        text @395,317,54.71,16 t="Disabled"
+   generic @24,351,672,52
+    heading @24,351,672,16 t="Submit"
+    generic @24,367,672,36
+     generic @24,367,82,36
+      generic @24,367,77.5,36
+       button #submit-default @28,371,69.5,28 lb="Submit, Default" tab
+        text @40,377,45.5,16 t="Default"
+     generic @114,367,74,36
+      generic @114,367,69.6,36
+       generic #submit-hover @118,371,61.6,28
+        text @130,377,37.6,16 t="Hover"
+     generic @196,367,87,36
+      generic @196,367,83.03,36
+       generic #submit-pressed @200,371,75.03,28
+        text @212,377,51.03,16 t="Pressed"
+     generic @291,367,80,36
+      generic @291,367,69.81,36
+       generic #submit-focus @295,371,61.81,28
+        text @307,377,37.81,16 t="Focus"
+     generic @379,367,89,36
+      generic @379,367,86.71,36
+       generic #submit-disabled @383,371,78.71,28
+        text @395,377,54.71,16 t="Disabled"
+   generic @24,411,672,52
+    heading @24,411,672,16 t="Ghost"
+    generic @24,427,672,36
+     generic @24,427,82,36
+      generic @24,427,77.5,36
+       button #ghost-default @28,431,69.5,28 lb="Ghost, Default" tab
+        text @40,437,45.5,16 t="Default"
+     generic @114,427,74,36
+      generic @114,427,69.6,36
+       generic #ghost-hover @118,431,61.6,28
+        text @130,437,37.6,16 t="Hover"
+     generic @196,427,87,36
+      generic @196,427,83.03,36
+       generic #ghost-pressed @200,431,75.03,28
+        text @212,437,51.03,16 t="Pressed"
+     generic @291,427,80,36
+      generic @291,427,69.81,36
+       generic #ghost-focus @295,431,61.81,28
+        text @307,437,37.81,16 t="Focus"
+     generic @379,427,89,36
+      generic @379,427,86.71,36
+       generic #ghost-disabled @383,431,78.71,28
+        text @395,437,54.71,16 t="Disabled"
+   generic @24,471,672,52
+    heading @24,471,672,16 t="Ghost muted"
+    generic @24,487,672,36
+     generic @24,487,82,36
+      generic @24,487,77.5,36
+       button #ghost-muted-default @28,491,69.5,28 lb="Ghost muted, Default" tab
+        text @40,497,45.5,16 t="Default"
+     generic @114,487,74,36
+      generic @114,487,69.6,36
+       generic #ghost-muted-hover @118,491,61.6,28
+        text @130,497,37.6,16 t="Hover"
+     generic @196,487,87,36
+      generic @196,487,83.03,36
+       generic #ghost-muted-pressed @200,491,75.03,28
+        text @212,497,51.03,16 t="Pressed"
+     generic @291,487,80,36
+      generic @291,487,69.81,36
+       generic #ghost-muted-focus @295,491,61.81,28
+        text @307,497,37.81,16 t="Focus"
+     generic @379,487,89,36
+      generic @379,487,86.71,36
+       generic #ghost-muted-disabled @383,491,78.71,28
+        text @395,497,54.71,16 t="Disabled"
+   generic @24,531,672,52
+    heading @24,531,672,16 t="Ghost faint"
+    generic @24,547,672,36
+     generic @24,547,82,36
+      generic @24,547,77.5,36
+       button #ghost-faint-default @28,551,69.5,28 lb="Ghost faint, Default" tab
+        text @40,557,45.5,16 t="Default"
+     generic @114,547,74,36
+      generic @114,547,69.6,36
+       generic #ghost-faint-hover @118,551,61.6,28
+        text @130,557,37.6,16 t="Hover"
+     generic @196,547,87,36
+      generic @196,547,83.03,36
+       generic #ghost-faint-pressed @200,551,75.03,28
+        text @212,557,51.03,16 t="Pressed"
+     generic @291,547,80,36
+      generic @291,547,69.81,36
+       generic #ghost-faint-focus @295,551,61.81,28
+        text @307,557,37.81,16 t="Focus"
+     generic @379,547,89,36
+      generic @379,547,86.71,36
+       generic #ghost-faint-disabled @383,551,78.71,28
+        text @395,557,54.71,16 t="Disabled"
+   generic @24,591,672,52
+    heading @24,591,672,16 t="Loading"
+    generic @24,607,672,36
+     generic @24,607,104,36
+      generic @24,607,101.5,36
+       button #loading-default @28,611,93.5,28 lb="Loading, Default" tab
+        progressbar #loading-default:busy @41,618,14,14 lb=""
+         generic @46.6,618,2.8,2.8
+         generic @50.56,619.64,2.8,2.8
+         generic @52.2,623.6,2.8,2.8
+         generic @50.56,627.56,2.8,2.8
+         generic @46.6,629.2,2.8,2.8
+         generic @42.64,627.56,2.8,2.8
+         generic @41,623.6,2.8,2.8
+         generic @42.64,619.64,2.8,2.8
+        text @63,617,45.5,16 t="Default"
+     generic @136,607,96,36
+      generic @136,607,93.6,36
+       generic #loading-hover @140,611,85.6,28
+        progressbar #loading-hover:busy @153,618,14,14 lb=""
+         generic @158.6,618,2.8,2.8
+         generic @162.56,619.64,2.8,2.8
+         generic @164.2,623.6,2.8,2.8
+         generic @162.56,627.56,2.8,2.8
+         generic @158.6,629.2,2.8,2.8
+         generic @154.64,627.56,2.8,2.8
+         generic @153,623.6,2.8,2.8
+         generic @154.64,619.64,2.8,2.8
+        text @175,617,37.6,16 t="Hover"
+     generic @240,607,109,36
+      generic @240,607,107.03,36
+       generic #loading-pressed @244,611,99.03,28
+        progressbar #loading-pressed:busy @257,618,14,14 lb=""
+         generic @262.6,618,2.8,2.8
+         generic @266.56,619.64,2.8,2.8
+         generic @268.2,623.6,2.8,2.8
+         generic @266.56,627.56,2.8,2.8
+         generic @262.6,629.2,2.8,2.8
+         generic @258.64,627.56,2.8,2.8
+         generic @257,623.6,2.8,2.8
+         generic @258.64,619.64,2.8,2.8
+        text @279,617,51.03,16 t="Pressed"
+     generic @357,607,102,36
+      generic @357,607,93.81,36
+       generic #loading-focus @361,611,85.81,28
+        progressbar #loading-focus:busy @374,618,14,14 lb=""
+         generic @379.6,618,2.8,2.8
+         generic @383.56,619.64,2.8,2.8
+         generic @385.2,623.6,2.8,2.8
+         generic @383.56,627.56,2.8,2.8
+         generic @379.6,629.2,2.8,2.8
+         generic @375.64,627.56,2.8,2.8
+         generic @374,623.6,2.8,2.8
+         generic @375.64,619.64,2.8,2.8
+        text @396,617,37.81,16 t="Focus"
+     generic @467,607,111,36
+      generic @467,607,110.71,36
+       generic #loading-disabled @471,611,102.71,28
+        progressbar #loading-disabled:busy @484,618,14,14 lb=""
+         generic @489.6,618,2.8,2.8
+         generic @493.56,619.64,2.8,2.8
+         generic @495.2,623.6,2.8,2.8
+         generic @493.56,627.56,2.8,2.8
+         generic @489.6,629.2,2.8,2.8
+         generic @485.64,627.56,2.8,2.8
+         generic @484,623.6,2.8,2.8
+         generic @485.64,619.64,2.8,2.8
+        text @506,617,54.71,16 t="Disabled"

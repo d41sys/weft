@@ -1,0 +1,46 @@
+size 1100 900
+reduced on
+a11y on
+settle
+expect button-sheet w > 600
+snapshot component-explorer-light
+focus scene-search
+type TEXT input
+expect-missing story-button-states
+expect-missing story-text-area
+key Enter
+expect sample-1 value = Release notes
+press gallery-appearance:2
+settle
+snapshot component-explorer-dark
+press scene-next
+expect sample-1 h > 45
+press scene-prev
+expect sample-1 value = Release notes
+expect sample-1 h < 45
+press gallery-motion
+expect-a11y gallery-motion name = Motion: full
+
+focus scene-search
+key a cmd
+type no such component
+expect-missing story-text-input
+key a cmd
+type table
+key Enter
+expect files-table w > 600
+expect-missing outline
+expect-missing diff
+
+size 390 720
+settle
+expect-missing scene-search
+press browse-scenes
+expect scene-search focused = true
+key a cmd
+type checkbox
+key Enter
+expect check-all w > 20
+expect-missing scene-search
+expect-missing fruit:field
+expect browse-scenes focused = true

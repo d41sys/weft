@@ -31,6 +31,7 @@ flowchart TB
 
 ```sh
 cargo run -p weft-gallery                                   # a window
+cargo run -p weft-kit --bin kit-gallery -- --explorer      # search the component gallery
 cargo run -p weft-gallery -- --snap out.png --size 1100x760 # a picture, no window; add --dark
 cargo run -p weft-gallery -- --tree                         # the elements as JSON
 cargo run -p weft-gallery -- --script gallery/scripts/layout.weft   # a script, no window
@@ -40,6 +41,8 @@ cargo run -p weft-gallery -- --trace frames.json --script gallery/scripts/settin
 ```
 
 The page is `target/web/gallery` (`CARGO_TARGET_DIR/web/gallery` when that is set); serve it with any static file server, for example `python3 -m http.server -d target/web/gallery`. The script needs `rustup target add wasm32-unknown-unknown` and the `wasm-bindgen` command line tool of the version the script names when it is missing. Hosting an app of your own: [PORTING.md](PORTING.md#the-web).
+
+Use `--list-scenes` to list component scenes, or `--scene text-input --snap field.png` to render one by itself. `scripts/build-web.sh release kit` builds the component explorer in `target/web/kit` (or `$CARGO_TARGET_DIR/web/kit`). Serve that folder with a static file server; the URL fragment selects the scene, for example `#text-input`.
 
 A script is a text file of steps (`press`, `key`, `type`, `tick`, `expect`, `snapshot`, …); the first line that is not true stops it with its file and line. The commands are listed in the `script` module of `weft`. `WEFT_UPDATE_SNAPSHOTS=1` writes the snapshots a script compares with; `WEFT_NO_GPU=1` compares trees alone. `WEFT_FONTS=bundled` sets all text with the font that ships with `weft-text` and none of the system's, which is what makes text the same on every machine: the trees of the portable engine in `tests/snapshots/portable` are made that way, and CI runs Linux and Windows with it. These variables are read by debug builds only (see Tools). A script line may begin with `coretext:` or `portable:` to run on that text engine only, for the places that depend on how text is set.
 

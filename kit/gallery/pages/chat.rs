@@ -232,11 +232,14 @@ pub fn chat(s: &Kit, cx: &Cx) -> El<Kit> {
             a.scroll_to_row("chat-list", at, Align::End);
         })
         .build(cx);
-    let mut page = col().gap(t.spacing.s3).w(560.0);
+    let mut page = col().gap(t.spacing.s3).w(560.0).max_w(560.0);
+    if s.scene.is_some() {
+        page = page.w_full();
+    }
     if s.find_open {
         page = page.child(find_bar(s, cx));
     }
-    page.child(conversation).child(composer).child(
+    page.child(conversation.w_full()).child(composer).child(
         row()
             .gap(t.spacing.s3)
             .align(Align::Center)

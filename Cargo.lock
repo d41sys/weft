@@ -3455,6 +3455,7 @@ version = "0.1.0"
 dependencies = [
  "accesskit",
  "serde_json",
+ "wasm-bindgen",
  "weft",
  "weft-gfx",
  "weft-md",

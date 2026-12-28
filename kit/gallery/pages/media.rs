@@ -57,8 +57,14 @@ pub fn media(s: &Kit, cx: &Cx) -> El<Kit> {
     let stage = video::<Kit>(&s.clip)
         .key("clip")
         .size(480.0, 270.0)
+        .max_w(480.0)
         .fit(ImageFit::Contain)
         .radius(t.radii.medium);
+    let stage = if s.scene.is_some_and(|scene| scene.isolated) {
+        stage.w_full()
+    } else {
+        stage
+    };
 
     let player_card = specimen(
         t,
@@ -115,8 +121,8 @@ pub fn media(s: &Kit, cx: &Cx) -> El<Kit> {
             .child(readout(t, "mic-note", s.mic_note.clone())),
     );
 
-    row()
-        .gap(t.spacing.s4)
-        .child(player_card)
-        .child(col().w(0.0).grow(1.0).child(mic))
+    row().gap(t.spacing.s4).children(s.cards([
+        ("player", player_card),
+        ("microphone", col().w(0.0).grow(1.0).child(mic)),
+    ]))
 }

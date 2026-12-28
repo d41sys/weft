@@ -32,6 +32,8 @@ pub(crate) fn quick(t: &Theme) -> Motion {
     Motion::ease(t.motion.fast)
 }
 
+pub(crate) const DISABLED_OPACITY: f32 = 0.45;
+
 /// A thing the pointer can press, the keyboard can reach, and that shows both.
 pub(crate) fn pressable<S>(t: &Theme, e: El<S>, disabled: bool) -> El<S> {
     e.focusable()
@@ -42,7 +44,7 @@ pub(crate) fn pressable<S>(t: &Theme, e: El<S>, disabled: bool) -> El<S> {
             Cursor::Pointer
         })
         .disabled(disabled)
-        .opacity(if disabled { 0.45 } else { 1.0 })
+        .opacity(if disabled { DISABLED_OPACITY } else { 1.0 })
 }
 
 /// The colour a tone is drawn in.
