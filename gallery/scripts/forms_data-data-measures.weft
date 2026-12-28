@@ -118,6 +118,25 @@ expect page-stat-card w > 600
 expect stat-card-row w > 600
 snapshot forms_data-stat-card-light
 
+# MetricCard: the arrow keys read the plots, and a new range starts at its end.
+press nav:/figures/metric-card
+settle
+expect page-metric-card w > 600
+expect metric-card-trend h > 280
+snapshot forms_data-metric-card-light
+focus metric-card-plot
+key Home
+settle
+expect-a11y metric-card-plot value contains 141 h ago
+focus metric-card-hours
+key Home
+key ArrowRight
+settle
+expect-a11y metric-card-hours value = 9, 01:00 to 02:00
+press metric-card-range:0
+settle
+expect-a11y metric-card-plot value contains Now
+
 press nav:/figures/level-meter
 settle
 expect page-level-meter w > 600

@@ -3,13 +3,12 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Cx, El, Key, Popup, Role, col, row};
+use weft::{Act, Align, Builtin, Cx, El, Key, Popup, Role, col, el, row};
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
-use crate::choice::Tone;
 use crate::dialog::{Edge, Sheet};
-use crate::look::{mark_enter, mark_exit};
-use crate::tag::{Tag, TagSize, corner_count};
+use crate::look::{mark_enter, mark_exit, solid_danger_fill};
+use crate::tag::{TagSize, corner_count};
 
 /// What a [`TabBarItem`] shows over its icon.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -196,11 +195,28 @@ impl<S: 'static> TabBar<S> {
                     ));
                 }
                 TabBadge::Dot => {
-                    let dot = Tag::dot("").tone(Tone::Danger).build(cx).a11y_hidden(true);
+                    // On the picture's corner in a ring of the bar, as a count is, which is
+                    // taller: the room above brings the dot down to the picture.
+                    let dot = el()
+                        .size(12.0, 12.0)
+                        .center()
+                        .radius(t.radii.pill)
+                        .fill(t.colors.raised)
+                        .child(
+                            el().size(8.0, 8.0)
+                                .radius(t.radii.pill)
+                                .fill(solid_danger_fill(t)),
+                        );
                     b = b.corner(
-                        dot.key(format!("{key}:{i}:dot"))
+                        el().key(format!("{key}:{i}:dot"))
+                            .pad_edges(weft::Edges {
+                                top: 4.0,
+                                ..weft::Edges::default()
+                            })
+                            .a11y_hidden(true)
                             .enter(mark_enter())
-                            .exit(mark_exit(t)),
+                            .exit(mark_exit(t))
+                            .child(dot),
                     );
                 }
                 _ => {}

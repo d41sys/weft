@@ -10,7 +10,7 @@ use weft::{
 
 use crate::button::{CopyButton, IconButton};
 use crate::choice::Tone;
-use crate::input_shell::{InputShell, InputSize};
+use crate::input_shell::{InputShell, InputSize, MULTILINE_PAD_Y};
 use crate::look::{Action, Handler, mask_dots};
 
 /// A full kit-styled single-line text input with optional leading/trailing icons, clear button,
@@ -230,6 +230,10 @@ impl<S: 'static> TextInput<S> {
             shell = shell.addon(tr);
         }
 
+        if self.read_only {
+            // Drawn as text, at the edge of its box.
+            shell = shell.text_inset(0.0);
+        }
         if self.read_only && self.password && !self.revealed {
             // Drawn dots, on the middle of the line where a font's bullet would sit low.
             let dots = mask_dots(t, self.value.chars().count(), 5.0, c.text_strong);
@@ -419,7 +423,7 @@ impl<S: 'static> Textarea<S> {
             .invalid(invalid)
             .disabled(self.disabled)
             .w_full()
-            .min_h(self.min_height - 2.0 * (t.spacing.s1 + 2.0) - 2.0)
+            .min_h(self.min_height - 2.0 * MULTILINE_PAD_Y - 2.0)
             .focus_ring(Color::TRANSPARENT)
             .font_size(crate::look::input_font_size(t))
             .color(c.text_strong);
@@ -434,7 +438,6 @@ impl<S: 'static> Textarea<S> {
             .focused(focused)
             .invalid(invalid)
             .disabled(self.disabled)
-            .pad_x(t.spacing.s3, t.spacing.s3)
             .child(area)
             .build(cx)
             .w_full();

@@ -2,14 +2,14 @@ generic @0,0,1100,900 hov
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="334 components"
+   text @29,53,214,16 t="582 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,746 sc=0,0,0,1326
-   navigation #nav @21,133,230,2072 lb="Components"
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1518
+   navigation #nav @21,133,230,2264 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -18,158 +18,190 @@ generic @0,0,1100,900 hov
      text @31,177,188,16 t="Layout"
      image @227,178,14,14 deco
     generic #nav:group:layout:wrap @21,203,230,0
-    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
-     text @31,213,188,16 t="Surfaces"
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
      image @227,214,14,14 deco
-    generic #nav:group:surfaces:wrap @21,239,230,0
-    button #nav:group:content @21,241,230,32 lb="Content" tab
-     text @31,249,188,16 t="Content"
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
      image @227,250,14,14 deco
-    generic #nav:group:content:wrap @21,275,230,0
-    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
-     text @31,285,188,16 t="Navigation"
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
      image @227,286,14,14 deco
-    generic #nav:group:navigation:wrap @21,311,230,0
-    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
-     text @31,321,188,16 t="Overlays"
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
      image @227,322,14,14 deco
-    generic #nav:group:overlays:wrap @21,347,230,0
-    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
-     text @31,357,188,16 t="Status & feedback"
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
      image @227,358,14,14 deco
-    generic #nav:group:status:wrap @21,383,230,0
-    button #nav:group:identity @21,385,230,32 lb="Identity" tab
-     text @31,393,188,16 t="Identity"
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
      image @227,394,14,14 deco
-    generic #nav:group:identity:wrap @21,419,230,0
-    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
-     text @31,429,188,16 t="Scrolling"
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
      image @227,430,14,14 deco
-    generic #nav:group:scrolling:wrap @21,455,230,0
-    button #nav:group:motion @21,457,230,32 lb="Motion" tab
-     text @31,465,188,16 t="Motion"
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
      image @227,466,14,14 deco
-    generic #nav:group:motion:wrap @21,491,230,0
-    button #nav:group:theming @21,493,230,32 lb="Theming" tab
-     text @31,501,188,16 t="Theming"
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
      image @227,502,14,14 deco
-    generic #nav:group:theming:wrap @21,527,230,0
-    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
-     text @31,537,188,16 t="Behaviour"
+    generic #nav:group:dates:wrap @21,527,230,0
+    button #nav:group:sliders @21,529,230,32 lb="Sliders & dials" tab
+     text @31,537,188,16 t="Sliders & dials"
      image @227,538,14,14 deco
-    generic #nav:group:behaviour:wrap @21,563,230,0
-    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
-     text @31,573,188,16 t="Form controls"
+    generic #nav:group:sliders:wrap @21,563,230,0
+    button #nav:group:colour @21,565,230,32 lb="Colour" tab
+     text @31,573,188,16 t="Colour"
      image @227,574,14,14 deco
-    generic #nav:group:form-controls:wrap @21,599,230,0
-    button #nav:group:data @21,601,230,32 lb="Data" tab
-     text @31,609,188,16 t="Data"
+    generic #nav:group:colour:wrap @21,599,230,0
+    button #nav:group:lists @21,601,230,32 lb="Lists & tables" tab
+     text @31,609,188,16 t="Lists & tables"
      image @227,610,14,14 deco
-    generic #nav:group:data:wrap @21,635,230,1426
-     generic #nav:group:data:body @21,635,230,1426
-      link #nav:/data/bar-chart @21,635,230,32 lb="BarChart" tab
-       text @47,643,194,16 t="BarChart"
-      link #nav:/data/line-chart @21,669,230,32 lb="LineChart" tab
-       text @47,677,194,16 t="LineChart"
-      link #nav:/data/line-bar-chart @21,703,230,32 lb="LineBarChart" tab
-       text @47,711,194,16 t="LineBarChart"
-      link #nav:/data/pie-chart @21,737,230,32 lb="PieChart" tab
-       text @47,745,194,16 t="PieChart"
-      link #nav:/data/radar-chart @21,771,230,32 lb="RadarChart" tab
-       text @47,779,194,16 t="RadarChart"
-      link #nav:/data/funnel-chart @21,805,230,32 lb="FunnelChart" tab
-       text @47,813,194,16 t="FunnelChart"
-      link #nav:/data/candlestick-chart @21,839,230,32 lb="CandlestickChart" tab
-       text @47,847,194,16 t="CandlestickChart"
-      link #nav:/data/stacked-bar-chart @21,873,230,32 lb="StackedBarChart" tab
-       text @47,881,194,16 t="StackedBarChart"
-      link #nav:/data/diverging-bars @21,907,230,32 lb="DivergingBars" tab
-       text @47,915,194,16 t="DivergingBars"
-      link #nav:/data/treemap @21,941,230,32 lb="Treemap" tab
-       text @47,949,194,16 t="Treemap"
-      link #nav:/data/heatmap @21,975,230,32 lb="Heatmap" tab
-       text @47,983,194,16 t="Heatmap"
-      link #nav:/data/contribution-calendar @21,1009,230,32 lb="ContributionCalendar" tab
-       text @47,1017,194,16 t="ContributionCalendar"
-      link #nav:/data/gantt-chart @21,1043,230,32 lb="GanttChart" tab
-       text @47,1051,194,16 t="GanttChart"
-      link #nav:/data/calendar-schedule @21,1077,230,32 lb="CalendarSchedule" tab
-       text @47,1085,194,16 t="CalendarSchedule"
-      link #nav:/data/gauge @21,1111,230,32 lb="Gauge" tab
-       text @47,1119,194,16 t="Gauge"
-      link #nav:/data/linear-gauge @21,1145,230,32 lb="LinearGauge" tab
-       text @47,1153,194,16 t="LinearGauge"
-      link #nav:/data/sparkline @21,1179,230,32 lb="Sparkline" tab
-       text @47,1187,194,16 t="Sparkline"
-      link #nav:/data/breakdown-list @21,1213,230,32 lb="BreakdownList" tab
-       text @47,1221,194,16 t="BreakdownList"
-      link #nav:/data/bridge-waterfall @21,1247,230,32 lb="BridgeWaterfall" tab
-       text @47,1255,194,16 t="BridgeWaterfall"
-      link #nav:/data/slope-chart @21,1281,230,32 lb="SlopeChart" tab
-       text @47,1289,194,16 t="SlopeChart"
-      link #nav:/data/category-bar @21,1315,230,32 lb="CategoryBar" tab
-       text @47,1323,194,16 t="CategoryBar"
-      link #nav:/data/delta-bar @21,1349,230,32 lb="DeltaBar" tab
-       text @47,1357,194,16 t="DeltaBar"
-      link #nav:/data/tracker @21,1383,230,32 lb="Tracker" tab
-       text @47,1391,194,16 t="Tracker"
-      link #nav:/data/petal-chart @21,1417,230,32 lb="PetalChart" tab
-       text @47,1425,194,16 t="PetalChart"
-      link #nav:/data/token-usage-chart @21,1451,230,32 lb="TokenUsageChart" tab
-       text @47,1459,194,16 t="TokenUsageChart"
-      link #nav:/data/api-health-monitor @21,1485,230,32 lb="ApiHealthMonitor" tab
-       text @47,1493,194,16 t="ApiHealthMonitor"
-      link #nav:/data/rotation-ruler @21,1519,230,32 lb="RotationRuler" tab
-       text @47,1527,194,16 t="RotationRuler"
-      link #nav:/data/section-preview @21,1553,230,32 lb="SectionPreview" tab
-       text @47,1561,194,16 t="SectionPreview"
-      link #nav:/data/geo-map @21,1587,230,32 lb="GeoMap" tab
-       text @47,1595,194,16 t="GeoMap"
-      link #nav:/data/org-chart @21,1621,230,32 lb="OrgChart" tab
-       text @47,1629,194,16 t="OrgChart"
-      link #nav:/data/trace-waterfall @21,1655,230,32 lb="TraceWaterfall" tab
-       text @47,1663,194,16 t="TraceWaterfall"
-      link #nav:/data/stat-card @21,1689,230,32 lb="StatCard" tab
-       text @47,1697,194,16 t="StatCard"
-      link #nav:/data/level-meter @21,1723,230,32 lb="LevelMeter" tab
-       text @47,1731,194,16 t="LevelMeter"
-      link #nav:/data/usage-meter @21,1757,230,32 lb="UsageMeter" tab
-       text @47,1765,194,16 t="UsageMeter"
-      link #nav:/data/context-meter @21,1791,230,32 lb="ContextMeter" tab
-       text @47,1799,194,16 t="ContextMeter"
-      link #nav:/data/ranking-chart @21,1825,230,32 lb="RankingChart" tab
-       text @47,1833,194,16 t="RankingChart"
-      link #nav:/data/cost-waterfall @21,1859,230,32 lb="CostWaterfall" tab
-       text @47,1867,194,16 t="CostWaterfall"
-      link #nav:/data/guardrail-funnel @21,1893,230,32 lb="GuardrailFunnel" tab
-       text @47,1901,194,16 t="GuardrailFunnel"
-      link #nav:/data/json-viewer @21,1927,230,32 lb="JsonViewer" tab
-       text @47,1935,194,16 t="JsonViewer"
-      link #nav:/data/log-viewer @21,1961,230,32 lb="LogViewer" tab
-       text @47,1969,194,16 t="LogViewer"
-      link #nav:/data/diff @21,1995,230,32 lb="Diff" tab
-       text @47,2003,194,16 t="Diff"
-      link #nav:/data/chart-parts @21,2029,230,32 lb="ChartParts" tab
-       text @47,2037,194,16 t="ChartParts"
-    button #nav:group:effects @21,2063,230,32 lb="Effects" tab
-     text @31,2071,188,16 t="Effects"
-     image @227,2072,14,14 deco
-    generic #nav:group:effects:wrap @21,2097,230,0
-    button #nav:group:modules @21,2099,230,32 lb="Modules" tab
-     text @31,2107,188,16 t="Modules"
-     image @227,2108,14,14 deco
-    generic #nav:group:modules:wrap @21,2133,230,0
-    button #nav:group:blocks @21,2135,230,32 lb="Blocks" tab
-     text @31,2143,188,16 t="Blocks"
-     image @227,2144,14,14 deco
-    generic #nav:group:blocks:wrap @21,2169,230,0
-    button #nav:group:engine @21,2171,230,32 lb="Engine" tab
-     text @31,2179,188,16 t="Engine"
-     image @227,2180,14,14 deco
-    generic #nav:group:engine:wrap @21,2205,230,0
+    generic #nav:group:lists:wrap @21,635,230,0
+    button #nav:group:figures @21,637,230,32 lb="Figures & meters" tab
+     text @31,645,188,16 t="Figures & meters"
+     image @227,646,14,14 deco
+    generic #nav:group:figures:wrap @21,671,230,0
+    button #nav:group:charts @21,673,230,32 lb="Charts" tab
+     text @31,681,188,16 t="Charts"
+     image @227,682,14,14 deco
+    generic #nav:group:charts:wrap @21,707,230,1222
+     generic #nav:group:charts:body @21,707,230,1222
+      link #nav:/charts/bar-chart @21,707,230,32 lb="BarChart" tab
+       text @47,715,194,16 t="BarChart"
+      link #nav:/charts/stacked-bar-chart @21,741,230,32 lb="StackedBarChart" tab
+       text @47,749,194,16 t="StackedBarChart"
+      link #nav:/charts/diverging-bars @21,775,230,32 lb="DivergingBars" tab
+       text @47,783,194,16 t="DivergingBars"
+      link #nav:/charts/bar-race @21,809,230,32 lb="BarRace" tab
+       text @47,817,194,16 t="BarRace"
+      link #nav:/charts/line-chart @21,843,230,32 lb="LineChart" tab
+       text @47,851,194,16 t="LineChart"
+      link #nav:/charts/line-bar-chart @21,877,230,32 lb="LineBarChart" tab
+       text @47,885,194,16 t="LineBarChart"
+      link #nav:/charts/stream-chart @21,911,230,32 lb="StreamChart" tab
+       text @47,919,194,16 t="StreamChart"
+      link #nav:/charts/pie-chart @21,945,230,32 lb="PieChart" tab
+       text @47,953,194,16 t="PieChart"
+      link #nav:/charts/sunburst-chart @21,979,230,32 lb="SunburstChart" tab
+       text @47,987,194,16 t="SunburstChart"
+      link #nav:/charts/petal-chart @21,1013,230,32 lb="PetalChart" tab
+       text @47,1021,194,16 t="PetalChart"
+      link #nav:/charts/polar-area-chart @21,1047,230,32 lb="PolarAreaChart" tab
+       text @47,1055,194,16 t="PolarAreaChart"
+      link #nav:/charts/radar-chart @21,1081,230,32 lb="RadarChart" tab
+       text @47,1089,194,16 t="RadarChart"
+      link #nav:/charts/funnel-chart @21,1115,230,32 lb="FunnelChart" tab
+       text @47,1123,194,16 t="FunnelChart"
+      link #nav:/charts/sankey-chart @21,1149,230,32 lb="SankeyChart" tab
+       text @47,1157,194,16 t="SankeyChart"
+      link #nav:/charts/chord-chart @21,1183,230,32 lb="ChordChart" tab
+       text @47,1191,194,16 t="ChordChart"
+      link #nav:/charts/treemap @21,1217,230,32 lb="Treemap" tab
+       text @47,1225,194,16 t="Treemap"
+      link #nav:/charts/marimekko-chart @21,1251,230,32 lb="MarimekkoChart" tab
+       text @47,1259,194,16 t="MarimekkoChart"
+      link #nav:/charts/dot-matrix @21,1285,230,32 lb="DotMatrix" tab
+       text @47,1293,194,16 t="DotMatrix"
+      link #nav:/charts/scatter-plot @21,1319,230,32 lb="ScatterPlot" tab
+       text @47,1327,194,16 t="ScatterPlot"
+      link #nav:/charts/histogram @21,1353,230,32 lb="Histogram" tab
+       text @47,1361,194,16 t="Histogram"
+      link #nav:/charts/density-plot @21,1387,230,32 lb="DensityPlot" tab
+       text @47,1395,194,16 t="DensityPlot"
+      link #nav:/charts/box-plot @21,1421,230,32 lb="BoxPlot" tab
+       text @47,1429,194,16 t="BoxPlot"
+      link #nav:/charts/violin-plot @21,1455,230,32 lb="ViolinPlot" tab
+       text @47,1463,194,16 t="ViolinPlot"
+      link #nav:/charts/beeswarm-plot @21,1489,230,32 lb="BeeswarmPlot" tab
+       text @47,1497,194,16 t="BeeswarmPlot"
+      link #nav:/charts/ridge-plot @21,1523,230,32 lb="RidgePlot" tab
+       text @47,1531,194,16 t="RidgePlot"
+      link #nav:/charts/dumbbell-plot @21,1557,230,32 lb="DumbbellPlot" tab
+       text @47,1565,194,16 t="DumbbellPlot"
+      link #nav:/charts/slope-chart @21,1591,230,32 lb="SlopeChart" tab
+       text @47,1599,194,16 t="SlopeChart"
+      link #nav:/charts/bump-chart @21,1625,230,32 lb="BumpChart" tab
+       text @47,1633,194,16 t="BumpChart"
+      link #nav:/charts/ranking-chart @21,1659,230,32 lb="RankingChart" tab
+       text @47,1667,194,16 t="RankingChart"
+      link #nav:/charts/bullet-chart @21,1693,230,32 lb="BulletChart" tab
+       text @47,1701,194,16 t="BulletChart"
+      link #nav:/charts/candlestick-chart @21,1727,230,32 lb="CandlestickChart" tab
+       text @47,1735,194,16 t="CandlestickChart"
+      link #nav:/charts/bridge-waterfall @21,1761,230,32 lb="BridgeWaterfall" tab
+       text @47,1769,194,16 t="BridgeWaterfall"
+      link #nav:/charts/heatmap @21,1795,230,32 lb="Heatmap" tab
+       text @47,1803,194,16 t="Heatmap"
+      link #nav:/charts/contribution-calendar @21,1829,230,32 lb="ContributionCalendar" tab
+       text @47,1837,194,16 t="ContributionCalendar"
+      link #nav:/charts/confusion-matrix @21,1863,230,32 lb="ConfusionMatrix" tab
+       text @47,1871,194,16 t="ConfusionMatrix"
+      link #nav:/charts/chart-parts @21,1897,230,32 lb="ChartParts" tab
+       text @47,1905,194,16 t="ChartParts"
+    button #nav:group:media @21,1931,230,32 lb="Media & files" tab
+     text @31,1939,188,16 t="Media & files"
+     image @227,1940,14,14 deco
+    generic #nav:group:media:wrap @21,1965,230,0
+    button #nav:group:people @21,1967,230,32 lb="People & social" tab
+     text @31,1975,188,16 t="People & social"
+     image @227,1976,14,14 deco
+    generic #nav:group:people:wrap @21,2001,230,0
+    button #nav:group:chat-ai @21,2003,230,32 lb="Chat & AI" tab
+     text @31,2011,188,16 t="Chat & AI"
+     image @227,2012,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,2037,230,0
+    button #nav:group:developer @21,2039,230,32 lb="Developer tools" tab
+     text @31,2047,188,16 t="Developer tools"
+     image @227,2048,14,14 deco
+    generic #nav:group:developer:wrap @21,2073,230,0
+    button #nav:group:editors @21,2075,230,32 lb="Editors & maps" tab
+     text @31,2083,188,16 t="Editors & maps"
+     image @227,2084,14,14 deco
+    generic #nav:group:editors:wrap @21,2109,230,0
+    button #nav:group:commerce @21,2111,230,32 lb="Commerce" tab
+     text @31,2119,188,16 t="Commerce"
+     image @227,2120,14,14 deco
+    generic #nav:group:commerce:wrap @21,2145,230,0
+    button #nav:group:page-sections @21,2147,230,32 lb="Page sections" tab
+     text @31,2155,188,16 t="Page sections"
+     image @227,2156,14,14 deco
+    generic #nav:group:page-sections:wrap @21,2181,230,0
+    button #nav:group:app-screens @21,2183,230,32 lb="App screens" tab
+     text @31,2191,188,16 t="App screens"
+     image @227,2192,14,14 deco
+    generic #nav:group:app-screens:wrap @21,2217,230,0
+    button #nav:group:devices @21,2219,230,32 lb="Devices" tab
+     text @31,2227,188,16 t="Devices"
+     image @227,2228,14,14 deco
+    generic #nav:group:devices:wrap @21,2253,230,0
+    button #nav:group:scrolling @21,2255,230,32 lb="Scrolling" tab
+     text @31,2263,188,16 t="Scrolling"
+     image @227,2264,14,14 deco
+    generic #nav:group:scrolling:wrap @21,2289,230,0
+    button #nav:group:motion @21,2291,230,32 lb="Motion & 3D" tab
+     text @31,2299,188,16 t="Motion & 3D"
+     image @227,2300,14,14 deco
+    generic #nav:group:motion:wrap @21,2325,230,0
+    button #nav:group:effects @21,2327,230,32 lb="Effects" tab
+     text @31,2335,188,16 t="Effects"
+     image @227,2336,14,14 deco
+    generic #nav:group:effects:wrap @21,2361,230,0
+    button #nav:group:engine @21,2363,230,32 lb="Engine" tab
+     text @31,2371,188,16 t="Engine"
+     image @227,2372,14,14 deco
+    generic #nav:group:engine:wrap @21,2397,230,0
  generic #content @272,12,816,876 hov
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,670,18 t="Data / LineChart"
+   text #top-bar-title @272,21,670,18 t="Charts / LineChart"
    radiogroup #theme @950,14,94,32 lb="Appearance"
     radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
      image @962,24,12,12 deco
@@ -188,9 +220,9 @@ generic @0,0,1100,900 hov
       heading @280,-212,800,34 t="LineChart"
       text @280,-170,800,22 t="Lines of one or more series over an x axis, with hover."
       generic @280,-140,800,20
-       generic @280,-140,42.23,20
-        text @289,-137,24.23,14 t="Data"
-       text @330.23,-138,96.96,16 t="weft_kit::LineChart"
+       generic @280,-140,52.94,20
+        text @289,-137,34.94,14 t="Charts"
+       text @340.94,-138,96.96,16 t="weft_kit::LineChart"
      generic #line-chart-week @280,-96,800,788 hov
       generic @301,-75,758,78
        heading @301,-75,758,22 t="Energy over a week"
@@ -205,216 +237,213 @@ generic @0,0,1100,900 hov
           text @938.44,36,94.56,16 t="Show the week"
         generic @314,72,732,384 hov
          list #line-chart-energy:legend @314,72,732,24
-          listitem @314,72,117.99,24
-           button #line-chart-energy:legend:0 @314,72,117.99,24 lb="Load" ck tab
+          listitem @314,72,118.12,24
+           button #line-chart-energy:legend:0 @314,72,118.12,24 lb="Load" ck tab
             generic @322,80,8,8
             text @336,76,26.02,16 t="Load"
-            generic @368.02,76,55.98,16
-             generic @368.02,77,36.1,14
-              text #line-chart-energy:legend:0:value @379.78,77,24.34,14 lb="69.4"
-               generic #line-chart-energy:legend:0:value:p2:slot @379.78,77,7.13,14
-                generic #line-chart-energy:legend:0:value:p2 @379.78,-7,7.13,154
-                 generic @379.78,-7,7.13,14
-                  text @379.78,-7,7.13,14 t="0"
-                 generic @379.78,7,7.13,14
-                  text @379.78,7,7.13,14 t="1"
-                 generic @379.78,21,7.13,14
-                  text @379.78,21,7.13,14 t="2"
-                 generic @379.78,35,7.13,14
-                  text @379.78,35,7.13,14 t="3"
-                 generic @379.78,49,7.13,14
-                  text @379.78,49,7.13,14 t="4"
-                 generic @379.78,63,7.13,14
-                  text @379.78,63,7.13,14 t="5"
-                 generic @379.78,77,7.13,14
-                  text @379.78,77,7.13,14 t="6"
-                 generic @379.78,91,7.13,14
-                  text @379.78,91,7.13,14 t="7"
-                 generic @379.78,105,7.13,14
-                  text @379.78,105,7.13,14 t="8"
-                 generic @379.78,119,7.13,14
-                  text @379.78,119,7.13,14 t="9"
-                 generic @379.78,133,7.13,14
-                  text @379.78,133,7.13,14 t="0"
-                generic @379.78,77,7.13,2
-                generic @379.78,89,7.13,2
-               generic #line-chart-energy:legend:0:value:p1:slot @386.91,77,7.13,14
-                generic #line-chart-energy:legend:0:value:p1 @386.91,-49,7.13,154
-                 generic @386.91,-49,7.13,14
-                  text @386.91,-49,7.13,14 t="0"
-                 generic @386.91,-35,7.13,14
-                  text @386.91,-35,7.13,14 t="1"
-                 generic @386.91,-21,7.13,14
-                  text @386.91,-21,7.13,14 t="2"
-                 generic @386.91,-7,7.13,14
-                  text @386.91,-7,7.13,14 t="3"
-                 generic @386.91,7,7.13,14
-                  text @386.91,7,7.13,14 t="4"
-                 generic @386.91,21,7.13,14
-                  text @386.91,21,7.13,14 t="5"
-                 generic @386.91,35,7.13,14
-                  text @386.91,35,7.13,14 t="6"
-                 generic @386.91,49,7.13,14
-                  text @386.91,49,7.13,14 t="7"
-                 generic @386.91,63,7.13,14
-                  text @386.91,63,7.13,14 t="8"
-                 generic @386.91,77,7.13,14
-                  text @386.91,77,7.13,14 t="9"
-                 generic @386.91,91,7.13,14
-                  text @386.91,91,7.13,14 t="0"
-                generic @386.91,77,7.13,2
-                generic @386.91,89,7.13,2
-               generic @394.04,77,2.95,14
-                text @394.04,77,2.95,14 t="."
-               generic #line-chart-energy:legend:0:value:p0:slot @396.99,77,7.13,14
-                generic #line-chart-energy:legend:0:value:p0 @396.99,21,7.13,154
-                 generic @396.99,21,7.13,14
-                  text @396.99,21,7.13,14 t="0"
-                 generic @396.99,35,7.13,14
-                  text @396.99,35,7.13,14 t="1"
-                 generic @396.99,49,7.13,14
-                  text @396.99,49,7.13,14 t="2"
-                 generic @396.99,63,7.13,14
-                  text @396.99,63,7.13,14 t="3"
-                 generic @396.99,77,7.13,14
-                  text @396.99,77,7.13,14 t="4"
-                 generic @396.99,91,7.13,14
-                  text @396.99,91,7.13,14 t="5"
-                 generic @396.99,105,7.13,14
-                  text @396.99,105,7.13,14 t="6"
-                 generic @396.99,119,7.13,14
-                  text @396.99,119,7.13,14 t="7"
-                 generic @396.99,133,7.13,14
-                  text @396.99,133,7.13,14 t="8"
-                 generic @396.99,147,7.13,14
-                  text @396.99,147,7.13,14 t="9"
-                 generic @396.99,161,7.13,14
-                  text @396.99,161,7.13,14 t="0"
-                generic @396.99,77,7.13,2
-                generic @396.99,89,7.13,2
-             text @407.12,76,16.88,16 t="kW"
-          listitem @443.99,72,119,24
-           button #line-chart-energy:legend:1 @443.99,72,119,24 lb="Solar" ck tab
-            generic @451.99,80,8,8
-            text @465.99,76,27.02,16 t="Solar"
-            generic @499.02,76,55.98,16
-             generic @499.02,77,36.1,14
-              text #line-chart-energy:legend:1:value @517.91,77,17.21,14 lb="0.0"
-               generic #line-chart-energy:legend:1:value:p1:slot @517.91,77,7.13,14
-                generic #line-chart-energy:legend:1:value:p1 @517.91,77,7.13,154
-                 generic @517.91,77,7.13,14
-                  text @517.91,77,7.13,14 t="0"
-                 generic @517.91,91,7.13,14
-                  text @517.91,91,7.13,14 t="1"
-                 generic @517.91,105,7.13,14
-                  text @517.91,105,7.13,14 t="2"
-                 generic @517.91,119,7.13,14
-                  text @517.91,119,7.13,14 t="3"
-                 generic @517.91,133,7.13,14
-                  text @517.91,133,7.13,14 t="4"
-                 generic @517.91,147,7.13,14
-                  text @517.91,147,7.13,14 t="5"
-                 generic @517.91,161,7.13,14
-                  text @517.91,161,7.13,14 t="6"
-                 generic @517.91,175,7.13,14
-                  text @517.91,175,7.13,14 t="7"
-                 generic @517.91,189,7.13,14
-                  text @517.91,189,7.13,14 t="8"
-                 generic @517.91,203,7.13,14
-                  text @517.91,203,7.13,14 t="9"
-                 generic @517.91,217,7.13,14
-                  text @517.91,217,7.13,14 t="0"
-                generic @517.91,77,7.13,2
-                generic @517.91,89,7.13,2
-               generic @525.03,77,2.95,14
-                text @525.03,77,2.95,14 t="."
-               generic #line-chart-energy:legend:1:value:p0:slot @527.99,77,7.13,14
-                generic #line-chart-energy:legend:1:value:p0 @527.99,77,7.13,154
-                 generic @527.99,77,7.13,14
-                  text @527.99,77,7.13,14 t="0"
-                 generic @527.99,91,7.13,14
-                  text @527.99,91,7.13,14 t="1"
-                 generic @527.99,105,7.13,14
-                  text @527.99,105,7.13,14 t="2"
-                 generic @527.99,119,7.13,14
-                  text @527.99,119,7.13,14 t="3"
-                 generic @527.99,133,7.13,14
-                  text @527.99,133,7.13,14 t="4"
-                 generic @527.99,147,7.13,14
-                  text @527.99,147,7.13,14 t="5"
-                 generic @527.99,161,7.13,14
-                  text @527.99,161,7.13,14 t="6"
-                 generic @527.99,175,7.13,14
-                  text @527.99,175,7.13,14 t="7"
-                 generic @527.99,189,7.13,14
-                  text @527.99,189,7.13,14 t="8"
-                 generic @527.99,203,7.13,14
-                  text @527.99,203,7.13,14 t="9"
-                 generic @527.99,217,7.13,14
-                  text @527.99,217,7.13,14 t="0"
-                generic @527.99,77,7.13,2
-                generic @527.99,89,7.13,2
-             text @538.12,76,16.88,16 t="kW"
-          listitem @574.99,72,110.29,24
-           button #line-chart-energy:legend:2 @574.99,72,110.29,24 lb="Battery" ck tab
-            generic @582.99,80,8,8
-            text @596.99,76,38.03,16 t="Battery"
-            generic @641.02,76,36.26,16
-             generic @641.02,77,22.46,14
-              text #line-chart-energy:legend:2:value @649.22,77,14.25,14 lb="57"
-               generic #line-chart-energy:legend:2:value:p1:slot @649.22,77,7.13,14
-                generic #line-chart-energy:legend:2:value:p1 @649.22,7,7.13,154
-                 generic @649.22,7,7.13,14
-                  text @649.22,7,7.13,14 t="0"
-                 generic @649.22,21,7.13,14
-                  text @649.22,21,7.13,14 t="1"
-                 generic @649.22,35,7.13,14
-                  text @649.22,35,7.13,14 t="2"
-                 generic @649.22,49,7.13,14
-                  text @649.22,49,7.13,14 t="3"
-                 generic @649.22,63,7.13,14
-                  text @649.22,63,7.13,14 t="4"
-                 generic @649.22,77,7.13,14
-                  text @649.22,77,7.13,14 t="5"
-                 generic @649.22,91,7.13,14
-                  text @649.22,91,7.13,14 t="6"
-                 generic @649.22,105,7.13,14
-                  text @649.22,105,7.13,14 t="7"
-                 generic @649.22,119,7.13,14
-                  text @649.22,119,7.13,14 t="8"
-                 generic @649.22,133,7.13,14
-                  text @649.22,133,7.13,14 t="9"
-                 generic @649.22,147,7.13,14
-                  text @649.22,147,7.13,14 t="0"
-                generic @649.22,77,7.13,2
-                generic @649.22,89,7.13,2
-               generic #line-chart-energy:legend:2:value:p0:slot @656.35,77,7.13,14
-                generic #line-chart-energy:legend:2:value:p0 @656.35,-21,7.13,154
-                 generic @656.35,-21,7.13,14
-                  text @656.35,-21,7.13,14 t="0"
-                 generic @656.35,-7,7.13,14
-                  text @656.35,-7,7.13,14 t="1"
-                 generic @656.35,7,7.13,14
-                  text @656.35,7,7.13,14 t="2"
-                 generic @656.35,21,7.13,14
-                  text @656.35,21,7.13,14 t="3"
-                 generic @656.35,35,7.13,14
-                  text @656.35,35,7.13,14 t="4"
-                 generic @656.35,49,7.13,14
-                  text @656.35,49,7.13,14 t="5"
-                 generic @656.35,63,7.13,14
-                  text @656.35,63,7.13,14 t="6"
-                 generic @656.35,77,7.13,14
-                  text @656.35,77,7.13,14 t="7"
-                 generic @656.35,91,7.13,14
-                  text @656.35,91,7.13,14 t="8"
-                 generic @656.35,105,7.13,14
-                  text @656.35,105,7.13,14 t="9"
-                 generic @656.35,119,7.13,14
-                  text @656.35,119,7.13,14 t="0"
-                generic @656.35,77,7.13,2
-                generic @656.35,89,7.13,2
-             text @666.48,76,10.8,16 t="%"
+            generic @368.02,76,56.1,16
+             text #line-chart-energy:legend:0:value @368.02,77,24.34,14 lb="69.4"
+              generic #line-chart-energy:legend:0:value:p2:slot @368.02,77,7.13,14
+               generic #line-chart-energy:legend:0:value:p2 @368.02,-7,7.13,154
+                generic @368.02,-7,7.13,14
+                 text @368.02,-7,7.13,14 t="0"
+                generic @368.02,7,7.13,14
+                 text @368.02,7,7.13,14 t="1"
+                generic @368.02,21,7.13,14
+                 text @368.02,21,7.13,14 t="2"
+                generic @368.02,35,7.13,14
+                 text @368.02,35,7.13,14 t="3"
+                generic @368.02,49,7.13,14
+                 text @368.02,49,7.13,14 t="4"
+                generic @368.02,63,7.13,14
+                 text @368.02,63,7.13,14 t="5"
+                generic @368.02,77,7.13,14
+                 text @368.02,77,7.13,14 t="6"
+                generic @368.02,91,7.13,14
+                 text @368.02,91,7.13,14 t="7"
+                generic @368.02,105,7.13,14
+                 text @368.02,105,7.13,14 t="8"
+                generic @368.02,119,7.13,14
+                 text @368.02,119,7.13,14 t="9"
+                generic @368.02,133,7.13,14
+                 text @368.02,133,7.13,14 t="0"
+               generic @368.02,77,7.13,2
+               generic @368.02,89,7.13,2
+              generic #line-chart-energy:legend:0:value:p1:slot @375.15,77,7.13,14
+               generic #line-chart-energy:legend:0:value:p1 @375.15,-49,7.13,154
+                generic @375.15,-49,7.13,14
+                 text @375.15,-49,7.13,14 t="0"
+                generic @375.15,-35,7.13,14
+                 text @375.15,-35,7.13,14 t="1"
+                generic @375.15,-21,7.13,14
+                 text @375.15,-21,7.13,14 t="2"
+                generic @375.15,-7,7.13,14
+                 text @375.15,-7,7.13,14 t="3"
+                generic @375.15,7,7.13,14
+                 text @375.15,7,7.13,14 t="4"
+                generic @375.15,21,7.13,14
+                 text @375.15,21,7.13,14 t="5"
+                generic @375.15,35,7.13,14
+                 text @375.15,35,7.13,14 t="6"
+                generic @375.15,49,7.13,14
+                 text @375.15,49,7.13,14 t="7"
+                generic @375.15,63,7.13,14
+                 text @375.15,63,7.13,14 t="8"
+                generic @375.15,77,7.13,14
+                 text @375.15,77,7.13,14 t="9"
+                generic @375.15,91,7.13,14
+                 text @375.15,91,7.13,14 t="0"
+               generic @375.15,77,7.13,2
+               generic @375.15,89,7.13,2
+              generic @382.27,77,2.95,14
+               text @382.27,77,2.95,14 t="."
+              generic #line-chart-energy:legend:0:value:p0:slot @385.23,77,7.13,14
+               generic #line-chart-energy:legend:0:value:p0 @385.23,21,7.13,154
+                generic @385.23,21,7.13,14
+                 text @385.23,21,7.13,14 t="0"
+                generic @385.23,35,7.13,14
+                 text @385.23,35,7.13,14 t="1"
+                generic @385.23,49,7.13,14
+                 text @385.23,49,7.13,14 t="2"
+                generic @385.23,63,7.13,14
+                 text @385.23,63,7.13,14 t="3"
+                generic @385.23,77,7.13,14
+                 text @385.23,77,7.13,14 t="4"
+                generic @385.23,91,7.13,14
+                 text @385.23,91,7.13,14 t="5"
+                generic @385.23,105,7.13,14
+                 text @385.23,105,7.13,14 t="6"
+                generic @385.23,119,7.13,14
+                 text @385.23,119,7.13,14 t="7"
+                generic @385.23,133,7.13,14
+                 text @385.23,133,7.13,14 t="8"
+                generic @385.23,147,7.13,14
+                 text @385.23,147,7.13,14 t="9"
+                generic @385.23,161,7.13,14
+                 text @385.23,161,7.13,14 t="0"
+               generic @385.23,77,7.13,2
+               generic @385.23,89,7.13,2
+             text @395.35,76,16.88,16 t="kW"
+          listitem @444.12,72,119.12,24
+           button #line-chart-energy:legend:1 @444.12,72,119.12,24 lb="Solar" ck tab
+            generic @452.12,80,8,8
+            text @466.12,76,27.02,16 t="Solar"
+            generic @499.14,76,56.1,16
+             text #line-chart-energy:legend:1:value @499.14,77,17.21,14 lb="0.0"
+              generic #line-chart-energy:legend:1:value:p1:slot @499.14,77,7.13,14
+               generic #line-chart-energy:legend:1:value:p1 @499.14,77,7.13,154
+                generic @499.14,77,7.13,14
+                 text @499.14,77,7.13,14 t="0"
+                generic @499.14,91,7.13,14
+                 text @499.14,91,7.13,14 t="1"
+                generic @499.14,105,7.13,14
+                 text @499.14,105,7.13,14 t="2"
+                generic @499.14,119,7.13,14
+                 text @499.14,119,7.13,14 t="3"
+                generic @499.14,133,7.13,14
+                 text @499.14,133,7.13,14 t="4"
+                generic @499.14,147,7.13,14
+                 text @499.14,147,7.13,14 t="5"
+                generic @499.14,161,7.13,14
+                 text @499.14,161,7.13,14 t="6"
+                generic @499.14,175,7.13,14
+                 text @499.14,175,7.13,14 t="7"
+                generic @499.14,189,7.13,14
+                 text @499.14,189,7.13,14 t="8"
+                generic @499.14,203,7.13,14
+                 text @499.14,203,7.13,14 t="9"
+                generic @499.14,217,7.13,14
+                 text @499.14,217,7.13,14 t="0"
+               generic @499.14,77,7.13,2
+               generic @499.14,89,7.13,2
+              generic @506.27,77,2.95,14
+               text @506.27,77,2.95,14 t="."
+              generic #line-chart-energy:legend:1:value:p0:slot @509.22,77,7.13,14
+               generic #line-chart-energy:legend:1:value:p0 @509.22,77,7.13,154
+                generic @509.22,77,7.13,14
+                 text @509.22,77,7.13,14 t="0"
+                generic @509.22,91,7.13,14
+                 text @509.22,91,7.13,14 t="1"
+                generic @509.22,105,7.13,14
+                 text @509.22,105,7.13,14 t="2"
+                generic @509.22,119,7.13,14
+                 text @509.22,119,7.13,14 t="3"
+                generic @509.22,133,7.13,14
+                 text @509.22,133,7.13,14 t="4"
+                generic @509.22,147,7.13,14
+                 text @509.22,147,7.13,14 t="5"
+                generic @509.22,161,7.13,14
+                 text @509.22,161,7.13,14 t="6"
+                generic @509.22,175,7.13,14
+                 text @509.22,175,7.13,14 t="7"
+                generic @509.22,189,7.13,14
+                 text @509.22,189,7.13,14 t="8"
+                generic @509.22,203,7.13,14
+                 text @509.22,203,7.13,14 t="9"
+                generic @509.22,217,7.13,14
+                 text @509.22,217,7.13,14 t="0"
+               generic @509.22,77,7.13,2
+               generic @509.22,89,7.13,2
+             text @519.35,76,16.88,16 t="kW"
+          listitem @575.24,72,110.49,24
+           button #line-chart-energy:legend:2 @575.24,72,110.49,24 lb="Battery" ck tab
+            generic @583.24,80,8,8
+            text @597.24,76,38.03,16 t="Battery"
+            generic @641.27,76,36.46,16
+             text #line-chart-energy:legend:2:value @641.27,77,14.25,14 lb="57"
+              generic #line-chart-energy:legend:2:value:p1:slot @641.27,77,7.13,14
+               generic #line-chart-energy:legend:2:value:p1 @641.27,7,7.13,154
+                generic @641.27,7,7.13,14
+                 text @641.27,7,7.13,14 t="0"
+                generic @641.27,21,7.13,14
+                 text @641.27,21,7.13,14 t="1"
+                generic @641.27,35,7.13,14
+                 text @641.27,35,7.13,14 t="2"
+                generic @641.27,49,7.13,14
+                 text @641.27,49,7.13,14 t="3"
+                generic @641.27,63,7.13,14
+                 text @641.27,63,7.13,14 t="4"
+                generic @641.27,77,7.13,14
+                 text @641.27,77,7.13,14 t="5"
+                generic @641.27,91,7.13,14
+                 text @641.27,91,7.13,14 t="6"
+                generic @641.27,105,7.13,14
+                 text @641.27,105,7.13,14 t="7"
+                generic @641.27,119,7.13,14
+                 text @641.27,119,7.13,14 t="8"
+                generic @641.27,133,7.13,14
+                 text @641.27,133,7.13,14 t="9"
+                generic @641.27,147,7.13,14
+                 text @641.27,147,7.13,14 t="0"
+               generic @641.27,77,7.13,2
+               generic @641.27,89,7.13,2
+              generic #line-chart-energy:legend:2:value:p0:slot @648.39,77,7.13,14
+               generic #line-chart-energy:legend:2:value:p0 @648.39,-21,7.13,154
+                generic @648.39,-21,7.13,14
+                 text @648.39,-21,7.13,14 t="0"
+                generic @648.39,-7,7.13,14
+                 text @648.39,-7,7.13,14 t="1"
+                generic @648.39,7,7.13,14
+                 text @648.39,7,7.13,14 t="2"
+                generic @648.39,21,7.13,14
+                 text @648.39,21,7.13,14 t="3"
+                generic @648.39,35,7.13,14
+                 text @648.39,35,7.13,14 t="4"
+                generic @648.39,49,7.13,14
+                 text @648.39,49,7.13,14 t="5"
+                generic @648.39,63,7.13,14
+                 text @648.39,63,7.13,14 t="6"
+                generic @648.39,77,7.13,14
+                 text @648.39,77,7.13,14 t="7"
+                generic @648.39,91,7.13,14
+                 text @648.39,91,7.13,14 t="8"
+                generic @648.39,105,7.13,14
+                 text @648.39,105,7.13,14 t="9"
+                generic @648.39,119,7.13,14
+                 text @648.39,119,7.13,14 t="0"
+               generic @648.39,77,7.13,2
+               generic @648.39,89,7.13,2
+             text @658.52,76,10.8,16 t="%"
          generic @314,104,732,16
           text @314,106,22.46,14 t="kW"
           generic @336.46,120,687.08,0
@@ -515,7 +544,7 @@ generic @0,0,1100,900 hov
         radiogroup #line-chart-curve @301,791,758,36 lb="Curve"
          radio #line-chart-curve:0 @305,795,249.33,28 lb="Smooth" ck tab
           generic #line-chart-curve:pill:0 @305,795,249.33,28
-          text @405.38,801,48.57,16 t="Smooth"
+          text @405.71,801,47.91,16 t="Smooth"
          radio #line-chart-curve:1 @555.33,795,249.33,28 lb="Straight" ck=false tab
           text @655.63,801,48.75,16 t="Straight"
          radio #line-chart-curve:2 @805.67,795,249.33,28 lb="Stepped" ck=false tab
@@ -523,22 +552,20 @@ generic @0,0,1100,900 hov
         group #line-chart-demo @301,839,758,310 lb="Load and solar, 16 June"
          generic @314,852,732,284
           list #line-chart-demo:legend @314,852,732,24
-           listitem @314,852,104.35,24
-            button #line-chart-demo:legend:0 @314,852,104.35,24 lb="Load" ck tab
+           listitem @314,852,104.48,24
+            button #line-chart-demo:legend:0 @314,852,104.48,24 lb="Load" ck tab
              generic @322,860,8,8
              text @336,856,26.02,16 t="Load"
-             generic @368.02,856,42.34,16
-              generic @368.02,856,22.46,16
-               text @379.48,856,11,16 t="—"
-              text @393.48,856,16.88,16 t="kW"
-           listitem @430.35,852,105.36,24
-            button #line-chart-demo:legend:1 @430.35,852,105.36,24 lb="Solar" ck tab
-             generic @438.35,860,8,8
-             text @452.35,856,27.02,16 t="Solar"
-             generic @485.38,856,42.34,16
-              generic @485.38,856,22.46,16
-               text @496.84,856,11,16 t="—"
-              text @510.84,856,16.88,16 t="kW"
+             generic @368.02,856,42.46,16
+              text @368.02,856,11,16 t="—"
+              text @382.02,856,16.88,16 t="kW"
+           listitem @430.48,852,105.48,24
+            button #line-chart-demo:legend:1 @430.48,852,105.48,24 lb="Solar" ck tab
+             generic @438.48,860,8,8
+             text @452.48,856,27.02,16 t="Solar"
+             generic @485.5,856,42.46,16
+              text @485.5,856,11,16 t="—"
+              text @499.5,856,16.88,16 t="kW"
           generic @314,884,732,16
            text @314,886,22.46,14 t="kW"
            generic @336.46,900,709.54,0
@@ -620,38 +647,34 @@ generic @0,0,1100,900 hov
           text #line-chart-forecast:header:description @314,1398,732,16 t="Today, hourly"
         generic @314,1422,732,324
          list #line-chart-forecast:legend @314,1422,732,24
-          listitem @314,1422,131.04,24
-           button #line-chart-forecast:legend:0 @314,1422,131.04,24 lb="Measured" ck tab
+          listitem @314,1422,131.16,24
+           button #line-chart-forecast:legend:0 @314,1422,131.16,24 lb="Measured" ck tab
             generic @322,1430,8,8
             text @336,1426,52.7,16 t="Measured"
-            generic @394.7,1426,42.34,16
-             generic @394.7,1426,22.46,16
-              text @406.16,1426,11,16 t="—"
-             text @420.16,1426,16.88,16 t="kW"
-          listitem @457.04,1422,123.94,24
-           button #line-chart-forecast:legend:1 @457.04,1422,123.94,24 lb="Forecast" ck tab
-            generic @465.04,1430,8,8
-            text @479.04,1426,45.61,16 t="Forecast"
-            generic @530.64,1426,42.34,16
-             generic @530.64,1426,22.46,16
-              text @542.1,1426,11,16 t="—"
-             text @556.1,1426,16.88,16 t="kW"
-          listitem @592.98,1422,164.57,24
-           button #line-chart-forecast:legend:2 @592.98,1422,164.57,24 lb="P10–P90" ck tab
-            generic @600.98,1430,8,8
-            text @614.98,1426,45.31,16 t="P10–P90"
-            generic @666.29,1426,83.26,16
-             generic @666.29,1426,63.38,16
-              text @718.67,1426,11,16 t="—"
-             text @732.67,1426,16.88,16 t="kW"
-          listitem @769.55,1422,117.95,24
-           button #line-chart-forecast:legend:3 @769.55,1422,117.95,24 lb="Error" ck tab
-            generic @777.55,1430,8,8
-            text @791.55,1426,25.97,16 t="Error"
-            generic @823.51,1426,55.98,16
-             generic @823.51,1426,36.1,16
-              text @848.61,1426,11,16 t="—"
-             text @862.61,1426,16.88,16 t="kW"
+            generic @394.7,1426,42.46,16
+             text @394.7,1426,11,16 t="—"
+             text @408.7,1426,16.88,16 t="kW"
+          listitem @457.16,1422,124.07,24
+           button #line-chart-forecast:legend:1 @457.16,1422,124.07,24 lb="Forecast" ck tab
+            generic @465.16,1430,8,8
+            text @479.16,1426,45.61,16 t="Forecast"
+            generic @530.77,1426,42.46,16
+             text @530.77,1426,11,16 t="—"
+             text @544.77,1426,16.88,16 t="kW"
+          listitem @593.23,1422,164.69,24
+           button #line-chart-forecast:legend:2 @593.23,1422,164.69,24 lb="P10–P90" ck tab
+            generic @601.23,1430,8,8
+            text @615.23,1426,45.31,16 t="P10–P90"
+            generic @666.54,1426,83.38,16
+             text @666.54,1426,11,16 t="—"
+             text @680.54,1426,16.88,16 t="kW"
+          listitem @769.92,1422,118.07,24
+           button #line-chart-forecast:legend:3 @769.92,1422,118.07,24 lb="Error" ck tab
+            generic @777.92,1430,8,8
+            text @791.92,1426,25.97,16 t="Error"
+            generic @823.89,1426,56.1,16
+             text @823.89,1426,11,16 t="—"
+             text @837.89,1426,16.88,16 t="kW"
          generic @314,1454,732,16
           text @314,1456,29.28,14 t="kW"
           generic @343.28,1470,702.72,0
@@ -729,13 +752,12 @@ generic @0,0,1100,900 hov
        group #line-chart-price-demo @301,1957,758,302 lb="Day-ahead price, 16 June"
         generic @314,1970,732,276
          list #line-chart-price-demo:legend @314,1970,732,16
-          listitem #line-chart-price-demo:legend:0 @314,1970,135.3,16 lb="Price"
+          listitem #line-chart-price-demo:legend:0 @314,1970,136.08,16 lb="Price"
            generic @314,1974,8,8
            text @328,1970,26.98,16 t="Price"
-           generic @360.98,1970,88.32,16
-            generic @360.98,1970,36.1,16
-             text @386.08,1970,11,16 t="—"
-            text @400.08,1970,49.22,16 t="EUR/kWh"
+           generic @360.98,1970,89.1,16
+            text @360.98,1970,11,16 t="—"
+            text @374.98,1970,49.22,16 t="EUR/kWh"
          generic @314,1994,732,16
           text @314,1996,49.74,14 t="EUR/kWh"
           generic @363.74,2010,682.26,0
@@ -802,7 +824,7 @@ generic @0,0,1100,900 hov
          radiogroup #line-chart-view @301,2463,678,36 lb="View"
           radio #line-chart-view:0 @305,2467,334.5,28 lb="Year" ck tab
            generic #line-chart-view:pill:0 @305,2467,334.5,28
-           text @458.03,2473,28.43,16 t="Year"
+           text @458.21,2473,28.09,16 t="Year"
           radio #line-chart-view:1 @640.5,2467,334.5,28 lb="Day" ck=false tab
            text @795.73,2473,24.04,16 t="Day"
          button #line-chart-day-prev @987,2463,32,32 lb="Previous day" dis
@@ -812,20 +834,18 @@ generic @0,0,1100,900 hov
         group #line-chart-year @301,2511,758,342 lb="Load and solar, 2026, hourly"
          generic @314,2524,732,316
           list #line-chart-year:legend @314,2524,732,16
-           listitem #line-chart-year:legend:0 @314,2524,88.35,16 lb="Load"
+           listitem #line-chart-year:legend:0 @314,2524,88.48,16 lb="Load"
             generic @314,2528,8,8
             text @328,2524,26.02,16 t="Load"
-            generic @360.02,2524,42.34,16
-             generic @360.02,2524,22.46,16
-              text @371.48,2524,11,16 t="—"
-             text @385.48,2524,16.88,16 t="kW"
-           listitem #line-chart-year:legend:1 @414.35,2524,89.36,16 lb="Solar"
-            generic @414.35,2528,8,8
-            text @428.35,2524,27.02,16 t="Solar"
-            generic @461.38,2524,42.34,16
-             generic @461.38,2524,22.46,16
-              text @472.84,2524,11,16 t="—"
-             text @486.84,2524,16.88,16 t="kW"
+            generic @360.02,2524,42.46,16
+             text @360.02,2524,11,16 t="—"
+             text @374.02,2524,16.88,16 t="kW"
+           listitem #line-chart-year:legend:1 @414.48,2524,89.48,16 lb="Solar"
+            generic @414.48,2528,8,8
+            text @428.48,2524,27.02,16 t="Solar"
+            generic @461.5,2524,42.46,16
+             text @461.5,2524,11,16 t="—"
+             text @475.5,2524,16.88,16 t="kW"
           generic @314,2548,732,16
            text @314,2550,22.46,14 t="kW"
            generic @336.46,2564,709.54,0
@@ -887,7 +907,7 @@ generic @0,0,1100,900 hov
         radiogroup #line-chart-state @301,3087,758,36 lb="State"
          radio #line-chart-state:0 @305,3091,186.75,28 lb="Data" ck tab
           generic #line-chart-state:pill:0 @305,3091,186.75,28
-          text @383.89,3097,28.97,16 t="Data"
+          text @384.06,3097,28.63,16 t="Data"
          radio #line-chart-state:1 @492.75,3091,186.75,28 lb="Loading" ck=false tab
           text @561.18,3097,49.9,16 t="Loading"
          radio #line-chart-state:2 @680.5,3091,186.75,28 lb="Error" ck=false tab
@@ -901,13 +921,12 @@ generic @0,0,1100,900 hov
            text #line-chart-framed:header:description @314,3168,732,16 t="15 June, hourly"
          generic @314,3192,732,236
           list #line-chart-framed:legend @314,3192,732,16
-           listitem #line-chart-framed:legend:0 @314,3192,88.35,16 lb="Load"
+           listitem #line-chart-framed:legend:0 @314,3192,88.48,16 lb="Load"
             generic @314,3196,8,8
             text @328,3192,26.02,16 t="Load"
-            generic @360.02,3192,42.34,16
-             generic @360.02,3192,22.46,16
-              text @371.48,3192,11,16 t="—"
-             text @385.48,3192,16.88,16 t="kW"
+            generic @360.02,3192,42.46,16
+             text @360.02,3192,11,16 t="—"
+             text @374.02,3192,16.88,16 t="kW"
           generic @314,3216,732,16
            text @314,3218,22.46,14 t="kW"
            generic @336.46,3232,709.54,0

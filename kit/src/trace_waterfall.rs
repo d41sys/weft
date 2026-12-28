@@ -10,7 +10,7 @@ use crate::chart_parts::{ChartLegend, LegendEntry};
 use crate::data_theme::{DataTheme, ValueFormat};
 use crate::divider::Divider;
 use crate::look::{
-    Handler, Travel, expand_body, hover, hover_selected, quick, row_chevron, scaled, selected_fill,
+    Handler, RowLight, Travel, expand_body, quick, row_chevron, row_ink, row_weight, scaled,
     switch_in,
 };
 use crate::tag::Tag;
@@ -364,6 +364,7 @@ impl<S: 'static> TraceWaterfall<S> {
             .role(Role::Tree)
             .label(self.label.clone())
             .w_full()
+            .hover_group()
             .child(grid);
         let mut i = 0;
         while i < self.spans.len() {
@@ -510,12 +511,8 @@ impl<S: 'static> TraceWaterfall<S> {
                 text(sp.name.clone())
                     .family(Family::Mono)
                     .font_size(t.text.xs.size)
-                    .weight(if sp.depth == 0 {
-                        t.text.weight.semibold
-                    } else {
-                        t.text.weight.regular
-                    })
-                    .color(c.text_strong)
+                    .weight(row_weight(t, is_sel))
+                    .color(row_ink(t, is_sel))
                     .max_lines(1)
                     .shrink(1.0)
                     .min_w(0.0),
@@ -615,12 +612,7 @@ impl<S: 'static> TraceWaterfall<S> {
             .pad_xy(t.spacing.s3, 0.0)
             .gap(t.spacing.s2)
             .align(Align::Center)
-            .fill(if is_sel {
-                selected_fill(t)
-            } else {
-                Color::TRANSPARENT
-            })
-            .hover_fill(if is_sel { hover_selected(t) } else { hover(t) })
+            .row_light(t, is_sel)
             .animate(quick(t))
             .child(name)
             .child(timeline)

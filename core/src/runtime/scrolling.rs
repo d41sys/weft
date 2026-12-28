@@ -6,7 +6,7 @@ use weft_base::Point;
 
 use super::{Press, RuntimeCore};
 use crate::el::{Align, Key, KeyEvent};
-use crate::keep::NodeId;
+use crate::keep::{Node, NodeId};
 use crate::scroll::{
     Anchor, Axis, BAR_EXPAND_SECS, LINE, OVERSCROLL_HOLD_SECS, PAGE, SNAP_HOLD_SECS, STICK_SLOP,
     ScrollState, bars, into_view, rubber_band, snap_offset, unrubber_band,
@@ -147,6 +147,7 @@ impl RuntimeCore {
         if stick {
             sc.stuck = sc.max_y - sc.y <= STICK_SLOP;
         }
+        sc.arriving = false;
         self.bars_fading = true;
         self.refresh_shift(si);
         self.list = None;
@@ -380,6 +381,7 @@ impl RuntimeCore {
             && let Some(sc) = self.nodes[i].scroll.as_mut()
         {
             sc.stuck = true;
+            sc.arriving = true;
         }
     }
 
@@ -410,7 +412,8 @@ impl RuntimeCore {
     /// True when a handler ran or the view is to run again, which asks for another pass.
     pub(super) fn report_scrolls(&mut self) -> bool {
         let mut told = Vec::new();
-        for n in self.nodes.iter_mut().map(|n| &mut **n) {
+        for &i in &self.stateful {
+            let n = &mut *self.nodes[i];
             if n.leaving {
                 continue;
             }
@@ -447,7 +450,7 @@ impl RuntimeCore {
     /// built yet, or whose view is not laid out yet, is not told. True when a handler ran.
     fn report_rows(&mut self) -> bool {
         let mut told = Vec::new();
-        for li in 0..self.nodes.len() {
+        for &li in &self.stateful {
             let n = &self.nodes[li];
             if n.leaving {
                 continue;
@@ -656,12 +659,12 @@ impl RuntimeCore {
     /// what was being read, does what was asked, and tells which rows of the lists are wanted.
     /// True when another layout (or rows built) is needed to get it right.
     pub(super) fn settle(&mut self) -> bool {
-        let lists: Vec<usize> = (0..self.nodes.len())
-            .filter(|&i| self.nodes[i].list.is_some())
-            .collect();
-        let views: Vec<usize> = (0..self.nodes.len())
-            .filter(|&i| self.nodes[i].scroll.is_some())
-            .collect();
+        let with = |state: fn(&Node) -> bool| -> Vec<usize> {
+            let has = |&i: &usize| state(&self.nodes[i]);
+            self.stateful.iter().copied().filter(has).collect()
+        };
+        let lists = with(|n| n.list.is_some());
+        let views = with(|n| n.scroll.is_some());
         let mut again = false;
         for &li in &lists {
             again |= self.measure_rows(li);
@@ -690,6 +693,25 @@ impl RuntimeCore {
             if self.wants_rows(li) || self.wants_more_rows(li) {
                 self.rows_wanted = true;
                 again = true;
+            }
+        }
+        if !again {
+            for &si in &views {
+                let waits = |&li: &usize| {
+                    self.has_placeholders(li) && self.y_scroller_above(li) == Some(si)
+                };
+                if self.nodes[si]
+                    .scroll
+                    .as_deref()
+                    .is_some_and(|sc| sc.arriving)
+                    && !lists.iter().any(waits)
+                {
+                    self.nodes[si]
+                        .scroll
+                        .as_deref_mut()
+                        .expect("a view")
+                        .arriving = false;
+                }
             }
         }
         again
@@ -759,14 +781,16 @@ impl RuntimeCore {
             0.0
         };
 
+        let held = self.drag_holds(si);
         let sc = self.nodes[si].scroll.as_deref().expect("a view");
         let reach = if stale { f64::INFINITY } else { max_y };
-        let (mut x, mut y) = (sc.x.clamp(0.0, max_x), sc.y.clamp(0.0, reach));
-        let mut stuck = sc.stuck;
+        let mut x = sc.x.clamp(0.0, max_x);
+        // What a drag holds is followed from where the view was, not from where a content that
+        // got shorter leaves it.
+        let mut y = if held { sc.y } else { sc.y.clamp(0.0, reach) };
+        let follows = props.stick && sc.stuck;
         let mut shift_y = 0.0;
-        if props.stick && stuck {
-            y = max_y;
-        } else if y > 0.0
+        if (held || !follows && y > 0.0)
             && let Some(a) = sc.anchor
         {
             // What was being read moved: the offset goes with it. A row of a list that is not
@@ -787,7 +811,19 @@ impl RuntimeCore {
                 shift_y = y - old;
             }
         }
-        if props.stick && !stale && max_y - y < 0.5 {
+        y = y.clamp(0.0, reach);
+        // Text is being selected in it: when its end goes on, it stays on that text, unless it is
+        // still on its way to the end it was asked for.
+        let let_go =
+            held && follows && !sc.arriving && (max_y > sc.max_y || max_y - y > STICK_SLOP);
+        let mut stuck = sc.stuck && !let_go;
+        if follows && !let_go {
+            (y, shift_y) = (max_y, 0.0);
+        }
+        // Under a drag, content that grows by less than a px at a time must not take hold again
+        // at each step and pull the text along.
+        let near = if held { 0.01 } else { 0.5 };
+        if props.stick && !stale && max_y - y < near {
             stuck = true;
         }
         if !props.x {
@@ -816,10 +852,20 @@ impl RuntimeCore {
             self.list = None;
         }
         self.refresh_shift(si);
+        if let_go {
+            self.drag_let_go(si);
+        }
     }
 
-    /// Notes the first element whose top is in view, for the next layout to keep in place.
-    fn pick_anchor(&mut self, si: usize) {
+    /// Notes the first element whose top is in view, for the next layout to keep in place; in a
+    /// view that text is being selected in, the text the pointer is at.
+    pub(super) fn pick_anchor(&mut self, si: usize) {
+        if let Some((id, y)) = self.drag_anchor(si) {
+            let sc = self.nodes[si].scroll.as_deref_mut().expect("a view");
+            sc.anchor = Some(Anchor { id, y, row: None });
+            self.drag_anchored = true;
+            return;
+        }
         let (_, oy) = self.origin_of(si);
         let sc = self.nodes[si].scroll.as_deref().expect("a view");
         let (top, bottom) = (sc.y, sc.y + f64::from(sc.view.1));
@@ -827,6 +873,25 @@ impl RuntimeCore {
         let found = self.find_anchor(si, acc, top, bottom, oy);
         self.nodes[si].scroll.as_deref_mut().expect("a view").anchor =
             found.map(|(id, y, row)| Anchor { id, y, row });
+    }
+
+    /// A drag that is over keeps nothing in place any more: its views note what is read in them
+    /// as any other does. For before the view runs or anything is laid out again: the nodes are
+    /// then still where they were when the offsets were settled.
+    pub(super) fn drop_drag_anchors(&mut self) {
+        if !std::mem::take(&mut self.drag_anchored) {
+            return;
+        }
+        for si in 0..self.nodes.len() {
+            if self.nodes[si].scroll.is_none() {
+                continue;
+            }
+            if self.drag_holds(si) {
+                self.drag_anchored = true;
+            } else {
+                self.pick_anchor(si);
+            }
+        }
     }
 
     #[allow(clippy::type_complexity)]

@@ -10,7 +10,7 @@ use weft_kit::{
 
 use super::{model, st};
 use crate::App;
-use crate::doc::{DocPage, Example, caption, demos, note, say};
+use crate::doc::{DocPage, Example, caption, demos, note, say, with_note};
 
 const RANGES: [&str; 4] = ["Day", "Week", "Month", "Year"];
 const SORTS: [&str; 3] = ["Newest", "Oldest", "Most viewed"];
@@ -504,7 +504,7 @@ pub fn option(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "option-parts",
                 "Parts of a row",
-                list(vec![
+                with_note(cx, list(vec![
                     OptionRow::new("option-profile", "Profile")
                         .icon(Builtin::User)
                         .description("Name, photo and bio")
@@ -541,8 +541,7 @@ pub fn option(s: &App, cx: &Cx) -> El<App> {
                         .disabled(true)
                         .standalone(true)
                         .build(cx),
-                ])
-                .child(note(s, cx, "option", "Press a row.")),
+                ]), note(s, cx, "option", "Press a row.")),
             )
             .description("A picture, a description, a tag, a shortcut, a hint, a submenu, danger and disabled.")
             .code(

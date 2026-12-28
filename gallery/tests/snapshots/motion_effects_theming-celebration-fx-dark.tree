@@ -2,12 +2,12 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="580 components"
+   text @29,53,214,16 t="582 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1144
    navigation #nav @21,133,230,1890 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -211,7 +211,7 @@ generic @0,0,1100,900
          generic @301,259,758,240
           generic @597.13,351,165.74,56
            heading @597.13,351,165.74,34 t="You shipped it"
-           text @597.13,389,165.74,18 t="Press Replay for a burst."
+           text @606.24,389,147.52,18 t="Press Replay for a burst."
          generic @301,259,758,240
           generic @680,259,0,0
            generic @350.75,378.55,6.54,5.72
@@ -376,7 +376,7 @@ generic @0,0,1100,900
          generic @301,721,758,240
           generic @603.28,813,153.44,56
            heading @603.28,813,153.44,34 t="Launch night"
-           text @603.28,851,153.44,18 t="Press Replay for a show."
+           text @606.63,851,146.73,18 t="Press Replay for a show."
          generic @301,721,758,240
           generic @680,721,0,0
            generic @487.68,816.7,4,4

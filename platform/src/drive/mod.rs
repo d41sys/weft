@@ -3,11 +3,24 @@
 //!
 //! It plays them as real `NSEvent`s, which only macOS has: elsewhere the variable is refused.
 
+/// What the host does after asking the drive for its turn.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+pub(crate) enum Turn {
+    /// Nothing to send yet.
+    Wait,
+    /// A step went into the window: a frame is wanted.
+    Sent,
+    /// Every step was sent and its frame drawn.
+    Finished,
+    /// Self-drive failed and should abort the run with this message.
+    Failed(String),
+}
+
 #[cfg(target_os = "macos")]
 mod mac;
 
 #[cfg(target_os = "macos")]
-pub(crate) use mac::{Drive, Turn};
+pub(crate) use mac::Drive;
 
 #[cfg(not(target_os = "macos"))]
 mod none {
@@ -15,14 +28,7 @@ mod none {
 
     use winit::window::Window;
 
-    /// Never made, but the host matches on it.
-    #[allow(dead_code)]
-    pub(crate) enum Turn {
-        Wait,
-        Sent,
-        Failed(String),
-        Finished,
-    }
+    use super::Turn;
 
     /// There is no self-drive on this system: no value of this type is made.
     pub(crate) struct Drive {
@@ -49,4 +55,4 @@ mod none {
 }
 
 #[cfg(not(target_os = "macos"))]
-pub(crate) use none::{Drive, Turn};
+pub(crate) use none::Drive;

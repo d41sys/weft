@@ -2,12 +2,12 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="580 components"
+   text @29,53,214,16 t="582 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,736
    navigation #nav @21,133,230,1482 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -226,15 +226,15 @@ generic @0,0,1100,900
        group #code-block-install @301,652,758,75
         generic @302,653,756,36
          image @312,664,14,14 deco
-         tablist #code-block-install:tabs @334,657,220.68,28 lb="Install"
-          tab #code-block-install:tab:0 @338,661,63.98,20 lb="Cargo" tab
-           generic #code-block-install:tabs:pill:0 @338,661,63.98,20
-           text @351,663,37.98,16 t="Cargo"
-          tab #code-block-install:tab:1 @402.98,661,79.6,20 lb="Manifest" tab
-           text @415.98,663,53.6,16 t="Manifest"
-          tab #code-block-install:tab:2 @483.58,661,67.1,20 lb="Import" tab
-           text @496.58,663,41.1,16 t="Import"
-         generic @562.68,671,413.32,0
+         tablist #code-block-install:tabs @334,657,220.04,28 lb="Install"
+          tab #code-block-install:tab:0 @338,661,63.34,20 lb="Cargo" tab
+           generic #code-block-install:tabs:pill:0 @338,661,63.34,20
+           text @351,663,37.34,16 t="Cargo"
+          tab #code-block-install:tab:1 @402.34,661,79.6,20 lb="Manifest" tab
+           text @415.34,663,53.6,16 t="Manifest"
+          tab #code-block-install:tab:2 @482.94,661,67.1,20 lb="Import" tab
+           text @495.94,663,41.1,16 t="Import"
+         generic @562.04,671,413.96,0
          text @984,664.5,34,13 t="Shell"
          button #code-block-install:copy @1026,657,28,28 lb="Copy code" tab
           image #code-block-install:copy:glyph:copy @1033,664,14,14 deco

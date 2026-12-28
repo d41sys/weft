@@ -2,13 +2,15 @@
 
 use std::cell::RefCell;
 use std::f32::consts::{FRAC_PI_2, TAU};
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use weft::motion::{Motion, Repeat, Transition};
 use weft::{
     Align, Cap, Color, ColorExt, Cx, El, Gradient, GradientStop, Justify, Key, Path, Point, Rect,
-    Role, Theme, col, el, path, row, text,
+    Role, Shader, Theme, col, el, path, row, shader, text,
 };
+
+mod solid;
 
 use crate::choice::Tone;
 use crate::look::{gentle, quick, tone_color};
@@ -134,10 +136,11 @@ impl ProgressBar {
     }
 }
 
-/// Visual style of a [`Spinner`]. Every style is a handful of elements moved by their transform
-/// and opacity: the view is built again once per step of the spinner's clock (ten times a
-/// second), and between two steps the parts glide on the renderer alone. Reduced motion draws
-/// each one still.
+/// Visual style of a [`Spinner`]. Most are a handful of elements moved by their transform and
+/// opacity: the view is built again once per step of the spinner's clock (ten times a second),
+/// and between two steps the parts glide on the renderer alone. The ones made of dots (`Pixel…`,
+/// `Swarm`, `Vortex`) are drawn by the GPU on its own clock, and the view does not run for them.
+/// Reduced motion draws each one still.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SpinnerVariant {
     /// Eight dots arranged around a ring, lit in turn (default).
@@ -181,6 +184,56 @@ pub enum SpinnerVariant {
     Flip,
     /// A short pill gliding back and forth in a faint slot: a loader for a line or a button.
     Track,
+    /// Three rings one inside another, each turning in space about an axis of its own, round a
+    /// still core: a gyroscope.
+    Gyro,
+    /// A ball of points that turns, the near side bright and the far side showing through.
+    Globe,
+    /// A solid cube turning on its base, seen from above, its faces lit from one side.
+    Cube,
+    /// A coin spinning on its edge.
+    Coin,
+    /// Three slabs one over another, rising and sinking in a wave.
+    Layers,
+    /// A planet with a ring, and a moon that goes round it, behind it and before it.
+    Planet,
+    /// A five by five board of dots that light up here and there: something being worked out.
+    PixelTwinkle,
+    /// A board of dots with a bright column that sweeps over it and back: reading, translating.
+    PixelScan,
+    /// Two lights running after each other round the edge of a board of dots: syncing.
+    PixelChase,
+    /// An arrow of dots that climbs out of the top of its board and in again: uploading.
+    PixelRise,
+    /// Rings of dots going out from the middle of a board: searching, listening.
+    PixelRipple,
+    /// A turning ball of points with a swell running through it.
+    Swarm,
+    /// Points streaming round a ball from one pole to the other.
+    Vortex,
+}
+
+impl SpinnerVariant {
+    /// Which of the pictures of `dots.wgsl` it is.
+    fn dotted(self) -> Option<f32> {
+        Some(match self {
+            SpinnerVariant::PixelTwinkle => 0.0,
+            SpinnerVariant::PixelScan => 1.0,
+            SpinnerVariant::PixelChase => 2.0,
+            SpinnerVariant::PixelRise => 3.0,
+            SpinnerVariant::PixelRipple => 4.0,
+            SpinnerVariant::Swarm => 5.0,
+            SpinnerVariant::Vortex => 6.0,
+            _ => return None,
+        })
+    }
+}
+
+fn dotted_shader() -> &'static Shader {
+    static SHADER: OnceLock<Shader> = OnceLock::new();
+    SHADER.get_or_init(|| {
+        Shader::picture(include_str!("progress/dots.wgsl")).expect("the kit's own shader")
+    })
 }
 
 /// A spinner in one of the [`SpinnerVariant`] styles: eight dots round a ring by default, or
@@ -256,7 +309,8 @@ impl Spinner {
         } else {
             SPIN_STEP
         };
-        let ask = (!cx.reduced_motion()).then(|| cx.phased(period));
+        let dotted = self.variant.dotted();
+        let ask = (dotted.is_none() && !cx.reduced_motion()).then(|| cx.phased(period));
         let step = ask.map(|p| p.step);
         let key = self.key.as_str().to_string();
         let s = if self.variant == SpinnerVariant::Dots {
@@ -267,7 +321,12 @@ impl Spinner {
         // The styles laid out in a line are rows; the others place their parts themselves.
         let frame = match self.variant {
             SpinnerVariant::Dots | SpinnerVariant::Bars | SpinnerVariant::Shimmer => row(),
-            _ => el(),
+            _ => match dotted {
+                Some(which) => shader(dotted_shader())
+                    .shader_values([which, color.r, color.g, color.b, color.a])
+                    .shader_plays(!cx.reduced_motion()),
+                None => el(),
+            },
         };
         let root = frame
             .key(self.key)
@@ -297,6 +356,19 @@ impl Spinner {
             SpinnerVariant::Infinity => infinity_spinner(root, &key, s, color, step),
             SpinnerVariant::Flip => flip_spinner(root, t, &key, s, color, step),
             SpinnerVariant::Track => track_spinner(root, &key, s, color, step),
+            SpinnerVariant::Gyro => solid::gyro(root, &key, s, color, step),
+            SpinnerVariant::Globe => solid::globe(root, s, color, step),
+            SpinnerVariant::Cube => solid::cube(root, &key, s, color, step),
+            SpinnerVariant::Coin => solid::coin(root, &key, s, color, step),
+            SpinnerVariant::Layers => solid::layers(root, s, color, step),
+            SpinnerVariant::Planet => solid::planet(root, &key, s, color, step),
+            SpinnerVariant::PixelTwinkle
+            | SpinnerVariant::PixelScan
+            | SpinnerVariant::PixelChase
+            | SpinnerVariant::PixelRise
+            | SpinnerVariant::PixelRipple
+            | SpinnerVariant::Swarm
+            | SpinnerVariant::Vortex => root.size(s, s),
         }
     }
 }
@@ -370,7 +442,7 @@ fn ai_hues(t: &Theme, color: Color) -> [Color; 3] {
 }
 
 /// How much colour `color` has: 0 for a grey, 1 for a pure hue (HSV saturation).
-pub(crate) fn saturation(color: Color) -> f32 {
+fn saturation(color: Color) -> f32 {
     let hi = color.r.max(color.g).max(color.b);
     let lo = color.r.min(color.g).min(color.b);
     if hi > 0.0 { (hi - lo) / hi } else { 0.0 }

@@ -222,7 +222,7 @@ fn turns(s: &Ui, cx: &Cx) -> El<Ui> {
 }
 
 #[test]
-fn a_rotating_word_takes_turns_until_it_is_held_or_stopped() {
+fn a_rotating_word_takes_turns_under_the_pointer_too_until_it_is_stopped() {
     let mut rt = app(turns);
     let step = |rt: &mut Runtime<Ui>| {
         for _ in 0..11 {
@@ -237,15 +237,15 @@ fn a_rotating_word_takes_turns_until_it_is_held_or_stopped() {
     let word = rt.rect_of("turn:word").unwrap();
     rt.pointer_move(word.x + 2.0, word.y + word.h / 2.0);
     step(&mut rt);
-    assert_eq!(rt.state().word.index(), 1, "held under the pointer");
+    assert_eq!(rt.state().word.index(), 2, "the pointer does not hold it");
     rt.pointer_move(590.0, 590.0);
 
     rt.focus("turn:word");
     rt.key_down(&KeyEvent::new("Enter"));
     assert!(rt.state().word.is_stopped());
     step(&mut rt);
-    assert_eq!(rt.state().word.index(), 1, "stopped");
+    assert_eq!(rt.state().word.index(), 2, "stopped");
     rt.key_down(&KeyEvent::new("Space"));
     step(&mut rt);
-    assert_eq!(rt.state().word.index(), 2);
+    assert_eq!(rt.state().word.index(), 0);
 }

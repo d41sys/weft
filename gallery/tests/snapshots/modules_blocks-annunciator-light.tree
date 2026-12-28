@@ -2,14 +2,14 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="580 components"
+   text @29,53,214,16 t="582 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,746 sc=0,0,0,3110
-   navigation #nav @21,133,230,3856 lb="Components"
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,3144
+   navigation #nav @21,133,230,3890 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -236,8 +236,8 @@ generic @0,0,1100,900
     button #nav:group:editors @21,3227,230,32 lb="Editors & maps" tab
      text @31,3235,188,16 t="Editors & maps"
      image @227,3236,14,14 deco
-    generic #nav:group:editors:wrap @21,3261,230,440
-     generic #nav:group:editors:body @21,3261,230,440
+    generic #nav:group:editors:wrap @21,3261,230,474
+     generic #nav:group:editors:body @21,3261,230,474
       link #nav:/editors/rich-text-editor @21,3261,230,32 lb="RichTextEditor" tab
        text @47,3269,194,16 t="RichTextEditor"
       link #nav:/editors/note @21,3295,230,32 lb="Note" tab
@@ -264,38 +264,40 @@ generic @0,0,1100,900
        text @47,3643,194,16 t="Map"
       link #nav:/editors/geo-map @21,3669,230,32 lb="GeoMap" tab
        text @47,3677,194,16 t="GeoMap"
-    button #nav:group:commerce @21,3703,230,32 lb="Commerce" tab
-     text @31,3711,188,16 t="Commerce"
-     image @227,3712,14,14 deco
-    generic #nav:group:commerce:wrap @21,3737,230,0
-    button #nav:group:page-sections @21,3739,230,32 lb="Page sections" tab
-     text @31,3747,188,16 t="Page sections"
-     image @227,3748,14,14 deco
-    generic #nav:group:page-sections:wrap @21,3773,230,0
-    button #nav:group:app-screens @21,3775,230,32 lb="App screens" tab
-     text @31,3783,188,16 t="App screens"
-     image @227,3784,14,14 deco
-    generic #nav:group:app-screens:wrap @21,3809,230,0
-    button #nav:group:devices @21,3811,230,32 lb="Devices" tab
-     text @31,3819,188,16 t="Devices"
-     image @227,3820,14,14 deco
-    generic #nav:group:devices:wrap @21,3845,230,0
-    button #nav:group:scrolling @21,3847,230,32 lb="Scrolling" tab
-     text @31,3855,188,16 t="Scrolling"
-     image @227,3856,14,14 deco
-    generic #nav:group:scrolling:wrap @21,3881,230,0
-    button #nav:group:motion @21,3883,230,32 lb="Motion & 3D" tab
-     text @31,3891,188,16 t="Motion & 3D"
-     image @227,3892,14,14 deco
-    generic #nav:group:motion:wrap @21,3917,230,0
-    button #nav:group:effects @21,3919,230,32 lb="Effects" tab
-     text @31,3927,188,16 t="Effects"
-     image @227,3928,14,14 deco
-    generic #nav:group:effects:wrap @21,3953,230,0
-    button #nav:group:engine @21,3955,230,32 lb="Engine" tab
-     text @31,3963,188,16 t="Engine"
-     image @227,3964,14,14 deco
-    generic #nav:group:engine:wrap @21,3989,230,0
+      link #nav:/editors/dot-globe @21,3703,230,32 lb="DotGlobe" tab
+       text @47,3711,194,16 t="DotGlobe"
+    button #nav:group:commerce @21,3737,230,32 lb="Commerce" tab
+     text @31,3745,188,16 t="Commerce"
+     image @227,3746,14,14 deco
+    generic #nav:group:commerce:wrap @21,3771,230,0
+    button #nav:group:page-sections @21,3773,230,32 lb="Page sections" tab
+     text @31,3781,188,16 t="Page sections"
+     image @227,3782,14,14 deco
+    generic #nav:group:page-sections:wrap @21,3807,230,0
+    button #nav:group:app-screens @21,3809,230,32 lb="App screens" tab
+     text @31,3817,188,16 t="App screens"
+     image @227,3818,14,14 deco
+    generic #nav:group:app-screens:wrap @21,3843,230,0
+    button #nav:group:devices @21,3845,230,32 lb="Devices" tab
+     text @31,3853,188,16 t="Devices"
+     image @227,3854,14,14 deco
+    generic #nav:group:devices:wrap @21,3879,230,0
+    button #nav:group:scrolling @21,3881,230,32 lb="Scrolling" tab
+     text @31,3889,188,16 t="Scrolling"
+     image @227,3890,14,14 deco
+    generic #nav:group:scrolling:wrap @21,3915,230,0
+    button #nav:group:motion @21,3917,230,32 lb="Motion & 3D" tab
+     text @31,3925,188,16 t="Motion & 3D"
+     image @227,3926,14,14 deco
+    generic #nav:group:motion:wrap @21,3951,230,0
+    button #nav:group:effects @21,3953,230,32 lb="Effects" tab
+     text @31,3961,188,16 t="Effects"
+     image @227,3962,14,14 deco
+    generic #nav:group:effects:wrap @21,3987,230,0
+    button #nav:group:engine @21,3989,230,32 lb="Engine" tab
+     text @31,3997,188,16 t="Engine"
+     image @227,3998,14,14 deco
+    generic #nav:group:engine:wrap @21,4023,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Status & feedback / Annunciator"
@@ -420,24 +422,24 @@ generic @0,0,1100,900
           text @931.23,637,100.77,16 t="Acknowledge all"
         generic @302,672,756,1
         generic @302,673,756,44
-         group #annunciator-alarms:filters @316,681,580.54,28 lb="Alarm filter"
-          button #annunciator-alarms:filter-all @320,685,64.86,20 lb="All (4)" ck tab
-           generic #annunciator-alarms:filters:pill:0 @320,685,64.86,20
-           text @333,687,38.86,16 t="All (4)"
-          button #annunciator-alarms:filter-waiting @385.86,685,94.2,20 lb="Waiting (2)" ck=false tab
-           text @398.86,687,68.2,16 t="Waiting (2)"
-          button #annunciator-alarms:filter-emergency @481.07,685,128.44,20 lb="Emergency (1)" ck=false tab
-           generic @494.07,691.5,7,7
-           text @507.07,687,89.44,16 t="Emergency (1)"
-          button #annunciator-alarms:filter-high @610.51,685,87.77,20 lb="High (1)" ck=false tab
-           generic @623.51,691.5,7,7
-           text @636.51,687,48.77,16 t="High (1)"
-          button #annunciator-alarms:filter-medium @699.27,685,108.47,20 lb="Medium (1)" ck=false tab
-           generic @712.27,691.5,7,7
-           text @725.27,687,69.47,16 t="Medium (1)"
-          button #annunciator-alarms:filter-low @808.74,685,83.8,20 lb="Low (1)" ck=false tab
-           generic @821.74,691.5,7,7
-           text @834.74,687,44.8,16 t="Low (1)"
+         group #annunciator-alarms:filters @316,681,579.66,28 lb="Alarm filter"
+          button #annunciator-alarms:filter-all @320,685,63.97,20 lb="All (4)" ck tab
+           generic #annunciator-alarms:filters:pill:0 @320,685,63.97,20
+           text @333,687,37.97,16 t="All (4)"
+          button #annunciator-alarms:filter-waiting @384.97,685,94.2,20 lb="Waiting (2)" ck=false tab
+           text @397.97,687,68.2,16 t="Waiting (2)"
+          button #annunciator-alarms:filter-emergency @480.18,685,128.44,20 lb="Emergency (1)" ck=false tab
+           generic @493.18,691.5,7,7
+           text @506.18,687,89.44,16 t="Emergency (1)"
+          button #annunciator-alarms:filter-high @609.62,685,87.77,20 lb="High (1)" ck=false tab
+           generic @622.62,691.5,7,7
+           text @635.62,687,48.77,16 t="High (1)"
+          button #annunciator-alarms:filter-medium @698.38,685,108.47,20 lb="Medium (1)" ck=false tab
+           generic @711.38,691.5,7,7
+           text @724.38,687,69.47,16 t="Medium (1)"
+          button #annunciator-alarms:filter-low @807.85,685,83.8,20 lb="Low (1)" ck=false tab
+           generic @820.85,691.5,7,7
+           text @833.85,687,44.8,16 t="Low (1)"
         generic @302,717,756,1
         generic @302,718,756,27
          generic @316,725,94,13

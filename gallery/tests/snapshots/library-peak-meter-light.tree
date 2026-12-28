@@ -2,14 +2,14 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="580 components"
+   text @29,53,214,16 t="582 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,746 sc=0,0,0,1414
-   navigation #nav @21,133,230,2160 lb="Components"
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1448
+   navigation #nav @21,133,230,2194 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -108,92 +108,94 @@ generic @0,0,1100,900
     button #nav:group:figures @21,1281,230,32 lb="Figures & meters" tab
      text @31,1289,188,16 t="Figures & meters"
      image @227,1290,14,14 deco
-    generic #nav:group:figures:wrap @21,1315,230,474
-     generic #nav:group:figures:body @21,1315,230,474
+    generic #nav:group:figures:wrap @21,1315,230,508
+     generic #nav:group:figures:body @21,1315,230,508
       link #nav:/figures/stat-card @21,1315,230,32 lb="StatCard" tab
        text @47,1323,194,16 t="StatCard"
-      link #nav:/figures/stat-number @21,1349,230,32 lb="StatNumber" tab
-       text @47,1357,194,16 t="StatNumber"
-      link #nav:/figures/stats-band @21,1383,230,32 lb="StatsBand" tab
-       text @47,1391,194,16 t="StatsBand"
-      link #nav:/figures/metric-grid @21,1417,230,32 lb="MetricGrid" tab
-       text @47,1425,194,16 t="MetricGrid"
-      link #nav:/figures/gauge @21,1451,230,32 lb="Gauge" tab
-       text @47,1459,194,16 t="Gauge"
-      link #nav:/figures/linear-gauge @21,1485,230,32 lb="LinearGauge" tab
-       text @47,1493,194,16 t="LinearGauge"
-      link #nav:/figures/usage-meter @21,1519,230,32 lb="UsageMeter" tab
-       text @47,1527,194,16 t="UsageMeter"
-      link #nav:/figures/category-bar @21,1553,230,32 lb="CategoryBar" tab
-       text @47,1561,194,16 t="CategoryBar"
-      link #nav:/figures/breakdown-list @21,1587,230,32 lb="BreakdownList" tab
-       text @47,1595,194,16 t="BreakdownList"
-      link #nav:/figures/delta-bar @21,1621,230,32 lb="DeltaBar" tab
-       text @47,1629,194,16 t="DeltaBar"
-      link #nav:/figures/sparkline @21,1655,230,32 lb="Sparkline" tab
-       text @47,1663,194,16 t="Sparkline"
-      link #nav:/figures/tracker @21,1689,230,32 lb="Tracker" tab
-       text @47,1697,194,16 t="Tracker"
-      link #nav:/figures/level-meter @21,1723,230,32 lb="LevelMeter" tab
-       text @47,1731,194,16 t="LevelMeter"
-      link #nav:/figures/peak-meter @21,1757,230,32 lb="PeakMeter" tab
-       text @47,1765,194,16 t="PeakMeter"
-    button #nav:group:charts @21,1791,230,32 lb="Charts" tab
-     text @31,1799,188,16 t="Charts"
-     image @227,1800,14,14 deco
-    generic #nav:group:charts:wrap @21,1825,230,0
-    button #nav:group:media @21,1827,230,32 lb="Media & files" tab
-     text @31,1835,188,16 t="Media & files"
-     image @227,1836,14,14 deco
-    generic #nav:group:media:wrap @21,1861,230,0
-    button #nav:group:people @21,1863,230,32 lb="People & social" tab
-     text @31,1871,188,16 t="People & social"
-     image @227,1872,14,14 deco
-    generic #nav:group:people:wrap @21,1897,230,0
-    button #nav:group:chat-ai @21,1899,230,32 lb="Chat & AI" tab
-     text @31,1907,188,16 t="Chat & AI"
-     image @227,1908,14,14 deco
-    generic #nav:group:chat-ai:wrap @21,1933,230,0
-    button #nav:group:developer @21,1935,230,32 lb="Developer tools" tab
-     text @31,1943,188,16 t="Developer tools"
-     image @227,1944,14,14 deco
-    generic #nav:group:developer:wrap @21,1969,230,0
-    button #nav:group:editors @21,1971,230,32 lb="Editors & maps" tab
-     text @31,1979,188,16 t="Editors & maps"
-     image @227,1980,14,14 deco
-    generic #nav:group:editors:wrap @21,2005,230,0
-    button #nav:group:commerce @21,2007,230,32 lb="Commerce" tab
-     text @31,2015,188,16 t="Commerce"
-     image @227,2016,14,14 deco
-    generic #nav:group:commerce:wrap @21,2041,230,0
-    button #nav:group:page-sections @21,2043,230,32 lb="Page sections" tab
-     text @31,2051,188,16 t="Page sections"
-     image @227,2052,14,14 deco
-    generic #nav:group:page-sections:wrap @21,2077,230,0
-    button #nav:group:app-screens @21,2079,230,32 lb="App screens" tab
-     text @31,2087,188,16 t="App screens"
-     image @227,2088,14,14 deco
-    generic #nav:group:app-screens:wrap @21,2113,230,0
-    button #nav:group:devices @21,2115,230,32 lb="Devices" tab
-     text @31,2123,188,16 t="Devices"
-     image @227,2124,14,14 deco
-    generic #nav:group:devices:wrap @21,2149,230,0
-    button #nav:group:scrolling @21,2151,230,32 lb="Scrolling" tab
-     text @31,2159,188,16 t="Scrolling"
-     image @227,2160,14,14 deco
-    generic #nav:group:scrolling:wrap @21,2185,230,0
-    button #nav:group:motion @21,2187,230,32 lb="Motion & 3D" tab
-     text @31,2195,188,16 t="Motion & 3D"
-     image @227,2196,14,14 deco
-    generic #nav:group:motion:wrap @21,2221,230,0
-    button #nav:group:effects @21,2223,230,32 lb="Effects" tab
-     text @31,2231,188,16 t="Effects"
-     image @227,2232,14,14 deco
-    generic #nav:group:effects:wrap @21,2257,230,0
-    button #nav:group:engine @21,2259,230,32 lb="Engine" tab
-     text @31,2267,188,16 t="Engine"
-     image @227,2268,14,14 deco
-    generic #nav:group:engine:wrap @21,2293,230,0
+      link #nav:/figures/metric-card @21,1349,230,32 lb="MetricCard" tab
+       text @47,1357,194,16 t="MetricCard"
+      link #nav:/figures/stat-number @21,1383,230,32 lb="StatNumber" tab
+       text @47,1391,194,16 t="StatNumber"
+      link #nav:/figures/stats-band @21,1417,230,32 lb="StatsBand" tab
+       text @47,1425,194,16 t="StatsBand"
+      link #nav:/figures/metric-grid @21,1451,230,32 lb="MetricGrid" tab
+       text @47,1459,194,16 t="MetricGrid"
+      link #nav:/figures/gauge @21,1485,230,32 lb="Gauge" tab
+       text @47,1493,194,16 t="Gauge"
+      link #nav:/figures/linear-gauge @21,1519,230,32 lb="LinearGauge" tab
+       text @47,1527,194,16 t="LinearGauge"
+      link #nav:/figures/usage-meter @21,1553,230,32 lb="UsageMeter" tab
+       text @47,1561,194,16 t="UsageMeter"
+      link #nav:/figures/category-bar @21,1587,230,32 lb="CategoryBar" tab
+       text @47,1595,194,16 t="CategoryBar"
+      link #nav:/figures/breakdown-list @21,1621,230,32 lb="BreakdownList" tab
+       text @47,1629,194,16 t="BreakdownList"
+      link #nav:/figures/delta-bar @21,1655,230,32 lb="DeltaBar" tab
+       text @47,1663,194,16 t="DeltaBar"
+      link #nav:/figures/sparkline @21,1689,230,32 lb="Sparkline" tab
+       text @47,1697,194,16 t="Sparkline"
+      link #nav:/figures/tracker @21,1723,230,32 lb="Tracker" tab
+       text @47,1731,194,16 t="Tracker"
+      link #nav:/figures/level-meter @21,1757,230,32 lb="LevelMeter" tab
+       text @47,1765,194,16 t="LevelMeter"
+      link #nav:/figures/peak-meter @21,1791,230,32 lb="PeakMeter" tab
+       text @47,1799,194,16 t="PeakMeter"
+    button #nav:group:charts @21,1825,230,32 lb="Charts" tab
+     text @31,1833,188,16 t="Charts"
+     image @227,1834,14,14 deco
+    generic #nav:group:charts:wrap @21,1859,230,0
+    button #nav:group:media @21,1861,230,32 lb="Media & files" tab
+     text @31,1869,188,16 t="Media & files"
+     image @227,1870,14,14 deco
+    generic #nav:group:media:wrap @21,1895,230,0
+    button #nav:group:people @21,1897,230,32 lb="People & social" tab
+     text @31,1905,188,16 t="People & social"
+     image @227,1906,14,14 deco
+    generic #nav:group:people:wrap @21,1931,230,0
+    button #nav:group:chat-ai @21,1933,230,32 lb="Chat & AI" tab
+     text @31,1941,188,16 t="Chat & AI"
+     image @227,1942,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,1967,230,0
+    button #nav:group:developer @21,1969,230,32 lb="Developer tools" tab
+     text @31,1977,188,16 t="Developer tools"
+     image @227,1978,14,14 deco
+    generic #nav:group:developer:wrap @21,2003,230,0
+    button #nav:group:editors @21,2005,230,32 lb="Editors & maps" tab
+     text @31,2013,188,16 t="Editors & maps"
+     image @227,2014,14,14 deco
+    generic #nav:group:editors:wrap @21,2039,230,0
+    button #nav:group:commerce @21,2041,230,32 lb="Commerce" tab
+     text @31,2049,188,16 t="Commerce"
+     image @227,2050,14,14 deco
+    generic #nav:group:commerce:wrap @21,2075,230,0
+    button #nav:group:page-sections @21,2077,230,32 lb="Page sections" tab
+     text @31,2085,188,16 t="Page sections"
+     image @227,2086,14,14 deco
+    generic #nav:group:page-sections:wrap @21,2111,230,0
+    button #nav:group:app-screens @21,2113,230,32 lb="App screens" tab
+     text @31,2121,188,16 t="App screens"
+     image @227,2122,14,14 deco
+    generic #nav:group:app-screens:wrap @21,2147,230,0
+    button #nav:group:devices @21,2149,230,32 lb="Devices" tab
+     text @31,2157,188,16 t="Devices"
+     image @227,2158,14,14 deco
+    generic #nav:group:devices:wrap @21,2183,230,0
+    button #nav:group:scrolling @21,2185,230,32 lb="Scrolling" tab
+     text @31,2193,188,16 t="Scrolling"
+     image @227,2194,14,14 deco
+    generic #nav:group:scrolling:wrap @21,2219,230,0
+    button #nav:group:motion @21,2221,230,32 lb="Motion & 3D" tab
+     text @31,2229,188,16 t="Motion & 3D"
+     image @227,2230,14,14 deco
+    generic #nav:group:motion:wrap @21,2255,230,0
+    button #nav:group:effects @21,2257,230,32 lb="Effects" tab
+     text @31,2265,188,16 t="Effects"
+     image @227,2266,14,14 deco
+    generic #nav:group:effects:wrap @21,2291,230,0
+    button #nav:group:engine @21,2293,230,32 lb="Engine" tab
+     text @31,2301,188,16 t="Engine"
+     image @227,2302,14,14 deco
+    generic #nav:group:engine:wrap @21,2327,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Figures & meters / PeakMeter"

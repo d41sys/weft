@@ -75,6 +75,7 @@ pub struct OptionRow<S> {
     lead: Option<El<S>>,
     lead_slot: bool,
     check: Option<bool>,
+    end_check: bool,
     description: Option<String>,
     matched: Vec<usize>,
     tag: Option<String>,
@@ -106,6 +107,7 @@ impl<S: 'static> OptionRow<S> {
             lead: None,
             lead_slot: false,
             check: None,
+            end_check: false,
             description: None,
             matched: Vec::new(),
             tag: None,
@@ -160,6 +162,14 @@ impl<S: 'static> OptionRow<S> {
     /// `Option` that is on is drawn as the [`OptionRow::chosen`] one.
     pub fn check(mut self, on: bool) -> Self {
         self.check = Some(on);
+        self
+    }
+
+    /// A check after the words, where the chevron of a submenu stands on the other rows: for a
+    /// list that keeps no column before its words. It says nothing to tools; say
+    /// [`OptionRow::selected`] too.
+    pub fn end_check(mut self, on: bool) -> Self {
+        self.end_check = on;
         self
     }
 
@@ -468,6 +478,15 @@ impl<S: 'static> OptionRow<S> {
                     .min_w(0.0)
                     .max_lines(1)
                     .margin_start(clear),
+            );
+        }
+        if self.end_check {
+            r = r.child(
+                icon(Builtin::Check)
+                    .size(LEAD_SLOT - 2.0)
+                    .color(tone_ink(t, Tone::Accent))
+                    .el()
+                    .shrink(0.0),
             );
         }
         if self.submenu {

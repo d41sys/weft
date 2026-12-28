@@ -46,7 +46,7 @@ fn steppers(cx: &Cx, key: &str) -> El<App> {
 
 /// Every style of the Spinner, with the name its caption shows and its size: a dot's diameter
 /// for Dots, the side of its square for the others.
-const SPINNER_STYLES: [(SpinnerVariant, &str, f32); 18] = [
+const SPINNER_STYLES: [(SpinnerVariant, &str, f32); 31] = [
     (SpinnerVariant::Ring, "Ring", 32.0),
     (SpinnerVariant::Dots, "Dots", 6.0),
     (SpinnerVariant::Arc, "Arc", 32.0),
@@ -65,6 +65,19 @@ const SPINNER_STYLES: [(SpinnerVariant, &str, f32); 18] = [
     (SpinnerVariant::Infinity, "Infinity", 32.0),
     (SpinnerVariant::Flip, "Flip", 32.0),
     (SpinnerVariant::Track, "Track", 32.0),
+    (SpinnerVariant::Gyro, "Gyro", 32.0),
+    (SpinnerVariant::Globe, "Globe", 32.0),
+    (SpinnerVariant::Cube, "Cube", 32.0),
+    (SpinnerVariant::Coin, "Coin", 32.0),
+    (SpinnerVariant::Layers, "Layers", 32.0),
+    (SpinnerVariant::Planet, "Planet", 32.0),
+    (SpinnerVariant::PixelTwinkle, "Twinkle", 32.0),
+    (SpinnerVariant::PixelScan, "Scan", 32.0),
+    (SpinnerVariant::PixelChase, "Chase", 32.0),
+    (SpinnerVariant::PixelRise, "Rise", 32.0),
+    (SpinnerVariant::PixelRipple, "Pixel ripple", 32.0),
+    (SpinnerVariant::Swarm, "Swarm", 32.0),
+    (SpinnerVariant::Vortex, "Vortex", 32.0),
 ];
 
 /// The app's own brand colour, which the model-at-work spinners take with `ink`.
@@ -99,12 +112,13 @@ pub fn spinner(s: &App, cx: &Cx) -> El<App> {
                 "spinner-styles",
                 "Styles",
                 demos(cx).children(SPINNER_STYLES.into_iter().map(|(variant, name, px)| {
+                    let slug = name.to_lowercase().replace(' ', "-");
                     // A common 32 px box, so every caption sits on one line.
                     captioned(
                         cx,
                         name,
                         el().size(32.0, 32.0).center().child(
-                            Spinner::new(format!("spinner-style-{}", name.to_lowercase()), "Loading")
+                            Spinner::new(format!("spinner-style-{slug}"), "Loading")
                                 .variant(variant)
                                 .size(px)
                                 .build(cx),
@@ -112,7 +126,7 @@ pub fn spinner(s: &App, cx: &Cx) -> El<App> {
                     )
                 })),
             )
-            .description("One Spinner in eighteen styles: pick the one that suits the wait.")
+            .description("One Spinner in thirty-one styles: pick the one that suits the wait.")
             .code(
                 r#"Spinner::new("loading", "Loading")
     .variant(SpinnerVariant::Orbit)
@@ -123,8 +137,61 @@ pub fn spinner(s: &App, cx: &Cx) -> El<App> {
             .note("Orbit swings three dots round tilted orbits, nearer and brighter in front.")
             .note("Duo turns two arcs against each other; Clock sweeps a long hand round a face; Infinity runs a dot and its tail round a figure of eight.")
             .note("Flip turns a square over, one axis and then the other; Track glides a pill along a slot, for a line or a button.")
+            .note("Gyro, Globe, Cube, Coin, Layers and Planet are bodies in three dimensions, lit and turned in space; they show best from 32 px.")
+            .note("PixelTwinkle, PixelScan, PixelChase, PixelRise and PixelRipple are boards of dots that say what is being done; Swarm and Vortex are balls of points. The view never runs for them.")
             .note("Thinking and Shimmer are for a model at work: the tone and its neighbouring hues, or the theme's chart hues for a grey tone.")
-            .note("Each is a few shapes moved by transform, opacity, corner radius or trim; reduced motion holds them still and asks for no frames."),
+            .note("The others are a few shapes moved by transform, opacity, corner radius or trim. Reduced motion holds every one still and asks for no frames."),
+        )
+        .example(
+            Example::new(
+                "spinner-solid",
+                "In three dimensions",
+                demos(cx).children(SPINNER_STYLES[18..24].iter().map(|&(variant, name, _)| {
+                    captioned(
+                        cx,
+                        name,
+                        el().size(64.0, 64.0).center().child(
+                            Spinner::new(format!("spinner-solid-{}", name.to_lowercase()), "Loading")
+                                .variant(variant)
+                                .size(56.0)
+                                .build(cx),
+                        ),
+                    )
+                })),
+            )
+            .description("The six solid ones, larger, for a page or a panel that waits.")
+            .code(
+                r#"Spinner::new("loading", "Loading")
+    .variant(SpinnerVariant::Cube)
+    .size(56.0)
+    .build(cx)"#,
+            ),
+        )
+        .example(
+            Example::new(
+                "spinner-pixels",
+                "Made of dots",
+                demos(cx).children(SPINNER_STYLES[24..].iter().map(|&(variant, name, _)| {
+                    let slug = name.to_lowercase().replace(' ', "-");
+                    captioned(
+                        cx,
+                        name,
+                        el().size(64.0, 64.0).center().child(
+                            Spinner::new(format!("spinner-pixels-{slug}"), "Loading")
+                                .variant(variant)
+                                .size(56.0)
+                                .build(cx),
+                        ),
+                    )
+                })),
+            )
+            .description("Larger. In a line of status they are read best at 16 px: see WorkingIndicator.")
+            .code(
+                r#"Spinner::new("uploading", "Uploading")
+    .variant(SpinnerVariant::PixelRise)
+    .size(16.0)
+    .build(cx)"#,
+            ),
         )
         .example(
             Example::new(

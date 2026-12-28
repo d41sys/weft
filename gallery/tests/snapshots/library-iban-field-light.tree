@@ -2,12 +2,12 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="580 components"
+   text @29,53,214,16 t="582 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1280
    navigation #nav @21,133,230,2026 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -222,10 +222,10 @@ generic @0,0,1100,900
           generic @301,279,360,36
            generic #iban:box @301,279,360,36 lb="Account number"
             generic #iban @301,279,360,36
-             generic @313,280,298.61,34
-              textbox #iban:input @313,280,298.61,34 lb="Account number" v="GB82 WEST 1234 5698 7654 32" sel=[27,27] caret=27 foc tab sc=0,0,0,0 end
-             generic @617.61,290.5,31.39,13
-              text #iban:count @617.61,290.5,31.39,13 t="22/22"
+             generic @310,280,304.61,34
+              textbox #iban:input @310,280,304.61,34 lb="Account number" v="GB82 WEST 1234 5698 7654 32" sel=[27,27] caret=27 foc tab sc=0,0,0,0 end
+             generic @620.61,290.5,31.39,13
+              text #iban:count @620.61,290.5,31.39,13 t="22/22"
            generic #iban-field-row:note @301,315,360,0
          generic @301,331,360,36
           button #iban-send @301,331,110.22,36 lb="Add account" tab

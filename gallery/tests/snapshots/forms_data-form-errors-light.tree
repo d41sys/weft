@@ -2,12 +2,12 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="580 components"
+   text @29,53,214,16 t="582 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1280
    navigation #nav @21,133,230,2026 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -221,12 +221,12 @@ generic @0,0,1100,900
            image @314,272.5,15,15 deco
            text @337,272,144.96,16 t="2 errors need attention"
           generic @314,296,732,60
-           button #form-signup:errors:err-form-name:input @314,296,732,28 lb="Jump to Name: Enter your name." tab
-            image @595.51,303,14,14 deco
-            text @615.51,302,148.97,16 t="Name: Enter your name."
-           button #form-signup:errors:err-form-email:input @314,328,732,28 lb="Jump to Email: Enter an email address with an @." tab
-            image @545.25,335,14,14 deco
-            text @565.25,334,249.5,16 t="Email: Enter an email address with an @."
+           button #form-signup:errors:err-form-name:input @329,296,184.97,28 lb="Jump to Name: Enter your name." tab
+            image @337,303,14,14 deco
+            text @357,302,148.97,16 t="Name: Enter your name."
+           button #form-signup:errors:err-form-email:input @329,328,285.5,28 lb="Jump to Email: Enter an email address with an @." tab
+            image @337,335,14,14 deco
+            text @357,334,249.5,16 t="Email: Enter an email address with an @."
          generic #form-signup:fields @301,393,758,76
           generic @301,393,758,76
            generic @301,393,367,76
@@ -236,7 +236,7 @@ generic @0,0,1100,900
               generic @341,398.5,5,5
              generic @301,413,367,56
               generic #form-name @301,413,367,36 lb="Name"
-               textbox #form-name:input @313,415,343,32 lb="Name" v="" ph="" foc tab sc=0,0,0,0 end
+               textbox #form-name:input @310,415,349,32 lb="Name" v="" ph="" foc tab sc=0,0,0,0 end
               generic #form-name:input:field:note @301,449,367,20
                alert #form-name:input:field:error @301,453,367,16 t="Enter your name."
            generic @692,393,367,76
@@ -246,7 +246,7 @@ generic @0,0,1100,900
               generic @729.34,398.5,5,5
              generic @692,413,367,56
               generic #form-email @692,413,367,36 lb="Email"
-               textbox #form-email:input @704,414,343,34 lb="Email" v="" ph="you@example.com" tab sc=0,0,0,0 end
+               textbox #form-email:input @701,414,349,34 lb="Email" v="" ph="you@example.com" tab sc=0,0,0,0 end
               generic #form-email:input:field:note @692,449,367,20
                alert #form-email:input:field:error @692,453,367,16 t="Enter an email address with an @."
          generic @301,493,758,36

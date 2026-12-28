@@ -104,6 +104,7 @@ mod divider;
 mod dock;
 mod document_meta;
 mod donut_chart;
+mod dots;
 mod dropdown;
 mod dropzone;
 pub mod effects;
@@ -164,6 +165,7 @@ mod media_view;
 mod mega_menu;
 mod menubar;
 mod meter;
+mod metric_card;
 mod micro;
 mod motion_kit;
 mod moving_icons;
@@ -286,7 +288,7 @@ pub use agent_ui::{
     ReasoningCard, ReasoningStep, ReasoningStepStatus, SearchHit, SourceCitation, ToolCall,
     ToolCallCard, ToolCallWords, ToolDetail, ToolStatus,
 };
-pub use ai_mascot::{AiMascot, MascotLook, MascotPose, MascotState, mascot_pose};
+pub use ai_mascot::{AiMascot, MascotLook, MascotPose, MascotState, StippleShape, mascot_pose};
 pub use ai_ops::{
     AgentHandoffCard, AutonomyDial, AutonomyLevel, CheckpointBar, CheckpointEntry, CitationSource,
     ContextAttachment, ContextMeter, ContextSegment, HandoffStatus, InlineCitationCard, StackFrame,
@@ -438,6 +440,7 @@ pub use divider::Divider;
 pub use dock::{Dock, DockItem};
 pub use document_meta::DocumentMeta;
 pub use donut_chart::{PieChart, PieLabels, PieSlice, slice_spans};
+pub use dots::{DotColumns, DotGlobe, GlobeModel, TrendPlot};
 pub use dropdown::{Dropdown, DropdownModel};
 pub use dropzone::{FileDropzone, FileDropzoneLabels, UploadFile};
 pub use effects::{
@@ -543,6 +546,7 @@ pub use mega_menu::{MegaCard, MegaGroup, MegaLink, MegaMenu, MegaMenuModel, Mega
 pub use menubar::{Menubar, MenubarMenu, MenubarModel};
 pub use meter::LinearGauge;
 pub use meter::{GaugeLabels, filled_ticks};
+pub use metric_card::MetricCard;
 pub use micro::{
     ActionButton, ActionLabels, ActionState, CallButton, CallLabels, CallState, CartButton,
     CartLabels, ClapButton, ClapLabels, ConnectButton, ConnectLabels, ConnectState, CooldownModel,
@@ -697,8 +701,8 @@ pub use studio_collab::{
 };
 pub use style_overlay::StyleOverlay;
 pub use style_panel::{
-    AccentColor, BorderStyle, LoopRate, NeutralColor, Scaling, SolidStyle, StylePanel,
-    StyleSettings, StyleWords, Transitions,
+    AccentColor, BorderStyle, GradientColor, LoopRate, NeutralColor, Scaling, SolidStyle,
+    StylePanel, StyleSettings, StyleWords, Transitions,
 };
 pub use submit_button::SubmitButton;
 pub use suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
@@ -706,7 +710,7 @@ pub use surface::{Banner, BannerVariant, EmptyState};
 pub use tab_bar::{TabBadge, TabBar, TabBarItem};
 pub use tab_group::{GroupedTab, TabGroupSpec, TabGroups};
 pub use table::page_rows;
-pub use table::{CellEdit, Column, Table, TableEdit, TableModel, sort_rows};
+pub use table::{CellEdit, Column, Table, TableEdit, TableModel, TableStyle, sort_rows};
 pub use tabs::{TabItem, Tabs, TabsModel, TabsVariant};
 pub use tactile::{
     BloomMenu, BloomPetal, CardFolder, DownloadButton, DownloadState, HoldToConfirm, MicroAction,
@@ -1078,6 +1082,7 @@ pub mod dataviz {
     pub use crate::diff::{Aligned, Comment, DiffMode, DiffModel, Hunk, Side};
     pub use crate::diff_view::{Diff, DiffLabels};
     pub use crate::donut_chart::{PieChart, PieLabels, PieSlice, slice_spans};
+    pub use crate::dots::{DotColumns, DotGlobe, GlobeModel, TrendPlot};
     pub use crate::gantt::{GanttChart, GanttTask};
     pub use crate::gauge::{Gauge, Sparkline};
     pub use crate::geo_map::{
@@ -1097,6 +1102,7 @@ pub mod dataviz {
     pub use crate::log_viewer::{LogEntry, LogLevel, LogViewer, filter_logs};
     pub use crate::meter::LinearGauge;
     pub use crate::meter::{GaugeLabels, filled_ticks};
+    pub use crate::metric_card::MetricCard;
     pub use crate::org_chart::{OrgChart, OrgLabels, OrgNode, OrgNodeLayout, layout_org_tree};
     pub use crate::plots::{
         BarRace, BeeswarmPlot, BoxPlot, BulletChart, BulletRow, BumpChart, BumpLine, ChordChart,
@@ -1111,7 +1117,7 @@ pub mod dataviz {
         compute_bridge_steps, slope_bounds,
     };
     pub use crate::table::page_rows;
-    pub use crate::table::{CellEdit, Column, Table, TableEdit, TableModel, sort_rows};
+    pub use crate::table::{CellEdit, Column, Table, TableEdit, TableModel, TableStyle, sort_rows};
     pub use crate::telemetry::{
         CategoryBar, CategorySlice, DeltaBar, Tracker, TrackerSlice, category_cap_summary,
     };
@@ -1265,8 +1271,8 @@ pub mod modules {
     };
     pub use crate::style_overlay::StyleOverlay;
     pub use crate::style_panel::{
-        AccentColor, BorderStyle, LoopRate, NeutralColor, Scaling, SolidStyle, StylePanel,
-        StyleSettings, StyleWords, Transitions,
+        AccentColor, BorderStyle, GradientColor, LoopRate, NeutralColor, Scaling, SolidStyle,
+        StylePanel, StyleSettings, StyleWords, Transitions,
     };
     pub use crate::submit_button::SubmitButton;
     pub use crate::suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};

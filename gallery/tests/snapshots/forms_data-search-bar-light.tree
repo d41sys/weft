@@ -2,12 +2,12 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="580 components"
+   text @29,53,214,16 t="582 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1280
    navigation #nav @21,133,230,2026 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -251,8 +251,8 @@ generic @0,0,1100,900
        search #search-bar-plain-field @301,545,320,36 lb="Search"
         generic #search-bar-plain-field:leading @305,549,28,28
          image @312,556,14,14 deco
-        generic #search-bar-plain-field:body @335,546,274,34
-         textbox #search-bar-plain-field:input @335,546,274,34 lb="Search" v="" ph="Search…" tab sc=0,0,0,0 end
+        generic #search-bar-plain-field:body @335,546,277,34
+         textbox #search-bar-plain-field:input @335,546,277,34 lb="Search" v="" ph="Search…" tab sc=0,0,0,0 end
       generic #search-bar-plain:code @301,593,758,36
        button #search-bar-plain:code:header @301,593,758,36 lb="Code" tab
         image #search-bar-plain:code:header:chevron @313,604,14,14 deco

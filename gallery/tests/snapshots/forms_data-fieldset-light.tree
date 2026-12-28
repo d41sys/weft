@@ -2,12 +2,12 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="580 components"
+   text @29,53,214,16 t="582 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1280
    navigation #nav @21,133,230,2026 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -226,7 +226,7 @@ generic @0,0,1100,900
              text #fieldset-ship-street:input:field:label @301,303,38.09,16 t="Street"
             generic @301,323,758,36
              generic #fieldset-ship-street @301,323,758,36 lb="Street"
-              textbox #fieldset-ship-street:input @313,324,734,34 lb="Street" v="" ph="" tab sc=0,0,0,0 end
+              textbox #fieldset-ship-street:input @310,324,740,34 lb="Street" v="" ph="" tab sc=0,0,0,0 end
              generic #fieldset-ship-street:input:field:note @301,359,758,0
          generic @301,371,758,56
           generic @301,371,373,56
@@ -235,7 +235,7 @@ generic @0,0,1100,900
              text #fieldset-ship-city:input:field:label @301,371,24.8,16 t="City"
             generic @301,391,373,36
              generic #fieldset-ship-city @301,391,373,36 lb="City"
-              textbox #fieldset-ship-city:input @313,392,349,34 lb="City" v="" ph="" tab sc=0,0,0,0 end
+              textbox #fieldset-ship-city:input @310,392,355,34 lb="City" v="" ph="" tab sc=0,0,0,0 end
              generic #fieldset-ship-city:input:field:note @301,427,373,0
           generic @686,371,373,56
            group #fieldset-ship-zip:input:field @686,371,373,56 lb="Postcode"
@@ -243,7 +243,7 @@ generic @0,0,1100,900
              text #fieldset-ship-zip:input:field:label @686,371,58.25,16 t="Postcode"
             generic @686,391,373,36
              generic #fieldset-ship-zip @686,391,373,36 lb="Postcode"
-              textbox #fieldset-ship-zip:input @698,392,349,34 lb="Postcode" v="" ph="" tab sc=0,0,0,0 end
+              textbox #fieldset-ship-zip:input @695,392,355,34 lb="Postcode" v="" ph="" tab sc=0,0,0,0 end
              generic #fieldset-ship-zip:input:field:note @686,427,373,0
       generic @301,439,758,18
        generic @301,439,758,18
@@ -271,7 +271,7 @@ generic @0,0,1100,900
              text #fieldset-off-street:input:field:label @301,669,38.09,16 t="Street" dis
             generic @301,689,758,36 dis
              generic #fieldset-off-street @301,689,758,36 lb="Street" dis
-              textbox #fieldset-off-street:input @313,690,734,34 lb="Street" v="" ph="" dis sc=0,0,0,0 end
+              textbox #fieldset-off-street:input @310,690,740,34 lb="Street" v="" ph="" dis sc=0,0,0,0 end
              generic #fieldset-off-street:input:field:note @301,725,758,0 dis
          generic @301,737,758,56 dis
           generic @301,737,373,56 dis
@@ -280,7 +280,7 @@ generic @0,0,1100,900
              text #fieldset-off-city:input:field:label @301,737,24.8,16 t="City" dis
             generic @301,757,373,36 dis
              generic #fieldset-off-city @301,757,373,36 lb="City" dis
-              textbox #fieldset-off-city:input @313,758,349,34 lb="City" v="" ph="" dis sc=0,0,0,0 end
+              textbox #fieldset-off-city:input @310,758,355,34 lb="City" v="" ph="" dis sc=0,0,0,0 end
              generic #fieldset-off-city:input:field:note @301,793,373,0 dis
           generic @686,737,373,56 dis
            group #fieldset-off-zip:input:field @686,737,373,56 lb="Postcode" dis
@@ -288,7 +288,7 @@ generic @0,0,1100,900
              text #fieldset-off-zip:input:field:label @686,737,58.25,16 t="Postcode" dis
             generic @686,757,373,36 dis
              generic #fieldset-off-zip @686,757,373,36 lb="Postcode" dis
-              textbox #fieldset-off-zip:input @698,758,349,34 lb="Postcode" v="" ph="" dis sc=0,0,0,0 end
+              textbox #fieldset-off-zip:input @695,758,355,34 lb="Postcode" v="" ph="" dis sc=0,0,0,0 end
              generic #fieldset-off-zip:input:field:note @686,793,373,0 dis
       generic #fieldset-disabled:code @301,805,758,36
        button #fieldset-disabled:code:header @301,805,758,36 lb="Code" tab

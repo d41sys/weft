@@ -155,7 +155,7 @@ mod vector;
 mod window;
 mod zoom;
 
-pub use a11y::{Adjust, Autocomplete, Live, Popup, SortOrder, announced};
+pub use a11y::{Adjust, Autocomplete, Current, Live, Popup, SortOrder, announced};
 pub use act::Act;
 pub use cli::Args;
 pub use cx::{Cx, Phased, TextExtent};
@@ -212,8 +212,9 @@ pub use shortcuts::{Chord, Shortcuts};
 pub use spell::{PAUSE as SPELL_PAUSE, Speller, SystemSpeller, WordList};
 pub use strings::{Plural, Strings};
 pub use theme::{
-    Code, ColorExt, Colors, ControlShape, CornerStyle, Density, Margin, Motion, Prose, Radii,
-    Scheme, SchemeChoice, Scrollbar, Shadows, Spacing, SpringSpec, TextSize, Theme, Type, Weights,
+    Code, ColorExt, Colors, ControlShape, CornerStyle, Density, FillGradient, Margin, Motion,
+    Prose, Radii, Scheme, SchemeChoice, Scrollbar, Shadows, Spacing, SpringSpec, TextSize, Theme,
+    Type, Weights,
 };
 pub use themefile::ThemeFileError;
 pub use trace::OverBudget;

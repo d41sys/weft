@@ -2,12 +2,12 @@ generic @0,0,1100,900 hov
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="580 components"
+   text @29,53,214,16 t="582 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1518
    navigation #nav @21,133,230,2264 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -354,7 +354,7 @@ generic @0,0,1100,900 hov
         radiogroup #line-chart-curve @301,-429,758,36 lb="Curve"
          radio #line-chart-curve:0 @305,-425,249.33,28 lb="Smooth" ck tab
           generic #line-chart-curve:pill:0 @305,-425,249.33,28
-          text @405.2,-419,48.93,16 t="Smooth"
+          text @405.63,-419,48.07,16 t="Smooth"
          radio #line-chart-curve:1 @555.33,-425,249.33,28 lb="Straight" ck=false tab
           text @655.18,-419,49.64,16 t="Straight"
          radio #line-chart-curve:2 @805.67,-425,249.33,28 lb="Stepped" ck=false tab
@@ -942,7 +942,7 @@ generic @0,0,1100,900 hov
          radiogroup #line-chart-view @301,1243,678,36 lb="View"
           radio #line-chart-view:0 @305,1247,334.5,28 lb="Year" ck tab
            generic #line-chart-view:pill:0 @305,1247,334.5,28
-           text @458.24,1253,28.02,16 t="Year"
+           text @458.52,1253,27.46,16 t="Year"
           radio #line-chart-view:1 @640.5,1247,334.5,28 lb="Day" ck=false tab
            text @795.88,1253,23.73,16 t="Day"
          button #line-chart-day-prev @987,1243,32,32 lb="Previous day" dis
@@ -1025,7 +1025,7 @@ generic @0,0,1100,900 hov
         radiogroup #line-chart-state @301,1867,758,36 lb="State"
          radio #line-chart-state:0 @305,1871,186.75,28 lb="Data" ck tab
           generic #line-chart-state:pill:0 @305,1871,186.75,28
-          text @383.69,1877,29.37,16 t="Data"
+          text @383.93,1877,28.88,16 t="Data"
          radio #line-chart-state:1 @492.75,1871,186.75,28 lb="Loading" ck=false tab
           text @561.48,1877,49.28,16 t="Loading"
          radio #line-chart-state:2 @680.5,1871,186.75,28 lb="Error" ck=false tab

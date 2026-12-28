@@ -2,12 +2,12 @@ generic @0,0,1100,900 hov
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="580 components"
+   text @29,53,214,16 t="582 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1144
    navigation #nav @21,133,230,1890 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -237,7 +237,7 @@ generic @0,0,1100,900 hov
             text @846.01,487,39.98,16 t="Subtle"
            tab #shader-studio-demo:int:Vivid @904.4,485,74.8,20 lb="Vivid" tab
             generic #shader-studio-demo:int:pill:1 @904.4,485,74.8,20
-            text @926.04,487,31.52,16 t="Vivid"
+            text @926.39,487,30.81,16 t="Vivid"
            tab #shader-studio-demo:int:Neon @980.2,485,74.8,20 lb="Neon" tab
             text @1001.28,487,32.65,16 t="Neon"
          generic @301,521,758,249

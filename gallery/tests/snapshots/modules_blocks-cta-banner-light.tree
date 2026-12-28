@@ -2,12 +2,12 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="580 components"
+   text @29,53,214,16 t="582 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,906
    navigation #nav @21,133,230,1652 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -213,8 +213,8 @@ generic @0,0,1100,900
           generic #cta-split:email @682.83,309,220,36
            generic #cta-split:email:leading @686.83,313,28,28
             image @693.83,320,14,14 deco
-           generic #cta-split:email:body @716.83,310,174,34
-            textbox #cta-split:email:input @716.83,310,174,34 lb="Work email" v="team@weft.dev" ph="work@studio.dev" sel=[13,13] caret=13 tab sc=0,0,0,0 end
+           generic #cta-split:email:body @716.83,310,177,34
+            textbox #cta-split:email:input @716.83,310,177,34 lb="Work email" v="team@weft.dev" ph="work@studio.dev" sel=[13,13] caret=13 tab sc=0,0,0,0 end
           generic @910.83,309,129.17,36
            button #cta-split:pri @910.83,309,129.17,36 lb="Join the waitlist" tab
             text @926.83,319,97.17,16 t="Join the waitlist"

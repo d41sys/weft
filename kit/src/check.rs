@@ -362,6 +362,9 @@ impl SwitchSize {
 /// kit's one inset leaves inside a 1 px line, as round a segment in its track.
 const SWITCH_GAP: f32 = Inset::GAP - 1.0;
 
+/// The line round the track of a [`SwitchStyle::Outline`] switch.
+const OUTLINE_W: f32 = 1.5;
+
 /// The contrast under which a knob of the off colour would vanish into the lit track (an
 /// accent of the same colour), and takes the accent's ink instead.
 const KNOB_VANISHES: f32 = 1.25;
@@ -535,6 +538,13 @@ impl<S: 'static> Switch<S> {
         };
         let key = self.key.clone();
         let (track_w, track_h, knob_d) = self.size.dims();
+        // A line round the track is part of the inset: the knob gives up its width, so it is
+        // as far from the frame on all four sides.
+        let knob_d = if self.style == SwitchStyle::Outline {
+            track_h - 2.0 * Inset::GAP
+        } else {
+            knob_d
+        };
         let sq_nest = Inset::at(t.radii.small, SWITCH_GAP);
         let (track_r, knob_r) = match self.style {
             SwitchStyle::Square => (sq_nest.outer(), sq_nest.radius),
@@ -610,7 +620,9 @@ impl<S: 'static> Switch<S> {
                 .press(t, Press::Compact)
                 .align(Align::Center);
             if self.style == SwitchStyle::Outline {
-                tr = tr.border(1.5, if self.on { accent } else { control_border(t) });
+                tr = tr
+                    .pad(Inset::GAP - OUTLINE_W)
+                    .border(OUTLINE_W, if self.on { accent } else { control_border(t) });
             }
             tr.child(
                 el().key(format!("{key}:pre"))

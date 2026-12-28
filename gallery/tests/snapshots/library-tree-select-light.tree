@@ -2,12 +2,12 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="580 components"
+   text @29,53,214,16 t="582 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1314
    navigation #nav @21,133,230,2060 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -243,8 +243,8 @@ generic @0,0,1100,900
        generic @301,493,360,36
         generic #tree-one @301,493,360,36
          combobox #tree-one:trigger @301,493,360,36 lb="Owner" tab
-          generic #tree-one:trigger:body @315,494,310,34
-           text @315,503.5,310,15 t="Pick a team"
+          generic #tree-one:trigger:body @312,494,313,34
+           text @312,503.5,313,15 t="Pick a team"
           generic #tree-one:trigger:chevron @629,497,28,28
            image @636,504,14,14 deco
       generic #tree-select-one:code @301,541,758,36

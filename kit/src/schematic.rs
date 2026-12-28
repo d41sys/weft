@@ -605,11 +605,16 @@ impl<S: 'static> Schematic<S> {
             }
             list = list.child(shape);
             if let Some(note) = &part.note {
+                // Beside a line that meets the part's lower edge, not over it.
+                let below = ports
+                    .iter()
+                    .find(|(id, p, _)| *id == part.id && p.y >= r.y + r.h)
+                    .map_or(r.x, |(_, p, _)| p.x + PORT);
                 list = list.child(
                     // On a patch of the paper, so a line that runs under the words does not
                     // cross them out.
                     el().absolute()
-                        .left(r.x - 2.0)
+                        .left(below - 2.0)
                         // Clear of a port on the part's lower edge.
                         .top(r.y + r.h + PORT)
                         .pad_xy(2.0, 0.0)

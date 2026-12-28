@@ -7,9 +7,9 @@ use weft_gfx::{Cmd, DisplayList};
 use weft_kit::{
     CalendarEvent, CalendarSchedule, CtaBanner, CtaBannerLabels, DeckSlide, DirectoryItem,
     FooterBlock, FooterColumn, FunnelChart, FunnelStage, LogEntry, LogLevel, LogViewer,
-    ReasoningCard, ReasoningStep, ResourceDirectory, ScheduleDay, ShaderPreset, ShaderStudio,
-    ShowcaseStep, SlideDeckPreview, SourceCitation, SplitShowcase, Tone, ToolCallCard,
-    ToolCallWords, ToolStatus, TraceSpan, TraceWaterfall,
+    NavigationRail, RailItem, ReasoningCard, ReasoningStep, ResourceDirectory, ScheduleDay,
+    ShaderPreset, ShaderStudio, ShowcaseStep, SlideDeckPreview, SourceCitation, SplitShowcase,
+    Tone, ToolCallCard, ToolCallWords, ToolStatus, TraceSpan, TraceWaterfall,
 };
 
 fn min_text_line_height(list: &DisplayList) -> f32 {
@@ -321,4 +321,47 @@ fn shaders_and_dataviz_controls_paint_focus_indicators() {
     dv.frame();
     let dv_ring = dv.theme().colors.focus_ring;
     assert_focus_ring_paints(&mut dv, "dv-cal:ev:r", dv_ring);
+}
+
+#[test]
+fn the_words_of_a_rail_stay_in_their_tiles_at_large_text() {
+    fn view(_: &(), cx: &Cx) -> El<()> {
+        let items = [
+            RailItem::new("a", "Inbox", Builtin::Inbox),
+            RailItem::new("b", "Notifications", Builtin::Inbox),
+            RailItem::new("c", "Ship", Builtin::Rocket),
+        ];
+        col().child(NavigationRail::new("rail", "Sections", items, "a").build(cx))
+    }
+    for text_scale in [1.0, 1.5, 2.0] {
+        let mut rt = Runtime::new((), view, (400.0, 800.0), 1.0, false);
+        rt.set_system(SystemSettings {
+            text_scale,
+            ..SystemSettings::default()
+        });
+        rt.frame();
+        for _ in 0..60 {
+            rt.advance(1.0 / 60.0);
+        }
+        let words: Vec<(f32, f32)> = rt
+            .frame()
+            .cmds
+            .iter()
+            .filter_map(|cmd| match cmd {
+                Cmd::Text { origin, layout, .. } => Some((origin.y, origin.y + layout.size.h)),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(words.len(), 3);
+        for (key, (top, bottom)) in ["rail:r:a", "rail:r:b", "rail:r:c"].iter().zip(words) {
+            let tile = rt.rect_of(key).expect(key);
+            assert!(
+                top >= tile.y && bottom <= tile.y + tile.h + 0.5,
+                "{key} at {text_scale}: words {top}..{bottom} in {tile:?}"
+            );
+            if text_scale == 1.0 && *key != "rail:r:b" {
+                assert_eq!((tile.w, tile.h), (56.0, 56.0), "square at normal size");
+            }
+        }
+    }
 }

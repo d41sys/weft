@@ -12,7 +12,9 @@ use weft::{
 use super::{Cross, face_button, faces, reach_cover};
 use crate::button::{ButtonSize, ButtonVariant, skin};
 use crate::choice::Tone;
-use crate::look::{Action, gentle, ink_on_fill, quick, sheen, tone_ink, tone_tint};
+use crate::look::{
+    Action, gentle, ink_on_fill, quick, sheen, solid_success_fill, tone_ink, tone_tint,
+};
 use crate::progress::Spinner;
 
 /// Seconds a piece of work may take before its spinner shows.
@@ -442,7 +444,7 @@ impl<S: 'static> MergeButton<S> {
         let size = self.size;
         let k = self.key.as_str().to_string();
         let state = self.state;
-        let green = c.success;
+        let green = solid_success_fill(t);
         let on_green = ink_on_fill(green);
         let merged_ink = tone_ink(t, Tone::Accent);
         let muted = c.text_strong;

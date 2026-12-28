@@ -19,13 +19,14 @@ use std::ops::Range;
 use std::rc::Rc;
 
 use weft::{
-    Act, Adjust, Align, Builtin, Color, Cursor, Cx, DragPhase, El, Key, KeyEvent, Mods, Reorder,
-    Role, SortOrder, col, el, icon, list, row, text,
+    Act, Adjust, Align, Builtin, Color, ColorExt, Cursor, Cx, DragPhase, El, Key, KeyEvent, Mods,
+    Reorder, Role, SortOrder, Theme, col, el, icon, list, row, text,
 };
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
+use crate::choice::Tone;
 use crate::context_menu::{MenuOption, dropdown_menu};
-use crate::look::{Handler, hover, hover_selected, quick, selected_fill, snappy};
+use crate::look::{Handler, hover, hover_selected, quick, selected_fill, snappy, tone_ink};
 use crate::pagination::Pagination;
 use crate::search::SearchBar;
 use crate::selection::Selection;
@@ -601,6 +602,7 @@ struct Shared<S> {
     on_activate: Option<Handler<S, u64>>,
     on_edit: Option<Handler<S, TableEdit>>,
     resize_label: Option<String>,
+    style: TableStyle,
     page: usize,
     viewport: (f32, f32),
 }
@@ -848,13 +850,14 @@ impl<S: 'static> Shared<S> {
             }
         })
         .horizontal();
+        let look = self.style.look(t);
         let mut head = row()
             .key(format!("{key}:head"))
             .role(Role::Row)
             .w_full()
             .h(self.row_h)
             .min_w(*m.edges.last().unwrap())
-            .fill(c.sunken)
+            .fill(look.head)
             // The light of the heads stays in the head, that of the rows in the rows.
             .hover_group()
             .align(Align::Center);
@@ -883,9 +886,9 @@ impl<S: 'static> Shared<S> {
                         .font_size(t.text.xs.size)
                         .weight(t.text.weight.medium)
                         .color(if sorted.is_some() {
-                            c.text_strong
+                            look.head_strong
                         } else {
-                            c.text_muted
+                            look.head_ink
                         })
                         .max_lines(1)
                         .tooltip_when_cut()
@@ -902,7 +905,7 @@ impl<S: 'static> Shared<S> {
                         Builtin::ArrowDown
                     })
                     .size(12.0)
-                    .color(c.text_strong)
+                    .color(look.head_strong)
                     .el()
                     .shrink(0.0),
                 );
@@ -917,13 +920,8 @@ impl<S: 'static> Shared<S> {
             }
             if column.sortable {
                 let (get_mut, on_sort) = (self.get_mut, self.on_sort.clone());
-                let head_hover = if t.scheme.is_dark() {
-                    c.overlay
-                } else {
-                    c.line.with_alpha(0.55)
-                };
                 label = label
-                    .hover_fill(head_hover)
+                    .hover_fill(look.head_hover)
                     .cursor(Cursor::Pointer)
                     .on_press_with(move |s, a| {
                         let now = get_mut(s).toggle_sort(ci);
@@ -974,7 +972,7 @@ impl<S: 'static> Shared<S> {
                 .right(0.0)
                 .bottom(0.0)
                 .h(1.0)
-                .fill(c.line),
+                .fill(look.head_line),
         )
     }
 
@@ -998,6 +996,10 @@ impl<S: 'static> Shared<S> {
     ) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
+        let look = self.style.look(t);
+        // A line between all the cells takes the place of the short one in the header.
+        let show_rule = show_rule || look.columns;
+        let ends = if look.columns { 0.0 } else { 8.0 };
         let name = match &self.resize_label {
             Some(w) => format!("{w} {}", column.title),
             None => column.title.clone(),
@@ -1024,11 +1026,15 @@ impl<S: 'static> Shared<S> {
         if show_rule || held {
             handle = handle.child(
                 el().absolute()
-                    .top(8.0)
-                    .bottom(8.0)
-                    .right(3.0)
+                    .top(ends)
+                    .bottom(ends)
+                    .right(if look.columns { 0.0 } else { 3.0 })
                     .w(1.0)
-                    .fill(if held { c.accent } else { c.line }),
+                    .fill(if held {
+                        look.head_strong
+                    } else {
+                        look.head_rule
+                    }),
             );
         }
         handle
@@ -1072,11 +1078,13 @@ impl<S: 'static> Shared<S> {
         let on = m.active.is_some_and(|(_, a)| a == id);
         let editing = m.editing.filter(|(r, _)| *r == id);
         let cells = self.editor.is_some();
+        let look = self.style.look(t);
+        let apart = look.apart;
         let mut line = row()
             .key(self.row_key(id))
             .role(Role::Row)
             .w_full()
-            .h(self.row_h)
+            .h(self.row_h - apart)
             .min_w(*m.edges.last().unwrap())
             .align(Align::Center)
             .selected(chosen)
@@ -1084,6 +1092,23 @@ impl<S: 'static> Shared<S> {
             // on the same quick spring.
             .animate(snappy(t))
             .hover_fill(if chosen { hover_selected(t) } else { hover(t) });
+        if apart > 0.0 {
+            // Each row a card of its own. Its fill says it is chosen, as in every other style.
+            line = line
+                // The room between two cards, above each, so the first clears the header. It is
+                // the row's own margin: a box round the row would take the row's place in the
+                // list, and a tool would be told of a row with no number and no name.
+                .margin_edges(weft::Edges {
+                    top: apart,
+                    ..weft::Edges::default()
+                })
+                .radius(t.radii.medium)
+                .border(1.0, c.line)
+                .fill(c.raised)
+                .clip();
+        } else if let Some(stripe) = look.stripe.filter(|_| pos % 2 == 1) {
+            line = line.fill(stripe);
+        }
         if chosen {
             line = line.fill(selected_fill(t));
         }
@@ -1124,6 +1149,16 @@ impl<S: 'static> Shared<S> {
             if column.numeric {
                 cell = cell.justify(weft::Justify::End);
             }
+            if look.columns && d + 1 < m.order.len() {
+                cell = cell.child(
+                    el().absolute()
+                        .top(0.0)
+                        .bottom(0.0)
+                        .right(0.0)
+                        .w(1.0)
+                        .fill(c.line),
+                );
+            }
             if cells
                 && on
                 && ci == m.active_column()
@@ -1135,14 +1170,16 @@ impl<S: 'static> Shared<S> {
             line = line.child(cell);
         }
         line = Self::spacer(line, m.edges[m.order.len()] - m.edges[end]);
-        line = line.child(
-            el().absolute()
-                .left(0.0)
-                .right(0.0)
-                .bottom(0.0)
-                .h(1.0)
-                .fill(c.line.with_alpha(0.65)),
-        );
+        if let Some(rule) = look.row_line {
+            line = line.child(
+                el().absolute()
+                    .left(0.0)
+                    .right(0.0)
+                    .bottom(0.0)
+                    .h(1.0)
+                    .fill(rule),
+            );
+        }
         let this = Rc::clone(self);
         let double = Rc::clone(self);
         line.on_press_with(move |s, a| {
@@ -1171,6 +1208,133 @@ impl<S: 'static> Shared<S> {
             }
         })
     }
+}
+
+/// How a [`Table`] is drawn: its frame, its header and what sets its rows apart.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum TableStyle {
+    /// A quiet header and a hairline under every row (default).
+    #[default]
+    Lines,
+    /// Every second row a shade deeper, and no lines between them.
+    Striped,
+    /// A line round every cell, as in a spreadsheet.
+    Grid,
+    /// No frame and no fills: one line under the header, for a table inside a card.
+    Plain,
+    /// Each row a card of its own, with room between them.
+    Cards,
+    /// The header in a tint of the accent.
+    Tinted,
+    /// The header filled with the accent, the rows striped with a breath of it.
+    Accent,
+    /// The header in the ink of the text, the strongest of all.
+    Contrast,
+}
+
+impl TableStyle {
+    /// Every style, in the order they are listed.
+    pub const ALL: [TableStyle; 8] = [
+        TableStyle::Lines,
+        TableStyle::Striped,
+        TableStyle::Grid,
+        TableStyle::Plain,
+        TableStyle::Cards,
+        TableStyle::Tinted,
+        TableStyle::Accent,
+        TableStyle::Contrast,
+    ];
+
+    pub(crate) fn look(self, t: &Theme) -> TableLook {
+        let c = &t.colors;
+        let dark = t.scheme.is_dark();
+        let mut look = TableLook {
+            framed: true,
+            head: c.sunken,
+            head_ink: c.text_muted,
+            head_strong: c.text_strong,
+            head_hover: if dark {
+                c.overlay
+            } else {
+                c.line.with_alpha(0.55)
+            },
+            head_line: c.line,
+            head_rule: c.line,
+            row_line: Some(c.line.with_alpha(0.65)),
+            stripe: None,
+            columns: false,
+            apart: 0.0,
+        };
+        // A header on a strong fill: its words, its lines and its light are all of one ink.
+        let on_fill = |look: &mut TableLook, fill: Color, ink: Color| {
+            look.head = fill;
+            look.head_ink = ink;
+            look.head_strong = ink;
+            look.head_hover = ink.with_alpha(0.14);
+            look.head_line = fill;
+            look.head_rule = ink.with_alpha(0.3);
+        };
+        match self {
+            TableStyle::Lines => {}
+            TableStyle::Striped => {
+                look.row_line = None;
+                look.stripe = Some(c.text_strong.with_alpha(if dark { 0.045 } else { 0.035 }));
+            }
+            TableStyle::Grid => {
+                look.columns = true;
+                look.row_line = Some(c.line);
+            }
+            TableStyle::Plain => {
+                look.framed = false;
+                look.head = c.raised;
+                look.head_line = c.line_strong;
+                look.head_hover = crate::look::hover(t);
+            }
+            TableStyle::Cards => {
+                look.framed = false;
+                look.head = c.raised;
+                look.head_line = Color::TRANSPARENT;
+                look.head_hover = crate::look::hover(t);
+                look.row_line = None;
+                look.apart = 6.0;
+            }
+            TableStyle::Tinted => {
+                let ink = tone_ink(t, Tone::Accent);
+                // Solid, as the rows pass under it.
+                look.head = c.raised.mix(c.accent, if dark { 0.20 } else { 0.10 });
+                look.head_ink = ink;
+                look.head_strong = ink;
+                look.head_hover = c.accent.with_alpha(0.12);
+                look.head_line = c.accent.with_alpha(0.35);
+                look.head_rule = c.accent.with_alpha(0.3);
+            }
+            TableStyle::Accent => {
+                on_fill(&mut look, c.accent, c.on_accent);
+                look.row_line = None;
+                look.stripe = Some(c.accent.with_alpha(if dark { 0.09 } else { 0.05 }));
+            }
+            TableStyle::Contrast => on_fill(&mut look, c.text_strong, c.raised),
+        }
+        look
+    }
+}
+
+/// The colours and lines a [`TableStyle`] comes to in a theme.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct TableLook {
+    pub(crate) framed: bool,
+    pub(crate) head: Color,
+    pub(crate) head_ink: Color,
+    pub(crate) head_strong: Color,
+    pub(crate) head_hover: Color,
+    pub(crate) head_line: Color,
+    pub(crate) head_rule: Color,
+    pub(crate) row_line: Option<Color>,
+    pub(crate) stripe: Option<Color>,
+    /// A line between the cells of a row.
+    pub(crate) columns: bool,
+    /// The room between two rows, px of the row's height.
+    pub(crate) apart: f32,
 }
 
 /// A table of rows and columns. The cells are the app's: `cell(state, cx, row, column)` makes
@@ -1211,6 +1375,7 @@ pub struct Table<S> {
     on_activate: Option<Handler<S, u64>>,
     on_edit: Option<Handler<S, TableEdit>>,
     resize_label: Option<String>,
+    style: TableStyle,
     chrome: Chrome,
 }
 
@@ -1251,6 +1416,7 @@ impl<S: 'static> Table<S> {
             on_activate: None,
             on_edit: None,
             resize_label: None,
+            style: TableStyle::default(),
             chrome: Chrome {
                 query: model.query.clone(),
                 page: model.page,
@@ -1266,6 +1432,12 @@ impl<S: 'static> Table<S> {
     /// whole without building it.
     pub fn row_height(mut self, px: f32) -> Self {
         self.row_h = Some(px.max(16.0));
+        self
+    }
+
+    /// How the table is drawn ([`TableStyle::Lines`] by default).
+    pub fn style(mut self, style: TableStyle) -> Self {
+        self.style = style;
         self
     }
 
@@ -1415,6 +1587,7 @@ impl<S: 'static> Table<S> {
             on_activate: self.on_activate,
             on_edit: self.on_edit,
             resize_label: self.resize_label,
+            style: self.style,
             page,
             viewport: cx
                 .horizontal_viewport(&key)
@@ -1424,6 +1597,7 @@ impl<S: 'static> Table<S> {
         let ids = Rc::clone(&self.row_id);
         let head_key = format!("{key}:head");
         let key_of = key.clone();
+        let look = self.style.look(t);
         let mut grid = list(
             key.clone(),
             rows + 1,
@@ -1449,13 +1623,16 @@ impl<S: 'static> Table<S> {
         .estimate(move |_| row_h)
         .sticky_header_rows(1, |_| 0)
         .w_full()
-        .fill(t.colors.raised)
-        .border(1.0, t.colors.line)
-        .radius(t.radii.medium)
         .scroll()
         .focusable()
         .focus_ring(t.colors.focus_ring)
         .on_key_with(move |s, a: &mut Act, ev: &KeyEvent| key_shared.key(s, a, ev));
+        if look.framed {
+            grid = grid
+                .fill(t.colors.raised)
+                .border(1.0, t.colors.line)
+                .radius(t.radii.medium);
+        }
         if self.multi {
             grid = grid.multiselectable();
         }

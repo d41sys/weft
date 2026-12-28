@@ -2,12 +2,12 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="580 components"
+   text @29,53,214,16 t="582 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,838
    navigation #nav @21,133,230,1584 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -197,16 +197,16 @@ generic @0,0,1100,900
          tab #tokens-system-sys-1 @431.96,280,83.34,20 lb="Select Ledger design system" tab
           generic @444.96,286,8,8
           text @458.96,282,43.34,16 t="Ledger"
-         tab #tokens-system-sys-2 @516.29,280,91.22,20 lb="Select Console design system" tab
-          generic #tokens-system-systems:pill:2 @516.29,280,91.22,20
+         tab #tokens-system-sys-2 @516.29,280,90.39,20 lb="Select Console design system" tab
+          generic #tokens-system-systems:pill:2 @516.29,280,90.39,20
           generic @529.29,286,8,8
-          text @543.29,282,51.22,16 t="Console"
-         tab #tokens-system-sys-3 @608.52,280,90.9,20 lb="Select Editorial design system" tab
-          generic @621.52,286,8,8
-          text @635.52,282,50.9,16 t="Editorial"
-         tab #tokens-system-sys-4 @700.42,280,121.47,20 lb="Select Monochrome design system" tab
-          generic @713.42,286,8,8
-          text @727.42,282,81.47,16 t="Monochrome"
+          text @543.29,282,50.39,16 t="Console"
+         tab #tokens-system-sys-3 @607.68,280,90.9,20 lb="Select Editorial design system" tab
+          generic @620.68,286,8,8
+          text @634.68,282,50.9,16 t="Editorial"
+         tab #tokens-system-sys-4 @699.58,280,121.47,20 lb="Select Monochrome design system" tab
+          generic @712.58,286,8,8
+          text @726.58,282,81.47,16 t="Monochrome"
         generic @318,316,724,45
          generic @318,316,217.86,45
           generic @329,329.5,18,18

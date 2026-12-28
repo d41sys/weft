@@ -2,12 +2,12 @@ generic @0,0,1100,900 hov
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="580 components"
+   text @29,53,214,16 t="582 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1144
    navigation #nav @21,133,230,1890 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -211,22 +211,22 @@ generic @0,0,1100,900 hov
          image @301,259,758,240
          generic @301,259,758,240
           generic @568.45,351,223.11,56
-           heading @568.45,351,223.11,34 t="Lit"
+           heading @665.2,351,29.6,34 t="Lit"
            text @568.45,389,223.11,18 t="Each dot flashes as the front passes."
         generic @301,511,758,32
          button #matrix-fx-replay @301,511,85.63,32 lb="Replay" tab
           image @313,520,14,14 deco
           text @333,519,41.63,16 t="Replay"
-         radiogroup #matrix-fx-from @402.63,511,331,32 lb="From"
-          radio #matrix-fx-from:0 @406.63,515,80,24 lb="Center" ck=false tab
-           text @425.64,519,41.99,16 t="Center"
-          radio #matrix-fx-from:1 @487.63,515,80,24 lb="Top" ck tab
-           generic #matrix-fx-from:pill:1 @487.63,515,80,24
-           text @516.06,519,23.15,16 t="Top"
-          radio #matrix-fx-from:2 @568.63,515,80,24 lb="Left" ck=false tab
-           text @596.45,519,24.36,16 t="Left"
-          radio #matrix-fx-from:3 @649.63,515,80,24 lb="Random" ck=false tab
-           text @664.16,519,50.95,16 t="Random"
+         radiogroup #matrix-fx-from @402.63,511,327,32 lb="From"
+          radio #matrix-fx-from:0 @406.63,515,79,24 lb="Center" ck=false tab
+           text @425.14,519,41.99,16 t="Center"
+          radio #matrix-fx-from:1 @486.63,515,79,24 lb="Top" ck tab
+           generic #matrix-fx-from:pill:1 @486.63,515,79,24
+           text @514.73,519,22.82,16 t="Top"
+          radio #matrix-fx-from:2 @566.63,515,79,24 lb="Left" ck=false tab
+           text @593.95,519,24.36,16 t="Left"
+          radio #matrix-fx-from:3 @646.63,515,79,24 lb="Random" ck=false tab
+           text @660.66,519,50.95,16 t="Random"
       generic #matrix-fx-wave:code @301,555,758,36
        button #matrix-fx-wave:code:header @301,555,758,36 lb="Code" tab
         image #matrix-fx-wave:code:header:chevron @313,566,14,14 deco

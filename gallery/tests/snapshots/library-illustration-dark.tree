@@ -2,12 +2,12 @@ generic @0,0,1100,1500
  generic @12,12,248,1476
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="580 components"
+   text @29,53,214,16 t="582 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,1346 sc=0,0,0,1086
    navigation #nav @21,133,230,2432 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -229,7 +229,7 @@ generic @0,0,1100,1500
     generic #page-illustration @280,68,800,1518
      generic @280,68,800,92
       heading @280,68,800,34 t="Illustration"
-      text @280,110,800,22 t="Quiet two-tone pictures for places with nothing in them."
+      text @280,110,800,22 t="Pictures with depth for places with nothing in them."
       generic @280,140,800,20
        generic @280,140,116.61,20
         text @289,143.5,98.61,13 t="Status & feedback"
@@ -244,8 +244,14 @@ generic @0,0,1100,1500
          generic #illustration-large:still @520,259,320,240
           image @520,259,320,240 deco trim_end=1 trim_start=0
           image @520,259,320,240 deco trim_end=1 trim_start=0
+          image @520,269,320,240 deco trim_end=1 trim_start=0
+          image @520,263,320,240 deco trim_end=1 trim_start=0
           image @520,259,320,240 deco trim_end=1 trim_start=0
+          image @520,269,320,240 deco trim_end=1 trim_start=0
+          image @520,263,320,240 deco trim_end=1 trim_start=0
           image @520,259,320,240 deco trim_end=1 trim_start=0
+          image @520,269,320,240 deco trim_end=1 trim_start=0
+          image @520,263,320,240 deco trim_end=1 trim_start=0
           image @520,259,320,240 deco trim_end=1 trim_start=0
           image @520,259,320,240 deco trim_end=1 trim_start=0
           image @520,259,320,240 deco trim_end=1 trim_start=0
@@ -271,7 +277,7 @@ generic @0,0,1100,1500
       generic @301,721,758,844
        generic @301,721,758,844
         generic #scene-search @301,721,240,36
-         textbox #scene-search:input @313,722,216,34 lb="Search scenes" v="" ph="Search scenes" tab sc=0,0,0,0 end
+         textbox #scene-search:input @310,722,222,34 lb="Search scenes" v="" ph="Search scenes" tab sc=0,0,0,0 end
         generic #scene-wall @301,769,758,796
          button #scene-NothingHere @301,769,164,156 lb="nothing here" tab
           generic #picture-0 @311,781,144,108
@@ -279,11 +285,15 @@ generic @0,0,1100,1500
             image @311,781,144,108 deco trim_end=1 trim_start=0
             image @311,781,144,108 deco trim_end=1 trim_start=0
             image @311,781,144,108 deco trim_end=1 trim_start=0
+            image @311,785.5,144,108 deco trim_end=1 trim_start=0
+            image @311,782.8,144,108 deco trim_end=1 trim_start=0
             image @311,781,144,108 deco trim_end=1 trim_start=0
             image @311,781,144,108 deco trim_end=1 trim_start=0
             image @311,781,144,108 deco trim_end=1 trim_start=0
             image @311,781,144,108 deco trim_end=1 trim_start=0
             image @311,781,144,108 deco trim_end=1 trim_start=0
+            image @311,785.5,144,108 deco trim_end=1 trim_start=0
+            image @311,782.8,144,108 deco trim_end=1 trim_start=0
             image @311,781,144,108 deco trim_end=1 trim_start=0
           text @349.92,897,66.16,16 t="nothing here"
          button #scene-NoResults @469,769,164,156 lb="no results" tab
@@ -291,6 +301,8 @@ generic @0,0,1100,1500
            generic #picture-1:still @479,781,144,108
             image @479,781,144,108 deco trim_end=1 trim_start=0
             image @479,781,144,108 deco trim_end=1 trim_start=0
+            image @479,785.5,144,108 deco trim_end=1 trim_start=0
+            image @479,782.8,144,108 deco trim_end=1 trim_start=0
             image @479,781,144,108 deco trim_end=1 trim_start=0
             image @479,781,144,108 deco trim_end=1 trim_start=0
             image @479,781,144,108 deco trim_end=1 trim_start=0
@@ -305,6 +317,8 @@ generic @0,0,1100,1500
             image @647,781,144,108 deco trim_end=1 trim_start=0
             image @647,781,144,108 deco trim_end=1 trim_start=0
             image @647,781,144,108 deco trim_end=1 trim_start=0
+            image @647,785.5,144,108 deco trim_end=1 trim_start=0
+            image @647,782.8,144,108 deco trim_end=1 trim_start=0
             image @647,781,144,108 deco trim_end=1 trim_start=0
             image @647,781,144,108 deco trim_end=1 trim_start=0
             image @647,781,144,108 deco trim_end=1 trim_start=0
@@ -315,8 +329,14 @@ generic @0,0,1100,1500
            generic #picture-3:still @815,781,144,108
             image @815,781,144,108 deco trim_end=1 trim_start=0
             image @815,781,144,108 deco trim_end=1 trim_start=0
+            image @815,785.5,144,108 deco trim_end=1 trim_start=0
+            image @815,782.8,144,108 deco trim_end=1 trim_start=0
             image @815,781,144,108 deco trim_end=1 trim_start=0
+            image @815,785.5,144,108 deco trim_end=1 trim_start=0
+            image @815,782.8,144,108 deco trim_end=1 trim_start=0
             image @815,781,144,108 deco trim_end=1 trim_start=0
+            image @815,785.5,144,108 deco trim_end=1 trim_start=0
+            image @815,782.8,144,108 deco trim_end=1 trim_start=0
             image @815,781,144,108 deco trim_end=1 trim_start=0
             image @815,781,144,108 deco trim_end=1 trim_start=0
             image @815,781,144,108 deco trim_end=1 trim_start=0
@@ -329,11 +349,17 @@ generic @0,0,1100,1500
            generic #picture-4:still @311,941,144,108
             image @311,941,144,108 deco trim_end=1 trim_start=0
             image @311,941,144,108 deco trim_end=1 trim_start=0
+            image @311,945.5,144,108 deco trim_end=1 trim_start=0
+            image @311,942.8,144,108 deco trim_end=1 trim_start=0
+            image @311,941,144,108 deco trim_end=1 trim_start=0
+            image @311,941,144,108 deco trim_end=1 trim_start=0
+            image @311,945.5,144,108 deco trim_end=1 trim_start=0
+            image @311,942.8,144,108 deco trim_end=1 trim_start=0
             image @311,941,144,108 deco trim_end=1 trim_start=0
             image @311,941,144,108 deco trim_end=1 trim_start=0
             image @311,941,144,108 deco trim_end=1 trim_start=0
-            image @311,941,144,108 deco trim_end=1 trim_start=0
-            image @311,941,144,108 deco trim_end=1 trim_start=0
+            image @311,945.5,144,108 deco trim_end=1 trim_start=0
+            image @311,942.8,144,108 deco trim_end=1 trim_start=0
             image @311,941,144,108 deco trim_end=1 trim_start=0
             image @311,941,144,108 deco trim_end=1 trim_start=0
             image @311,941,144,108 deco trim_end=1 trim_start=0
@@ -344,9 +370,13 @@ generic @0,0,1100,1500
            generic #picture-5:still @479,941,144,108
             image @479,941,144,108 deco trim_end=1 trim_start=0
             image @479,941,144,108 deco trim_end=1 trim_start=0
+            image @479,945.5,144,108 deco trim_end=1 trim_start=0
+            image @479,942.8,144,108 deco trim_end=1 trim_start=0
             image @479,941,144,108 deco trim_end=1 trim_start=0
             image @479,941,144,108 deco trim_end=1 trim_start=0
             image @479,941,144,108 deco trim_end=1 trim_start=0
+            image @479,945.5,144,108 deco trim_end=1 trim_start=0
+            image @479,942.8,144,108 deco trim_end=1 trim_start=0
             image @479,941,144,108 deco trim_end=1 trim_start=0
             image @479,941,144,108 deco trim_end=1 trim_start=0
             image @479,941,144,108 deco trim_end=1 trim_start=0
@@ -358,11 +388,15 @@ generic @0,0,1100,1500
             image @647,941,144,108 deco trim_end=1 trim_start=0
             image @647,941,144,108 deco trim_end=1 trim_start=0
             image @647,941,144,108 deco trim_end=1 trim_start=0
+            image @647,945.5,144,108 deco trim_end=1 trim_start=0
+            image @647,942.8,144,108 deco trim_end=1 trim_start=0
             image @647,941,144,108 deco trim_end=1 trim_start=0
             image @647,941,144,108 deco trim_end=1 trim_start=0
             image @647,941,144,108 deco trim_end=1 trim_start=0
             image @647,941,144,108 deco trim_end=1 trim_start=0
             image @647,941,144,108 deco trim_end=1 trim_start=0
+            image @647,945.5,144,108 deco trim_end=1 trim_start=0
+            image @647,942.8,144,108 deco trim_end=1 trim_start=0
             image @647,941,144,108 deco trim_end=1 trim_start=0
             image @647,941,144,108 deco trim_end=1 trim_start=0
           text @705.89,1057,26.22,16 t="done"
@@ -371,9 +405,13 @@ generic @0,0,1100,1500
            generic #picture-7:still @815,941,144,108
             image @815,941,144,108 deco trim_end=1 trim_start=0
             image @815,941,144,108 deco trim_end=1 trim_start=0
+            image @815,945.5,144,108 deco trim_end=1 trim_start=0
+            image @815,942.8,144,108 deco trim_end=1 trim_start=0
             image @815,941,144,108 deco trim_end=1 trim_start=0
             image @815,941,144,108 deco trim_end=1 trim_start=0
             image @815,941,144,108 deco trim_end=1 trim_start=0
+            image @815,945.5,144,108 deco trim_end=1 trim_start=0
+            image @815,942.8,144,108 deco trim_end=1 trim_start=0
             image @815,941,144,108 deco trim_end=1 trim_start=0
           text @860.69,1057,52.62,16 t="caught up"
          button #scene-NoFiles @301,1089,164,156 lb="no files" tab
@@ -382,8 +420,12 @@ generic @0,0,1100,1500
             image @311,1101,144,108 deco trim_end=1 trim_start=0
             image @311,1101,144,108 deco trim_end=1 trim_start=0
             image @311,1101,144,108 deco trim_end=1 trim_start=0
+            image @311,1105.5,144,108 deco trim_end=1 trim_start=0
+            image @311,1102.8,144,108 deco trim_end=1 trim_start=0
             image @311,1101,144,108 deco trim_end=1 trim_start=0
             image @311,1101,144,108 deco trim_end=1 trim_start=0
+            image @311,1105.5,144,108 deco trim_end=1 trim_start=0
+            image @311,1102.8,144,108 deco trim_end=1 trim_start=0
             image @311,1101,144,108 deco trim_end=1 trim_start=0
             image @311,1101,144,108 deco trim_end=1 trim_start=0
             image @311,1101,144,108 deco trim_end=1 trim_start=0
@@ -393,7 +435,11 @@ generic @0,0,1100,1500
            generic #picture-9:still @479,1101,144,108
             image @479,1101,144,108 deco trim_end=1 trim_start=0
             image @479,1101,144,108 deco trim_end=1 trim_start=0
+            image @479,1105.5,144,108 deco trim_end=1 trim_start=0
+            image @479,1102.8,144,108 deco trim_end=1 trim_start=0
             image @479,1101,144,108 deco trim_end=1 trim_start=0
+            image @479,1105.5,144,108 deco trim_end=1 trim_start=0
+            image @479,1102.8,144,108 deco trim_end=1 trim_start=0
             image @479,1101,144,108 deco trim_end=1 trim_start=0
             image @479,1101,144,108 deco trim_end=1 trim_start=0
           text @533.19,1217,35.63,16 t="upload"
@@ -402,11 +448,17 @@ generic @0,0,1100,1500
            generic #picture-10:still @647,1101,144,108
             image @647,1101,144,108 deco trim_end=1 trim_start=0
             image @647,1101,144,108 deco trim_end=1 trim_start=0
+            image @647,1105.5,144,108 deco trim_end=1 trim_start=0
+            image @647,1102.8,144,108 deco trim_end=1 trim_start=0
             image @647,1101,144,108 deco trim_end=1 trim_start=0
             image @647,1101,144,108 deco trim_end=1 trim_start=0
             image @647,1101,144,108 deco trim_end=1 trim_start=0
+            image @647,1105.5,144,108 deco trim_end=1 trim_start=0
+            image @647,1102.8,144,108 deco trim_end=1 trim_start=0
             image @647,1101,144,108 deco trim_end=1 trim_start=0
             image @647,1101,144,108 deco trim_end=1 trim_start=0
+            image @647,1105.5,144,108 deco trim_end=1 trim_start=0
+            image @647,1102.8,144,108 deco trim_end=1 trim_start=0
             image @647,1101,144,108 deco trim_end=1 trim_start=0
           text @694,1217,50,16 t="no orders"
          button #scene-EmptyCart @805,1089,164,156 lb="empty cart" tab
@@ -417,7 +469,11 @@ generic @0,0,1100,1500
             image @815,1101,144,108 deco trim_end=1 trim_start=0
             image @815,1101,144,108 deco trim_end=1 trim_start=0
             image @815,1101,144,108 deco trim_end=1 trim_start=0
+            image @815,1105.5,144,108 deco trim_end=1 trim_start=0
+            image @815,1102.8,144,108 deco trim_end=1 trim_start=0
             image @815,1101,144,108 deco trim_end=1 trim_start=0
+            image @815,1105.5,144,108 deco trim_end=1 trim_start=0
+            image @815,1102.8,144,108 deco trim_end=1 trim_start=0
             image @815,1101,144,108 deco trim_end=1 trim_start=0
             image @815,1101,144,108 deco trim_end=1 trim_start=0
             image @815,1101,144,108 deco trim_end=1 trim_start=0
@@ -427,7 +483,11 @@ generic @0,0,1100,1500
            generic #picture-12:still @311,1261,144,108
             image @311,1261,144,108 deco trim_end=1 trim_start=0
             image @311,1261,144,108 deco trim_end=1 trim_start=0
+            image @311,1265.5,144,108 deco trim_end=1 trim_start=0
+            image @311,1262.8,144,108 deco trim_end=1 trim_start=0
             image @311,1261,144,108 deco trim_end=1 trim_start=0
+            image @311,1265.5,144,108 deco trim_end=1 trim_start=0
+            image @311,1262.8,144,108 deco trim_end=1 trim_start=0
             image @311,1261,144,108 deco trim_end=1 trim_start=0
             image @311,1261,144,108 deco trim_end=1 trim_start=0
             image @311,1261,144,108 deco trim_end=1 trim_start=0
@@ -438,11 +498,19 @@ generic @0,0,1100,1500
            generic #picture-13:still @479,1261,144,108
             image @479,1261,144,108 deco trim_end=1 trim_start=0
             image @479,1261,144,108 deco trim_end=1 trim_start=0
+            image @479,1265.5,144,108 deco trim_end=1 trim_start=0
+            image @479,1262.8,144,108 deco trim_end=1 trim_start=0
+            image @479,1261,144,108 deco trim_end=1 trim_start=0
+            image @479,1265.5,144,108 deco trim_end=1 trim_start=0
+            image @479,1262.8,144,108 deco trim_end=1 trim_start=0
+            image @479,1261,144,108 deco trim_end=1 trim_start=0
+            image @479,1265.5,144,108 deco trim_end=1 trim_start=0
+            image @479,1262.8,144,108 deco trim_end=1 trim_start=0
             image @479,1261,144,108 deco trim_end=1 trim_start=0
             image @479,1261,144,108 deco trim_end=1 trim_start=0
             image @479,1261,144,108 deco trim_end=1 trim_start=0
-            image @479,1261,144,108 deco trim_end=1 trim_start=0
-            image @479,1261,144,108 deco trim_end=1 trim_start=0
+            image @479,1265.5,144,108 deco trim_end=1 trim_start=0
+            image @479,1262.8,144,108 deco trim_end=1 trim_start=0
             image @479,1261,144,108 deco trim_end=1 trim_start=0
           text @517.48,1377,67.03,16 t="maintenance"
          button #scene-Search @637,1249,164,156 lb="search" tab
@@ -450,11 +518,15 @@ generic @0,0,1100,1500
            generic #picture-14:still @647,1261,144,108
             image @647,1261,144,108 deco trim_end=1 trim_start=0
             image @647,1261,144,108 deco trim_end=1 trim_start=0
+            image @647,1265.5,144,108 deco trim_end=1 trim_start=0
+            image @647,1262.8,144,108 deco trim_end=1 trim_start=0
             image @647,1261,144,108 deco trim_end=1 trim_start=0
             image @647,1261,144,108 deco trim_end=1 trim_start=0
             image @647,1261,144,108 deco trim_end=1 trim_start=0
             image @647,1261,144,108 deco trim_end=1 trim_start=0
             image @647,1261,144,108 deco trim_end=1 trim_start=0
+            image @647,1265.5,144,108 deco trim_end=1 trim_start=0
+            image @647,1262.8,144,108 deco trim_end=1 trim_start=0
             image @647,1261,144,108 deco trim_end=1 trim_start=0
           text @701.42,1377,35.15,16 t="search"
          button #scene-Team @805,1249,164,156 lb="team" tab
@@ -466,8 +538,14 @@ generic @0,0,1100,1500
             image @815,1261,144,108 deco trim_end=1 trim_start=0
             image @815,1261,144,108 deco trim_end=1 trim_start=0
             image @815,1261,144,108 deco trim_end=1 trim_start=0
+            image @815,1265.5,144,108 deco trim_end=1 trim_start=0
+            image @815,1262.8,144,108 deco trim_end=1 trim_start=0
             image @815,1261,144,108 deco trim_end=1 trim_start=0
+            image @815,1265.5,144,108 deco trim_end=1 trim_start=0
+            image @815,1262.8,144,108 deco trim_end=1 trim_start=0
             image @815,1261,144,108 deco trim_end=1 trim_start=0
+            image @815,1265.5,144,108 deco trim_end=1 trim_start=0
+            image @815,1262.8,144,108 deco trim_end=1 trim_start=0
             image @815,1261,144,108 deco trim_end=1 trim_start=0
             image @815,1261,144,108 deco trim_end=1 trim_start=0
           text @873.95,1377,26.1,16 t="team"
@@ -476,7 +554,11 @@ generic @0,0,1100,1500
            generic #picture-16:still @311,1421,144,108
             image @311,1421,144,108 deco trim_end=1 trim_start=0
             image @311,1421,144,108 deco trim_end=1 trim_start=0
+            image @311,1425.5,144,108 deco trim_end=1 trim_start=0
+            image @311,1422.8,144,108 deco trim_end=1 trim_start=0
             image @311,1421,144,108 deco trim_end=1 trim_start=0
+            image @311,1425.5,144,108 deco trim_end=1 trim_start=0
+            image @311,1422.8,144,108 deco trim_end=1 trim_start=0
             image @311,1421,144,108 deco trim_end=1 trim_start=0
             image @311,1421,144,108 deco trim_end=1 trim_start=0
             image @311,1421,144,108 deco trim_end=1 trim_start=0
@@ -497,12 +579,22 @@ generic @0,0,1100,1500
            generic #picture-17:still @479,1421,144,108
             image @479,1421,144,108 deco trim_end=1 trim_start=0
             image @479,1421,144,108 deco trim_end=1 trim_start=0
+            image @479,1425.5,144,108 deco trim_end=1 trim_start=0
+            image @479,1422.8,144,108 deco trim_end=1 trim_start=0
+            image @479,1421,144,108 deco trim_end=1 trim_start=0
+            image @479,1425.5,144,108 deco trim_end=1 trim_start=0
+            image @479,1422.8,144,108 deco trim_end=1 trim_start=0
             image @479,1421,144,108 deco trim_end=1 trim_start=0
             image @479,1421,144,108 deco trim_end=1 trim_start=0
             image @479,1421,144,108 deco trim_end=1 trim_start=0
+            image @479,1425.5,144,108 deco trim_end=1 trim_start=0
+            image @479,1422.8,144,108 deco trim_end=1 trim_start=0
             image @479,1421,144,108 deco trim_end=1 trim_start=0
+            image @479,1425.5,144,108 deco trim_end=1 trim_start=0
+            image @479,1422.8,144,108 deco trim_end=1 trim_start=0
             image @479,1421,144,108 deco trim_end=1 trim_start=0
-            image @479,1421,144,108 deco trim_end=1 trim_start=0
+            image @479,1425.5,144,108 deco trim_end=1 trim_start=0
+            image @479,1422.8,144,108 deco trim_end=1 trim_start=0
             image @479,1421,144,108 deco trim_end=1 trim_start=0
             image @479,1421,144,108 deco trim_end=1 trim_start=0
             image @479,1421,144,108 deco trim_end=1 trim_start=0

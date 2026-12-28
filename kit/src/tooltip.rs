@@ -2,7 +2,8 @@
 //! focus after a brief delay.
 
 use weft::{
-    Align, Cross, Cx, El, Family, Key, KeyEvent, Placement, Role, Side, col, overlay, row, text,
+    Align, ColorExt, Cross, Cx, El, Family, Key, KeyEvent, Placement, Role, Side, col, overlay,
+    row, text,
 };
 
 use crate::hover::HoverModel;
@@ -202,15 +203,16 @@ impl<S: 'static> Tooltip<S> {
                 .color(ink),
         );
         if let Some(sc) = self.shortcut {
-            head = head.child(
+            head = head.child(if rich {
+                Kbd::new(sc).variant(KbdVariant::Boxed).build(cx)
+            } else {
+                // The bubble is the inverse of the page: its keys are a step quieter than its
+                // words, not the page's muted ink.
                 Kbd::new(sc)
-                    .variant(if rich {
-                        KbdVariant::Boxed
-                    } else {
-                        KbdVariant::Inline
-                    })
-                    .build(cx),
-            );
+                    .variant(KbdVariant::Inline)
+                    .build(cx)
+                    .color(ink.mix(surface, 0.3))
+            });
         }
         if let Some(desc) = self.description {
             // As wide as its longest line, or words that wrap leave more room after them than

@@ -448,7 +448,13 @@ impl<S: 'static> FunnelChart<S> {
                         .center()
                         .children(within),
                 )
-                .child(row().w(0.0).grow(pad_frac).pad_start(8.0).children(beside));
+                .child(
+                    row()
+                        .w(0.0)
+                        .grow(pad_frac)
+                        .pad_start(if beside.is_some() { 8.0 } else { 0.0 })
+                        .children(beside),
+                );
 
             let r = row()
                 .key(format!("{}:row:{i}", self.key))

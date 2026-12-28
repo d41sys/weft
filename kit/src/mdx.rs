@@ -27,7 +27,7 @@ use std::collections::HashMap;
 use std::ops::RangeInclusive;
 use std::rc::Rc;
 
-use weft::{Act, Cx, El, ImageFit, Picture, Role, col, image, text};
+use weft::{Act, Cx, El, ImageFit, Picture, Role, col, image, row, text};
 use weft_md::{Component, Markdown};
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
@@ -221,7 +221,8 @@ impl<S: 'static> Mdx<S> {
                 if let Some(size) = c.attr("size").and_then(tag_size_attr) {
                     tag = tag.size(size);
                 }
-                tag.build(cx)
+                // At the start of the line, at its own width, as the words round it are.
+                row().child(tag.build(cx))
             }
             KitPart::Button => {
                 let mut b = Button::new(format!("{key}:button"), words()).danger(c.flag("danger"));
@@ -238,7 +239,7 @@ impl<S: 'static> Mdx<S> {
                         None => a.open_link(&href),
                     });
                 }
-                b.build(cx)
+                row().child(b.build(cx))
             }
             KitPart::Card => {
                 let style = match (c.attr("style"), tone) {

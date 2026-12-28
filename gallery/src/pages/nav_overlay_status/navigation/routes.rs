@@ -259,7 +259,7 @@ pub fn navigation_rail(s: &App, cx: &Cx) -> El<App> {
                     .child(
                         row()
                             .w_full()
-                            .h(320.0)
+                            .h(300.0)
                             .gap(t.spacing.s3)
                             .child(
                                 NavigationRail::new(
@@ -269,10 +269,14 @@ pub fn navigation_rail(s: &App, cx: &Cx) -> El<App> {
                                         RailItem::new("inbox", "Inbox", Builtin::Inbox).badge(3),
                                         RailItem::new("code", "Code", Builtin::CodeXml),
                                         RailItem::new("ship", "Ship", Builtin::Rocket),
-                                        RailItem::new("prefs", "Prefs", Builtin::Settings),
                                     ],
                                     m.rail.as_str(),
                                 )
+                                .bottom_items([RailItem::new(
+                                    "prefs",
+                                    "Prefs",
+                                    Builtin::Settings,
+                                )])
                                 .on_select(|s: &mut App, _, id| {
                                     say(s, "navigation-rail", format!("Destination: {id}"));
                                     st(s).rail = id;
@@ -283,7 +287,7 @@ pub fn navigation_rail(s: &App, cx: &Cx) -> El<App> {
                     )
                     .child(note(s, cx, "navigation-rail", "Destination: inbox")),
             )
-            .description("A vertical rail of destinations, each a rounded tile; the mark of the active one slides to the next.")
+            .description("A vertical rail of destinations, each a square tile; the fill of the active one slides to the next.")
             .code(
                 r#"NavigationRail::new("rail", "Sections", [
     RailItem::new("inbox", "Inbox", Builtin::Inbox).badge(3),
@@ -301,7 +305,7 @@ pub fn navigation_rail(s: &App, cx: &Cx) -> El<App> {
                 "Compact, with bottom items",
                 row()
                     .w_full()
-                    .h(320.0)
+                    .h(240.0)
                     .gap(t.spacing.s3)
                     .child(
                         NavigationRail::new(

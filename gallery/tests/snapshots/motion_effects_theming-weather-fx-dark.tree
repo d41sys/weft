@@ -2,12 +2,12 @@ generic @0,0,1100,900 hov
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="580 components"
+   text @29,53,214,16 t="582 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1144
    navigation #nav @21,133,230,1890 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -500,7 +500,7 @@ generic @0,0,1100,900 hov
              generic @733.46,267.61,6.03,6.03
          generic @301,259,758,240
           generic @557.2,351,245.6,56
-           heading @557.2,351,245.6,34 t="Forecast"
+           heading @628.74,351,102.51,34 t="Forecast"
            text @557.2,389,245.6,18 t="Every piece falls on the renderer's clock."
         generic @301,511,758,32
          button #weather-fx-play @301,511,70.06,32 lb="Play" tab
@@ -511,7 +511,7 @@ generic @0,0,1100,900 hov
            text @415,519,26.92,16 t="Rain"
           radio #weather-fx-kind:1 @466.86,515,74.8,24 lb="Snow" ck tab
            generic #weather-fx-kind:pill:1 @466.86,515,74.8,24
-           text @486.99,519,34.55,16 t="Snow"
+           text @487.3,519,33.92,16 t="Snow"
           radio #weather-fx-kind:2 @542.66,515,74.8,24 lb="Leaves" ck=false tab
            text @558.58,519,42.98,16 t="Leaves"
           radio #weather-fx-kind:3 @618.46,515,74.8,24 lb="Storm" ck=false tab
@@ -521,7 +521,7 @@ generic @0,0,1100,900 hov
            text @738.94,519,31.44,16 t="Light"
           radio #weather-fx-intensity:1 @793.06,515,74.8,24 lb="Normal" ck tab
            generic #weather-fx-intensity:pill:1 @793.06,515,74.8,24
-           text @807.59,519,45.75,16 t="Normal"
+           text @808.02,519,44.89,16 t="Normal"
           radio #weather-fx-intensity:2 @868.86,515,74.8,24 lb="Heavy" ck=false tab
            text @886.91,519,38.71,16 t="Heavy"
       generic @301,555,758,18

@@ -2,12 +2,12 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="580 components"
+   text @29,53,214,16 t="582 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1380
    navigation #nav @21,133,230,2126 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -230,7 +230,7 @@ generic @0,0,1100,900
           tablist #auth:mode @515,359,330,32 lb="Authentication mode"
            tab #auth:mode:SignIn @519,363,160.5,24 lb="Sign in" tab
             generic #auth:mode:pill:0 @519,363,160.5,24
-            text @577.89,367,42.72,16 t="Sign in"
+            text @578.27,367,41.96,16 t="Sign in"
            tab #auth:mode:SignUp @680.5,363,160.5,24 lb="Create account" tab
             text @713.33,367,94.83,16 t="Create account"
           generic @515,407,330,36
@@ -249,8 +249,8 @@ generic @0,0,1100,900
            generic #auth:email @515,488,330,36
             generic #auth:email:leading @519,492,28,28
              image @526,499,14,14 deco
-            generic #auth:email:body @549,489,284,34
-             textbox #auth:email:input @549,489,284,34 lb="Email" v="linh@weft.dev" ph="you@company.dev" sel=[13,13] caret=13 tab sc=0,0,0,0 end
+            generic #auth:email:body @549,489,287,34
+             textbox #auth:email:input @549,489,287,34 lb="Email" v="linh@weft.dev" ph="you@company.dev" sel=[13,13] caret=13 tab sc=0,0,0,0 end
            generic #auth:pass @515,532,330,36
             generic #auth:pass:leading @519,536,28,28
              image @526,543,14,14 deco
@@ -283,7 +283,7 @@ generic @0,0,1100,900
          tablist #auth-sso:mode @515,924,330,32 lb="Authentication mode"
           tab #auth-sso:mode:SignIn @519,928,160.5,24 lb="Sign in" tab
            generic #auth-sso:mode:pill:0 @519,928,160.5,24
-           text @577.89,932,42.72,16 t="Sign in"
+           text @578.27,932,41.96,16 t="Sign in"
           tab #auth-sso:mode:SignUp @680.5,928,160.5,24 lb="Create account" tab
            text @713.33,932,94.83,16 t="Create account"
          generic @515,972,330,80
@@ -309,13 +309,13 @@ generic @0,0,1100,900
           generic #auth-sso:email @515,1097,330,36
            generic #auth-sso:email:leading @519,1101,28,28
             image @526,1108,14,14 deco
-           generic #auth-sso:email:body @549,1098,284,34
-            textbox #auth-sso:email:input @549,1098,284,34 lb="Email" v="" ph="you@company.dev" tab sc=0,0,0,0 end
+           generic #auth-sso:email:body @549,1098,287,34
+            textbox #auth-sso:email:input @549,1098,287,34 lb="Email" v="" ph="you@company.dev" tab sc=0,0,0,0 end
           generic #auth-sso:pass @515,1141,330,36
            generic #auth-sso:pass:leading @519,1145,28,28
             image @526,1152,14,14 deco
-           generic #auth-sso:pass:body @549,1142,284,34
-            password #auth-sso:pass:input @549,1142,284,34 lb="Password" mask len=0 ph="Password" tab sc=0,0,0,0 end
+           generic #auth-sso:pass:body @549,1142,287,34
+            password #auth-sso:pass:input @549,1142,287,34 lb="Password" mask len=0 ph="Password" tab sc=0,0,0,0 end
          button #auth-sso:submit @515,1193,330,40 lb="Sign in" tab
           text @656.3,1204,47.39,18 t="Sign in"
       generic #auth-card-providers:code @301,1270,758,36

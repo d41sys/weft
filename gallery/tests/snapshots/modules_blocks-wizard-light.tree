@@ -2,12 +2,12 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="580 components"
+   text @29,53,214,16 t="582 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1142
    navigation #nav @21,133,230,1888 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -193,8 +193,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,496
-    generic #page-wizard @280,68,800,480
+   generic @272,60,816,492
+    generic #page-wizard @280,68,800,476
      generic @280,68,800,92
       heading @280,68,800,34 t="Wizard"
       text @280,110,800,22 t="A task in steps, with the steps on top, a progress bar, and Back, Next and Finish."
@@ -202,58 +202,58 @@ generic @0,0,1100,900
        generic @280,140,84.87,20
         text @289,143.5,66.87,13 t="App screens"
        text @372.87,142,108.8,16 t="weft_kit::Wizard"
-     generic #wizard-basic @280,184,800,364
+     generic #wizard-basic @280,184,800,360
       generic @301,205,758,42
        heading @301,205,758,22 t="Three steps"
        text @301,229,758,18 t="The strip marks the steps done, the bar the way left, and Back and Next move between them."
-      generic @301,259,758,168
-       generic @301,259,758,168
-        group #wizard @301,259,758,138 lb="Guided wizard"
-         group #wizard:steps @301,259,758,28 lb="Progress steps"
-          button #wizard:steps:st0 @301,259,99.51,28 lb="Workspace" tab
-           generic #wizard:steps:dot0 @305,261,24,24
-            image #wizard:steps:check0 @310,266,14,14 deco trim_end=1 trim_start=0
-           generic @337,266.5,59.51,13
-            text #wizard:steps:title0 @337,266.5,59.51,13 t="Workspace"
-          generic @408.51,272,230.5,2
-           generic #wizard:steps:line0 @408.51,272,230.5,2
-          button #wizard:steps:st1 @647.01,259,89.07,28 lb="Renderer" tab
-           generic #wizard:steps:dot1 @651.01,261,24,24
-            generic @647.51,257.5,31,31
-            image #wizard:steps:check1 @656.01,266,14,14 deco trim_end=0 trim_start=0
-            text #wizard:steps:num1 @659.52,266.5,6.98,13 t="2"
-           generic @683.01,266.5,49.07,13
-            text #wizard:steps:title1 @683.01,266.5,49.07,13 t="Renderer"
-          generic @744.08,272,230.5,2
-           generic #wizard:steps:line1 @744.08,272,0,2
-          button #wizard:steps:st2 @982.58,259,76.42,28 lb="Deploy" tab
-           generic #wizard:steps:dot2 @986.58,261,24,24
-            image #wizard:steps:check2 @991.58,266,14,14 deco trim_end=0 trim_start=0
-            text #wizard:steps:num2 @995.02,266.5,7.13,13 t="3"
-           generic @1018.58,266.5,36.42,13
-            text #wizard:steps:title2 @1018.58,266.5,36.42,13 t="Deploy"
-         progressbar #wizard:progress @301,297,758,8 lb="Wizard progress"
-          generic #wizard:progress:fill @301,297,505.33,8
-          generic @806.33,297,252.67,8
-         generic #wizard:stage:1 @301,315,758,44
-          text @314,328,732,18 t="The GPU renderer is chosen; the software one is the fallback."
-         generic @301,369,758,28
-          text @301,376.5,660.68,13 t="Step 2 of 3"
-          button #wizard:back @961.68,369,46.51,28 lb="Back" tab
-           text @969.68,375,30.51,16 t="Back"
-          generic @1008.19,383,6,0
-          button #wizard:next @1014.19,369,44.81,28 lb="Next" tab
-           text @1022.19,375,28.81,16 t="Next"
-        text #wizard-note @301,409,758,18 t="Step 2 of 3"
-      generic @301,439,758,40
-       generic @301,439,758,18
-        text @301,439,6.06,18 t="•"
-        text @315.06,439,743.94,18 t="Each step's body is any element: a form, a summary, a preview."
-       generic @301,461,758,18
-        text @301,461,6.06,18 t="•"
-        text @315.06,461,743.94,18 t="On the last step Next becomes Finish and calls on_finish."
-      generic #wizard-basic:code @301,491,758,36
-       button #wizard-basic:code:header @301,491,758,36 lb="Code" tab
-        image #wizard-basic:code:header:chevron @313,502,14,14 deco
-        text @335,501,712,16 t="Code"
-       generic #wizard-basic:code:wrap @301,527,758,0
+      generic @301,259,758,164
+       generic @301,259,758,164
+        group #wizard @301,259,758,134 lb="Guided wizard"
+         group #wizard:steps @301,259,758,24 lb="Progress steps"
+          button #wizard:steps:st0 @301,259,91.51,24 lb="Workspace" tab
+           generic #wizard:steps:dot0 @301,259,24,24
+            image #wizard:steps:check0 @306,264,14,14 deco trim_end=1 trim_start=0
+           generic @333,264.5,59.51,13
+            text #wizard:steps:title0 @333,264.5,59.51,13 t="Workspace"
+          generic @400.51,270,242.5,2
+           generic #wizard:steps:line0 @400.51,270,242.5,2
+          button #wizard:steps:st1 @651.01,259,81.07,24 lb="Renderer" tab
+           generic #wizard:steps:dot1 @651.01,259,24,24
+            generic @647.51,255.5,31,31
+            image #wizard:steps:check1 @656.01,264,14,14 deco trim_end=0 trim_start=0
+            text #wizard:steps:num1 @659.52,264.5,6.98,13 t="2"
+           generic @683.01,264.5,49.07,13
+            text #wizard:steps:title1 @683.01,264.5,49.07,13 t="Renderer"
+          generic @740.08,270,242.5,2
+           generic #wizard:steps:line1 @740.08,270,0,2
+          button #wizard:steps:st2 @990.58,259,68.42,24 lb="Deploy" tab
+           generic #wizard:steps:dot2 @990.58,259,24,24
+            image #wizard:steps:check2 @995.58,264,14,14 deco trim_end=0 trim_start=0
+            text #wizard:steps:num2 @999.02,264.5,7.13,13 t="3"
+           generic @1022.58,264.5,36.42,13
+            text #wizard:steps:title2 @1022.58,264.5,36.42,13 t="Deploy"
+         progressbar #wizard:progress @301,293,758,8 lb="Wizard progress"
+          generic #wizard:progress:fill @301,293,505.33,8
+          generic @806.33,293,252.67,8
+         generic #wizard:stage:1 @301,311,758,44
+          text @314,324,732,18 t="The GPU renderer is chosen; the software one is the fallback."
+         generic @301,365,758,28
+          text @301,372.5,660.68,13 t="Step 2 of 3"
+          button #wizard:back @961.68,365,46.51,28 lb="Back" tab
+           text @969.68,371,30.51,16 t="Back"
+          generic @1008.19,379,6,0
+          button #wizard:next @1014.19,365,44.81,28 lb="Next" tab
+           text @1022.19,371,28.81,16 t="Next"
+        text #wizard-note @301,405,758,18 t="Step 2 of 3"
+      generic @301,435,758,40
+       generic @301,435,758,18
+        text @301,435,6.06,18 t="•"
+        text @315.06,435,743.94,18 t="Each step's body is any element: a form, a summary, a preview."
+       generic @301,457,758,18
+        text @301,457,6.06,18 t="•"
+        text @315.06,457,743.94,18 t="On the last step Next becomes Finish and calls on_finish."
+      generic #wizard-basic:code @301,487,758,36
+       button #wizard-basic:code:header @301,487,758,36 lb="Code" tab
+        image #wizard-basic:code:header:chevron @313,498,14,14 deco
+        text @335,497,712,16 t="Code"
+       generic #wizard-basic:code:wrap @301,523,758,0

@@ -5,15 +5,14 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, ColorExt, CopySep, Cx, El, Family, Key, Role, col, row, text,
-    text_field,
+    Act, Align, Color, ColorExt, CopySep, Cx, El, Family, Key, Role, col, row, text, text_field,
 };
 
 use crate::button::{Button, ButtonSize, ButtonVariant, CopyButton};
 use crate::choice::Tone;
 use crate::divider::Divider;
-use crate::input_shell::{InputShell, InputSize};
 use crate::look::{Handler, Inset, hover, quick, tone_tint};
+use crate::pickers::search_line;
 use crate::tag::Tag;
 
 /// Severity level of a [`LogEntry`].
@@ -217,17 +216,10 @@ impl<S: 'static> LogViewer<S> {
         }
 
         let search_key = format!("{key_str}:search");
-        let focused = cx.is_focused(&search_key);
         let mut input = text_field(search_key)
             .label("Filter logs")
             .value(&self.query)
-            .placeholder("Search logs…")
-            .font_size(t.text.xs.size)
-            .color(c.text_strong)
-            .focus_ring(Color::TRANSPARENT)
-            .grow(1.0)
-            .h_full()
-            .min_w(0.0);
+            .placeholder("Search logs…");
         if let Some(cb) = self.on_query {
             input = input.on_change(move |s, a, v: &str| cb(s, a, v.to_string()));
         }
@@ -240,16 +232,7 @@ impl<S: 'static> LogViewer<S> {
             .align(Align::Center)
             .fill(c.sunken)
             .child(chips)
-            .child(
-                InputShell::new()
-                    .size(InputSize::Small)
-                    .focused(focused)
-                    .leading_icon(Builtin::Search)
-                    .child(input)
-                    .build(cx)
-                    .grow(1.0)
-                    .min_w(100.0),
-            )
+            .child(search_line(cx, &key_str, input).grow(1.0).min_w(100.0))
             .child(
                 text(format!("{}/{}", matched.len(), self.entries.len()))
                     .family(Family::Mono)

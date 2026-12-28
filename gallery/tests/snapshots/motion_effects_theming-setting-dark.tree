@@ -2,12 +2,12 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="580 components"
+   text @29,53,214,16 t="582 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,770
    navigation #nav @21,133,230,1516 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -208,7 +208,7 @@ generic @0,0,1100,900
             text @833.65,379,30.7,16 t="Daily"
            radio #setting-digest:1 @887.4,373,74.8,28 lb="Weekly" ck tab
             generic #setting-digest:pill:1 @887.4,373,74.8,28
-            text @901.92,379,45.77,16 t="Weekly"
+            text @902.34,379,44.92,16 t="Weekly"
            radio #setting-digest:2 @963.2,373,74.8,28 lb="Never" ck=false tab
             text @982.32,379,36.56,16 t="Never"
          generic @302,417,756,1

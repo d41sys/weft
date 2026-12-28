@@ -18,14 +18,16 @@ use crate::avatar::Avatar;
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::Tone;
+use crate::divider::Divider;
 use crate::dropdown::Dropdown;
-use crate::input_shell::{InputShell, InputSize};
 use crate::look::{
-    Action, Handler, Press, Pressing, count_words, eased_height, gentle, held, hover,
-    hover_selected, input_font_size, pressable, quick, reveal_slip, selected_fill, selection_mark,
-    tone_color, tone_ink, tone_tint,
+    Action, Handler, Press, Pressing, RowLight, count_words, eased_height, gentle, held, hover,
+    hover_selected, pressable, quick, reveal_slip, row_ink, row_weight, selected_fill,
+    selection_mark, tone_color, tone_ink, tone_tint,
 };
 use crate::persona::{Presence, derive_initials};
+use crate::pickers::search_line;
+use crate::progress::{Spinner, SpinnerVariant};
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::tag::Tag;
 use crate::tag::TagSize;
@@ -138,7 +140,13 @@ impl<S: 'static> FormErrorSummary<S> {
             }
         });
 
-        let mut list = col().w_full().gap(t.spacing.s1);
+        // The links start where the heading's words do: past its picture and gap, less the
+        // buttons' own padding.
+        let mut list = col()
+            .w_full()
+            .align(Align::Start)
+            .pad_start(23.0 - t.spacing.s2)
+            .gap(t.spacing.s1);
         for item in self.items {
             let fid = item.field_id.clone();
             let on_f = self.on_focus.clone();
@@ -638,33 +646,19 @@ impl<S: 'static> EmojiPicker<S> {
         let matches = filter_emojis(&self.items, Some(self.category), &self.query);
 
         // Search input row
-        let search_key = format!("{k}:search");
-        let focused = cx.is_focused(search_key.as_str());
-        let mut field = text_field(search_key)
+        let mut field = text_field(format!("{k}:search"))
             .label("Search emojis")
             .value(&self.query)
-            .placeholder("Search emojis…")
-            .grow(1.0)
-            .h_full()
-            .align(Align::Center)
-            .font_size(input_font_size(t))
-            .color(c.text_strong)
-            .focus_ring(Color::TRANSPARENT);
+            .placeholder("Search emojis…");
         if let Some(ref on_q) = self.on_query {
             let f = Rc::clone(on_q);
             field = field.on_change(move |s, a, next| f(s, a, next.to_string()));
         }
 
-        let mut search_bar = InputShell::new()
-            .size(InputSize::Small)
-            .focused(focused)
-            .gap(6.0)
-            .leading_icon(Builtin::Search)
-            .child(field);
-
+        let mut search_bar = search_line(cx, &k, field).w_full();
         if searching && let Some(on_q) = &self.on_query {
             let f = Rc::clone(on_q);
-            search_bar = search_bar.trailing(
+            search_bar = search_bar.child(
                 IconButton::new(format!("{k}:clear"), "Clear emoji search", Builtin::Close)
                     .size(ButtonSize::XSmall)
                     .tone(Tone::Neutral)
@@ -672,7 +666,11 @@ impl<S: 'static> EmojiPicker<S> {
                     .build(cx),
             );
         }
-        let search_bar = search_bar.build(cx).w_full();
+        let search_bar = col()
+            .w_full()
+            .gap(t.spacing.s1)
+            .child(search_bar)
+            .child(Divider::horizontal().build(cx));
 
         // Category tabs
         let active_cat = (!searching)
@@ -754,12 +752,7 @@ impl<S: 'static> EmojiPicker<S> {
                     .shrink(0.0)
                     .center()
                     .radius(t.radii.small)
-                    .fill(if is_sel {
-                        selected_fill(t)
-                    } else {
-                        Color::TRANSPARENT
-                    })
-                    .hover_fill(if is_sel { hover_selected(t) } else { hover(t) })
+                    .picture_light(t, is_sel)
                     .pressed_fill(held(t))
                     .animate(quick(t))
                     .child(text(g.clone()).font_size(t.text.md.size));
@@ -818,21 +811,8 @@ impl<S: 'static> EmojiPicker<S> {
                     .shrink(0.0)
                     .center()
                     .radius(t.radii.small)
-                    .fill(if is_sel {
-                        selected_fill(t)
-                    } else {
-                        Color::TRANSPARENT
-                    })
-                    .hover_fill(if is_sel { hover_selected(t) } else { hover(t) })
+                    .picture_light(t, is_sel)
                     .pressed_fill(held(t))
-                    .border(
-                        1.0,
-                        if is_sel {
-                            c.accent.with_alpha(0.55)
-                        } else {
-                            Color::TRANSPARENT
-                        },
-                    )
                     .animate(quick(t))
                     .child(text(item.glyph.clone()).font_size(t.text.lg.size));
                 if let Some(cb) = on_s {
@@ -1236,7 +1216,8 @@ impl<S: 'static> ConversationItem<S> {
     }
 
     /// Names the list the item is in (`"inbox"`): the selected item of a group is marked by
-    /// one fill that slides from the item chosen before.
+    /// one fill that slides from the item chosen before. Give the element that holds the items
+    /// `hover_group` and the chosen one gives its light up to the one under the pointer.
     pub fn group(mut self, list: impl Into<Key>) -> Self {
         self.group = Some(list.into());
         self
@@ -1272,12 +1253,8 @@ impl<S: 'static> ConversationItem<S> {
                 .grow(1.0)
                 .min_w(0.0)
                 .font_size(t.text.sm.size)
-                .weight(if self.selected || self.unread > 0 {
-                    t.text.weight.semibold
-                } else {
-                    t.text.weight.medium
-                })
-                .color(c.text_strong)
+                .weight(row_weight(t, self.selected || self.unread > 0))
+                .color(row_ink(t, self.selected || self.unread > 0))
                 .max_lines(1)
                 .tooltip_when_cut(),
         );
@@ -1348,6 +1325,9 @@ impl<S: 'static> ConversationItem<S> {
             })
             .pressed_fill(held(t))
             .animate(quick(t));
+        if self.selected && !sliding {
+            item = item.yield_fill(Color::TRANSPARENT);
+        }
         if let (Some(group), true) = (&self.group, self.selected) {
             item = item.child(selection_mark(
                 format!("{}:mark", group.as_str()),
@@ -1358,7 +1338,8 @@ impl<S: 'static> ConversationItem<S> {
                     .top(0.0)
                     .bottom(0.0)
                     .radius(t.radii.medium)
-                    .fill(selected_fill(t)),
+                    .fill(selected_fill(t))
+                    .yield_fill(Color::TRANSPARENT),
             ));
         }
         if self.avatar {
@@ -1480,6 +1461,53 @@ impl TypingIndicator {
 // 6. WorkingIndicator (Agent status pill, strictly 0 Hz when idle)
 // ---------------------------------------------------------------------------
 
+/// The arc of a [`WorkingIndicator`].
+fn working_arc<S>(key: &str, accent: Color, reduced: bool) -> El<S> {
+    let s = 14.0f32;
+    let r = 5.25f32;
+    let view = Rect::new(0.0, 0.0, s, s);
+    let mut ring = Path::new();
+    ring.arc(Point::new(s * 0.5, s * 0.5), r, r, -FRAC_PI_2, TAU);
+
+    // The lit arc turns on the renderer's clock, a whole turn a loop: a running status
+    // costs no view run. Under reduced motion it stays at the top; it is another arc then
+    // (`:arc:still`), so the one that turns starts again when motion comes back.
+    let arc_key = if reduced {
+        format!("{}:arc:still", key)
+    } else {
+        format!("{}:arc", key)
+    };
+    let mut arc = path(ring.clone())
+        .key(arc_key)
+        .view_box(view)
+        .size(s, s)
+        .absolute()
+        .start(0.0)
+        .top(0.0)
+        .path_stroke(accent, 1.75)
+        .stroke_cap(Cap::Round)
+        .trim(0.0, 0.32);
+    if !reduced {
+        arc = arc.enter(
+            Transition::new(
+                weft::motion::Motion::linear(WORKING_TURN)
+                    .repeat(weft::motion::Repeat::Forever, false),
+            )
+            .turn(-360.0),
+        );
+    }
+    el().size(s, s)
+        .shrink(0.0)
+        .a11y_hidden(true)
+        .child(
+            path(ring)
+                .view_box(view)
+                .size(s, s)
+                .path_stroke(accent.with_alpha(0.24), 1.75),
+        )
+        .child(arc)
+}
+
 /// Agent working status indicator showing a fixed or cycling verb (`"Inspecting shaders…"`)
 /// with a crisp vector arc indicator.
 ///
@@ -1494,6 +1522,7 @@ pub struct WorkingIndicator {
     elapsed: Option<String>,
     quiet: bool,
     hint: Option<(String, String)>,
+    spinner: Option<SpinnerVariant>,
 }
 
 impl WorkingIndicator {
@@ -1508,7 +1537,15 @@ impl WorkingIndicator {
             elapsed: None,
             quiet: false,
             hint: None,
+            spinner: None,
         }
+    }
+
+    /// Draws this style of [`Spinner`] before the verb instead of the arc: one that says what
+    /// is being done ([`SpinnerVariant::PixelRise`] for an upload).
+    pub fn spinner(mut self, variant: SpinnerVariant) -> Self {
+        self.spinner = Some(variant);
+        self
     }
 
     /// Replaces the verb list with cycling verbs shown while active.
@@ -1588,50 +1625,15 @@ impl WorkingIndicator {
             .unwrap_or_else(|| "Working…".to_string());
 
         let accent = tone_color(t, self.tone);
-        let s = 14.0f32;
-        let r = 5.25f32;
-        let view = Rect::new(0.0, 0.0, s, s);
-        let mut ring = Path::new();
-        ring.arc(Point::new(s * 0.5, s * 0.5), r, r, -FRAC_PI_2, TAU);
-
-        // The lit arc turns on the renderer's clock, a whole turn a loop: a running status
-        // costs no view run. Under reduced motion it stays at the top; it is another arc then
-        // (`:arc:still`), so the one that turns starts again when motion comes back.
-        let arc_key = if reduced {
-            format!("{}:arc:still", self.key.as_str())
-        } else {
-            format!("{}:arc", self.key.as_str())
+        let spinner = match self.spinner {
+            Some(variant) => Spinner::new(format!("{}:spinner", self.key.as_str()), label.clone())
+                .variant(variant)
+                .size(16.0)
+                .tone(self.tone)
+                .build(cx)
+                .a11y_hidden(true),
+            None => working_arc(self.key.as_str(), accent, reduced),
         };
-        let mut arc = path(ring.clone())
-            .key(arc_key)
-            .view_box(view)
-            .size(s, s)
-            .absolute()
-            .start(0.0)
-            .top(0.0)
-            .path_stroke(accent, 1.75)
-            .stroke_cap(Cap::Round)
-            .trim(0.0, 0.32);
-        if !reduced {
-            arc = arc.enter(
-                Transition::new(
-                    weft::motion::Motion::linear(WORKING_TURN)
-                        .repeat(weft::motion::Repeat::Forever, false),
-                )
-                .turn(-360.0),
-            );
-        }
-        let spinner = el()
-            .size(s, s)
-            .shrink(0.0)
-            .a11y_hidden(true)
-            .child(
-                path(ring)
-                    .view_box(view)
-                    .size(s, s)
-                    .path_stroke(accent.with_alpha(0.24), 1.75),
-            )
-            .child(arc);
 
         if self.quiet {
             let c = &t.colors;

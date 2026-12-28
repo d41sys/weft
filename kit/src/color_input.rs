@@ -10,6 +10,7 @@ use weft::{
 use crate::button::{Button, ButtonVariant};
 use crate::color_picker::{ColorPicker, Hsv};
 use crate::input_shell::{InputShell, InputSize};
+use crate::look::ExactFill;
 use crate::look::{Handler, Inset, Press, Pressing, overlay_surface, pressable, quick};
 
 /// Display & parse format for [`ColorInput`].
@@ -191,7 +192,7 @@ impl<S: 'static> ColorInput<S> {
             .size(side, side)
             .shrink(0.0)
             .radius(nest.radius)
-            .fill(self.value.to_color())
+            .exact_fill(self.value.to_color())
             .border(1.0, c.line_strong)
             .press(t, Press::Compact)
             .animate(quick(t));

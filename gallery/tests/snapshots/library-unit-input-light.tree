@@ -2,12 +2,12 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="580 components"
+   text @29,53,214,16 t="582 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1280
    navigation #nav @21,133,230,2026 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -221,8 +221,8 @@ generic @0,0,1100,900
            text #unit-size-row:label @301,259,36.78,16 t="Width"
           generic @301,279,220,36
            group #unit-size @301,279,220,36 lb="Width"
-            generic #unit-size:body @313,280,162,34
-             textbox #unit-size:field @313,280,162,34 lb="Width" v="7.5" sel=[3,3] caret=3 tab sc=0,0,0,0 end
+            generic #unit-size:body @310,280,165,34
+             textbox #unit-size:field @310,280,165,34 lb="Width" v="7.5" sel=[3,3] caret=3 tab sc=0,0,0,0 end
             button #unit-size:unit @477,283,40,28 lb="Unit, %" tab
              generic #unit-size:unit:percent @491.66,290.5,10.69,13
               text @491.66,290.5,10.69,13 t="%"
@@ -232,8 +232,8 @@ generic @0,0,1100,900
            text #unit-opacity-row:label @301,331,48.11,16 t="Opacity"
           generic @301,351,220,36
            group #unit-opacity @301,351,220,36 lb="Opacity"
-            generic #unit-opacity:body @313,352,162,34
-             textbox #unit-opacity:field @313,352,162,34 lb="Opacity" v="80" sel=[2,2] caret=2 tab sc=0,0,0,0 end
+            generic #unit-opacity:body @310,352,165,34
+             textbox #unit-opacity:field @310,352,165,34 lb="Opacity" v="80" sel=[2,2] caret=2 tab sc=0,0,0,0 end
             generic @477,355,40,28
              text @491.66,362.5,10.69,13 t="%"
            generic #unit-opacity-row:note @301,387,220,0

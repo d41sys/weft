@@ -26,6 +26,9 @@ pub struct Stats {
     /// Nodes of the flex layout that were updated because their style, children or text were
     /// not what they had.
     pub layout_nodes_changed: u64,
+    /// Existing layout nodes whose style computation was skipped because neither their layout
+    /// props nor any parent or dynamic layout input changed.
+    pub layout_styles_skipped: u64,
     /// Nodes of the flex layout dropped because their node was gone, or out of the layout.
     pub layout_nodes_dropped: u64,
     /// Texts handed to the font system to be shaped and broken into lines.

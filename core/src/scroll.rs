@@ -190,6 +190,8 @@ pub(crate) struct Scroll {
     pub content: (f32, f32),
     /// A vertical scroller that sticks to its end is at it, and goes with it as it grows.
     pub stuck: bool,
+    /// It was asked to go to its end, and the rows there are not all built and measured yet.
+    pub arriving: bool,
     pub anchor: Option<Anchor>,
     /// What `El::on_scroll` was last told, so that it is told again only when it changed.
     pub reported: Option<ScrollState>,
@@ -226,6 +228,7 @@ impl Scroll {
             view: (0.0, 0.0),
             content: (0.0, 0.0),
             stuck: stick,
+            arriving: false,
             anchor: None,
             reported: None,
             idle: f32::INFINITY,
@@ -462,7 +465,9 @@ impl<S> El<S> {
 
     /// A vertical scroller that is at its end stays at its end when its content grows. Scrolling
     /// away from the end (more than a few px) lets go, and reaching the end again takes hold.
-    /// It starts at its end. `Act::scroll_to_end` takes hold from anywhere. Implies `scroll_y`.
+    /// It starts at its end. `Act::scroll_to_end` takes hold from anywhere. Content that grows
+    /// while a drag selects text in it lets go too: the text stays under the pointer. Implies
+    /// `scroll_y`.
     #[track_caller]
     pub fn stick_to_end(mut self) -> Self {
         self.p().scroll.stick = true;

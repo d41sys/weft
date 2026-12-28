@@ -910,6 +910,26 @@ pub(crate) fn solid_danger_fill(t: &Theme) -> Color {
     }
 }
 
+/// A solid success fill that [`Color::WHITE`] reads on in light themes, as it does on
+/// [`solid_danger_fill`]; dark themes keep the bright green under dark ink. Take the ink from
+/// [`ink_on_fill`].
+pub(crate) fn solid_success_fill(t: &Theme) -> Color {
+    if t.scheme.is_dark() {
+        t.colors.success
+    } else {
+        t.colors.success.mix(Color::BLACK, 0.2)
+    }
+}
+
+/// The solid fill of `tone` behind words or a picture in [`ink_on_fill`].
+pub(crate) fn solid_fill(t: &Theme, tone: Tone) -> Color {
+    match tone {
+        Tone::Success => solid_success_fill(t),
+        Tone::Danger => solid_danger_fill(t),
+        tone => tone_color(t, tone),
+    }
+}
+
 /// The faint wash of a tone behind its text.
 pub(crate) fn tone_tint(t: &Theme, tone: Tone) -> Color {
     let base = tone_color(t, tone);
@@ -990,6 +1010,71 @@ pub(crate) fn shimmer_text<S>(
 pub(crate) fn sheen<S>(line: El<S>, rest: f32, band: f32, secs: f32) -> El<S> {
     line.text_sheen(rest, band)
         .enter(Transition::new(Motion::linear(secs).repeat(Repeat::Forever, false)).sweep(-0.5))
+}
+
+/// `color` itself as the fill of a swatch, a colour to be read or chosen: a theme that makes
+/// gradients of its colours ([`weft::Theme::with_gradient`]) leaves it as it is.
+pub(crate) trait ExactFill {
+    fn exact_fill(self, color: Color) -> Self;
+}
+
+impl<S> ExactFill for El<S> {
+    fn exact_fill(self, color: Color) -> Self {
+        // A box with a gradient of its own keeps its fill as given; this one draws nothing.
+        self.fill(color)
+            .linear_gradient(0.0, [(0.0, Color::TRANSPARENT), (1.0, Color::TRANSPARENT)])
+    }
+}
+
+/// The light of a row in a list of which one is chosen (put `hover_group` on the list).
+pub(crate) trait RowLight {
+    /// Lights the row under the pointer, and at rest when it is the chosen one (`on`), which
+    /// gives its light up to the row under the pointer: its words say it is chosen meanwhile.
+    fn row_light(self, t: &Theme, on: bool) -> Self;
+
+    /// The same for a cell with only a picture in it, which has no words to say it is chosen
+    /// while another has the light: a line round it does.
+    fn picture_light(self, t: &Theme, on: bool) -> Self;
+}
+
+/// The weight of the title of a row with [`RowLight::row_light`]. Only the chosen row is heavy,
+/// so it still reads as chosen while another has the light.
+pub(crate) fn row_weight(t: &Theme, on: bool) -> u16 {
+    if on {
+        t.text.weight.semibold
+    } else {
+        t.text.weight.regular
+    }
+}
+
+/// The ink of the title of a row with [`RowLight::row_light`].
+pub(crate) fn row_ink(t: &Theme, on: bool) -> Color {
+    if on {
+        t.colors.text_strong
+    } else {
+        t.colors.text_body
+    }
+}
+
+impl<S> RowLight for El<S> {
+    fn row_light(self, t: &Theme, on: bool) -> Self {
+        if on {
+            self.fill(selected_fill(t))
+                .hover_fill(hover_selected(t))
+                .yield_fill(Color::TRANSPARENT)
+        } else {
+            self.fill(Color::TRANSPARENT).hover_fill(hover(t))
+        }
+    }
+
+    fn picture_light(self, t: &Theme, on: bool) -> Self {
+        let line = if on {
+            t.colors.accent.with_alpha(0.55)
+        } else {
+            Color::TRANSPARENT
+        };
+        self.row_light(t, on).border(1.0, line)
+    }
 }
 
 #[cfg(test)]

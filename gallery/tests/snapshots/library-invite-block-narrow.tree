@@ -39,15 +39,15 @@ generic @0,0,460,1100 hov
           generic #invite:email @66,348,328,36
            generic #invite:email:leading @70,352,28,28
             image @77,359,14,14 deco
-           generic #invite:email:body @100,349,282,34
-            textbox #invite:email:input @100,349,282,34 lb="Email" v="" ph="name@example.org" tab sc=0,0,0,0 end
+           generic #invite:email:body @100,349,285,34
+            textbox #invite:email:input @100,349,285,34 lb="Email" v="" ph="name@example.org" tab sc=0,0,0,0 end
          generic @66,400,328,36
-          radiogroup #invite:role @66,400,171,36 lb="Role"
-           radio #invite:role:0 @70,404,81,28 lb="Member" ck tab
-            generic #invite:role:pill:0 @70,404,81,28
-            text @84.49,410,52.02,16 t="Member"
-           radio #invite:role:1 @152,404,81,28 lb="Admin" ck=false tab
-            text @172.88,410,39.24,16 t="Admin"
+          radiogroup #invite:role @66,400,169,36 lb="Role"
+           radio #invite:role:0 @70,404,80,28 lb="Member" ck tab
+            generic #invite:role:pill:0 @70,404,80,28
+            text @84.41,410,51.17,16 t="Member"
+           radio #invite:role:1 @151,404,80,28 lb="Admin" ck=false tab
+            text @171.38,410,39.24,16 t="Admin"
           button #invite:invite @293.25,400,100.75,36 lb="Send invite" dis
            text @309.25,410,68.75,16 t="Send invite" dis
          generic @66,452,328,36

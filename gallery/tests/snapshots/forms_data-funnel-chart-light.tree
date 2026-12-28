@@ -2,12 +2,12 @@ generic @0,0,1100,900 hov
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="580 components"
+   text @29,53,214,16 t="582 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1518
    navigation #nav @21,133,230,2264 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -234,25 +234,25 @@ generic @0,0,1100,900 hov
           text @301,265.5,78,13 t="Visitors"
           generic @387,259,624,26
            generic @387,272,0,0
-           generic @387,260,616,24
-            text @678,265.5,34,13 t="12400"
-           generic @1003,272,8,0
+           generic @387,260,624,24
+            text @682,265.5,34,13 t="12400"
+           generic @1011,272,0,0
           text @1019,265.5,40,13 t="100%"
          generic #funnel-chart-demo:row:1 @301,291,758,26
           text @301,297.5,78,13 t="Downloads"
           generic @387,291,624,26
-           generic @387,304,138.15,0
-           generic @525.15,292,339.7,24
-            text @681.4,297.5,27.2,13 t="6820"
-           generic @864.85,304,146.15,0
+           generic @387,304,139.95,0
+           generic @526.95,292,344.1,24
+            text @685.4,297.5,27.2,13 t="6820"
+           generic @871.05,304,139.95,0
           text @1019,297.5,40,13 t="55%"
          generic #funnel-chart-demo:row:2 @301,323,758,26
           text @301,329.5,78,13 t="Active devs"
           generic @387,323,624,26
-           generic @387,336,222.58,0
-           generic @609.58,324,170.85,24
-            text @681.4,329.5,27.2,13 t="3410"
-           generic @780.43,336,230.58,0
+           generic @387,336,225.48,0
+           generic @612.47,324,173.05,24
+            text @685.4,329.5,27.2,13 t="3410"
+           generic @785.53,336,225.48,0
           text @1019,329.5,40,13 t="28%"
          generic #funnel-chart-demo:row:3 @301,355,758,26
           text @301,361.5,78,13 t="Shipped apps"
@@ -285,25 +285,25 @@ generic @0,0,1100,900 hov
           text @301,567.5,78,13 t="Cart"
           generic @387,561,624,26
            generic @387,574,0,0
-           generic @387,562,616,24
-            text @684.8,567.5,20.4,13 t="980"
-           generic @1003,574,8,0
+           generic @387,562,624,24
+            text @688.8,567.5,20.4,13 t="980"
+           generic @1011,574,0,0
           text @1019,567.5,40,13 t="100%"
          generic #funnel-chart-checkout:row:1 @301,593,758,26
           text @301,599.5,78,13 t="Payment"
           generic @387,593,624,26
-           generic @387,606,115.91,0
-           generic @502.91,594,384.18,24
-            text @684.8,599.5,20.4,13 t="610"
-           generic @887.09,606,123.91,0
+           generic @387,606,117.42,0
+           generic @504.42,594,389.16,24
+            text @688.8,599.5,20.4,13 t="610"
+           generic @893.58,606,117.42,0
           text @1019,599.5,40,13 t="62%"
          generic #funnel-chart-checkout:row:2 @301,625,758,26
           text @301,631.5,78,13 t="Paid"
           generic @387,625,624,26
-           generic @387,638,137.84,0
-           generic @524.84,626,340.33,24
-            text @684.8,631.5,20.4,13 t="540"
-           generic @865.16,638,145.84,0
+           generic @387,638,139.63,0
+           generic @526.63,626,344.73,24
+            text @688.8,631.5,20.4,13 t="540"
+           generic @871.37,638,139.63,0
           text @1019,631.5,40,13 t="55%"
       generic #funnel-chart-short:code @301,663,758,36
        button #funnel-chart-short:code:header @301,663,758,36 lb="Code" tab

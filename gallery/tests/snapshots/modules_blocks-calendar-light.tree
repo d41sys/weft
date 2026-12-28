@@ -2,12 +2,12 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="580 components"
+   text @29,53,214,16 t="582 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1042
    navigation #nav @21,133,230,1788 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -209,12 +209,12 @@ generic @0,0,1100,900
            image @357,281,14,14 deco
           button #calendar-main:today @386,272,61.16,32 lb="Today" tab
            text @398,280,37.16,16 t="Today"
-          generic @455.16,277,224.43,22
-           heading @463.16,277,216.43,22 t="December 2026"
-          radiogroup #calendar-main:views @687.58,272,260.42,32 lb="Team calendar"
-           radio #calendar-main:view:0 @691.58,276,66.25,24 lb="Month" ck tab
-            generic #calendar-main:views:pill:0 @691.58,276,66.25,24
-            text @704.58,280,40.25,16 t="Month"
+          generic @455.16,277,225.11,22
+           heading @463.16,277,217.11,22 t="December 2026"
+          radiogroup #calendar-main:views @688.27,272,259.73,32 lb="Team calendar"
+           radio #calendar-main:view:0 @692.27,276,65.56,24 lb="Month" ck tab
+            generic #calendar-main:views:pill:0 @692.27,276,65.56,24
+            text @705.27,280,39.56,16 t="Month"
            radio #calendar-main:view:1 @758.83,276,60.26,24 lb="Week" ck=false tab
             text @771.83,280,34.26,16 t="Week"
            radio #calendar-main:view:2 @820.1,276,49.73,24 lb="Day" ck=false tab
@@ -455,7 +455,7 @@ generic @0,0,1100,900
          radiogroup #calendar-narrow:views @314,1015,314,32 lb="Team calendar"
           radio #calendar-narrow:view:0 @318,1019,75.75,24 lb="Month" ck tab
            generic #calendar-narrow:views:pill:0 @318,1019,75.75,24
-           text @335.75,1023,40.25,16 t="Month"
+           text @336.09,1023,39.56,16 t="Month"
           radio #calendar-narrow:view:1 @394.75,1019,75.75,24 lb="Week" ck=false tab
            text @415.49,1023,34.26,16 t="Week"
           radio #calendar-narrow:view:2 @471.5,1019,75.75,24 lb="Day" ck=false tab

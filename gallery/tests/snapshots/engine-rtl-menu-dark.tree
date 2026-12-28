@@ -2,12 +2,12 @@ generic @0,0,1140,1348 hov
  generic @880,12,248,1324
   generic @889,21,230,52
    heading @897,25,214,26 t="weft"
-   text @897,53,214,16 t="580 components"
+   text @897,53,214,16 t="582 components"
   search #search @889,85,230,36 lb="Search components"
    generic #search:leading @1087,89,28,28
     image @1094,96,14,14 deco
-   generic #search:body @901,86,184,34
-    textbox #search:input @901,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @898,86,187,34
+    textbox #search:input @898,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @889,133,230,1194 sc=0,0,0,526
    navigation #nav @889,133,230,1720 lb="Components"
     button #nav:group:basics @889,133,230,32 lb="Basics" tab

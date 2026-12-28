@@ -2,12 +2,12 @@ generic @0,0,1100,900 hov
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="580 components"
+   text @29,53,214,16 t="582 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,906
    navigation #nav @21,133,230,1652 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -196,7 +196,7 @@ generic @0,0,1100,900 hov
         radiogroup #aspect-ratio-choice @301,259,758,32 lb="Ratio"
          radio #aspect-ratio-choice:0 @305,263,186.75,24 lb="16:9" ck tab
           generic #aspect-ratio-choice:pill:0 @305,263,186.75,24
-          text @384.51,267,27.72,16 t="16:9"
+          text @384.85,267,27.06,16 t="16:9"
          radio #aspect-ratio-choice:1 @492.75,263,186.75,24 lb="4:3" ck=false tab
           text @575.75,267,20.75,16 t="4:3"
          radio #aspect-ratio-choice:2 @680.5,263,186.75,24 lb="1:1" ck=false tab

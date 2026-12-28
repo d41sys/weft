@@ -34,6 +34,9 @@ pub struct ContentState {
     /// edited; and the orders table with search, pages and a column menu.
     pub crates: Vec<data::Crate>,
     pub crates_table: TableModel,
+    /// Table: the one that shows every style, and the style it is in.
+    pub styled_table: TableModel,
+    pub table_style: usize,
     pub crates_order: Vec<usize>,
     pub crates_edit: String,
     pub crates_note: String,
@@ -85,6 +88,8 @@ impl Default for ContentState {
             broken: Picture::from_bytes(b"not a picture".to_vec()),
             quote_note: "Source not opened yet".into(),
             list_pick: 0,
+            styled_table: TableModel::new(&data::order_columns(), false),
+            table_style: 0,
             crates_table: TableModel::new(&data::crate_columns(), true),
             crates,
             crates_order,

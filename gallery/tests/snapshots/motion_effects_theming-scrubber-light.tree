@@ -2,12 +2,12 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="580 components"
+   text @29,53,214,16 t="582 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,2568
    navigation #nav @21,133,230,3314 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -300,15 +300,15 @@ generic @0,0,1100,900
           text @350,296,78.35,16 t="Edit timeline"
           generic @436.35,293.5,147.2,21
            text #scrubber-demo:timecode @445.35,297.5,129.2,13 t="00:04.16 / 00:12.00"
-          generic @591.54,304,290.39,0
-          button #scrubber-demo:seek-back @889.93,292,24,24 lb="Step backward" tab
-           image @894.93,297,14,14 deco
-          button #scrubber-demo:seek-fwd @921.93,292,24,24 lb="Step forward" tab
-           image @926.93,297,14,14 deco
-          group #scrubber-demo:zoom @953.93,290,92.07,28 lb="Zoom"
-           button #scrubber-demo:zoom-1 @957.93,294,40.8,20 lb="Zoom 1×" ck tab
-            generic #scrubber-demo:zoom:pill:0 @957.93,294,40.8,20
-            text @970.93,296,14.8,16 t="1×"
+          generic @591.54,304,290.7,0
+          button #scrubber-demo:seek-back @890.24,292,24,24 lb="Step backward" tab
+           image @895.24,297,14,14 deco
+          button #scrubber-demo:seek-fwd @922.24,292,24,24 lb="Step forward" tab
+           image @927.24,297,14,14 deco
+          group #scrubber-demo:zoom @954.24,290,91.76,28 lb="Zoom"
+           button #scrubber-demo:zoom-1 @958.24,294,40.49,20 lb="Zoom 1×" ck tab
+            generic #scrubber-demo:zoom:pill:0 @958.24,294,40.49,20
+            text @971.24,296,14.49,16 t="1×"
            button #scrubber-demo:zoom-2 @999.73,294,42.27,20 lb="Zoom 2×" ck=false tab
             text @1012.73,296,16.27,16 t="2×"
          generic @314,328,732,146

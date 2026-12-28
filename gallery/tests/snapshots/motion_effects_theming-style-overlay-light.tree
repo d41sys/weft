@@ -2,12 +2,12 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="580 components"
+   text @29,53,214,16 t="582 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,838
    navigation #nav @21,133,230,1584 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -194,7 +194,7 @@ generic @0,0,1100,900
           text @413.36,269,32.62,16 t="Right"
          radio #style-overlay-edge:1 @555.33,263,249.33,28 lb="Left" ck tab
           generic #style-overlay-edge:pill:1 @555.33,263,249.33,28
-          text @667.55,269,24.9,16 t="Left"
+          text @667.82,269,24.36,16 t="Left"
          radio #style-overlay-edge:2 @805.67,263,249.33,28 lb="Bottom" ck=false tab
           text @907.65,269,45.36,16 t="Bottom"
         generic @301,307,758,36
@@ -221,7 +221,7 @@ generic @0,0,1100,900
     button #style-overlay-sheet:close @271,25,24,24 lb="Close" foc tab
      image @276,30,14,14 deco
    generic @25,65,270,810 sc=0,0,0,0 end
-    group #style-overlay-panel @25,65,270,508 lb="Style"
+    group #style-overlay-panel @25,65,270,566 lb="Style"
      group #style-overlay-panel:scheme:field @25,65,270,52 lb="Theme"
       generic @25,65,270,16
        text #style-overlay-panel:scheme:field:label @25,65,42.58,16 t="Theme"
@@ -269,84 +269,110 @@ generic @0,0,1100,900
         radio #style-overlay-panel:accent:Cyan @415,153,22,22 lb="Cyan" ck=false tab
          generic @418,156,16,16
        generic #style-overlay-panel:accent:field:note @25,175,270,0
-     group #style-overlay-panel:neutral:field @25,191,270,42 lb="Neutral"
+     group #style-overlay-panel:gradient:field @25,191,270,42 lb="Gradient"
       generic @25,191,270,16
-       text #style-overlay-panel:neutral:field:label @25,191,45.56,16 t="Neutral"
+       text #style-overlay-panel:gradient:field:label @25,191,53.56,16 t="Gradient"
       generic @25,211,270,22
-       radiogroup #style-overlay-panel:neutral @25,211,270,22 lb="Neutral"
-        radio #style-overlay-panel:neutral:Gray @25,211,22,22 lb="Gray" ck tab
+       radiogroup #style-overlay-panel:gradient @25,211,270,22 lb="Gradient"
+        radio #style-overlay-panel:gradient:none @25,211,22,22 lb="None" ck tab
          generic @28,214,16,16
-        radio #style-overlay-panel:neutral:Slate @55,211,22,22 lb="Slate" ck=false tab
+        radio #style-overlay-panel:gradient:accent @55,211,22,22 lb="Accent" ck=false tab
          generic @58,214,16,16
-        radio #style-overlay-panel:neutral:Sand @85,211,22,22 lb="Sand" ck=false tab
+        radio #style-overlay-panel:gradient:sunset @85,211,22,22 lb="Sunset" ck=false tab
          generic @88,214,16,16
-       generic #style-overlay-panel:neutral:field:note @25,233,270,0
-     group #style-overlay-panel:radius:field @25,249,270,52 lb="Radius"
+        radio #style-overlay-panel:gradient:ember @115,211,22,22 lb="Ember" ck=false tab
+         generic @118,214,16,16
+        radio #style-overlay-panel:gradient:candy @145,211,22,22 lb="Candy" ck=false tab
+         generic @148,214,16,16
+        radio #style-overlay-panel:gradient:grape @175,211,22,22 lb="Grape" ck=false tab
+         generic @178,214,16,16
+        radio #style-overlay-panel:gradient:ocean @205,211,22,22 lb="Ocean" ck=false tab
+         generic @208,214,16,16
+        radio #style-overlay-panel:gradient:aurora @235,211,22,22 lb="Aurora" ck=false tab
+         generic @238,214,16,16
+        radio #style-overlay-panel:gradient:forest @265,211,22,22 lb="Forest" ck=false tab
+         generic @268,214,16,16
+        radio #style-overlay-panel:gradient:spring @295,211,22,22 lb="Spring" ck=false tab
+         generic @298,214,16,16
+       generic #style-overlay-panel:gradient:field:note @25,233,270,0
+     group #style-overlay-panel:neutral:field @25,249,270,42 lb="Neutral"
       generic @25,249,270,16
-       text #style-overlay-panel:radius:field:label @25,249,41.94,16 t="Radius"
-      generic @25,269,270,32
-       radiogroup #style-overlay-panel:radius @25,269,270,32 lb="Radius"
-        radio #style-overlay-panel:radius:0 @29,273,86.67,24 lb="Sharp" ck=false tab
-         text @53.98,277,36.72,16 t="Sharp"
-        radio #style-overlay-panel:radius:1 @116.67,273,86.67,24 lb="Soft" ck=false tab
-         text @147.06,277,25.88,16 t="Soft"
-        radio #style-overlay-panel:radius:2 @204.33,273,86.67,24 lb="Round" ck tab
-         generic #style-overlay-panel:radius:pill:2 @204.33,273,86.67,24
-         text @227.5,277,40.34,16 t="Round"
-       generic #style-overlay-panel:radius:field:note @25,301,270,0
-     group #style-overlay-panel:scaling:field @25,317,270,52 lb="Scaling"
-      generic @25,317,270,16
-       text #style-overlay-panel:scaling:field:label @25,317,45.47,16 t="Scaling"
-      generic @25,337,270,32
-       radiogroup #style-overlay-panel:scaling @25,337,270,32 lb="Scaling"
-        radio #style-overlay-panel:scaling:0 @29,341,51.6,24 lb="90" ck=false tab
-         text @46.4,345,16.8,16 t="90"
-        radio #style-overlay-panel:scaling:1 @81.6,341,51.6,24 lb="95" ck=false tab
-         text @99.1,345,16.6,16 t="95"
-        radio #style-overlay-panel:scaling:2 @134.2,341,51.6,24 lb="100" ck tab
-         generic #style-overlay-panel:scaling:pill:2 @134.2,341,51.6,24
-         text @148.26,345,23.47,16 t="100"
-        radio #style-overlay-panel:scaling:3 @186.8,341,51.6,24 lb="105" ck=false tab
-         text @201.23,345,22.73,16 t="105"
-        radio #style-overlay-panel:scaling:4 @239.4,341,51.6,24 lb="110" ck=false tab
-         text @254.83,345,20.74,16 t="110"
-       generic #style-overlay-panel:scaling:field:note @25,369,270,0
-     group #style-overlay-panel:transitions:field @25,385,270,52 lb="Transitions"
-      generic @25,385,270,16
-       text #style-overlay-panel:transitions:field:label @25,385,68.36,16 t="Transitions"
-      generic @25,405,270,32
-       radiogroup #style-overlay-panel:transitions @25,405,270,32 lb="Transitions"
-        radio #style-overlay-panel:transitions:0 @29,409,64.75,24 lb="All" ck tab
-         generic #style-overlay-panel:transitions:pill:0 @29,409,64.75,24
-         text @53.23,413,16.28,16 t="All"
-        radio #style-overlay-panel:transitions:1 @94.75,409,64.75,24 lb="Micro" ck=false tab
-         text @109.73,413,34.79,16 t="Micro"
-        radio #style-overlay-panel:transitions:2 @160.5,409,64.75,24 lb="Macro" ck=false tab
-         text @173.5,413,38.75,16 t="Macro"
-        radio #style-overlay-panel:transitions:3 @226.25,409,64.75,24 lb="None" ck=false tab
-         text @242.3,413,32.65,16 t="None"
-       generic #style-overlay-panel:transitions:field:note @25,437,270,0
-     group #style-overlay-panel:solid:field @25,453,270,52 lb="Solid style"
-      generic @25,453,270,16
-       text #style-overlay-panel:solid:field:label @25,453,64.33,16 t="Solid style"
-      generic @25,473,270,32
-       radiogroup #style-overlay-panel:solid @25,473,270,32 lb="Solid style"
-        radio #style-overlay-panel:solid:0 @29,477,130.5,24 lb="Color" ck tab
-         generic #style-overlay-panel:solid:pill:0 @29,477,130.5,24
-         text @77.25,481,34,16 t="Color"
-        radio #style-overlay-panel:solid:1 @160.5,477,130.5,24 lb="Contrast" ck=false tab
-         text @198.84,481,53.82,16 t="Contrast"
-       generic #style-overlay-panel:solid:field:note @25,505,270,0
-     group #style-overlay-panel:border:field @25,521,270,52 lb="Border style"
-      generic @25,521,270,16
-       text #style-overlay-panel:border:field:label @25,521,75.42,16 t="Border style"
-      generic @25,541,270,32
-       radiogroup #style-overlay-panel:border @25,541,270,32 lb="Border style"
-        radio #style-overlay-panel:border:0 @29,545,86.67,24 lb="Subtle" ck=false tab
-         text @52.34,549,39.98,16 t="Subtle"
-        radio #style-overlay-panel:border:1 @116.67,545,86.67,24 lb="Default" ck tab
-         generic #style-overlay-panel:border:pill:1 @116.67,545,86.67,24
-         text @137.09,549,45.82,16 t="Default"
-        radio #style-overlay-panel:border:2 @204.33,545,86.67,24 lb="Strong" ck=false tab
-         text @226.82,549,41.7,16 t="Strong"
-       generic #style-overlay-panel:border:field:note @25,573,270,0
+       text #style-overlay-panel:neutral:field:label @25,249,45.56,16 t="Neutral"
+      generic @25,269,270,22
+       radiogroup #style-overlay-panel:neutral @25,269,270,22 lb="Neutral"
+        radio #style-overlay-panel:neutral:Gray @25,269,22,22 lb="Gray" ck tab
+         generic @28,272,16,16
+        radio #style-overlay-panel:neutral:Slate @55,269,22,22 lb="Slate" ck=false tab
+         generic @58,272,16,16
+        radio #style-overlay-panel:neutral:Sand @85,269,22,22 lb="Sand" ck=false tab
+         generic @88,272,16,16
+       generic #style-overlay-panel:neutral:field:note @25,291,270,0
+     group #style-overlay-panel:radius:field @25,307,270,52 lb="Radius"
+      generic @25,307,270,16
+       text #style-overlay-panel:radius:field:label @25,307,41.94,16 t="Radius"
+      generic @25,327,270,32
+       radiogroup #style-overlay-panel:radius @25,327,270,32 lb="Radius"
+        radio #style-overlay-panel:radius:0 @29,331,86.67,24 lb="Sharp" ck=false tab
+         text @53.98,335,36.72,16 t="Sharp"
+        radio #style-overlay-panel:radius:1 @116.67,331,86.67,24 lb="Soft" ck=false tab
+         text @147.06,335,25.88,16 t="Soft"
+        radio #style-overlay-panel:radius:2 @204.33,331,86.67,24 lb="Round" ck tab
+         generic #style-overlay-panel:radius:pill:2 @204.33,331,86.67,24
+         text @227.83,335,39.67,16 t="Round"
+       generic #style-overlay-panel:radius:field:note @25,359,270,0
+     group #style-overlay-panel:scaling:field @25,375,270,52 lb="Scaling"
+      generic @25,375,270,16
+       text #style-overlay-panel:scaling:field:label @25,375,45.47,16 t="Scaling"
+      generic @25,395,270,32
+       radiogroup #style-overlay-panel:scaling @25,395,270,32 lb="Scaling"
+        radio #style-overlay-panel:scaling:0 @29,399,51.6,24 lb="90" ck=false tab
+         text @46.4,403,16.8,16 t="90"
+        radio #style-overlay-panel:scaling:1 @81.6,399,51.6,24 lb="95" ck=false tab
+         text @99.1,403,16.6,16 t="95"
+        radio #style-overlay-panel:scaling:2 @134.2,399,51.6,24 lb="100" ck tab
+         generic #style-overlay-panel:scaling:pill:2 @134.2,399,51.6,24
+         text @148.54,403,22.93,16 t="100"
+        radio #style-overlay-panel:scaling:3 @186.8,399,51.6,24 lb="105" ck=false tab
+         text @201.23,403,22.73,16 t="105"
+        radio #style-overlay-panel:scaling:4 @239.4,399,51.6,24 lb="110" ck=false tab
+         text @254.83,403,20.74,16 t="110"
+       generic #style-overlay-panel:scaling:field:note @25,427,270,0
+     group #style-overlay-panel:transitions:field @25,443,270,52 lb="Transitions"
+      generic @25,443,270,16
+       text #style-overlay-panel:transitions:field:label @25,443,68.36,16 t="Transitions"
+      generic @25,463,270,32
+       radiogroup #style-overlay-panel:transitions @25,463,270,32 lb="Transitions"
+        radio #style-overlay-panel:transitions:0 @29,467,64.75,24 lb="All" ck tab
+         generic #style-overlay-panel:transitions:pill:0 @29,467,64.75,24
+         text @53.48,471,15.79,16 t="All"
+        radio #style-overlay-panel:transitions:1 @94.75,467,64.75,24 lb="Micro" ck=false tab
+         text @109.73,471,34.79,16 t="Micro"
+        radio #style-overlay-panel:transitions:2 @160.5,467,64.75,24 lb="Macro" ck=false tab
+         text @173.5,471,38.75,16 t="Macro"
+        radio #style-overlay-panel:transitions:3 @226.25,467,64.75,24 lb="None" ck=false tab
+         text @242.3,471,32.65,16 t="None"
+       generic #style-overlay-panel:transitions:field:note @25,495,270,0
+     group #style-overlay-panel:solid:field @25,511,270,52 lb="Solid style"
+      generic @25,511,270,16
+       text #style-overlay-panel:solid:field:label @25,511,64.33,16 t="Solid style"
+      generic @25,531,270,32
+       radiogroup #style-overlay-panel:solid @25,531,270,32 lb="Solid style"
+        radio #style-overlay-panel:solid:0 @29,535,130.5,24 lb="Color" ck tab
+         generic #style-overlay-panel:solid:pill:0 @29,535,130.5,24
+         text @77.56,539,33.38,16 t="Color"
+        radio #style-overlay-panel:solid:1 @160.5,535,130.5,24 lb="Contrast" ck=false tab
+         text @198.84,539,53.82,16 t="Contrast"
+       generic #style-overlay-panel:solid:field:note @25,563,270,0
+     group #style-overlay-panel:border:field @25,579,270,52 lb="Border style"
+      generic @25,579,270,16
+       text #style-overlay-panel:border:field:label @25,579,75.42,16 t="Border style"
+      generic @25,599,270,32
+       radiogroup #style-overlay-panel:border @25,599,270,32 lb="Border style"
+        radio #style-overlay-panel:border:0 @29,603,86.67,24 lb="Subtle" ck=false tab
+         text @52.34,607,39.98,16 t="Subtle"
+        radio #style-overlay-panel:border:1 @116.67,603,86.67,24 lb="Default" ck tab
+         generic #style-overlay-panel:border:pill:1 @116.67,603,86.67,24
+         text @137.55,607,44.89,16 t="Default"
+        radio #style-overlay-panel:border:2 @204.33,603,86.67,24 lb="Strong" ck=false tab
+         text @226.82,607,41.7,16 t="Strong"
+       generic #style-overlay-panel:border:field:note @25,631,270,0

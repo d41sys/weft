@@ -2,12 +2,12 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="580 components"
+   text @29,53,214,16 t="582 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1280
    navigation #nav @21,133,230,2026 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -224,12 +224,12 @@ generic @0,0,1100,900
             generic #masked-key @301,279,320,36
              generic #masked-key:leading @305,283,28,28
               image @312,290,14,14 deco
-             generic #masked-key:body @335,280,274,34
-              generic @335,280,274,34
+             generic #masked-key:body @335,280,277,34
+              generic @335,280,277,34
                generic @337,280,101.44,34
                 text @337,289.5,69.18,15 t="AB12-CD34"
                 text @406.18,289.5,32.26,15 t="-____"
-               textbox #masked-key:input @335,280,274,34 lb="Licence key" v="AB12-CD34" sel=[9,9] caret=9 foc tab sc=0,0,0,0 end
+               textbox #masked-key:input @335,280,277,34 lb="Licence key" v="AB12-CD34" sel=[9,9] caret=9 foc tab sc=0,0,0,0 end
            generic #masked-key-field:note @301,315,320,0
          group #masked-date-field @301,331,320,56 lb="Start date"
           generic @301,331,320,16
@@ -237,8 +237,8 @@ generic @0,0,1100,900
           generic @301,351,320,36
            generic #masked-date:box @301,351,320,36 lb="Start date"
             generic #masked-date @301,351,320,36
-             generic @313,352,296,34
-              textbox #masked-date:input @313,352,296,34 lb="Start date" v="23/12/2026" sel=[10,10] caret=10 tab sc=0,0,0,0 end
+             generic @310,352,302,34
+              textbox #masked-date:input @310,352,302,34 lb="Start date" v="23/12/2026" sel=[10,10] caret=10 tab sc=0,0,0,0 end
            generic #masked-date-field:note @301,387,320,0
          generic @301,403,320,36
           button #masked-book @301,403,63.38,36 lb="Book" tab

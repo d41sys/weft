@@ -2,12 +2,12 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="580 components"
+   text @29,53,214,16 t="582 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,906
    navigation #nav @21,133,230,1652 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -195,17 +195,17 @@ generic @0,0,1100,900
        generic @301,259,758,296
         region #directory @301,259,758,266 lb="Resource directory"
          generic @316,274,728,28
-          tablist #directory:cats @316,274,271.52,28 lb="Category"
-           tab #directory:cat:All @320,278,42.28,20 lb="All" tab
-            generic #directory:cats:pill:0 @320,278,42.28,20
-            text @333,280,16.28,16 t="All"
-           tab #directory:cat:Icons @363.28,278,59.37,20 lb="Icons" tab
-            text @376.28,280,33.37,16 t="Icons"
-           tab #directory:cat:Motion @423.65,278,68.85,20 lb="Motion" tab
-            text @436.65,280,42.85,16 t="Motion"
-           tab #directory:cat:Templates @493.5,278,90.02,20 lb="Templates" tab
-            text @506.5,280,64.02,16 t="Templates"
-          generic @593.52,288,394.09,0
+          tablist #directory:cats @316,274,271.02,28 lb="Category"
+           tab #directory:cat:All @320,278,41.79,20 lb="All" tab
+            generic #directory:cats:pill:0 @320,278,41.79,20
+            text @333,280,15.79,16 t="All"
+           tab #directory:cat:Icons @362.79,278,59.37,20 lb="Icons" tab
+            text @375.79,280,33.37,16 t="Icons"
+           tab #directory:cat:Motion @423.16,278,68.85,20 lb="Motion" tab
+            text @436.16,280,42.85,16 t="Motion"
+           tab #directory:cat:Templates @493.01,278,90.02,20 lb="Templates" tab
+            text @506.01,280,64.02,16 t="Templates"
+          generic @593.02,288,394.59,0
           text @993.61,281.5,50.39,13 t="6 curated"
          generic @316,314,728,196
           generic @316,314,728,94

@@ -2,12 +2,12 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="580 components"
+   text @29,53,214,16 t="582 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1924
    navigation #nav @21,133,230,2670 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -263,7 +263,7 @@ generic @0,0,1100,900
           text @747.16,269,53.44,16 t="Thinking"
          radio #voice-visualizer-state:3 @868.25,263,186.75,28 lb="Speaking" ck tab
           generic #voice-visualizer-state:pill:3 @868.25,263,186.75,28
-          text @932.32,269,58.62,16 t="Speaking"
+          text @932.87,269,57.51,16 t="Speaking"
         generic @301,307,758,162
          button #voice-visualizer-orb @301,307,126,162 lb="Voice: Speaking" tab
           image @316,322,96,96

@@ -70,6 +70,10 @@ pub enum Cursor {
     ResizeX,
     /// Resizes along the y axis (a horizontal divider).
     ResizeY,
+    /// Resizes from the top left or the bottom right corner.
+    ResizeNwse,
+    /// Resizes from the top right or the bottom left corner.
+    ResizeNesw,
 }
 
 /// How far the wheel or trackpad scrolled, in the unit the device counts in.
@@ -981,6 +985,8 @@ fn icon(c: Cursor) -> CursorIcon {
         Cursor::NotAllowed => CursorIcon::NotAllowed,
         Cursor::ResizeX => CursorIcon::ColResize,
         Cursor::ResizeY => CursorIcon::RowResize,
+        Cursor::ResizeNwse => CursorIcon::NwseResize,
+        Cursor::ResizeNesw => CursorIcon::NeswResize,
     }
 }
 
@@ -1155,6 +1161,7 @@ impl Win {
             }
             self.clock.set_cap(pacing.unsteered_fps);
             self.clock.set_max(pacing.max_fps);
+            self.clock.set_paced(pacing.paced);
         }
         let millihertz = crate::frames::display_millihertz(&self.surf.window);
         self.clock.set_refresh(millihertz);
@@ -1248,7 +1255,9 @@ impl Win {
             safe_area,
             keyboard,
             fullscreen,
-            zoomed: window.is_maximized(),
+            // A window that cannot be resized cannot be zoomed, and asking macOS makes it
+            // resizable and fixed again, a round trip to the window server on every frame.
+            zoomed: window.is_resizable() && window.is_maximized(),
             minimised: window.is_minimized().unwrap_or(false),
             focused: self.focused,
             inset: if fullscreen {

@@ -2,14 +2,14 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="334 components"
+   text @29,53,214,16 t="582 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
-   generic #search:body @55,86,184,34
-    textbox #search:input @55,86,184,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,746 sc=0,0,0,646
-   navigation #nav @21,133,230,1392 lb="Components"
+   generic #search:body @55,86,187,34
+    textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,668
+   navigation #nav @21,133,230,1414 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -18,118 +18,140 @@ generic @0,0,1100,900
      text @31,177,188,16 t="Layout"
      image @227,178,14,14 deco
     generic #nav:group:layout:wrap @21,203,230,0
-    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
-     text @31,213,188,16 t="Surfaces"
+    button #nav:group:text @21,205,230,32 lb="Text & numbers" tab
+     text @31,213,188,16 t="Text & numbers"
      image @227,214,14,14 deco
-    generic #nav:group:surfaces:wrap @21,239,230,0
-    button #nav:group:content @21,241,230,32 lb="Content" tab
-     text @31,249,188,16 t="Content"
+    generic #nav:group:text:wrap @21,239,230,0
+    button #nav:group:animated-text @21,241,230,32 lb="Animated text" tab
+     text @31,249,188,16 t="Animated text"
      image @227,250,14,14 deco
-    generic #nav:group:content:wrap @21,275,230,746
-     generic #nav:group:content:body @21,275,230,746
-      link #nav:/content/heading @21,275,230,32 lb="Heading" tab
-       text @47,283,194,16 t="Heading"
-      link #nav:/content/text @21,309,230,32 lb="Text" tab
-       text @47,317,194,16 t="Text"
-      link #nav:/content/block-quote @21,343,230,32 lb="BlockQuote" tab
-       text @47,351,194,16 t="BlockQuote"
-      link #nav:/content/inline-code @21,377,230,32 lb="InlineCode" tab
-       text @47,385,194,16 t="InlineCode"
-      link #nav:/content/kbd @21,411,230,32 lb="Kbd" tab
-       text @47,419,194,16 t="Kbd"
-      link #nav:/content/list @21,445,230,32 lb="List" tab
-       text @47,453,194,16 t="List"
-      link #nav:/content/table @21,479,230,32 lb="Table" tab
-       text @47,487,194,16 t="Table"
-      link #nav:/content/tree @21,513,230,32 lb="Tree" tab
-       text @47,521,194,16 t="Tree"
-      link #nav:/content/tree-table @21,547,230,32 lb="TreeTable" tab
-       text @47,555,194,16 t="TreeTable"
-      link #nav:/content/check-tree @21,581,230,32 lb="CheckTree" tab
-       text @47,589,194,16 t="CheckTree"
-      link #nav:/content/description-list @21,615,230,32 lb="DescriptionList" tab
-       text @47,623,194,16 t="DescriptionList"
-      link #nav:/content/timeline @21,649,230,32 lb="Timeline" tab
-       text @47,657,194,16 t="Timeline"
-      link #nav:/content/note @21,683,230,32 lb="Note" tab
-       text @47,691,194,16 t="Note"
-      link #nav:/content/media @21,717,230,32 lb="Media" tab
-       text @47,725,194,16 t="Media"
-      link #nav:/content/media-players @21,751,230,32 lb="MediaPlayers" tab
-       text @47,759,194,16 t="MediaPlayers"
-      link #nav:/content/compare-image @21,785,230,32 lb="CompareImage" tab
-       text @47,793,194,16 t="CompareImage"
-      link #nav:/content/image-zoom @21,819,230,32 lb="ImageZoom" tab
-       text @47,827,194,16 t="ImageZoom"
-      link #nav:/content/photo-viewer @21,853,230,32 lb="PhotoViewer" tab
-       text @47,861,194,16 t="PhotoViewer"
-      link #nav:/content/logo @21,887,230,32 lb="Logo" tab
-       text @47,895,194,16 t="Logo"
-      link #nav:/content/logo-cloud @21,921,230,32 lb="LogoCloud" tab
-       text @47,929,194,16 t="LogoCloud"
-      link #nav:/content/og-card @21,955,230,32 lb="OgCard" tab
-       text @47,963,194,16 t="OgCard"
-      link #nav:/content/spoiler @21,989,230,32 lb="Spoiler" tab
-       text @47,997,194,16 t="Spoiler"
-    button #nav:group:navigation @21,1023,230,32 lb="Navigation" tab
-     text @31,1031,188,16 t="Navigation"
-     image @227,1032,14,14 deco
-    generic #nav:group:navigation:wrap @21,1057,230,0
-    button #nav:group:overlays @21,1059,230,32 lb="Overlays" tab
-     text @31,1067,188,16 t="Overlays"
-     image @227,1068,14,14 deco
-    generic #nav:group:overlays:wrap @21,1093,230,0
-    button #nav:group:status @21,1095,230,32 lb="Status & feedback" tab
-     text @31,1103,188,16 t="Status & feedback"
-     image @227,1104,14,14 deco
-    generic #nav:group:status:wrap @21,1129,230,0
-    button #nav:group:identity @21,1131,230,32 lb="Identity" tab
-     text @31,1139,188,16 t="Identity"
-     image @227,1140,14,14 deco
-    generic #nav:group:identity:wrap @21,1165,230,0
-    button #nav:group:scrolling @21,1167,230,32 lb="Scrolling" tab
-     text @31,1175,188,16 t="Scrolling"
-     image @227,1176,14,14 deco
-    generic #nav:group:scrolling:wrap @21,1201,230,0
-    button #nav:group:motion @21,1203,230,32 lb="Motion" tab
-     text @31,1211,188,16 t="Motion"
-     image @227,1212,14,14 deco
-    generic #nav:group:motion:wrap @21,1237,230,0
-    button #nav:group:theming @21,1239,230,32 lb="Theming" tab
-     text @31,1247,188,16 t="Theming"
-     image @227,1248,14,14 deco
-    generic #nav:group:theming:wrap @21,1273,230,0
-    button #nav:group:behaviour @21,1275,230,32 lb="Behaviour" tab
-     text @31,1283,188,16 t="Behaviour"
-     image @227,1284,14,14 deco
-    generic #nav:group:behaviour:wrap @21,1309,230,0
-    button #nav:group:form-controls @21,1311,230,32 lb="Form controls" tab
-     text @31,1319,188,16 t="Form controls"
-     image @227,1320,14,14 deco
-    generic #nav:group:form-controls:wrap @21,1345,230,0
-    button #nav:group:data @21,1347,230,32 lb="Data" tab
-     text @31,1355,188,16 t="Data"
-     image @227,1356,14,14 deco
-    generic #nav:group:data:wrap @21,1381,230,0
-    button #nav:group:effects @21,1383,230,32 lb="Effects" tab
-     text @31,1391,188,16 t="Effects"
-     image @227,1392,14,14 deco
-    generic #nav:group:effects:wrap @21,1417,230,0
-    button #nav:group:modules @21,1419,230,32 lb="Modules" tab
-     text @31,1427,188,16 t="Modules"
-     image @227,1428,14,14 deco
-    generic #nav:group:modules:wrap @21,1453,230,0
-    button #nav:group:blocks @21,1455,230,32 lb="Blocks" tab
-     text @31,1463,188,16 t="Blocks"
-     image @227,1464,14,14 deco
-    generic #nav:group:blocks:wrap @21,1489,230,0
-    button #nav:group:engine @21,1491,230,32 lb="Engine" tab
-     text @31,1499,188,16 t="Engine"
-     image @227,1500,14,14 deco
-    generic #nav:group:engine:wrap @21,1525,230,0
+    generic #nav:group:animated-text:wrap @21,275,230,0
+    button #nav:group:buttons @21,277,230,32 lb="Buttons" tab
+     text @31,285,188,16 t="Buttons"
+     image @227,286,14,14 deco
+    generic #nav:group:buttons:wrap @21,311,230,0
+    button #nav:group:navigation @21,313,230,32 lb="Navigation" tab
+     text @31,321,188,16 t="Navigation"
+     image @227,322,14,14 deco
+    generic #nav:group:navigation:wrap @21,347,230,0
+    button #nav:group:overlays @21,349,230,32 lb="Menus & overlays" tab
+     text @31,357,188,16 t="Menus & overlays"
+     image @227,358,14,14 deco
+    generic #nav:group:overlays:wrap @21,383,230,0
+    button #nav:group:status @21,385,230,32 lb="Status & feedback" tab
+     text @31,393,188,16 t="Status & feedback"
+     image @227,394,14,14 deco
+    generic #nav:group:status:wrap @21,419,230,0
+    button #nav:group:text-fields @21,421,230,32 lb="Forms & text fields" tab
+     text @31,429,188,16 t="Forms & text fields"
+     image @227,430,14,14 deco
+    generic #nav:group:text-fields:wrap @21,455,230,0
+    button #nav:group:choices @21,457,230,32 lb="Choices" tab
+     text @31,465,188,16 t="Choices"
+     image @227,466,14,14 deco
+    generic #nav:group:choices:wrap @21,491,230,0
+    button #nav:group:dates @21,493,230,32 lb="Dates & time" tab
+     text @31,501,188,16 t="Dates & time"
+     image @227,502,14,14 deco
+    generic #nav:group:dates:wrap @21,527,230,0
+    button #nav:group:sliders @21,529,230,32 lb="Sliders & dials" tab
+     text @31,537,188,16 t="Sliders & dials"
+     image @227,538,14,14 deco
+    generic #nav:group:sliders:wrap @21,563,230,0
+    button #nav:group:colour @21,565,230,32 lb="Colour" tab
+     text @31,573,188,16 t="Colour"
+     image @227,574,14,14 deco
+    generic #nav:group:colour:wrap @21,599,230,0
+    button #nav:group:lists @21,601,230,32 lb="Lists & tables" tab
+     text @31,609,188,16 t="Lists & tables"
+     image @227,610,14,14 deco
+    generic #nav:group:lists:wrap @21,635,230,372
+     generic #nav:group:lists:body @21,635,230,372
+      link #nav:/lists/list @21,635,230,32 lb="List" tab
+       text @47,643,194,16 t="List"
+      link #nav:/lists/swipe-actions @21,669,230,32 lb="SwipeActions" tab
+       text @47,677,194,16 t="SwipeActions"
+      link #nav:/lists/table @21,703,230,32 lb="Table" tab
+       text @47,711,194,16 t="Table"
+      link #nav:/lists/tree @21,737,230,32 lb="Tree" tab
+       text @47,745,194,16 t="Tree"
+      link #nav:/lists/tree-table @21,771,230,32 lb="TreeTable" tab
+       text @47,779,194,16 t="TreeTable"
+      link #nav:/lists/description-list @21,805,230,32 lb="DescriptionList" tab
+       text @47,813,194,16 t="DescriptionList"
+      link #nav:/lists/timeline @21,839,230,32 lb="Timeline" tab
+       text @47,847,194,16 t="Timeline"
+      link #nav:/lists/activity-feed @21,873,230,32 lb="ActivityFeed" tab
+       text @47,881,194,16 t="ActivityFeed"
+      link #nav:/lists/changelog-feed @21,907,230,32 lb="ChangelogFeed" tab
+       text @47,915,194,16 t="ChangelogFeed"
+      link #nav:/lists/transaction-ledger @21,941,230,32 lb="TransactionLedger" tab
+       text @47,949,194,16 t="TransactionLedger"
+      link #nav:/lists/org-chart @21,975,230,32 lb="OrgChart" tab
+       text @47,983,194,16 t="OrgChart"
+    button #nav:group:figures @21,1009,230,32 lb="Figures & meters" tab
+     text @31,1017,188,16 t="Figures & meters"
+     image @227,1018,14,14 deco
+    generic #nav:group:figures:wrap @21,1043,230,0
+    button #nav:group:charts @21,1045,230,32 lb="Charts" tab
+     text @31,1053,188,16 t="Charts"
+     image @227,1054,14,14 deco
+    generic #nav:group:charts:wrap @21,1079,230,0
+    button #nav:group:media @21,1081,230,32 lb="Media & files" tab
+     text @31,1089,188,16 t="Media & files"
+     image @227,1090,14,14 deco
+    generic #nav:group:media:wrap @21,1115,230,0
+    button #nav:group:people @21,1117,230,32 lb="People & social" tab
+     text @31,1125,188,16 t="People & social"
+     image @227,1126,14,14 deco
+    generic #nav:group:people:wrap @21,1151,230,0
+    button #nav:group:chat-ai @21,1153,230,32 lb="Chat & AI" tab
+     text @31,1161,188,16 t="Chat & AI"
+     image @227,1162,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,1187,230,0
+    button #nav:group:developer @21,1189,230,32 lb="Developer tools" tab
+     text @31,1197,188,16 t="Developer tools"
+     image @227,1198,14,14 deco
+    generic #nav:group:developer:wrap @21,1223,230,0
+    button #nav:group:editors @21,1225,230,32 lb="Editors & maps" tab
+     text @31,1233,188,16 t="Editors & maps"
+     image @227,1234,14,14 deco
+    generic #nav:group:editors:wrap @21,1259,230,0
+    button #nav:group:commerce @21,1261,230,32 lb="Commerce" tab
+     text @31,1269,188,16 t="Commerce"
+     image @227,1270,14,14 deco
+    generic #nav:group:commerce:wrap @21,1295,230,0
+    button #nav:group:page-sections @21,1297,230,32 lb="Page sections" tab
+     text @31,1305,188,16 t="Page sections"
+     image @227,1306,14,14 deco
+    generic #nav:group:page-sections:wrap @21,1331,230,0
+    button #nav:group:app-screens @21,1333,230,32 lb="App screens" tab
+     text @31,1341,188,16 t="App screens"
+     image @227,1342,14,14 deco
+    generic #nav:group:app-screens:wrap @21,1367,230,0
+    button #nav:group:devices @21,1369,230,32 lb="Devices" tab
+     text @31,1377,188,16 t="Devices"
+     image @227,1378,14,14 deco
+    generic #nav:group:devices:wrap @21,1403,230,0
+    button #nav:group:scrolling @21,1405,230,32 lb="Scrolling" tab
+     text @31,1413,188,16 t="Scrolling"
+     image @227,1414,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1439,230,0
+    button #nav:group:motion @21,1441,230,32 lb="Motion & 3D" tab
+     text @31,1449,188,16 t="Motion & 3D"
+     image @227,1450,14,14 deco
+    generic #nav:group:motion:wrap @21,1475,230,0
+    button #nav:group:effects @21,1477,230,32 lb="Effects" tab
+     text @31,1485,188,16 t="Effects"
+     image @227,1486,14,14 deco
+    generic #nav:group:effects:wrap @21,1511,230,0
+    button #nav:group:engine @21,1513,230,32 lb="Engine" tab
+     text @31,1521,188,16 t="Engine"
+     image @227,1522,14,14 deco
+    generic #nav:group:engine:wrap @21,1547,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,670,18 t="Content / Table"
+   text #top-bar-title @272,21,670,18 t="Lists & tables / Table"
    radiogroup #theme @950,14,94,32 lb="Appearance"
     radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
      image @962,24,12,12 deco
@@ -140,299 +162,418 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,390
+  generic #content-scroll @272,60,816,828 sc=0,0,0,922
    generic #content-top @272,60,816,0
-   generic @272,60,816,1218
-    generic #page-table @280,68,800,1202
+   generic @272,60,816,1750
+    generic #page-table @280,68,800,1734
      generic @280,68,800,92
       heading @280,68,800,34 t="Table"
       text @280,110,800,22 t="Rows and columns: sortable, resizable, editable, with a sticky header."
       generic @280,140,800,20
-       generic @280,140,59.79,20
-        text @289,143,41.79,14 t="Content"
-       text @347.79,142,74.45,16 t="weft_kit::Table"
-     generic #table-crates @280,184,800,544
-      generic @301,205,758,60
-       heading @301,205,758,22 t="Sort, choose, resize and edit"
-       text @301,229,758,36 t="Press a title to sort, drag its edge to resize and the title to move it; Shift and Cmd or Ctrl choose more rows, F2 or a double press edits a name."
-      generic @301,277,758,330
-       generic @301,277,758,330
-        grid #table-crates-grid @301,277,758,300 lb="Crates" foc tab sc=0,0,0,120 ls=11,0,10
-         row #table-crates-grid:head @302,278,756,38 i=0
-          generic #table-crates-grid:head-cell:name @302,278,220,38
-           columnheader #table-crates-grid:h:name @302,278,213,38 lb="Name" tab
-            text @314,290,30.8,14 t="Name"
-           splitter #table-crates-grid:h:name:resize @515,278,7,38 lb="Resize Name"
-            generic @518,286,1,22
-          generic #table-crates-grid:head-cell:layer @522,278,150,38
-           columnheader #table-crates-grid:h:layer @522,278,143,38 lb="Layer" tab
-            text @534,290,29.13,14 t="Layer"
-           splitter #table-crates-grid:h:layer:resize @665,278,7,38 lb="Resize Layer"
-            generic @668,286,1,22
-          generic #table-crates-grid:head-cell:lines @672,278,120,38
-           columnheader #table-crates-grid:h:lines @672,278,113,38 lb="Lines" tab
-            text @729.01,290,27.99,14 t="Lines"
-            image @761,291,12,12 deco
-           splitter #table-crates-grid:h:lines:resize @785,278,7,38 lb="Resize Lines"
-            generic @788,286,1,22
-          generic #table-crates-grid:head-cell:deps @792,278,140,38
-           columnheader #table-crates-grid:h:deps @792,278,133,38 lb="Dependencies" tab
-            text @837.34,290,75.66,14 t="Dependencies"
-           splitter #table-crates-grid:h:deps:resize @925,278,7,38 lb="Resize Dependencies"
-          generic @302,315,756,1
-         row #table-crates-grid:r8 @302,316,756,38 i=1
-          cell #table-crates-grid:r8:cell:name @302,316,220,38
-           text @314,326,46.91,18 t="weft-cli"
-          cell #table-crates-grid:r8:cell:layer @522,316,150,38
-           text @534,326,32.98,18 t="Tools"
-          cell #table-crates-grid:r8:cell:lines @672,316,120,38
-           text @752.48,327,27.52,16 t="2400"
-          cell #table-crates-grid:r8:cell:deps @792,316,140,38
-           text @913.19,327,6.81,16 t="8"
-          generic @302,353,756,1
-         row #table-crates-grid:r5 @302,354,756,38 i=2
-          cell #table-crates-grid:r5:cell:name @302,354,220,38
-           text @314,364,62.88,18 t="weft-anim"
-          cell #table-crates-grid:r5:cell:layer @522,354,150,38
-           text @534,364,42.42,18 t="Motion"
-          cell #table-crates-grid:r5:cell:lines @672,354,120,38
-           text @752.52,365,27.48,16 t="3800"
-          cell #table-crates-grid:r5:cell:deps @792,354,140,38
-           text @915.53,365,4.47,16 t="1"
-          generic @302,391,756,1
-         row #table-crates-grid:r9 @302,392,756,38 i=3
-          cell #table-crates-grid:r9:cell:name @302,392,220,38
-           text @314,402,74.48,18 t="weft-mobile"
-          cell #table-crates-grid:r9:cell:layer @522,392,150,38
-           text @534,402,51.4,18 t="Platform"
-          cell #table-crates-grid:r9:cell:lines @672,392,120,38
-           text @752.77,403,27.23,16 t="5600"
-          cell #table-crates-grid:r9:cell:deps @792,392,140,38
-           text @913.18,403,6.82,16 t="6"
-          generic @302,429,756,1
-         row #table-crates-grid:r4 @302,430,756,38 i=4
-          cell #table-crates-grid:r4:cell:name @302,430,220,38
-           text @314,440,52.44,18 t="weft-md"
-          cell #table-crates-grid:r4:cell:layer @522,430,150,38
-           text @534,440,64.82,18 t="Markdown"
-          cell #table-crates-grid:r4:cell:lines @672,430,120,38
-           text @752.51,441,27.49,16 t="6300"
-          cell #table-crates-grid:r4:cell:deps @792,430,140,38
-           text @913.21,441,6.79,16 t="3"
-          generic @302,467,756,1
-         row #table-crates-grid:r6 @302,468,756,38 i=5
-          cell #table-crates-grid:r6:cell:name @302,468,220,38
-           text @314,478,56.23,18 t="weft-edit"
-          cell #table-crates-grid:r6:cell:layer @522,468,150,38
-           text @534,478,41.98,18 t="Editing"
-          cell #table-crates-grid:r6:cell:lines @672,468,120,38
-           text @753.18,479,26.82,16 t="7900"
-          cell #table-crates-grid:r6:cell:deps @792,468,140,38
-           text @913.47,479,6.53,16 t="5"
-          generic @302,505,756,1
-         row #table-crates-grid:r2 @302,506,756,38 i=6
-          cell #table-crates-grid:r2:cell:name @302,506,220,38
-           text @314,516,56.41,18 t="weft-text"
-          cell #table-crates-grid:r2:cell:layer @522,506,150,38
-           text @534,516,26.27,18 t="Text"
-          cell #table-crates-grid:r2:cell:lines @672,506,120,38
-           text @754.83,517,25.17,16 t="9100"
-          cell #table-crates-grid:r2:cell:deps @792,506,140,38
-           text @912.89,517,7.11,16 t="4"
-          generic @302,543,756,1
-         row #table-crates-grid:r3 @302,544,756,38 i=7
-          cell #table-crates-grid:r3:cell:name @302,544,220,38
-           text @314,554,53.09,18 t="weft-gfx"
-          cell #table-crates-grid:r3:cell:layer @522,544,150,38
-           text @534,554,54.98,18 t="Graphics"
-          cell #table-crates-grid:r3:cell:lines @672,544,120,38
-           text @747.83,555,32.17,16 t="14200"
-          cell #table-crates-grid:r3:cell:deps @792,544,140,38
-           text @913.77,555,6.23,16 t="7"
-          generic @302,581,756,1
-         row #table-crates-grid:r0 @302,582,756,38 i=8
-          cell #table-crates-grid:r0:cell:name @302,582,220,38
-           text @314,592,60.63,18 t="weft-core"
-          cell #table-crates-grid:r0:cell:layer @522,582,150,38
-           text @534,592,29.55,18 t="Core"
-          cell #table-crates-grid:r0:cell:lines @672,582,120,38
-           text @747.74,593,32.26,16 t="18400"
-          cell #table-crates-grid:r0:cell:deps @792,582,140,38
-           text @913.18,593,6.82,16 t="6"
-          generic @302,619,756,1
-         row #table-crates-grid:r7 @302,620,756,38 i=9
-          cell #table-crates-grid:r7:cell:name @302,620,220,38
-           text @314,630,84.8,18 t="weft-platform"
-          cell #table-crates-grid:r7:cell:layer @522,620,150,38
-           text @534,630,51.4,18 t="Platform"
-          cell #table-crates-grid:r7:cell:lines @672,620,120,38
-           text @748.89,631,31.11,16 t="21700"
-          cell #table-crates-grid:r7:cell:deps @792,620,140,38
-           text @908.82,631,11.18,16 t="12"
-          generic @302,657,756,1
-         row #table-crates-grid:r1 @302,658,756,38 i=10
-          cell #table-crates-grid:r1:cell:name @302,658,220,38
-           text @314,668,47.82,18 t="weft-kit"
-           generic @302,658,220,38
-          cell #table-crates-grid:r1:cell:layer @522,658,150,38
-           text @534,668,16.34,18 t="Kit"
-          cell #table-crates-grid:r1:cell:lines @672,658,120,38
-           text @745.66,669,34.34,16 t="24600"
-          cell #table-crates-grid:r1:cell:deps @792,658,140,38
-           text @913.18,669,6.82,16 t="9"
-          generic @302,695,756,1
-        text #table-crates-note @301,589,758,18 t="1 chosen"
-      generic @301,619,758,40
-       generic @301,619,758,18
-        text @301,619,7.31,18 t="•"
-        text @316.31,619,742.69,18 t="The app owns the rows and their order; the TableModel keeps widths, sort and choice."
-       generic @301,641,758,18
-        text @301,641,7.31,18 t="•"
-        text @316.31,641,742.69,18 t="Only rows in view are built, so a table of 100,000 rows costs what one of 20 does."
-      generic #table-crates:code @301,671,758,36
-       button #table-crates:code:header @301,671,758,36 lb="Code" tab
-        image #table-crates:code:header:chevron @313,682,14,14 deco
-        text @335,681,712,16 t="Code"
-       generic #table-crates:code:wrap @301,707,758,0
-     generic #table-orders @280,752,800,518
-      generic @301,773,758,42
-       heading @301,773,758,22 t="Search, pages and a column menu"
-       text @301,797,758,18 t="A search field, eight rows a page and a menu to hide columns, all kept in the model."
-      generic @301,827,758,344
-       generic @301,827,758,344
-        generic @301,827,758,36
-         search #table-orders-grid:search @301,827,639.15,36 lb="Search orders"
-          generic #table-orders-grid:search:leading @305,831,28,28
-           image @312,838,14,14 deco
-          generic #table-orders-grid:search:body @335,828,593.15,34
-           textbox #table-orders-grid:search:input @335,828,593.15,34 lb="Search orders" v="" ph="Customer or status" tab sc=0,0,0,0 end
-         button #table-orders-grid:columns @948.15,827,110.85,36 lb="Columns" tab
-          image @964.15,837,16,16 deco
-          text @988.15,837,54.85,16 t="Columns"
-        grid #table-orders-grid @301,871,758,260 lb="Orders" tab sc=0,0,0,84 ls=9,0,8
-         row #table-orders-grid:head @302,872,756,38 i=0
-          generic #table-orders-grid:head-cell:order @302,872,120,38
-           columnheader #table-orders-grid:h:order @302,872,113,38 lb="Order" tab
-            text @314,884,29.99,14 t="Order"
-           splitter #table-orders-grid:h:order:resize @415,872,7,38 lb="Order"
-            generic @418,880,1,22
-          generic #table-orders-grid:head-cell:customer @422,872,200,38
-           columnheader #table-orders-grid:h:customer @422,872,193,38 lb="Customer" tab
-            text @434,884,51.37,14 t="Customer"
-           splitter #table-orders-grid:h:customer:resize @615,872,7,38 lb="Customer"
-            generic @618,880,1,22
-          generic #table-orders-grid:head-cell:status @622,872,140,38
-           columnheader #table-orders-grid:h:status @622,872,133,38 lb="Status" tab
-            text @634,884,33.44,14 t="Status"
-           splitter #table-orders-grid:h:status:resize @755,872,7,38 lb="Status"
-            generic @758,880,1,22
-          generic #table-orders-grid:head-cell:total @762,872,120,38
-           columnheader #table-orders-grid:h:total @762,872,113,38 lb="Total" tab
-            text @837.22,884,25.78,14 t="Total"
-           splitter #table-orders-grid:h:total:resize @875,872,7,38 lb="Total"
-          generic @302,909,756,1
-         row #table-orders-grid:r0 @302,910,756,38 i=1
-          cell #table-orders-grid:r0:cell:order @302,910,120,38
-           text @314,920,35.88,18 t="#1001"
-          cell #table-orders-grid:r0:cell:customer @422,910,200,38
-           text @434,920,41.14,18 t="Initech"
-          cell #table-orders-grid:r0:cell:status @622,910,140,38
-           text @634,921,42.52,16 t="Pending"
-          cell #table-orders-grid:r0:cell:total @762,910,120,38
-           text @832.41,921,37.59,16 t="$40.00"
-          generic @302,947,756,1
-         row #table-orders-grid:r1 @302,948,756,38 i=2
-          cell #table-orders-grid:r1:cell:order @302,948,120,38
-           text @314,958,38.49,18 t="#1002"
-          cell #table-orders-grid:r1:cell:customer @422,948,200,38
-           text @434,958,64.05,18 t="Northwind"
-          cell #table-orders-grid:r1:cell:status @622,948,140,38
-           text @634,959,22.6,16 t="Paid"
-          cell #table-orders-grid:r1:cell:total @762,948,120,38
-           text @838.17,959,31.83,16 t="$77.13"
-          generic @302,985,756,1
-         row #table-orders-grid:r2 @302,986,756,38 i=3
-          cell #table-orders-grid:r2:cell:order @302,986,120,38
-           text @314,996,38.63,18 t="#1003"
-          cell #table-orders-grid:r2:cell:customer @422,986,200,38
-           text @434,996,31.55,18 t="Hooli"
-          cell #table-orders-grid:r2:cell:status @622,986,140,38
-           text @634,997,42.85,16 t="Shipped"
-          cell #table-orders-grid:r2:cell:total @762,986,120,38
-           text @830.56,997,39.44,16 t="$114.26"
-          generic @302,1023,756,1
-         row #table-orders-grid:r3 @302,1024,756,38 i=4
-          cell #table-orders-grid:r3:cell:order @302,1024,120,38
-           text @314,1034,39.01,18 t="#1004"
-          cell #table-orders-grid:r3:cell:customer @422,1024,200,38
-           text @434,1034,42.99,18 t="Globex"
-          cell #table-orders-grid:r3:cell:status @622,1024,140,38
-           text @634,1035,50.29,16 t="Refunded"
-          cell #table-orders-grid:r3:cell:total @762,1024,120,38
-           text @830.98,1035,39.02,16 t="$151.39"
-          generic @302,1061,756,1
-         row #table-orders-grid:r4 @302,1062,756,38 i=5
-          cell #table-orders-grid:r4:cell:order @302,1062,120,38
-           text @314,1072,38.32,18 t="#1005"
-          cell #table-orders-grid:r4:cell:customer @422,1062,200,38
-           text @434,1072,41.82,18 t="Wayne"
-          cell #table-orders-grid:r4:cell:status @622,1062,140,38
-           text @634,1073,42.52,16 t="Pending"
-          cell #table-orders-grid:r4:cell:total @762,1062,120,38
-           text @828.86,1073,41.14,16 t="$188.52"
-          generic @302,1099,756,1
-         row #table-orders-grid:r5 @302,1100,756,38 i=6
-          cell #table-orders-grid:r5:cell:order @302,1100,120,38
-           text @314,1110,38.67,18 t="#1006"
-          cell #table-orders-grid:r5:cell:customer @422,1100,200,38
-           text @434,1110,54.88,18 t="Umbrella"
-          cell #table-orders-grid:r5:cell:status @622,1100,140,38
-           text @634,1111,22.6,16 t="Paid"
-          cell #table-orders-grid:r5:cell:total @762,1100,120,38
-           text @827.06,1111,42.94,16 t="$225.65"
-          generic @302,1137,756,1
-         row #table-orders-grid:r6 @302,1138,756,38 i=7
-          cell #table-orders-grid:r6:cell:order @302,1138,120,38
-           text @314,1148,37.65,18 t="#1007"
-          cell #table-orders-grid:r6:cell:customer @422,1138,200,38
-           text @434,1148,35.36,18 t="Acme"
-          cell #table-orders-grid:r6:cell:status @622,1138,140,38
-           text @634,1149,42.85,16 t="Shipped"
-          cell #table-orders-grid:r6:cell:total @762,1138,120,38
-           text @826.82,1149,43.18,16 t="$262.78"
-          generic @302,1175,756,1
-         row #table-orders-grid:r7 @302,1176,756,38 i=8
-          cell #table-orders-grid:r7:cell:order @302,1176,120,38
-           text @314,1186,38.66,18 t="#1008"
-          cell #table-orders-grid:r7:cell:customer @422,1176,200,38
-           text @434,1186,32.19,18 t="Stark"
-          cell #table-orders-grid:r7:cell:status @622,1176,140,38
-           text @634,1187,50.29,16 t="Refunded"
-          cell #table-orders-grid:r7:cell:total @762,1176,120,38
-           text @828.48,1187,41.52,16 t="$299.91"
-          generic @302,1213,756,1
-        generic @301,1139,758,32
-         navigation #table-orders-grid:pages @739.79,1139,319.21,32 lb="Pagination"
-          button #table-orders-grid:pages:prev @739.79,1139,97.93,32 lb="Previous" dis
-           image @751.79,1148,14,14 deco dis
-           text @771.79,1147,53.93,16 t="Previous" dis
-          button #table-orders-grid:pages:p1 @841.72,1139,32,32 lb="Page 1" tab
-           text @855.02,1147,5.4,16 t="1"
-          button #table-orders-grid:pages:p2 @877.72,1139,32.01,32 lb="Page 2" tab
-           text @889.72,1147,8.01,16 t="2"
-          generic @913.73,1139,32,32
-           text @924.11,1147,11.24,16 t="…"
-          button #table-orders-grid:pages:p6 @949.73,1139,32.19,32 lb="Page 6" tab
-           text @961.73,1147,8.19,16 t="6"
-          button #table-orders-grid:pages:next @985.92,1139,73.08,32 lb="Next" tab
-           text @997.92,1147,29.08,16 t="Next"
-           image @1033,1148,14,14 deco
-      generic @301,1183,758,18
-       generic @301,1183,758,18
-        text @301,1183,7.31,18 t="•"
-        text @316.31,1183,742.69,18 t="filter is asked only while the field holds something."
-      generic #table-orders:code @301,1213,758,36
-       button #table-orders:code:header @301,1213,758,36 lb="Code" tab
-        image #table-orders:code:header:chevron @313,1224,14,14 deco
-        text @335,1223,712,16 t="Code"
-       generic #table-orders:code:wrap @301,1249,758,0
+       generic @280,140,87.54,20
+        text @289,143,69.54,14 t="Lists & tables"
+       text @375.54,142,74.45,16 t="weft_kit::Table"
+     generic #table-styles @280,184,800,508
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Styles"
+       text @301,229,758,18 t="Eight ways to draw the same table, each from the colours of the theme."
+      generic @301,259,758,312
+       generic @301,259,758,312
+        radiogroup #table-style @301,259,758,32 lb="Style"
+         radio #table-style:0 @305,263,92.87,24 lb="Lines" ck tab
+          generic #table-style:pill:0 @305,263,92.87,24
+          text @334.9,267,33.08,16 t="Lines"
+         radio #table-style:1 @398.88,263,92.87,24 lb="Striped" ck=false tab
+          text @422.84,267,44.94,16 t="Striped"
+         radio #table-style:2 @492.75,263,92.87,24 lb="Grid" ck=false tab
+          text @526.11,267,26.16,16 t="Grid"
+         radio #table-style:3 @586.63,263,92.87,24 lb="Plain" ck=false tab
+          text @618.02,267,30.09,16 t="Plain"
+         radio #table-style:4 @680.5,263,92.87,24 lb="Cards" ck=false tab
+          text @708.57,267,36.73,16 t="Cards"
+         radio #table-style:5 @774.38,263,92.87,24 lb="Tinted" ck=false tab
+          text @801.04,267,39.55,16 t="Tinted"
+         radio #table-style:6 @868.25,263,92.87,24 lb="Accent" ck=false tab
+          text @892.69,267,44,16 t="Accent"
+         radio #table-style:7 @962.12,263,92.87,24 lb="Contrast" ck=false tab
+          text @981.86,267,53.41,16 t="Contrast"
+        grid #table-styled-grid @301,303,758,268 lb="Recent orders" tab sc=0,0,0,0 end ls=7,0,6
+         row #table-styled-grid:head @302,304,756,38 i=0
+          generic #table-styled-grid:head-cell:order @302,304,120,38
+           columnheader #table-styled-grid:h:order @302,304,113,38 lb="Order" tab
+            text @314,316,29.99,14 t="Order"
+           splitter #table-styled-grid:h:order:resize @415,304,7,38 lb="Order"
+            generic @418,312,1,22
+          generic #table-styled-grid:head-cell:customer @422,304,200,38
+           columnheader #table-styled-grid:h:customer @422,304,193,38 lb="Customer" tab
+            text @434,316,51.37,14 t="Customer"
+           splitter #table-styled-grid:h:customer:resize @615,304,7,38 lb="Customer"
+            generic @618,312,1,22
+          generic #table-styled-grid:head-cell:status @622,304,140,38
+           columnheader #table-styled-grid:h:status @622,304,133,38 lb="Status" tab
+            text @634,316,33.44,14 t="Status"
+           splitter #table-styled-grid:h:status:resize @755,304,7,38 lb="Status"
+            generic @758,312,1,22
+          generic #table-styled-grid:head-cell:total @762,304,120,38
+           columnheader #table-styled-grid:h:total @762,304,113,38 lb="Total" tab
+            text @837.22,316,25.78,14 t="Total"
+           splitter #table-styled-grid:h:total:resize @875,304,7,38 lb="Total"
+          generic @302,341,756,1
+         row #table-styled-grid:r0 @302,342,756,38 i=1
+          cell #table-styled-grid:r0:cell:order @302,342,120,38
+           text @314,352,35.88,18 t="#1001"
+          cell #table-styled-grid:r0:cell:customer @422,342,200,38
+           text @434,352,41.14,18 t="Initech"
+          cell #table-styled-grid:r0:cell:status @622,342,140,38
+           text @634,353,42.52,16 t="Pending"
+          cell #table-styled-grid:r0:cell:total @762,342,120,38
+           text @832.41,353,37.59,16 t="$40.00"
+          generic @302,379,756,1
+         row #table-styled-grid:r1 @302,380,756,38 i=2
+          cell #table-styled-grid:r1:cell:order @302,380,120,38
+           text @314,390,38.49,18 t="#1002"
+          cell #table-styled-grid:r1:cell:customer @422,380,200,38
+           text @434,390,64.05,18 t="Northwind"
+          cell #table-styled-grid:r1:cell:status @622,380,140,38
+           text @634,391,22.6,16 t="Paid"
+          cell #table-styled-grid:r1:cell:total @762,380,120,38
+           text @838.17,391,31.83,16 t="$77.13"
+          generic @302,417,756,1
+         row #table-styled-grid:r2 @302,418,756,38 i=3
+          cell #table-styled-grid:r2:cell:order @302,418,120,38
+           text @314,428,38.63,18 t="#1003"
+          cell #table-styled-grid:r2:cell:customer @422,418,200,38
+           text @434,428,31.55,18 t="Hooli"
+          cell #table-styled-grid:r2:cell:status @622,418,140,38
+           text @634,429,42.85,16 t="Shipped"
+          cell #table-styled-grid:r2:cell:total @762,418,120,38
+           text @830.56,429,39.44,16 t="$114.26"
+          generic @302,455,756,1
+         row #table-styled-grid:r3 @302,456,756,38 i=4
+          cell #table-styled-grid:r3:cell:order @302,456,120,38
+           text @314,466,39.01,18 t="#1004"
+          cell #table-styled-grid:r3:cell:customer @422,456,200,38
+           text @434,466,42.99,18 t="Globex"
+          cell #table-styled-grid:r3:cell:status @622,456,140,38
+           text @634,467,50.29,16 t="Refunded"
+          cell #table-styled-grid:r3:cell:total @762,456,120,38
+           text @830.98,467,39.02,16 t="$151.39"
+          generic @302,493,756,1
+         row #table-styled-grid:r4 @302,494,756,38 i=5
+          cell #table-styled-grid:r4:cell:order @302,494,120,38
+           text @314,504,38.32,18 t="#1005"
+          cell #table-styled-grid:r4:cell:customer @422,494,200,38
+           text @434,504,41.82,18 t="Wayne"
+          cell #table-styled-grid:r4:cell:status @622,494,140,38
+           text @634,505,42.52,16 t="Pending"
+          cell #table-styled-grid:r4:cell:total @762,494,120,38
+           text @828.86,505,41.14,16 t="$188.52"
+          generic @302,531,756,1
+         row #table-styled-grid:r5 @302,532,756,38 i=6
+          cell #table-styled-grid:r5:cell:order @302,532,120,38
+           text @314,542,38.67,18 t="#1006"
+          cell #table-styled-grid:r5:cell:customer @422,532,200,38
+           text @434,542,54.88,18 t="Umbrella"
+          cell #table-styled-grid:r5:cell:status @622,532,140,38
+           text @634,543,22.6,16 t="Paid"
+          cell #table-styled-grid:r5:cell:total @762,532,120,38
+           text @827.06,543,42.94,16 t="$225.65"
+          generic @302,569,756,1
+      generic @301,583,758,40
+       generic @301,583,758,18
+        text @301,583,7.31,18 t="•"
+        text @316.31,583,742.69,18 t="Plain has no frame, for a table inside a card; Cards sets the rows apart."
+       generic @301,605,758,18
+        text @301,605,7.31,18 t="•"
+        text @316.31,605,742.69,18 t="TreeTable takes the same style."
+      generic #table-styles:code @301,635,758,36
+       button #table-styles:code:header @301,635,758,36 lb="Code" tab
+        image #table-styles:code:header:chevron @313,646,14,14 deco
+        text @335,645,712,16 t="Code"
+       generic #table-styles:code:wrap @301,671,758,0
+     generic #table-crates @280,716,800,544
+      generic @301,737,758,60
+       heading @301,737,758,22 t="Sort, choose, resize and edit"
+       text @301,761,758,36 t="Press a title to sort, drag its edge to resize and the title to move it; Shift and Cmd or Ctrl choose more rows, F2 or a double press edits a name."
+      generic @301,809,758,330
+       generic @301,809,758,330
+        grid #table-crates-grid @301,809,758,300 lb="Crates" foc tab sc=0,0,0,120 ls=11,0,10
+         row #table-crates-grid:head @302,810,756,38 i=0
+          generic #table-crates-grid:head-cell:name @302,810,220,38
+           columnheader #table-crates-grid:h:name @302,810,213,38 lb="Name" tab
+            text @314,822,30.8,14 t="Name"
+           splitter #table-crates-grid:h:name:resize @515,810,7,38 lb="Resize Name"
+            generic @518,818,1,22
+          generic #table-crates-grid:head-cell:layer @522,810,150,38
+           columnheader #table-crates-grid:h:layer @522,810,143,38 lb="Layer" tab
+            text @534,822,29.13,14 t="Layer"
+           splitter #table-crates-grid:h:layer:resize @665,810,7,38 lb="Resize Layer"
+            generic @668,818,1,22
+          generic #table-crates-grid:head-cell:lines @672,810,120,38
+           columnheader #table-crates-grid:h:lines @672,810,113,38 lb="Lines" tab
+            text @729.01,822,27.99,14 t="Lines"
+            image @761,823,12,12 deco
+           splitter #table-crates-grid:h:lines:resize @785,810,7,38 lb="Resize Lines"
+            generic @788,818,1,22
+          generic #table-crates-grid:head-cell:deps @792,810,140,38
+           columnheader #table-crates-grid:h:deps @792,810,133,38 lb="Dependencies" tab
+            text @837.34,822,75.66,14 t="Dependencies"
+           splitter #table-crates-grid:h:deps:resize @925,810,7,38 lb="Resize Dependencies"
+          generic @302,847,756,1
+         row #table-crates-grid:r8 @302,848,756,38 i=1
+          cell #table-crates-grid:r8:cell:name @302,848,220,38
+           text @314,858,46.91,18 t="weft-cli"
+          cell #table-crates-grid:r8:cell:layer @522,848,150,38
+           text @534,858,32.98,18 t="Tools"
+          cell #table-crates-grid:r8:cell:lines @672,848,120,38
+           text @752.48,859,27.52,16 t="2400"
+          cell #table-crates-grid:r8:cell:deps @792,848,140,38
+           text @913.19,859,6.81,16 t="8"
+          generic @302,885,756,1
+         row #table-crates-grid:r5 @302,886,756,38 i=2
+          cell #table-crates-grid:r5:cell:name @302,886,220,38
+           text @314,896,62.88,18 t="weft-anim"
+          cell #table-crates-grid:r5:cell:layer @522,886,150,38
+           text @534,896,42.42,18 t="Motion"
+          cell #table-crates-grid:r5:cell:lines @672,886,120,38
+           text @752.52,897,27.48,16 t="3800"
+          cell #table-crates-grid:r5:cell:deps @792,886,140,38
+           text @915.53,897,4.47,16 t="1"
+          generic @302,923,756,1
+         row #table-crates-grid:r9 @302,924,756,38 i=3
+          cell #table-crates-grid:r9:cell:name @302,924,220,38
+           text @314,934,74.48,18 t="weft-mobile"
+          cell #table-crates-grid:r9:cell:layer @522,924,150,38
+           text @534,934,51.4,18 t="Platform"
+          cell #table-crates-grid:r9:cell:lines @672,924,120,38
+           text @752.77,935,27.23,16 t="5600"
+          cell #table-crates-grid:r9:cell:deps @792,924,140,38
+           text @913.18,935,6.82,16 t="6"
+          generic @302,961,756,1
+         row #table-crates-grid:r4 @302,962,756,38 i=4
+          cell #table-crates-grid:r4:cell:name @302,962,220,38
+           text @314,972,52.44,18 t="weft-md"
+          cell #table-crates-grid:r4:cell:layer @522,962,150,38
+           text @534,972,64.82,18 t="Markdown"
+          cell #table-crates-grid:r4:cell:lines @672,962,120,38
+           text @752.51,973,27.49,16 t="6300"
+          cell #table-crates-grid:r4:cell:deps @792,962,140,38
+           text @913.21,973,6.79,16 t="3"
+          generic @302,999,756,1
+         row #table-crates-grid:r6 @302,1000,756,38 i=5
+          cell #table-crates-grid:r6:cell:name @302,1000,220,38
+           text @314,1010,56.23,18 t="weft-edit"
+          cell #table-crates-grid:r6:cell:layer @522,1000,150,38
+           text @534,1010,41.98,18 t="Editing"
+          cell #table-crates-grid:r6:cell:lines @672,1000,120,38
+           text @753.18,1011,26.82,16 t="7900"
+          cell #table-crates-grid:r6:cell:deps @792,1000,140,38
+           text @913.47,1011,6.53,16 t="5"
+          generic @302,1037,756,1
+         row #table-crates-grid:r2 @302,1038,756,38 i=6
+          cell #table-crates-grid:r2:cell:name @302,1038,220,38
+           text @314,1048,56.41,18 t="weft-text"
+          cell #table-crates-grid:r2:cell:layer @522,1038,150,38
+           text @534,1048,26.27,18 t="Text"
+          cell #table-crates-grid:r2:cell:lines @672,1038,120,38
+           text @754.83,1049,25.17,16 t="9100"
+          cell #table-crates-grid:r2:cell:deps @792,1038,140,38
+           text @912.89,1049,7.11,16 t="4"
+          generic @302,1075,756,1
+         row #table-crates-grid:r3 @302,1076,756,38 i=7
+          cell #table-crates-grid:r3:cell:name @302,1076,220,38
+           text @314,1086,53.09,18 t="weft-gfx"
+          cell #table-crates-grid:r3:cell:layer @522,1076,150,38
+           text @534,1086,54.98,18 t="Graphics"
+          cell #table-crates-grid:r3:cell:lines @672,1076,120,38
+           text @747.83,1087,32.17,16 t="14200"
+          cell #table-crates-grid:r3:cell:deps @792,1076,140,38
+           text @913.77,1087,6.23,16 t="7"
+          generic @302,1113,756,1
+         row #table-crates-grid:r0 @302,1114,756,38 i=8
+          cell #table-crates-grid:r0:cell:name @302,1114,220,38
+           text @314,1124,60.63,18 t="weft-core"
+          cell #table-crates-grid:r0:cell:layer @522,1114,150,38
+           text @534,1124,29.55,18 t="Core"
+          cell #table-crates-grid:r0:cell:lines @672,1114,120,38
+           text @747.74,1125,32.26,16 t="18400"
+          cell #table-crates-grid:r0:cell:deps @792,1114,140,38
+           text @913.18,1125,6.82,16 t="6"
+          generic @302,1151,756,1
+         row #table-crates-grid:r7 @302,1152,756,38 i=9
+          cell #table-crates-grid:r7:cell:name @302,1152,220,38
+           text @314,1162,84.8,18 t="weft-platform"
+          cell #table-crates-grid:r7:cell:layer @522,1152,150,38
+           text @534,1162,51.4,18 t="Platform"
+          cell #table-crates-grid:r7:cell:lines @672,1152,120,38
+           text @748.89,1163,31.11,16 t="21700"
+          cell #table-crates-grid:r7:cell:deps @792,1152,140,38
+           text @908.82,1163,11.18,16 t="12"
+          generic @302,1189,756,1
+         row #table-crates-grid:r1 @302,1190,756,38 i=10
+          cell #table-crates-grid:r1:cell:name @302,1190,220,38
+           text @314,1200,47.82,18 t="weft-kit"
+           generic @302,1190,220,38
+          cell #table-crates-grid:r1:cell:layer @522,1190,150,38
+           text @534,1200,16.34,18 t="Kit"
+          cell #table-crates-grid:r1:cell:lines @672,1190,120,38
+           text @745.66,1201,34.34,16 t="24600"
+          cell #table-crates-grid:r1:cell:deps @792,1190,140,38
+           text @913.18,1201,6.82,16 t="9"
+          generic @302,1227,756,1
+        text #table-crates-note @301,1121,758,18 t="1 chosen"
+      generic @301,1151,758,40
+       generic @301,1151,758,18
+        text @301,1151,7.31,18 t="•"
+        text @316.31,1151,742.69,18 t="The app owns the rows and their order; the TableModel keeps widths, sort and choice."
+       generic @301,1173,758,18
+        text @301,1173,7.31,18 t="•"
+        text @316.31,1173,742.69,18 t="Only rows in view are built, so a table of 100,000 rows costs what one of 20 does."
+      generic #table-crates:code @301,1203,758,36
+       button #table-crates:code:header @301,1203,758,36 lb="Code" tab
+        image #table-crates:code:header:chevron @313,1214,14,14 deco
+        text @335,1213,712,16 t="Code"
+       generic #table-crates:code:wrap @301,1239,758,0
+     generic #table-orders @280,1284,800,518
+      generic @301,1305,758,42
+       heading @301,1305,758,22 t="Search, pages and a column menu"
+       text @301,1329,758,18 t="A search field, eight rows a page and a menu to hide columns, all kept in the model."
+      generic @301,1359,758,344
+       generic @301,1359,758,344
+        generic @301,1359,758,36
+         search #table-orders-grid:search @301,1359,639.15,36 lb="Search orders"
+          generic #table-orders-grid:search:leading @305,1363,28,28
+           image @312,1370,14,14 deco
+          generic #table-orders-grid:search:body @335,1360,596.15,34
+           textbox #table-orders-grid:search:input @335,1360,596.15,34 lb="Search orders" v="" ph="Customer or status" tab sc=0,0,0,0 end
+         button #table-orders-grid:columns @948.15,1359,110.85,36 lb="Columns" tab
+          image @964.15,1369,16,16 deco
+          text @988.15,1369,54.85,16 t="Columns"
+        grid #table-orders-grid @301,1403,758,260 lb="Orders" tab sc=0,0,0,84 ls=9,0,8
+         row #table-orders-grid:head @302,1404,756,38 i=0
+          generic #table-orders-grid:head-cell:order @302,1404,120,38
+           columnheader #table-orders-grid:h:order @302,1404,113,38 lb="Order" tab
+            text @314,1416,29.99,14 t="Order"
+           splitter #table-orders-grid:h:order:resize @415,1404,7,38 lb="Order"
+            generic @418,1412,1,22
+          generic #table-orders-grid:head-cell:customer @422,1404,200,38
+           columnheader #table-orders-grid:h:customer @422,1404,193,38 lb="Customer" tab
+            text @434,1416,51.37,14 t="Customer"
+           splitter #table-orders-grid:h:customer:resize @615,1404,7,38 lb="Customer"
+            generic @618,1412,1,22
+          generic #table-orders-grid:head-cell:status @622,1404,140,38
+           columnheader #table-orders-grid:h:status @622,1404,133,38 lb="Status" tab
+            text @634,1416,33.44,14 t="Status"
+           splitter #table-orders-grid:h:status:resize @755,1404,7,38 lb="Status"
+            generic @758,1412,1,22
+          generic #table-orders-grid:head-cell:total @762,1404,120,38
+           columnheader #table-orders-grid:h:total @762,1404,113,38 lb="Total" tab
+            text @837.22,1416,25.78,14 t="Total"
+           splitter #table-orders-grid:h:total:resize @875,1404,7,38 lb="Total"
+          generic @302,1441,756,1
+         row #table-orders-grid:r0 @302,1442,756,38 i=1
+          cell #table-orders-grid:r0:cell:order @302,1442,120,38
+           text @314,1452,35.88,18 t="#1001"
+          cell #table-orders-grid:r0:cell:customer @422,1442,200,38
+           text @434,1452,41.14,18 t="Initech"
+          cell #table-orders-grid:r0:cell:status @622,1442,140,38
+           text @634,1453,42.52,16 t="Pending"
+          cell #table-orders-grid:r0:cell:total @762,1442,120,38
+           text @832.41,1453,37.59,16 t="$40.00"
+          generic @302,1479,756,1
+         row #table-orders-grid:r1 @302,1480,756,38 i=2
+          cell #table-orders-grid:r1:cell:order @302,1480,120,38
+           text @314,1490,38.49,18 t="#1002"
+          cell #table-orders-grid:r1:cell:customer @422,1480,200,38
+           text @434,1490,64.05,18 t="Northwind"
+          cell #table-orders-grid:r1:cell:status @622,1480,140,38
+           text @634,1491,22.6,16 t="Paid"
+          cell #table-orders-grid:r1:cell:total @762,1480,120,38
+           text @838.17,1491,31.83,16 t="$77.13"
+          generic @302,1517,756,1
+         row #table-orders-grid:r2 @302,1518,756,38 i=3
+          cell #table-orders-grid:r2:cell:order @302,1518,120,38
+           text @314,1528,38.63,18 t="#1003"
+          cell #table-orders-grid:r2:cell:customer @422,1518,200,38
+           text @434,1528,31.55,18 t="Hooli"
+          cell #table-orders-grid:r2:cell:status @622,1518,140,38
+           text @634,1529,42.85,16 t="Shipped"
+          cell #table-orders-grid:r2:cell:total @762,1518,120,38
+           text @830.56,1529,39.44,16 t="$114.26"
+          generic @302,1555,756,1
+         row #table-orders-grid:r3 @302,1556,756,38 i=4
+          cell #table-orders-grid:r3:cell:order @302,1556,120,38
+           text @314,1566,39.01,18 t="#1004"
+          cell #table-orders-grid:r3:cell:customer @422,1556,200,38
+           text @434,1566,42.99,18 t="Globex"
+          cell #table-orders-grid:r3:cell:status @622,1556,140,38
+           text @634,1567,50.29,16 t="Refunded"
+          cell #table-orders-grid:r3:cell:total @762,1556,120,38
+           text @830.98,1567,39.02,16 t="$151.39"
+          generic @302,1593,756,1
+         row #table-orders-grid:r4 @302,1594,756,38 i=5
+          cell #table-orders-grid:r4:cell:order @302,1594,120,38
+           text @314,1604,38.32,18 t="#1005"
+          cell #table-orders-grid:r4:cell:customer @422,1594,200,38
+           text @434,1604,41.82,18 t="Wayne"
+          cell #table-orders-grid:r4:cell:status @622,1594,140,38
+           text @634,1605,42.52,16 t="Pending"
+          cell #table-orders-grid:r4:cell:total @762,1594,120,38
+           text @828.86,1605,41.14,16 t="$188.52"
+          generic @302,1631,756,1
+         row #table-orders-grid:r5 @302,1632,756,38 i=6
+          cell #table-orders-grid:r5:cell:order @302,1632,120,38
+           text @314,1642,38.67,18 t="#1006"
+          cell #table-orders-grid:r5:cell:customer @422,1632,200,38
+           text @434,1642,54.88,18 t="Umbrella"
+          cell #table-orders-grid:r5:cell:status @622,1632,140,38
+           text @634,1643,22.6,16 t="Paid"
+          cell #table-orders-grid:r5:cell:total @762,1632,120,38
+           text @827.06,1643,42.94,16 t="$225.65"
+          generic @302,1669,756,1
+         row #table-orders-grid:r6 @302,1670,756,38 i=7
+          cell #table-orders-grid:r6:cell:order @302,1670,120,38
+           text @314,1680,37.65,18 t="#1007"
+          cell #table-orders-grid:r6:cell:customer @422,1670,200,38
+           text @434,1680,35.36,18 t="Acme"
+          cell #table-orders-grid:r6:cell:status @622,1670,140,38
+           text @634,1681,42.85,16 t="Shipped"
+          cell #table-orders-grid:r6:cell:total @762,1670,120,38
+           text @826.82,1681,43.18,16 t="$262.78"
+          generic @302,1707,756,1
+         row #table-orders-grid:r7 @302,1708,756,38 i=8
+          cell #table-orders-grid:r7:cell:order @302,1708,120,38
+           text @314,1718,38.66,18 t="#1008"
+          cell #table-orders-grid:r7:cell:customer @422,1708,200,38
+           text @434,1718,32.19,18 t="Stark"
+          cell #table-orders-grid:r7:cell:status @622,1708,140,38
+           text @634,1719,50.29,16 t="Refunded"
+          cell #table-orders-grid:r7:cell:total @762,1708,120,38
+           text @828.48,1719,41.52,16 t="$299.91"
+          generic @302,1745,756,1
+        generic @301,1671,758,32
+         navigation #table-orders-grid:pages @739.79,1671,319.21,32 lb="Pagination"
+          button #table-orders-grid:pages:prev @739.79,1671,97.93,32 lb="Previous" dis
+           image @751.79,1680,14,14 deco dis
+           text @771.79,1679,53.93,16 t="Previous" dis
+          button #table-orders-grid:pages:p1 @841.72,1671,32,32 lb="Page 1" tab
+           generic #table-orders-grid:pages:pill @841.72,1671,32,32
+           text @855.02,1679,5.4,16 t="1"
+          button #table-orders-grid:pages:p2 @877.72,1671,32.01,32 lb="Page 2" tab
+           text @889.72,1679,8.01,16 t="2"
+          generic @913.73,1671,32,32
+           text @924.11,1679,11.24,16 t="…"
+          button #table-orders-grid:pages:p6 @949.73,1671,32.19,32 lb="Page 6" tab
+           text @961.73,1679,8.19,16 t="6"
+          button #table-orders-grid:pages:next @985.92,1671,73.08,32 lb="Next" tab
+           text @997.92,1679,29.08,16 t="Next"
+           image @1033,1680,14,14 deco
+      generic @301,1715,758,18
+       generic @301,1715,758,18
+        text @301,1715,7.31,18 t="•"
+        text @316.31,1715,742.69,18 t="filter is asked only while the field holds something."
+      generic #table-orders:code @301,1745,758,36
+       button #table-orders:code:header @301,1745,758,36 lb="Code" tab
+        image #table-orders:code:header:chevron @313,1756,14,14 deco
+        text @335,1755,712,16 t="Code"
+       generic #table-orders:code:wrap @301,1781,758,0

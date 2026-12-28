@@ -1,0 +1,49 @@
+generic @0,0,460,1100 hov
+ generic #content @12,12,436,1076 hov
+  generic #top-bar @12,12,436,36
+   button #nav-toggle @12,12,36,36 lb="Components" tab
+    image @22,22,16,16 deco
+   text #top-bar-title @56,21,246,18 t="Chat & AI / ApprovalCard"
+   radiogroup #theme @310,14,94,32 lb="Appearance"
+    radio #theme:0 @314,18,28,24 lb="Light" ck=false tab
+     image @322,24,12,12 deco
+    radio #theme:1 @343,18,28,24 lb="Dark" ck=false tab
+     image @351,24,12,12 deco
+    radio #theme:2 @372,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @372,18,28,24
+     image @380,24,12,12 deco
+   button #style-toggle @412,12,36,36 lb="Style" ck=false tab
+    image @422,22,16,16 deco
+  generic #content-scroll @12,60,436,1028 hov sc=0,0,0,0 end
+   generic #content-top @12,60,436,0
+   generic @12,60,436,390 hov
+    generic #page-approval-card @20,68,420,374 hov
+     generic @20,68,420,92
+      heading @20,68,420,34 t="ApprovalCard"
+      text @20,110,420,22 t="A question before an assistant acts."
+      generic @20,140,420,20
+       generic @20,140,66.52,20
+        text @29,143,48.52,14 t="Chat & AI"
+       text @94.52,142,117.81,16 t="weft_kit::ApprovalCard"
+     generic #sf-approval @20,184,420,258 hov
+      generic @41,205,378,42
+       heading @41,205,378,22 t="Before it acts"
+       text @41,229,378,18 t="Three answers, then one line that says which."
+      generic @41,259,378,114
+       generic @41,259,378,114
+        generic @41,259,378,44
+         group #approval @41,259,378,44 lb="Run this command?"
+          generic @42,260,376,42
+           generic #approval:answered @42,260,376,42
+            image #approval:check @58,273,16,16 deco trim_end=1 trim_start=0
+            text @82,272,49.64,18 t="Allowed"
+            text @139.64,272,262.36,18 t="cargo test -p billing"
+        generic @41,315,378,28
+         button #ask-again @41,315,76.82,28 lb="Ask again" tab
+          text @49,321,60.82,16 t="Ask again"
+        text #approval-card-note @41,355,378,18 t="Once"
+      generic #sf-approval:code @41,385,378,36 hov
+       button #sf-approval:code:header @41,385,378,36 lb="Code" hov tab
+        image #sf-approval:code:header:chevron @53,396,14,14 deco
+        text @75,395,332,16 t="Code"
+       generic #sf-approval:code:wrap @41,421,378,0

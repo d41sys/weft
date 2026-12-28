@@ -7,8 +7,8 @@ use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, el, icon,
 
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
-use crate::divider::Divider;
 use crate::look::{Handler, disclosure_body, disclosure_chevron, held, hover, pressable, quick};
+use crate::table::{TableLook, TableStyle};
 use crate::tag::Tag;
 
 /// One hierarchical row in a [`TreeTable`].
@@ -71,6 +71,7 @@ pub struct TreeTable<S> {
     rows: Vec<TreeTableRow>,
     expanded: Vec<String>,
     on_toggle: Option<Handler<S, String>>,
+    style: TableStyle,
 }
 
 impl<S: 'static> TreeTable<S> {
@@ -88,7 +89,20 @@ impl<S: 'static> TreeTable<S> {
             rows: rows.into_iter().collect(),
             expanded: expanded.into_iter().map(Into::into).collect(),
             on_toggle: None,
+            style: TableStyle::default(),
         }
+    }
+
+    /// How it is drawn, as a [`Table`](crate::Table) is. Its rows open into one another, so
+    /// [`TableStyle::Grid`] draws no lines between columns and [`TableStyle::Cards`] is
+    /// [`TableStyle::Plain`].
+    pub fn style(mut self, style: TableStyle) -> Self {
+        self.style = if style == TableStyle::Cards {
+            TableStyle::Plain
+        } else {
+            style
+        };
+        self
     }
 
     /// Called with a branch row's `id` when clicked to expand or collapse.
@@ -100,7 +114,7 @@ impl<S: 'static> TreeTable<S> {
     /// Builds the nested tree table element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let c = &t.colors;
+        let look = self.style.look(t);
 
         let mut head = row()
             .w_full()
@@ -108,12 +122,12 @@ impl<S: 'static> TreeTable<S> {
             .align(Align::Center)
             .pad_xy(12.0, 0.0)
             .gap(12.0)
-            .fill(c.sunken);
+            .fill(look.head);
         for (i, h) in self.headers.iter().enumerate() {
             let mut cell = text(h.clone())
                 .font_size(t.text.xs.size)
                 .weight(t.text.weight.medium)
-                .color(c.text_muted);
+                .color(look.head_ink);
             cell = if i == 0 {
                 cell.grow(1.0)
             } else {
@@ -123,25 +137,37 @@ impl<S: 'static> TreeTable<S> {
         }
 
         let mut body = col().w_full().hover_group();
+        let mut at = 0;
         for (idx, r) in self.rows.iter().enumerate() {
-            body = body.child(self.build_row(cx, r, 0, idx > 0));
+            body = body.child(self.build_row(cx, &look, r, 0, idx > 0, &mut at));
         }
 
-        card_frame(
-            t,
-            CardStyle::Panel,
-            col()
-                .key(self.key)
-                .role(Role::Grid)
-                .w_full()
-                .clip()
-                .child(head)
-                .child(Divider::horizontal().build(cx))
-                .child(body),
-        )
+        let grid = col()
+            .key(self.key)
+            .role(Role::Grid)
+            .w_full()
+            .child(head)
+            .child(el().w_full().h(1.0).shrink(0.0).fill(look.head_line))
+            .child(body);
+        if look.framed {
+            card_frame(t, CardStyle::Panel, grid.clip())
+        } else {
+            grid
+        }
     }
 
-    fn build_row(&self, cx: &Cx, r: &TreeTableRow, depth: usize, top_divider: bool) -> El<S> {
+    /// Row `r` and what is open under it; `at` counts the rows shown, for the stripes.
+    fn build_row(
+        &self,
+        cx: &Cx,
+        look: &TableLook,
+        r: &TreeTableRow,
+        depth: usize,
+        top_divider: bool,
+        at: &mut usize,
+    ) -> El<S> {
+        let stripe = look.stripe.filter(|_| *at % 2 == 1);
+        *at += 1;
         let t = cx.theme();
         let c = &t.colors;
         let is_branch = !r.children.is_empty();
@@ -190,7 +216,7 @@ impl<S: 'static> TreeTable<S> {
             .align(Align::Center)
             .pad_xy(12.0, 0.0)
             .gap(12.0)
-            .fill(Color::TRANSPARENT)
+            .fill(stripe.unwrap_or(Color::TRANSPARENT))
             .hover_fill(hover(t))
             .animate(quick(t))
             .child(first);
@@ -219,8 +245,8 @@ impl<S: 'static> TreeTable<S> {
         }
 
         let mut node_col = col().w_full();
-        if top_divider {
-            node_col = node_col.child(Divider::horizontal().build(cx));
+        if top_divider && let Some(line) = look.row_line {
+            node_col = node_col.child(el().w_full().h(1.0).shrink(0.0).fill(line));
         }
         node_col = node_col.child(tr);
 
@@ -228,7 +254,7 @@ impl<S: 'static> TreeTable<S> {
             let children_col = is_open.then(|| {
                 let mut kids = col().w_full();
                 for child in &r.children {
-                    kids = kids.child(self.build_row(cx, child, depth + 1, true));
+                    kids = kids.child(self.build_row(cx, look, child, depth + 1, true, at));
                 }
                 kids
             });

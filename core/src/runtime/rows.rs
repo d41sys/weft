@@ -36,6 +36,16 @@ struct Plan {
     header: Option<usize>,
 }
 
+/// Where what a drag keeps in place in a view is, against a list in the view.
+enum Held {
+    /// Nothing is kept in place by a drag.
+    No,
+    /// It is not in the list.
+    Elsewhere,
+    /// It is in row `row` of the list, which has this key and starts `top` px into it.
+    Row { row: usize, key: Key, top: f64 },
+}
+
 impl Plan {
     /// The rows to build, in order.
     fn rows(&self) -> Vec<usize> {
@@ -78,11 +88,7 @@ fn covers(st: &ListState, count: usize, overscan: f32, v0: f64, v1: f64) -> bool
 impl RuntimeCore {
     /// The list `li` has placeholders, and the frame can still afford to build rows for them.
     pub(super) fn wants_more_rows(&self, li: usize) -> bool {
-        self.nodes[li]
-            .list
-            .as_deref()
-            .is_some_and(|l| !l.placeholders.is_empty())
-            && self.row_budget.allowance(self.stats.texts_shaped) > 0
+        self.has_placeholders(li) && self.row_budget.allowance(self.stats.texts_shaped) > 0
     }
 
     /// Where row 0 of the list `li` starts, in the content of the scroll view `si` it is in
@@ -169,8 +175,10 @@ impl RuntimeCore {
 
     /// Brings what the list `li` remembers in line with its count: rows added before the first
     /// one built (found by its key) push the heights along, rows added or taken at the end grow
-    /// or cut them. True when the rows built are not the rows they were.
-    fn sync_structure(&mut self, li: usize, spec: &ListSpec) -> bool {
+    /// or cut them. `ran`: the view ran, so rows may have come and gone anywhere in the list. True
+    /// when the rows built are not the rows they were.
+    fn sync_structure(&mut self, li: usize, spec: &ListSpec, ran: bool) -> bool {
+        let held = self.drag_held(li);
         let gap = f64::from(self.nodes[li].props.gap);
         let node = &mut *self.nodes[li];
         let st = node.list.as_deref_mut().expect("a list");
@@ -252,28 +260,79 @@ impl RuntimeCore {
         }
         st.heights.resize(count, estimate);
         st.count = count;
+        let shifts = [change.map_or(0, |(by, _)| by), count.wrapping_sub(before)];
+        if ran {
+            self.selected_rows_follow(li, spec, shifts);
+        }
+        let change = match held {
+            Held::No => change,
+            // The layout moves what is held, and the view goes with it then.
+            Held::Elsewhere => None,
+            Held::Row { row, key, top } => match spec.find_row(&key, row, shifts) {
+                Some(to) => {
+                    let st = self.nodes[li].list.as_deref().expect("a list");
+                    let amount = st.heights.offset(to) - top;
+                    (to != row).then_some((to.wrapping_sub(row), amount))
+                }
+                None => change,
+            },
+        };
         if let Some((by, amount)) = change {
             self.readers_follow(li, by, amount);
         }
         moved
     }
 
-    /// Rows came in front of the ones built (`by` of them, as a number that wraps for rows taken
-    /// away), `amount` px of content: what is being read in the list is `amount` further on.
+    /// Where what a drag keeps in place in the view around the list `li` is, against the list.
+    fn drag_held(&self, li: usize) -> Held {
+        let Some(si) = self
+            .scroller_at_or_above(li)
+            .filter(|&si| self.drag_holds(si))
+        else {
+            return Held::No;
+        };
+        let anchor = self.nodes[si].scroll.as_deref().and_then(|sc| sc.anchor);
+        let Some(mut at) = anchor.and_then(|a| self.index_of(a.id)) else {
+            return Held::No;
+        };
+        while let Some(p) = self.nodes[at].parent {
+            if p == li {
+                let n = &self.nodes[li];
+                let st = n.list.as_deref().expect("a list");
+                let k = n.children.iter().position(|&c| c == at);
+                let row = k.and_then(|k| st.idx.get(k).copied());
+                return match (row, self.nodes[at].props.key.clone()) {
+                    (Some(row), Some(key)) => Held::Row {
+                        row,
+                        key,
+                        top: st.heights.offset(row),
+                    },
+                    _ => Held::No,
+                };
+            }
+            at = p;
+        }
+        Held::Elsewhere
+    }
+
+    /// Rows came in front of what is being read in the list (`by` of them, as a number that wraps
+    /// for rows taken away), `amount` px of content: it is `amount` further on.
     fn readers_follow(&mut self, li: usize, by: usize, amount: f64) {
-        self.shift_selected_rows(li, by);
         let id = self.nodes[li].id;
         let Some(si) = self.scroller_at_or_above(li) else {
             return;
         };
+        let held = self.drag_holds(si);
         let sc = self.nodes[si].scroll.as_deref_mut().expect("a view");
         sc.y = (sc.y + amount).max(0.0);
-        if let Some(a) = sc.anchor.as_mut()
-            && let Some((lid, row)) = a.row
-            && lid == id
-        {
-            a.row = Some((lid, row.wrapping_add(by)));
-            a.y += amount;
+        if let Some(a) = sc.anchor.as_mut() {
+            let row = a.row.as_mut().filter(|(lid, _)| *lid == id);
+            if held || row.is_some() {
+                a.y += amount;
+            }
+            if let Some((_, row)) = row {
+                *row = row.wrapping_add(by);
+            }
         }
         self.list = None;
     }
@@ -349,6 +408,35 @@ impl RuntimeCore {
         ranked.into_iter().take(allow).map(|(_, _, r)| r).collect()
     }
 
+    /// Which of `rows`, those in `real` aside, are built in another place, by their keys.
+    fn built_elsewhere(
+        &self,
+        li: usize,
+        spec: &ListSpec,
+        rows: &[usize],
+        real: &HashSet<usize>,
+    ) -> HashSet<usize> {
+        let n = &self.nodes[li];
+        let st = n.list.as_deref().expect("a list");
+        let mut keys: Option<HashSet<&Key>> = None;
+        rows.iter()
+            .copied()
+            .filter(|r| {
+                !real.contains(r)
+                    && keys
+                        .get_or_insert_with(|| {
+                            n.children
+                                .iter()
+                                .enumerate()
+                                .filter(|&(k, _)| !st.is_placeholder(k))
+                                .filter_map(|(_, &c)| self.nodes[c].props.key.as_ref())
+                                .collect()
+                        })
+                        .contains(&(spec.key)(*r))
+            })
+            .collect()
+    }
+
     /// What shows where row `row` of the list `li` is not built yet: a quiet surface of the
     /// height the list guesses for it.
     fn placeholder(&self, li: usize, row: usize, key: Key) -> RawEl {
@@ -364,11 +452,15 @@ impl RuntimeCore {
 
     /// Some list has rows that are placeholders.
     fn any_placeholders(&self) -> bool {
-        self.nodes.iter().any(|n| {
-            n.list
-                .as_deref()
-                .is_some_and(|l| !l.placeholders.is_empty())
-        })
+        self.stateful.iter().any(|&i| self.has_placeholders(i))
+    }
+
+    /// Whether `i` is a list with rows it still shows as placeholders.
+    pub(super) fn has_placeholders(&self, i: usize) -> bool {
+        self.nodes[i]
+            .list
+            .as_deref()
+            .is_some_and(|l| !l.placeholders.is_empty())
     }
 
     /// Builds what the lists still show as placeholders, however many texts it takes: what a
@@ -454,7 +546,7 @@ impl RuntimeCore {
                 inside.push(self.nodes[li].id);
                 continue;
             }
-            let moved = self.sync_structure(li, &spec);
+            let moved = self.sync_structure(li, &spec, force);
             let all = force || moved;
             // The rows a step of their own asks to build again; the list's other rows stay.
             let id = self.nodes[li].id;
@@ -494,12 +586,23 @@ impl RuntimeCore {
                         .filter(|r| !l.placeholders.contains(r))
                         .collect()
                 });
+            // Those that are in another place than they were, as rows came or went between the
+            // rows built: what is on screen does not turn into a placeholder for that.
+            let elsewhere = match li {
+                Some(li) if *all => self.built_elsewhere(li, spec, &rows, &real),
+                _ => HashSet::new(),
+            };
             // The rows to build that were not built: as many as the budget leaves. A row with the
             // focus is built whatever it costs.
             let fresh: Vec<usize> = rows
                 .iter()
                 .copied()
-                .filter(|r| !real.contains(r) && plan.pinned != Some(*r) && plan.header != Some(*r))
+                .filter(|r| {
+                    !real.contains(r)
+                        && !elsewhere.contains(r)
+                        && plan.pinned != Some(*r)
+                        && plan.header != Some(*r)
+                })
                 .collect();
             if force && !real.is_empty() {
                 entering.insert(plan.id);
@@ -524,6 +627,7 @@ impl RuntimeCore {
                     standing.insert(idx);
                     keep::kept(key.clone())
                 } else if is_real
+                    || elsewhere.contains(&idx)
                     || chosen.contains(&idx)
                     || plan.pinned == Some(idx)
                     || plan.header == Some(idx)
@@ -609,7 +713,7 @@ impl RuntimeCore {
         let old = std::mem::take(&mut self.nodes);
         let (nodes, changed) =
             keep::reconcile_rows(old, jobs, &entering, &mut self.next_id, &mut self.stats);
-        self.nodes = nodes;
+        self.set_nodes(nodes);
         self.relight();
         self.sel_stale = true;
         self.layout_stale |= changed;
@@ -918,7 +1022,7 @@ mod tests {
         let removed = 1400;
         let new_count = 3000 - removed;
         let spec = make_spec(new_count, removed as i64);
-        assert!(rt.core.sync_structure(li, &spec));
+        assert!(rt.core.sync_structure(li, &spec, true));
 
         let st = rt.core.nodes[li].list.as_deref().expect("list state");
         assert_eq!(st.first, orig_first - removed);
@@ -977,7 +1081,7 @@ mod tests {
 
         let removed = 1400;
         let spec = make_spec(3000 - removed, removed as i64);
-        assert!(rt.core.sync_structure(li, &spec));
+        assert!(rt.core.sync_structure(li, &spec, true));
 
         let st = rt.core.nodes[li].list.as_deref().expect("list state");
         assert_eq!(st.pinned, Some(50));
@@ -1010,7 +1114,7 @@ mod tests {
 
         let prepended = 50;
         let spec = make_spec(500 + prepended, -(prepended as i64));
-        assert!(rt.core.sync_structure(li, &spec));
+        assert!(rt.core.sync_structure(li, &spec, true));
 
         let st = rt.core.nodes[li].list.as_deref().expect("list state");
         assert_eq!(st.first, orig_first + prepended);

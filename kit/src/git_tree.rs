@@ -12,7 +12,7 @@ use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::look::{
-    Handler, held, hover, hover_selected, pressable, quick, scaled, selected_fill, tone_color,
+    Handler, RowLight, held, hover, pressable, quick, row_ink, row_weight, scaled, tone_color,
     tone_ink,
 };
 use crate::tag::{Tag, TagSize};
@@ -563,12 +563,8 @@ impl<S: 'static> GitTree<S> {
                     .max_lines(1)
                     .tooltip_when_cut()
                     .font_size(t.text.sm.size)
-                    .weight(if is_sel || rl.is_head {
-                        t.text.weight.semibold
-                    } else {
-                        t.text.weight.medium
-                    })
-                    .color(c.text_strong),
+                    .weight(row_weight(t, is_sel))
+                    .color(row_ink(t, is_sel)),
             );
 
             let meta = row()
@@ -609,12 +605,7 @@ impl<S: 'static> GitTree<S> {
                 .pad_end(t.spacing.s3)
                 .gap(t.spacing.s2)
                 .align(Align::Center)
-                .fill(if is_sel {
-                    selected_fill(t)
-                } else {
-                    Color::TRANSPARENT
-                })
-                .hover_fill(if is_sel { hover_selected(t) } else { hover(t) })
+                .row_light(t, is_sel)
                 .pressed_fill(held(t))
                 .animate(quick(t))
                 .child(graph_cell)

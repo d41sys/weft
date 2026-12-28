@@ -487,6 +487,8 @@ pub struct Theme {
     pub radii: Radii,
     /// Pill vs. non-pill shape preset for interactive controls.
     pub control_shape: ControlShape,
+    /// Where the fills of the accent and of the tones run to; `None` keeps them one colour.
+    pub gradient: Option<FillGradient>,
     /// Typography families, sizes, and weights.
     pub text: Type,
     /// Animation durations, delays, and springs.
@@ -499,6 +501,22 @@ pub struct Theme {
     pub prose: Prose,
     /// Syntax-highlighted code block colors.
     pub code: Code,
+}
+
+/// The far ends of the gradients that take the place of the solid colours of a theme
+/// ([`Theme::with_gradient`]). A fill of the accent, of its hover colour or of a tone, at any
+/// alpha, runs from that colour at the top left to its end here at the bottom right; so do the
+/// lines and the fills of vector paths. Text, icons, borders and shadows keep the one colour.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FillGradient {
+    /// The end of the accent.
+    pub accent: Color,
+    /// The end of `danger`.
+    pub danger: Color,
+    /// The end of `warning`.
+    pub warning: Color,
+    /// The end of `success`.
+    pub success: Color,
 }
 
 /// Values that can be blended: numbers and colours move, names and flags switch halfway.
@@ -611,7 +629,8 @@ blend_fields! {
         surface, strip, plain, keyword, string, number, comment, function, ty, punctuation,
         added, removed,
     }
-    Theme { scheme, colors, spacing, radii, control_shape, text, motion, shadows, scrollbar, prose, code }
+    FillGradient { accent, danger, warning, success }
+    Theme { scheme, colors, spacing, radii, control_shape, gradient, text, motion, shadows, scrollbar, prose, code }
 }
 
 fn shared_spacing() -> Spacing {
@@ -696,7 +715,8 @@ fn shared_motion() -> Motion {
         slow: 0.35,
         tooltip_delay: 0.5,
         submenu_delay: 0.2,
-        spring_gentle: spring(170.0, 26.0),
+        // Critically damped: half way in 84 ms and nine tenths in 195 ms.
+        spring_gentle: spring(400.0, 40.0),
         spring_snappy: spring(320.0, 28.0),
         spring_bouncy: spring(260.0, 14.0),
     }
@@ -741,6 +761,56 @@ fn hover_of(accent: Color, on_accent: Color) -> Color {
         Color::WHITE
     };
     accent.mix(toward, 0.12)
+}
+
+/// The colour a gradient of `color` alone runs to: its neighbour on the colour wheel, or a
+/// lighter or darker grey for a grey.
+fn neighbour(color: Color) -> Color {
+    let (hi, lo) = (
+        color.r.max(color.g).max(color.b),
+        color.r.min(color.g).min(color.b),
+    );
+    if hi - lo < 0.08 {
+        return if color.luminance() < 0.3 {
+            color.mix(Color::WHITE, 0.32)
+        } else {
+            color.mix(Color::BLACK, 0.28)
+        };
+    }
+    // A turn in YIQ, which keeps how light the colour is: onward round the wheel (blue to
+    // violet, green to teal), but back to orange from a yellow, whose next is a drab lime.
+    let yellow = color.r >= color.g && color.g > 0.5 * color.r && color.b < 0.6 * color.g;
+    let (s, c) = (if yellow { 28.0_f32 } else { -40.0 })
+        .to_radians()
+        .sin_cos();
+    let y = 0.299 * color.r + 0.587 * color.g + 0.114 * color.b;
+    let i = 0.596 * color.r - 0.274 * color.g - 0.322 * color.b;
+    let q = 0.211 * color.r - 0.523 * color.g + 0.312 * color.b;
+    let (i, q) = (i * c - q * s, i * s + q * c);
+    Color::new(
+        (y + 0.956 * i + 0.621 * q).clamp(0.0, 1.0),
+        (y - 0.272 * i - 0.647 * q).clamp(0.0, 1.0),
+        (y - 1.106 * i + 1.703 * q).clamp(0.0, 1.0),
+        color.a,
+    )
+}
+
+/// `to`, or as much of the way to it from `from` as keeps `ink` readable on the whole run: at
+/// 4.5, or at what it has on `from` where that is less.
+fn readable_end(from: Color, to: Color, ink: Color) -> Color {
+    let floor = ink.contrast(from).min(4.5) - 0.001;
+    let reads = |t: f32| {
+        [0.25, 0.5, 0.75, 1.0]
+            .iter()
+            .all(|k| ink.contrast(from.mix(to, t * k)) >= floor)
+    };
+    let steps = 20;
+    let t = (0..=steps)
+        .rev()
+        .map(|i| i as f32 / steps as f32)
+        .find(|&t| reads(t))
+        .unwrap_or(0.0);
+    from.mix(to, t)
 }
 
 /// `color` moved toward black or white (the one the surfaces are further from) until it has
@@ -819,6 +889,7 @@ impl Theme {
                 Color::new(0.0, 0.0, 0.0, 0.04),
             ),
             control_shape: ControlShape::Default,
+            gradient: None,
             prose: shared_prose(),
             code: Code {
                 surface: hex(0xEFEFF3),
@@ -880,6 +951,7 @@ impl Theme {
                 Color::new(1.0, 1.0, 1.0, 0.05),
             ),
             control_shape: ControlShape::Default,
+            gradient: None,
             prose: shared_prose(),
             code: Code {
                 surface: hex(0x111114),
@@ -955,6 +1027,7 @@ impl Theme {
                 Color::new(0.0, 0.0, 0.0, 0.06),
             ),
             control_shape: ControlShape::Default,
+            gradient: None,
             prose: shared_prose(),
             code: Code {
                 surface: hex(0xF1F1F4),
@@ -1022,6 +1095,7 @@ impl Theme {
                 Color::new(1.0, 1.0, 1.0, 0.07),
             ),
             control_shape: ControlShape::Default,
+            gradient: None,
             prose: shared_prose(),
             code: Code {
                 surface: hex(0x17171B),
@@ -1093,6 +1167,7 @@ impl Theme {
                 Color::new(0.06, 0.09, 0.16, 0.04),
             ),
             control_shape: ControlShape::Default,
+            gradient: None,
             prose: shared_prose(),
             code: Code {
                 surface: hex(0xF3F1EC),
@@ -1156,6 +1231,7 @@ impl Theme {
                 Color::new(1.0, 1.0, 1.0, 0.04),
             ),
             control_shape: ControlShape::Default,
+            gradient: None,
             prose: shared_prose(),
             code: Code {
                 surface: hex(0x12151D),
@@ -1252,7 +1328,67 @@ impl Theme {
         c.accent_hover = hover_of(accent, c.on_accent);
         c.focus_ring = accent.with_alpha(c.focus_ring.a);
         c.selection = accent.with_alpha(c.selection.a);
+        if self.gradient.is_some() {
+            return self.with_gradient(None);
+        }
         self
+    }
+
+    /// The same theme with its solid colours as gradients: fills of the accent run to `to`, or
+    /// to the accent's neighbour on the colour wheel, and those of the tones to theirs. An end
+    /// is held where the text on the fill stays readable. Set the accent first:
+    /// [`Theme::with_accent`] goes back to the neighbour of the new one.
+    pub fn with_gradient(mut self, to: Option<Color>) -> Theme {
+        let c = &self.colors;
+        let end = |from: Color, ink: Color| readable_end(from, neighbour(from), ink);
+        self.gradient = Some(FillGradient {
+            accent: readable_end(
+                c.accent,
+                to.map_or_else(|| neighbour(c.accent), |to| to.with_alpha(1.0)),
+                c.on_accent,
+            ),
+            danger: end(c.danger, on_fill(c.danger)),
+            warning: end(c.warning, on_fill(c.warning)),
+            success: end(c.success, on_fill(c.success)),
+        });
+        self
+    }
+
+    /// Where a fill of `color` runs to, when it is one of the colours the theme makes gradients
+    /// of, at any alpha. A colour on its way to one of them (a fill that is moving) runs part
+    /// of the way, so that the gradient comes in with it.
+    pub fn gradient_end(&self, color: Color) -> Option<Color> {
+        let g = self.gradient?;
+        if color.a <= 0.0 {
+            return None;
+        }
+        let c = &self.colors;
+        let (d, from, to) = [
+            (c.accent, g.accent),
+            (c.accent_hover, g.accent),
+            (c.danger, g.danger),
+            (c.warning, g.warning),
+            (c.success, g.success),
+        ]
+        .into_iter()
+        .map(|(from, to)| {
+            let (r, g, b) = (color.r - from.r, color.g - from.g, color.b - from.b);
+            ((r * r + g * g + b * b).sqrt(), from, to)
+        })
+        .min_by(|a, b| a.0.total_cmp(&b.0))?;
+        let colourful = from.r.max(from.g).max(from.b) - from.r.min(from.g).min(from.b) >= 0.2;
+        // A grey accent is near the surfaces and the text: only itself will do.
+        let reach = if colourful { 0.3 } else { 0.01 };
+        let part = ((1.0 - d / reach) * 2.0).min(1.0);
+        (part > 0.0).then(|| {
+            let go = |v: f32, a: f32, b: f32| (v + (b - a) * part).clamp(0.0, 1.0);
+            Color::new(
+                go(color.r, from.r, to.r),
+                go(color.g, from.g, to.g),
+                go(color.b, from.b, to.b),
+                color.a,
+            )
+        })
     }
 
     /// The same theme with every size of text, and the height of its lines, `scale` times what
@@ -1310,6 +1446,8 @@ impl Theme {
         let ring = c.focus_ring.a;
         c.focus_ring =
             raise(c.focus_ring.with_alpha(1.0), &surfaces, 3.0).with_alpha(ring.max(0.9));
+        // The floor is for one colour, so the fills are one colour.
+        self.gradient = None;
         self
     }
 

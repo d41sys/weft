@@ -10,6 +10,7 @@ use weft::{
 };
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
+use crate::look::ExactFill;
 use crate::look::{Handler, Press, Pressing, pressable};
 
 /// One color stop in a [`GradientEditor`].
@@ -133,7 +134,7 @@ impl<S: 'static> GradientEditor<S> {
                 .top(3.0)
                 .size(pin_w, 16.0)
                 .radius(t.radii.small)
-                .fill(st.color)
+                .exact_fill(st.color)
                 .border(
                     if active { 2.0 } else { 1.0 },
                     if active { c.accent } else { Color::WHITE },
