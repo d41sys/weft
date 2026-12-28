@@ -61,6 +61,8 @@ pub(crate) enum Request {
     OpenPanel(String, OpenOptions),
     SavePanel(String, SaveOptions),
     OpenUrl(String),
+    ShowAddress(String),
+    Travel(i32),
     Share(String),
     OpenWindow(Opening),
     CloseWindow(Option<WindowId>),
@@ -662,6 +664,20 @@ impl Act {
         if weft_platform::link_is_openable(url) {
             self.open_url(url);
         }
+    }
+
+    /// Makes the page's address in a browser name `name` (`#name`), so that a link to it, a
+    /// reload and the browser's Back come back to what is shown now. It goes after the last one
+    /// in the browser's history. `Runtime::on_address` hears of it, as of any other change.
+    /// Nothing happens where there is no address (see [`page_address`](crate::page_address)).
+    pub fn show_address(&mut self, name: impl Into<String>) {
+        self.requests.push(Request::ShowAddress(name.into()));
+    }
+
+    /// Goes `by` places along the browser's history, -1 for Back and 1 for Forward:
+    /// `Runtime::on_address` hears where it came to. Nothing happens where there is no address.
+    pub fn travel(&mut self, by: i32) {
+        self.requests.push(Request::Travel(by));
     }
 
     /// Shows the system's share sheet for `text` (on a phone; the person picks where it goes).

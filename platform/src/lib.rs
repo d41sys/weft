@@ -54,6 +54,7 @@
 #![deny(clippy::undocumented_unsafe_blocks)]
 
 mod a11y;
+pub mod address;
 mod appid;
 mod arrival;
 // Read by the web target; built, and tested, everywhere.

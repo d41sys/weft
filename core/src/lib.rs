@@ -227,6 +227,7 @@ pub use weft_gfx::{DisplayList, GradientStop, ImageData, RgbaImage};
 pub use weft_gfx::{GpuMesh, MeshView, Shader, ShaderError, Vertex};
 #[cfg(not(target_family = "wasm"))]
 pub use weft_platform::OffscreenRenderer;
+pub use weft_platform::address::page_address;
 pub use weft_platform::metal;
 pub use weft_platform::{
     Anchor, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, HotKeyEvent, ImageFormat, Insets,
