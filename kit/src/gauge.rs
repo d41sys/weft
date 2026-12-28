@@ -11,7 +11,7 @@ use weft::{
 
 use crate::chart::{smooth_rounded_area, smooth_rounded_path, smooth_step_vertices};
 use crate::choice::Tone;
-use crate::look::{Handler, gentle, scaled, slip_spring, tone_color};
+use crate::look::{Handler, gentle, meter_track, scaled, slip_spring, tone_color};
 
 /// A 220° semicircular GPU vector gauge with radial scale ticks, endpoint cap indicator,
 /// min/max bounds, centered metric readout, and tonal threshold coloring.
@@ -128,7 +128,7 @@ impl Gauge {
             ));
         }
 
-        let track_col = if t.scheme.is_dark() { c.sunken } else { c.line };
+        let track_col = meter_track(t);
         let track = path(arc_path.clone())
             .view_box(view)
             .path_stroke(track_col, self.stroke)

@@ -261,13 +261,13 @@ generic @0,0,1100,900
   generic @387.79,782.5,54.26,13
    text @387.79,782.5,25.72,13 t="Save"
    group @421.51,782.5,20.54,13 lb="⌘ S" t="⌘ S"
- tooltip #tooltip-description:tip @662.91,755.5,240,67 lb="Deploy to production" ovl side="right"
-  generic @675.91,764.5,214,49
-   generic @675.91,764.5,214,20
+ tooltip #tooltip-description:tip @662.91,755.5,214,67 lb="Deploy to production" ovl side="right"
+  generic @675.91,764.5,188,49
+   generic @675.91,764.5,188,20
     text @675.91,768,112.78,13 t="Deploy to production"
     group @796.69,764.5,45.39,20 lb="⌘ D"
      generic @796.69,764.5,22.25,20
       text @802.69,768,10.25,13 t="⌘"
      generic @821.94,764.5,20.14,20
       text @827.94,768,8.14,13 t="D"
-   text @675.91,787.5,214,26 t="Builds main and moves the live alias when the checks pass."
+   text @675.91,787.5,188,26 t="Builds main and moves the live alias when the checks pass."

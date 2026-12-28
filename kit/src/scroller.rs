@@ -4,7 +4,7 @@
 
 use std::rc::Rc;
 
-use weft::{Align, Builtin, Cx, El, Key, Role, col, el, row};
+use weft::{Align, Builtin, Color, Cx, El, Key, Role, col, el, row};
 
 use crate::button::{ButtonSize, ButtonVariant, IconButton};
 use crate::effects::frames;
@@ -173,6 +173,7 @@ pub struct Scroller<S> {
     length: Option<f32>,
     arrows: Option<(String, String)>,
     fade: bool,
+    surface: Option<Color>,
     marquee: Option<Marquee<S>>,
 }
 
@@ -194,6 +195,7 @@ impl<S: 'static> Scroller<S> {
             length: None,
             arrows: None,
             fade: false,
+            surface: None,
             marquee: None,
         }
     }
@@ -227,6 +229,13 @@ impl<S: 'static> Scroller<S> {
     /// Dissolves each edge that has more items beyond it.
     pub fn fade(mut self, on: bool) -> Self {
         self.fade = on;
+        self
+    }
+
+    /// The colour behind the strip, which its fades dissolve into: the page's by default. On a
+    /// card, give the card's.
+    pub fn surface(mut self, color: Color) -> Self {
+        self.surface = Some(color);
         self
     }
 
@@ -409,11 +418,12 @@ impl<S: 'static> Scroller<S> {
                 (FadeEdge::Top, FadeEdge::Bottom)
             };
             let depth = t.spacing.s6;
+            let base = self.surface.unwrap_or(t.colors.page);
             if back {
-                frame = frame.child(Fade::new(start).size(depth).build(cx));
+                frame = frame.child(Fade::new(start).size(depth).base(base).build(cx));
             }
             if more {
-                frame = frame.child(Fade::new(end).size(depth).build(cx));
+                frame = frame.child(Fade::new(end).size(depth).base(base).build(cx));
             }
         }
         let root = if across { row() } else { col() }

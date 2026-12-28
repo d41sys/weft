@@ -9,7 +9,7 @@ use std::collections::BTreeSet;
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cx, El, Justify, Key, Path, Point, Rect, Role, col, el, icon, path,
+    Act, Align, Builtin, Color, Cx, El, Family, Key, Path, Point, Rect, Role, col, el, icon, path,
     row, wrap_row,
 };
 
@@ -399,8 +399,9 @@ pub struct LegendEntry {
     pub value: Option<String>,
     /// The unit written after the value, quieter (`kW`, `EUR/kWh`).
     pub unit: Option<String>,
-    /// The width of the value, in figures: the value is written at the end of a slot this
-    /// wide, so a value that changes never moves what follows it. `0` fits the value.
+    /// The width kept for the value, in figures: the value stands by the name and the rest of
+    /// the room is after it, so a value that changes never moves what follows it. `0` fits
+    /// the value.
     pub slot: usize,
 }
 
@@ -428,7 +429,7 @@ impl LegendEntry {
         self
     }
 
-    /// Writes the value at the end of a slot `figures` wide, the widest the value can be.
+    /// Keeps room for a value `figures` wide, the widest it can be.
     pub fn slot(mut self, figures: usize) -> Self {
         self.slot = figures;
         self
@@ -625,9 +626,9 @@ impl<S: 'static> ChartLegend<S> {
     }
 }
 
-/// What a legend entry writes after its name: its value, its figures rolling to a new one, at
-/// the end of a slot as wide as the widest it can be when the entry has one (a dash while it
-/// has none), then its unit, muted.
+/// What a legend entry writes after its name: its value, its figures rolling to a new one (a
+/// dash while it has none), then its unit, muted, in room as wide as the widest value when the
+/// entry keeps some.
 fn legend_value<S: 'static>(
     cx: &Cx,
     key: &str,
@@ -659,14 +660,18 @@ fn legend_value<S: 'static>(
     if entry.slot == 0 && entry.unit.is_none() {
         return Some(value);
     }
-    let mut out = row().align(Align::Center).gap(3.0).shrink(0.0);
-    out = if entry.slot > 0 {
+    // The value stands by its name; the room kept for a wider one is after it (and its unit),
+    // so the value never reads as the next entry's.
+    let mut out = row().align(Align::Center).gap(3.0).shrink(0.0).child(value);
+    if entry.slot > 0 {
         // The figures of a mono face are all one width, so the slot holds the widest value.
-        let w = entry.slot as f32 * t.text.xs.size * 0.62 + 2.0;
-        out.child(row().w(w).shrink(0.0).justify(Justify::End).child(value))
-    } else {
-        out.child(value)
-    };
+        let unit = entry.unit.as_ref().map_or(0.0, |u| {
+            let regular = t.text.weight.regular;
+            let wide = cx.measure_text(u, t.text.xs.size, regular, Family::default(), None);
+            wide.width.ceil() + 3.0
+        });
+        out = out.min_w(entry.slot as f32 * t.text.xs.size * 0.62 + 2.0 + unit);
+    }
     if let Some(unit) = &entry.unit {
         out = out.child(
             Text::new(unit.clone())

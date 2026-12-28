@@ -13,8 +13,8 @@ use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::look::{
-    Action, Handler, held, hover, hover_selected, mark_in, pressable, quick, selected_fill,
-    tone_color, tone_ink, tone_tint,
+    Action, Handler, held, hover, hover_selected, mark_in, meter_track, pressable, quick,
+    selected_fill, tone_color, tone_ink, tone_tint,
 };
 use crate::progress::ProgressBar;
 use crate::scroll_fx::beam_light;
@@ -416,7 +416,7 @@ impl<S: 'static> AgentFleet<S> {
                 let id = ag.id;
                 item = item.on_press_with(move |s, a| f(s, a, id.clone()));
             }
-            list = list.child(pressable(t, item, false).focus_ring(Color::TRANSPARENT));
+            list = list.child(pressable(t, item, false));
         }
 
         card_frame(t, CardStyle::Panel, col())
@@ -707,7 +707,7 @@ impl GuardrailFunnel {
                 .shrink(0.0)
                 .h(6.0)
                 .radius(t.radii.pill)
-                .fill(c.sunken)
+                .fill(meter_track(t))
                 .clip()
                 .child(
                     el().w(0.0)

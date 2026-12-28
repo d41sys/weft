@@ -24,6 +24,7 @@ mod rounds;
 mod ruler;
 mod sliders;
 mod swatches;
+mod wave;
 mod wheel;
 
 pub use curve::{CubicBezier, CurveEditor, CurveEvent, CurveLabels, CurveModel};
@@ -37,6 +38,7 @@ pub use rounds::{AngleSlider, ArcSlider, Compass, Thermostat, unwrap_heading};
 pub use ruler::{RulerEvent, RulerModel, RulerSlider};
 pub use sliders::{BalanceSlider, HistogramSlider, ScrubSlider, StepSlider, StepStop};
 pub use swatches::{ColorScale, NamedColor, NamedPalette, PalettePicker, SwatchGrid, color_scale};
+pub use wave::{WaveSlider, wave_track_points};
 pub use wheel::{ShadeModel, ShadeShape, ShadeWheel, shade_at, shade_point};
 
 /// The words for a value, from the app.

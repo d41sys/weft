@@ -3,6 +3,7 @@
 
 use std::time::Duration;
 
+use weft_core::motion::Motion;
 use weft_core::{
     Align, BlendMode, Color, Cx, Edges, El, Picture, RgbaImage, Runtime, col, el, image, row, text,
 };
@@ -223,6 +224,44 @@ fn a_scaled_element_is_found_across_its_drawn_size() {
     assert_eq!(press(&mut rt, 65.0, 20.0), ["wide"]);
     assert!(press(&mut rt, 75.0, 20.0).is_empty());
     assert!(press(&mut rt, 30.0, 45.0).is_empty(), "no taller");
+}
+
+#[test]
+fn a_mirrored_element_turns_over_both_ways() {
+    fn v(mirrored: &bool, _: &Cx) -> El<bool> {
+        let side = if *mirrored { -1.0 } else { 1.0 };
+        col().size(200.0, 100.0).child(
+            el().absolute()
+                .left(50.0)
+                .top(20.0)
+                .size(100.0, 20.0)
+                .fill(RED)
+                .scale_xy(side, 1.0)
+                .animate(Motion::linear(0.4))
+                .on_press(|_: &mut bool| {}),
+        )
+    }
+    // How wide it is soon after it sets off, below zero while it is mirrored.
+    let [over, back] = [false, true].map(|mirrored| {
+        let mut rt = Runtime::new(mirrored, v, (200.0, 100.0), 1.0, false);
+        rt.advance(1.0);
+        rt.update(|m, _| *m = !*m);
+        rt.frame();
+        rt.advance(0.1);
+        rt.frame()
+            .cmds
+            .iter()
+            .find_map(|c| match c {
+                Cmd::PushLayer(l) => Some(l.transform.m[0]),
+                _ => None,
+            })
+            .expect("a layer that is scaled")
+    });
+    assert!((over - 0.5).abs() < 0.05, "{over}");
+    assert!(
+        (over + back).abs() < 1e-3,
+        "{over} going over, {back} coming back"
+    );
 }
 
 #[test]

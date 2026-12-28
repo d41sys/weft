@@ -7,7 +7,9 @@ use weft::{Builtin, Color, Cx, El, Justify, Key, Role, col, el, icon, row, text}
 
 use crate::button::ButtonSize;
 use crate::choice::Tone;
-use crate::look::{Inset, Press, Pressing, held, hover, quick, selection_mark, tone_color};
+use crate::look::{
+    Inset, Press, Pressing, held, hover, ink_on_fill, quick, selection_mark, tone_color,
+};
 
 /// Visual surface style for [`SegmentTrack`] and [`Segmented`](crate::Segmented).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -308,7 +310,7 @@ impl<S: 'static> SegmentTrack<S> {
                     .tone
                     .is_some_and(|tone| tone != Tone::Accent && tone != Tone::Neutral)
                 {
-                    Color::WHITE
+                    ink_on_fill(pill_fill)
                 } else {
                     c.on_accent
                 }

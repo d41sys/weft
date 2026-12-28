@@ -124,8 +124,9 @@ impl<S: 'static> Link<S> {
             }
             LinkVariant::Danger => c.danger,
         };
+        // A disabled link is dimmed as a whole, as every control is.
         let ink = if self.disabled {
-            c.text_muted.with_alpha(0.5)
+            c.text_muted
         } else {
             base_ink
         };

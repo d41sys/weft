@@ -366,7 +366,7 @@ impl<S: 'static> SoftKeyboard<S> {
         let t = cx.theme();
         let c = &t.colors;
         const GAP: f32 = 5.0;
-        const PAD: f32 = 4.0;
+        const PAD: f32 = 8.0;
         let prefix = self.key.to_string();
         let typed = |ch: char| -> String {
             if self.shift && !self.numbers {
@@ -469,7 +469,7 @@ impl<S: 'static> SoftKeyboard<S> {
             .shrink(0.0)
             .dir(Direction::Ltr)
             .gap(9.0)
-            .pad_xy(PAD, 8.0)
+            .pad(PAD)
             .align(Align::Center)
             .fill(c.sunken);
         let down = self.pressed.map(|p| p.to_lowercase());

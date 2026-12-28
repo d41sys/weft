@@ -115,8 +115,7 @@ impl<S: 'static> StatusBarItem<S> {
                     .press(t, Press::Standard)
                     .on_press_with(move |s, a| f(s, a)),
                 false,
-            )
-            .focus_ring(Color::TRANSPARENT);
+            );
         }
 
         item

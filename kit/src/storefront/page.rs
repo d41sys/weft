@@ -1029,8 +1029,18 @@ impl<S: 'static> MetricGrid<S> {
             }
             cell = cell.child(caption(t, m.label.clone())).child(head);
             if m.course.len() > 1 {
+                let mut course =
+                    Sparkline::new(format!("{key}:{}:course", m.id), m.label.clone(), m.course);
+                // The line says good or bad as the change beside it does.
+                if let Some(change) = m.change.filter(|c| *c != 0.0) {
+                    course = course.tone(if (change < 0.0) == m.down_is_good {
+                        Tone::Success
+                    } else {
+                        Tone::Danger
+                    });
+                }
                 cell = cell.child(
-                    Sparkline::new(format!("{key}:{}:course", m.id), m.label.clone(), m.course)
+                    course
                         .build(cx)
                         // The chosen course stands out from the quieter rest.
                         .opacity(if on || !picks || at.is_none() {
@@ -1216,7 +1226,6 @@ impl<S: 'static> ActivityFeed<S> {
             .w_full()
             .live(Live::Polite);
         let side = 28.0;
-        let line_h = scaled(t, side);
         let mut day = String::new();
         let count = self.entries.len();
         for (i, e) in self.entries.iter().enumerate() {
@@ -1265,7 +1274,8 @@ impl<S: 'static> ActivityFeed<S> {
             let line = wrap_row()
                 .gap(t.spacing.s1)
                 .align(Align::Center)
-                .min_h(line_h)
+                // The first line shares its middle with the face beside it.
+                .pad_xy(0.0, ((side - t.text.sm.line) * 0.5).max(0.0))
                 .child(words(t, e.who.clone(), c.text_strong).weight(t.text.weight.semibold))
                 .child(words(t, e.did.clone(), c.text_muted))
                 .child(subject)
@@ -1428,6 +1438,7 @@ impl<S: 'static> OnboardingChecklist<S> {
                     .child(
                         wrap_row()
                             .justify(Justify::SpaceBetween)
+                            .align(Align::Center)
                             .gap(t.spacing.s2)
                             .child(title(t, l.heading.clone()))
                             .child(caption(t, said.clone()).live(Live::Polite)),

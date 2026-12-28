@@ -9,7 +9,7 @@ use weft_kit::{
     CurveEditor, CurveLabels, CurveModel, Equalizer, HistogramSlider, Hsv, JoyPad, MeterModel,
     NamedColor, PadModel, PeakMeter, RangeSliderModel, RulerModel, RulerSlider, ScrubSlider,
     ShadeModel, ShadeWheel, SliderModel, StepSlider, StepStop, SwatchGrid, TimelineModel,
-    TimelineScrubber, TrimSlider, XyPad,
+    TimelineScrubber, TrimSlider, WaveSlider, XyPad,
 };
 
 fn run<S: 'static>(state: S, view: fn(&S, &Cx) -> El<S>) -> Runtime<S> {
@@ -511,5 +511,23 @@ fn a_track_is_no_wider_than_what_holds_it() {
     let mut rt = run(SliderModel::new(50.0), cramped);
     for key in ["v", "r", "n"] {
         assert_eq!(rect(&mut rt, key).w, 200.0, "{key}");
+    }
+}
+
+#[test]
+fn the_right_arrow_moves_a_wave_right_in_every_script() {
+    fn v(at: &f32, cx: &Cx) -> El<f32> {
+        col().size(700.0, 700.0).child(
+            WaveSlider::new("w", "Level", *at)
+                .on_change(|s: &mut f32, _, to| *s = to)
+                .build(cx),
+        )
+    }
+    for dir in [Direction::Ltr, Direction::Rtl] {
+        let mut rt = run(0.5, v);
+        rt.set_direction(dir);
+        hit(&mut rt, "Tab");
+        assert!(hit(&mut rt, "ArrowRight"));
+        assert!((*rt.state() - 0.6).abs() < 1e-3, "{dir:?}: {}", rt.state());
     }
 }

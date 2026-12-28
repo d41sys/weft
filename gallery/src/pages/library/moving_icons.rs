@@ -223,6 +223,7 @@ fn icons(s: &App, cx: &Cx) -> Vec<Example> {
         )
         .child(Text::new("Download the yearly summary").build(cx));
     let looks = demos(cx)
+        .align(Align::End)
         .child(captioned(
             cx,
             "16 px",

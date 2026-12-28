@@ -29,8 +29,11 @@ pub struct NavigationState {
     marks: Vec<String>,
     view: String,
     // SplitButton, CopyButton, ConfirmButton, HoldToConfirm, DownloadButton, Arrow.
+    /// The sample toggles that were pressed off.
+    toggled_off: Vec<&'static str>,
     split_open: bool,
     split_danger_open: bool,
+    split_export_open: bool,
     copied: Option<&'static str>,
     armed: Option<&'static str>,
     holding: bool,
@@ -120,8 +123,10 @@ impl Default for NavigationState {
             align: "left".into(),
             marks: vec!["bold".into()],
             view: "list".into(),
+            toggled_off: Vec::new(),
             split_open: false,
             split_danger_open: false,
+            split_export_open: false,
             copied: None,
             armed: None,
             holding: false,

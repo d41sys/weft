@@ -868,6 +868,16 @@ pub fn tone_ink(t: &Theme, tone: Tone) -> Color {
     base.mix(t.colors.text_strong, 0.55)
 }
 
+/// The part of a meter that nothing has filled: it shows how far the scale goes, so it stands
+/// off the card in both schemes.
+pub(crate) fn meter_track(t: &Theme) -> Color {
+    if t.scheme.is_dark() {
+        t.colors.line_strong
+    } else {
+        t.colors.line
+    }
+}
+
 /// The text on a solid `fill`: near black or white, whichever stands out more.
 pub(crate) fn ink_on_fill(fill: Color) -> Color {
     let dark = Color::hex(0x09090B);

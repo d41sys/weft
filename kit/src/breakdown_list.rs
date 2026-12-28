@@ -278,7 +278,7 @@ impl<S: 'static> BreakdownList<S> {
                                     )
                                     .child(el().w(0.0).grow(1.0 - line.bar)),
                             )
-                            .child(option.build(cx)),
+                            .child(option.build(cx).focus_ring(t.colors.focus_ring)),
                     );
                 }
                 let mut body = col().w_full().gap(t.spacing.s1);

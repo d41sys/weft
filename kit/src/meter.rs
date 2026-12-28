@@ -6,7 +6,7 @@ use weft::{Align, Color, Cx, El, Family, Justify, Key, Role, col, el, row, text}
 use crate::data_theme::ValueFormat;
 
 use crate::choice::Tone;
-use crate::look::{gentle, tone_color};
+use crate::look::{gentle, meter_track, tone_color};
 
 /// A threshold metric gauge bar (e.g., CPU, memory, quota, or storage usage) with automatic
 /// semantic color thresholds and optional segmented ticks.
@@ -210,7 +210,7 @@ impl LinearGauge {
                     .h(tl)
                     .shrink(0.0)
                     .radius(tw * 0.5)
-                    .fill(if i < filled { fill } else { c.line });
+                    .fill(if i < filled { fill } else { meter_track(t) });
                 if let Some(k) = &self.key {
                     mark = mark.key(format!("{k}:tick:{i}"));
                 }
@@ -229,7 +229,7 @@ impl LinearGauge {
                     .grow(1.0)
                     .h_full()
                     .radius(radius)
-                    .fill(if i < filled { fill } else { c.sunken });
+                    .fill(if i < filled { fill } else { meter_track(t) });
                 if self.animated {
                     seg = seg.animate(gentle(t));
                 }
@@ -241,7 +241,7 @@ impl LinearGauge {
                 .w_full()
                 .h(self.height)
                 .radius(radius)
-                .fill(c.sunken)
+                .fill(meter_track(t))
                 .clip();
             if self.bar_only {
                 let mut fill_el = el()

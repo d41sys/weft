@@ -480,8 +480,8 @@ generic @0,0,1100,900
            generic @923.07,757,53.85,20
             text @930.07,760,39.85,14 t="UNACK"
           generic @988,754,56,26
-           button #annunciator-alarms:ack-pt-101 @1001.49,754,42.51,26 lb="Acknowledge PT-101" tab
-            text @1012.49,760,20.51,14 t="Ack"
+           button #annunciator-alarms:ack-pt-101 @1003,754,41,26 lb="Acknowledge PT-101" tab
+            text @1013.25,760,20.51,14 t="Ack"
          generic @302,787,756,1
          row #annunciator-alarms:row-lt-310 @302,788,756,40 lb="LT-310 Tank level low Medium RTN"
           generic @316,800.5,94,15
@@ -503,8 +503,8 @@ generic @0,0,1100,900
            generic @931.61,798,36.79,20
             text @938.61,801,22.79,14 t="RTN"
           generic @988,795,56,26
-           button #annunciator-alarms:ack-lt-310 @1001.49,795,42.51,26 lb="Acknowledge LT-310" tab
-            text @1012.49,801,20.51,14 t="Ack"
+           button #annunciator-alarms:ack-lt-310 @1003,795,41,26 lb="Acknowledge LT-310" tab
+            text @1013.25,801,20.51,14 t="Ack"
          generic @302,828,756,1
          row #annunciator-alarms:row-tt-204 @302,829,756,40 lb="TT-204 Coolant temperature High ACK"
           generic @316,841.5,94,15
@@ -525,7 +525,8 @@ generic @0,0,1100,900
            generic @931.3,839,37.41,20
             text @938.3,842,23.41,14 t="ACK"
           generic @988,842.5,56,13
-           image @1025,842.5,13,13 deco
+           generic @1003,842.5,41,13
+            image @1017,842.5,13,13 deco
          generic @302,869,756,1
          row #annunciator-alarms:row-ft-420 @302,870,756,40 lb="FT-420 Feed flow Low OK"
           generic @316,882.5,94,15
@@ -546,7 +547,8 @@ generic @0,0,1100,900
            generic @934.91,880,30.19,20
             text @941.91,883,16.19,14 t="OK"
           generic @988,883.5,56,13
-           image @1025,883.5,13,13 deco
+           generic @1003,883.5,41,13
+            image @1017,883.5,13,13 deco
       generic @301,923,758,18
        generic @301,923,758,18
         text @301,923,7.31,18 t="•"

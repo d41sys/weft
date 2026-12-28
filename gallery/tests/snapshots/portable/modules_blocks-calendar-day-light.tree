@@ -322,15 +322,15 @@ generic @0,0,1100,900
           generic @456.02,979,171.98,22
            heading @464.02,979,163.98,22 t="8 December 2026"
          radiogroup #calendar-narrow:views @314,1014,314,32 lb="Team calendar"
-          radio #calendar-narrow:view:0 @318,1018,65.79,24 lb="Month" ck=false tab
-           text @331,1022,39.79,16 t="Month"
-          radio #calendar-narrow:view:1 @384.79,1018,60.92,24 lb="Week" ck=false tab
-           text @397.79,1022,34.92,16 t="Week"
-          radio #calendar-narrow:view:2 @446.72,1018,50.04,24 lb="Day" ck tab
-           generic #calendar-narrow:views:pill:2 @446.72,1018,50.04,24
-           text @459.72,1022,24.04,16 t="Day"
-          radio #calendar-narrow:view:3 @497.76,1018,74.05,24 lb="Agenda" ck=false tab
-           text @510.76,1022,48.05,16 t="Agenda"
+          radio #calendar-narrow:view:0 @318,1018,75.75,24 lb="Month" ck=false tab
+           text @335.98,1022,39.79,16 t="Month"
+          radio #calendar-narrow:view:1 @394.75,1018,75.75,24 lb="Week" ck=false tab
+           text @415.16,1022,34.92,16 t="Week"
+          radio #calendar-narrow:view:2 @471.5,1018,75.75,24 lb="Day" ck tab
+           generic #calendar-narrow:views:pill:2 @471.5,1018,75.75,24
+           text @497.36,1022,24.04,16 t="Day"
+          radio #calendar-narrow:view:3 @548.25,1018,75.75,24 lb="Agenda" ck=false tab
+           text @562.1,1022,48.05,16 t="Agenda"
         generic #calendar-narrow:period:2:2026-12-08 @314,1058,314,466
          generic @314,1058,314,466
           generic @314,1058,314,26

@@ -370,11 +370,11 @@ generic @0,0,1100,900
            text @994.44,821.52,20.98,14 t="$20"
            text @1021.42,821.52,21.23,14 t="+$2"
         generic @301,981,758,26
-         button #slope-chart-price:item-basic @301,981,90.56,26 lb="Basic: $8 → $10 (+$2)" tab
+         image #slope-chart-price:item-basic @301,981,90.56,26 lb="Basic: $8 → $10 (+$2)"
           generic @312,990.5,7,7
           text @325,987,28.52,14 t="Basic"
           text @359.52,987,21.04,14 t="+$2"
-         button #slope-chart-price:item-plus @397.56,981,84.41,26 lb="Plus: $18 → $20 (+$2)" tab
+         image #slope-chart-price:item-plus @397.56,981,84.41,26 lb="Plus: $18 → $20 (+$2)"
           generic @408.56,990.5,7,7
           text @421.56,987,22.37,14 t="Plus"
           text @449.93,987,21.04,14 t="+$2"

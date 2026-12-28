@@ -197,30 +197,30 @@ generic @0,0,1100,900
        text @301,229,758,18 t="Each run the tiles' outlines draw on round the square, the tiles fill in, a sheen crosses them, and they fade to start again."
       generic @301,259,758,72
        generic @301,259,758,72
-        generic @301,271,29.23,48
-         progressbar #logo-loader-24 @303.61,271,24,24 lb="Loading"
-          generic @303.61,271,24,24
-           image #logo-loader-24:fill0:after @303.61,271,24,24 deco trim_end=1 trim_start=0
-           image #logo-loader-24:line0:after @303.61,271,24,24 deco trim_end=1 trim_start=0
-           image #logo-loader-24:fill1:after @303.61,271,24,24 deco trim_end=1 trim_start=0
-           image #logo-loader-24:line1:after @303.61,271,24,24 deco trim_end=1 trim_start=0
-           image #logo-loader-24:fill2:after @303.61,271,24,24 deco trim_end=1 trim_start=0
-           image #logo-loader-24:line2:after @303.61,271,24,24 deco trim_end=1 trim_start=0
-           image #logo-loader-24:fill3:after @303.61,271,24,24 deco trim_end=1 trim_start=0
-           image #logo-loader-24:line3:after @303.61,271,24,24 deco trim_end=1 trim_start=0
-         text @301,303,29.23,16 t="24 px"
-        generic @346.23,267,32,56
-         progressbar #logo-loader-32 @346.23,267,32,32 lb="Loading"
-          generic @346.23,267,32,32
-           image #logo-loader-32:fill0:after @346.23,267,32,32 deco trim_end=1 trim_start=0
-           image #logo-loader-32:line0:after @346.23,267,32,32 deco trim_end=1 trim_start=0
-           image #logo-loader-32:fill1:after @346.23,267,32,32 deco trim_end=1 trim_start=0
-           image #logo-loader-32:line1:after @346.23,267,32,32 deco trim_end=1 trim_start=0
-           image #logo-loader-32:fill2:after @346.23,267,32,32 deco trim_end=1 trim_start=0
-           image #logo-loader-32:line2:after @346.23,267,32,32 deco trim_end=1 trim_start=0
-           image #logo-loader-32:fill3:after @346.23,267,32,32 deco trim_end=1 trim_start=0
-           image #logo-loader-32:line3:after @346.23,267,32,32 deco trim_end=1 trim_start=0
-         text @347.68,307,29.09,16 t="32 px"
+        generic @301,283,29.23,48
+         progressbar #logo-loader-24 @303.61,283,24,24 lb="Loading"
+          generic @303.61,283,24,24
+           image #logo-loader-24:fill0:after @303.61,283,24,24 deco trim_end=1 trim_start=0
+           image #logo-loader-24:line0:after @303.61,283,24,24 deco trim_end=1 trim_start=0
+           image #logo-loader-24:fill1:after @303.61,283,24,24 deco trim_end=1 trim_start=0
+           image #logo-loader-24:line1:after @303.61,283,24,24 deco trim_end=1 trim_start=0
+           image #logo-loader-24:fill2:after @303.61,283,24,24 deco trim_end=1 trim_start=0
+           image #logo-loader-24:line2:after @303.61,283,24,24 deco trim_end=1 trim_start=0
+           image #logo-loader-24:fill3:after @303.61,283,24,24 deco trim_end=1 trim_start=0
+           image #logo-loader-24:line3:after @303.61,283,24,24 deco trim_end=1 trim_start=0
+         text @301,315,29.23,16 t="24 px"
+        generic @346.23,275,32,56
+         progressbar #logo-loader-32 @346.23,275,32,32 lb="Loading"
+          generic @346.23,275,32,32
+           image #logo-loader-32:fill0:after @346.23,275,32,32 deco trim_end=1 trim_start=0
+           image #logo-loader-32:line0:after @346.23,275,32,32 deco trim_end=1 trim_start=0
+           image #logo-loader-32:fill1:after @346.23,275,32,32 deco trim_end=1 trim_start=0
+           image #logo-loader-32:line1:after @346.23,275,32,32 deco trim_end=1 trim_start=0
+           image #logo-loader-32:fill2:after @346.23,275,32,32 deco trim_end=1 trim_start=0
+           image #logo-loader-32:line2:after @346.23,275,32,32 deco trim_end=1 trim_start=0
+           image #logo-loader-32:fill3:after @346.23,275,32,32 deco trim_end=1 trim_start=0
+           image #logo-loader-32:line3:after @346.23,275,32,32 deco trim_end=1 trim_start=0
+         text @347.68,315,29.09,16 t="32 px"
         generic @394.23,259,81.76,72
          progressbar #logo-loader-48 @411.11,259,48,48 lb="Loading"
           generic @411.11,259,48,48
