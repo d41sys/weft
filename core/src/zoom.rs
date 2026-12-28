@@ -13,8 +13,8 @@
 
 use std::rc::Rc;
 
-use weft_base::{Point, Rect};
-use weft_platform::{GestureEvent, GestureKind, GesturePhase};
+use weft_base::{Point, Rect, Size};
+use weft_platform::{GestureKind, GesturePhase};
 
 use crate::act::Act;
 use crate::el::{Cursor, El, Role};
@@ -147,7 +147,36 @@ impl ZoomView {
 }
 
 pub(crate) type ZoomHandler = Rc<dyn Fn(&mut crate::el::AnyState, &mut Act, &ZoomView)>;
-pub(crate) type GestureHandler = Rc<dyn Fn(&mut crate::el::AnyState, &mut Act, &GestureEvent)>;
+pub(crate) type GestureHandler = Rc<dyn Fn(&mut crate::el::AnyState, &mut Act, &GestureStep)>;
+
+/// A step of a gesture over an element, as its `on_gesture` hears it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct GestureStep {
+    /// Which gesture.
+    pub kind: GestureKind,
+    /// Whether it begins, goes on or ends.
+    pub phase: GesturePhase,
+    /// The pointer (for a trackpad) or the middle between the fingers, from the top left of the
+    /// element whose handler runs, in logical px: the point to anchor a zoom on.
+    pub at: Point,
+    /// The size of that element's box.
+    pub size: Size,
+    /// For a pinch: the factor of this step, 1 for no change. 1 for the others.
+    pub scale: f32,
+    /// For a rotation: the degrees of this step, clockwise on the screen. 0 for the others.
+    pub rotation: f32,
+}
+
+impl GestureStep {
+    /// What this step multiplies a zoom by: `None` when it is not a pinch, or ends one.
+    pub fn pinch(&self) -> Option<f32> {
+        (self.kind == GestureKind::Pinch
+            && self.phase != GesturePhase::End
+            && self.scale.is_finite()
+            && self.scale > 0.0)
+            .then_some(self.scale)
+    }
+}
 
 /// What makes an element a `picture_view`.
 pub(crate) struct ZoomSpec {
@@ -235,11 +264,11 @@ impl<S: 'static> El<S> {
 
     /// Runs for the steps of a pinch, a rotation or a smart zoom over the element (the deepest
     /// element with a handler that the fingers are over, from the `Begin` to the `End` of a
-    /// gesture): see `GestureEvent`. A trackpad's pinch comes with the pointer's place; two
+    /// gesture): see `GestureStep`. A trackpad's pinch comes with the pointer's place; two
     /// fingers on a touch screen with the middle between them. A `picture_view` takes its own
     /// pinch and smart zoom, and tells this handler too.
     #[track_caller]
-    pub fn on_gesture(self, handler: impl Fn(&mut S, &GestureEvent) + 'static) -> Self {
+    pub fn on_gesture(self, handler: impl Fn(&mut S, &GestureStep) + 'static) -> Self {
         self.on_gesture_with(move |s, _, ev| handler(s, ev))
     }
 
@@ -247,7 +276,7 @@ impl<S: 'static> El<S> {
     #[track_caller]
     pub fn on_gesture_with(
         mut self,
-        handler: impl Fn(&mut S, &mut Act, &GestureEvent) + 'static,
+        handler: impl Fn(&mut S, &mut Act, &GestureStep) + 'static,
     ) -> Self {
         self.p().on_gesture = Some(Rc::new(move |s, a, ev| {
             handler(crate::el::downcast_mut::<S>(s), a, ev)
@@ -258,15 +287,6 @@ impl<S: 'static> El<S> {
 
 fn rect_is_finite(r: Rect) -> bool {
     r.x.is_finite() && r.y.is_finite() && r.w.is_finite() && r.h.is_finite()
-}
-
-/// Whether the step of a gesture is a change of zoom, and by how much.
-pub(crate) fn pinch_step(ev: &GestureEvent) -> Option<f32> {
-    (ev.kind == GestureKind::Pinch
-        && ev.phase != GesturePhase::End
-        && ev.scale.is_finite()
-        && ev.scale > 0.0)
-        .then_some(ev.scale)
 }
 
 #[cfg(test)]
@@ -461,21 +481,26 @@ mod tests {
     }
 
     #[test]
-    fn pinch_step_rejects_non_finite_and_non_positive_scales() {
-        let at = Point::new(100.0, 100.0);
-        assert_eq!(
-            pinch_step(&GestureEvent::pinch(GesturePhase::Update, at, 1.5)),
-            Some(1.5)
-        );
+    fn a_step_zooms_only_for_a_pinch_that_goes_on_by_a_factor_that_is_one() {
+        let step = |kind, phase, scale| GestureStep {
+            kind,
+            phase,
+            at: Point::new(100.0, 100.0),
+            size: Size::new(200.0, 200.0),
+            scale,
+            rotation: 0.0,
+        };
+        let pinch = |scale| step(GestureKind::Pinch, GesturePhase::Update, scale).pinch();
+        assert_eq!(pinch(1.5), Some(1.5));
         for bad in [0.0, -0.0, -1.0, f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
-            assert_eq!(
-                pinch_step(&GestureEvent::pinch(GesturePhase::Update, at, bad)),
-                None,
-                "{bad:?}"
-            );
+            assert_eq!(pinch(bad), None, "{bad:?}");
         }
         assert_eq!(
-            pinch_step(&GestureEvent::pinch(GesturePhase::End, at, 2.0)),
+            step(GestureKind::Pinch, GesturePhase::End, 2.0).pinch(),
+            None
+        );
+        assert_eq!(
+            step(GestureKind::Rotate, GesturePhase::Update, 2.0).pinch(),
             None
         );
     }

@@ -1,6 +1,6 @@
 //! Gestures to the elements under them, and the zoom of a `picture_view`.
 
-use weft_base::{Point, Rect};
+use weft_base::{Point, Rect, Size};
 use weft_platform::{
     ClipboardImage, ClipboardItem, GestureEvent, GestureKind, GesturePhase, ImageFormat,
 };
@@ -8,7 +8,7 @@ use weft_platform::{
 use super::{RuntimeCore, dragging};
 use crate::el::Key;
 use crate::keep::NodeId;
-use crate::zoom::{self, NUDGE, STEP, ZoomView};
+use crate::zoom::{GestureStep, NUDGE, STEP, ZoomView};
 use crate::{KeyEvent, Mods};
 
 impl RuntimeCore {
@@ -52,17 +52,26 @@ impl RuntimeCore {
         let Some(i) = target else {
             return false;
         };
+        let r = self.on_screen(i);
+        let step = GestureStep {
+            kind: ev.kind,
+            phase: ev.phase,
+            at: Point::new(ev.at.x - r.x, ev.at.y - r.y),
+            size: Size::new(r.w, r.h),
+            scale: ev.scale,
+            rotation: ev.rotation,
+        };
         if self.nodes[i].props.zoom.is_some() {
-            if let Some(step) = zoom::pinch_step(ev) {
+            if let Some(factor) = step.pinch() {
                 self.zoom_to(i, |z, at, inner, range| {
-                    z.zoomed(z.scale * step, ev.at, at, inner, range)
+                    z.zoomed(z.scale * factor, ev.at, at, inner, range)
                 });
             } else if ev.kind == GestureKind::SmartZoom {
                 self.zoom_to(i, |z, at, inner, range| z.smart(ev.at, at, inner, range));
             }
         }
         if let Some(h) = self.nodes[i].props.on_gesture.clone() {
-            self.act(|s, a| h(s, a, ev));
+            self.act(|s, a| h(s, a, &step));
         }
         true
     }
