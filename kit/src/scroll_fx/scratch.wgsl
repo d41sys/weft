@@ -15,7 +15,7 @@ fn wiped(col: i32, row: i32) -> f32 {
 // of `sin` is another pattern on another GPU.
 fn speck(cell: vec2f) -> f32 {
     let c = bitcast<vec2u>(vec2i(cell));
-    var h = c.x * 1597334677u ^ c.y * 3812015801u;
+    var h = (c.x * 1597334677u) ^ (c.y * 3812015801u);
     h = (h ^ (h >> 15u)) * 2246822519u;
     h = (h ^ (h >> 13u)) * 3266489917u;
     return f32((h ^ (h >> 16u)) & 0xffffu) / 65535.0;
