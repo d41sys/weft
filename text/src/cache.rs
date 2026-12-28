@@ -76,7 +76,7 @@ fn hash_runs(runs: &[TextRun], h: &mut impl Hasher) {
     }
 }
 
-fn style_eq(a: &TextStyle, b: &TextStyle) -> bool {
+pub(crate) fn style_eq(a: &TextStyle, b: &TextStyle) -> bool {
     let TextStyle {
         families: a_families,
         size: a_size,
@@ -287,7 +287,7 @@ impl LayoutCache {
     }
 }
 
-fn hash_shape_key(text: &str, runs: &[TextRun], direction: Direction) -> u64 {
+pub(crate) fn hash_shape_key(text: &str, runs: &[TextRun], direction: Direction) -> u64 {
     let mut h = hasher();
     text.hash(&mut h);
     hash_runs(runs, &mut h);
@@ -329,35 +329,41 @@ impl<T> Default for ShapeCache<T> {
 }
 
 impl<T> ShapeCache<T> {
-    pub(crate) fn get_or_insert_with(
+    /// The value kept for the key, whose `hash_shape_key` is `key`.
+    pub(crate) fn get(
         &mut self,
+        key: u64,
         text: &str,
         runs: &[TextRun],
         direction: Direction,
-        build: impl FnOnce() -> T,
-    ) -> &T {
-        let key = hash_shape_key(text, runs, direction);
-        if let Some(bucket) = self.buckets.get(&key)
-            && let Some(idx) = bucket.iter().position(|e| {
-                &*e.text == text && e.direction == direction && runs_eq(&e.runs, runs)
-            })
+    ) -> Option<&T> {
+        let bucket = self.buckets.get_mut(&key)?;
+        let entry = bucket
+            .iter_mut()
+            .find(|e| &*e.text == text && e.direction == direction && runs_eq(&e.runs, runs))?;
+        self.tick += 1;
+        entry.used = self.tick;
+        #[cfg(test)]
         {
-            self.tick += 1;
-            let tick = self.tick;
-            #[cfg(test)]
-            {
-                self.hits += 1;
-            }
-            let entry = &mut self.buckets.get_mut(&key).expect("bucket exists")[idx];
-            entry.used = tick;
-            return &entry.value;
+            self.hits += 1;
         }
+        Some(&entry.value)
+    }
+
+    /// Keeps `value` for a key that has none, and gives it back.
+    pub(crate) fn insert(
+        &mut self,
+        key: u64,
+        text: &str,
+        runs: &[TextRun],
+        direction: Direction,
+        value: T,
+    ) -> &T {
         let bytes = key_bytes(text, runs) + text.len() * SHAPED_BYTE;
         self.make_room(bytes);
         self.bytes += bytes;
-        let value = build();
         self.tick += 1;
-        let tick = self.tick;
+        self.len += 1;
         let bucket = self.buckets.entry(key).or_default();
         bucket.push(ShapeEntry {
             bytes,
@@ -365,9 +371,8 @@ impl<T> ShapeCache<T> {
             runs: runs.to_vec(),
             direction,
             value,
-            used: tick,
+            used: self.tick,
         });
-        self.len += 1;
         &bucket.last().expect("just pushed").value
     }
 
@@ -405,6 +410,22 @@ impl<T> ShapeCache<T> {
 mod tests {
     use super::*;
     use weft_base::Size;
+
+    impl<T: Copy> ShapeCache<T> {
+        fn get_or_insert_with(
+            &mut self,
+            text: &str,
+            runs: &[TextRun],
+            direction: Direction,
+            build: impl FnOnce() -> T,
+        ) -> T {
+            let key = hash_shape_key(text, runs, direction);
+            if let Some(value) = self.get(key, text, runs, direction) {
+                return *value;
+            }
+            *self.insert(key, text, runs, direction, build())
+        }
+    }
 
     fn dummy_layout(w: f32) -> Arc<TextLayout> {
         Arc::new(TextLayout {
@@ -573,7 +594,7 @@ mod tests {
                 dummy_layout(1.0),
             );
             assert_eq!(
-                *shapes.get_or_insert_with(&text, &[], Direction::Ltr, || i),
+                shapes.get_or_insert_with(&text, &[], Direction::Ltr, || i),
                 i
             );
         }
@@ -618,7 +639,7 @@ mod tests {
             style: TextStyle::default(),
         }];
         assert_eq!(
-            *cache.get_or_insert_with("good", &healthy_runs, Direction::Ltr, || 42),
+            cache.get_or_insert_with("good", &healthy_runs, Direction::Ltr, || 42),
             42
         );
 
@@ -633,7 +654,7 @@ mod tests {
         }];
         let mut builds = 0u32;
         for _ in 0..CAPACITY {
-            let v = *cache.get_or_insert_with("nan!", &nan_runs, Direction::Auto, || {
+            let v = cache.get_or_insert_with("nan!", &nan_runs, Direction::Auto, || {
                 builds += 1;
                 99
             });
@@ -647,7 +668,7 @@ mod tests {
         // Healthy entry was never evicted.
         let mut rebuilt_healthy = false;
         assert_eq!(
-            *cache.get_or_insert_with("good", &healthy_runs, Direction::Ltr, || {
+            cache.get_or_insert_with("good", &healthy_runs, Direction::Ltr, || {
                 rebuilt_healthy = true;
                 0
             }),
@@ -666,7 +687,7 @@ mod tests {
             },
         }];
         assert_eq!(
-            *cache.get_or_insert_with("nan!", &neg_nan_runs, Direction::Auto, || 0),
+            cache.get_or_insert_with("nan!", &neg_nan_runs, Direction::Auto, || 0),
             99
         );
 
@@ -687,11 +708,11 @@ mod tests {
             },
         }];
         assert_eq!(
-            *cache.get_or_insert_with("zero", &neg_zero_runs, Direction::Ltr, || 7),
+            cache.get_or_insert_with("zero", &neg_zero_runs, Direction::Ltr, || 7),
             7
         );
         assert_eq!(
-            *cache.get_or_insert_with("zero", &pos_zero_runs, Direction::Ltr, || 0),
+            cache.get_or_insert_with("zero", &pos_zero_runs, Direction::Ltr, || 0),
             7
         );
     }

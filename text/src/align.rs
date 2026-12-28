@@ -11,13 +11,14 @@ pub(crate) fn is_rtl_char(c: char) -> bool {
 
 /// Whether `text` contains any right-to-left letter or directional control.
 pub fn contains_rtl(text: &str) -> bool {
-    text.chars().any(|c| {
-        c.is_alphabetic() && is_rtl_char(c)
-            || matches!(
-                c,
-                '\u{061C}' | '\u{200F}' | '\u{202B}' | '\u{202E}' | '\u{2067}'
-            )
-    })
+    !text.is_ascii()
+        && text.chars().any(|c| {
+            c.is_alphabetic() && is_rtl_char(c)
+                || matches!(
+                    c,
+                    '\u{061C}' | '\u{200F}' | '\u{202B}' | '\u{202E}' | '\u{2067}'
+                )
+        })
 }
 
 /// The direction of the first strong character of `text`: `Rtl` for a letter of a script written

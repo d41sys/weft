@@ -11,7 +11,8 @@ use weft_base::{Direction, Size, TextAlign, TextWrap};
 
 use super::cf;
 use super::fonts::Fonts;
-use crate::cache::ShapeCache;
+use super::words::{Line, PROBES, Words};
+use crate::cache::{self, ShapeCache};
 use crate::{FontKey, GlyphPos, LayoutOptions, LineInfo, TextLayout, TextRun, TextStyle};
 
 /// Slack (px) before a line counts as wider than its container.
@@ -47,8 +48,8 @@ struct Piece<'a> {
 }
 
 /// Distances from the baseline to the line box top and bottom.
-#[derive(Clone, Copy, Default)]
-struct LineBox {
+#[derive(Clone, Copy, Default, PartialEq)]
+pub(super) struct LineBox {
     above: f32,
     below: f32,
 }
@@ -68,13 +69,13 @@ fn valid_line_height(line_height: Option<f32>) -> Option<f32> {
 
 /// The glyphs of a line, in the order they are drawn, `x` left at zero.
 #[derive(Default)]
-struct Drawn {
-    glyphs: Vec<GlyphPos>,
+pub(super) struct Drawn {
+    pub(super) glyphs: Vec<GlyphPos>,
     /// Where each glyph is from the start of the line.
-    at: Vec<f64>,
+    pub(super) at: Vec<f64>,
     /// The glyphs drawn with one font end here, and the box the font needs where its text asks
     /// for no height of its own.
-    fonts: Vec<(usize, Option<LineBox>)>,
+    pub(super) fonts: Vec<(usize, Option<LineBox>)>,
 }
 
 impl Drawn {
@@ -206,7 +207,8 @@ pub(crate) struct Prepared {
     span_fonts: Vec<CFRetained<CTFont>>,
     /// The line box of each of `span_fonts` with the line height its text asks for.
     span_boxes: Vec<LineBox>,
-    attr: CFRetained<CFMutableAttributedString>,
+    /// Made for the first line CoreText is asked for.
+    attr: OnceCell<CFRetained<CFMutableAttributedString>>,
     /// Made for the first line that is not the whole text.
     ts: OnceCell<CFRetained<CTTypesetter>>,
     hard: Vec<(usize, usize)>,
@@ -222,6 +224,9 @@ unsafe impl Send for Prepared {}
 
 struct Shaper<'a> {
     fonts: &'a mut Fonts,
+    words: &'a mut Words,
+    text: &'a str,
+    direction: Direction,
     runs: &'a [TextRun],
     default_style: TextStyle,
     prep: &'a Prepared,
@@ -279,6 +284,61 @@ fn prepare(fonts: &mut Fonts, text: &str, runs: &[TextRun], direction: Direction
         }
     }
 
+    let default_style = TextStyle::default();
+    let span_fonts: Vec<_> = if spans.is_empty() {
+        vec![fonts.resolve(runs.first().map_or(&default_style, |r| &r.style))]
+    } else {
+        spans
+            .iter()
+            .map(|s| fonts.resolve(runs.get(s.run).map_or(&default_style, |r| &r.style)))
+            .collect()
+    };
+
+    let span_boxes = span_fonts
+        .iter()
+        .enumerate()
+        .map(|(i, font)| {
+            let run = runs.get(spans.get(i).map_or(0, |s| s.run));
+            line_box(font, run.and_then(|r| r.style.line_height))
+        })
+        .collect();
+
+    let mut hard = Vec::new();
+    let mut s = 0;
+    for i in 0..n16 {
+        if text16[i] == 0x0A {
+            let e = if i > s && text16[i - 1] == 0x0D {
+                i - 1
+            } else {
+                i
+            };
+            hard.push((s, e));
+            s = i + 1;
+        }
+    }
+    hard.push((s, n16));
+    let cuts = direction != Direction::Rtl && !runs.iter().any(|r| r.style.no_break);
+    Prepared {
+        text16,
+        byte_of,
+        spans,
+        span_fonts,
+        span_boxes,
+        attr: OnceCell::new(),
+        ts: OnceCell::new(),
+        flows: hard.iter().map(|_| OnceCell::new()).collect(),
+        hard,
+        cuts,
+    }
+}
+
+/// The text as CoreText takes it, with the fonts and spacing of its spans.
+fn attributed(
+    prep: &Prepared,
+    text: &str,
+    runs: &[TextRun],
+    direction: Direction,
+) -> CFRetained<CFMutableAttributedString> {
     let attr = CFMutableAttributedString::new(None, 0).expect("CFAttributedStringCreateMutable");
     // A run that is kept whole has no-break spaces for its spaces: the same length in UTF-16, so
     // everything that is counted in it is where it was, and the typesetter finds no place to
@@ -353,10 +413,8 @@ fn prepare(fonts: &mut Fonts, text: &str, runs: &[TextRun], direction: Direction
         .any(|r| r.style.letter_spacing.is_finite() && r.style.letter_spacing != 0.0)
         .then(|| CFNumber::new_i32(0));
     let default_style = TextStyle::default();
-    let mut span_fonts = Vec::with_capacity(spans.len().max(1));
-    for span in &spans {
+    for (span, font) in prep.spans.iter().zip(&prep.span_fonts) {
         let style = runs.get(span.run).map_or(&default_style, |r| &r.style);
-        let font = fonts.resolve(style);
         let kern = (style.letter_spacing.is_finite() && style.letter_spacing != 0.0)
             .then(|| CFNumber::new_f64(f64::from(style.letter_spacing)));
         let mut entries: [(&CFString, &CFType); 4] = [(k_font, font.as_ref()); 4];
@@ -372,7 +430,7 @@ fn prepare(fonts: &mut Fonts, text: &str, runs: &[TextRun], direction: Direction
             len += 1;
         }
         let attrs = cf::dict(&entries[..len]);
-        // SAFETY: `span.start..span.end` is within `0..=n16`, matching `attr`'s UTF-16 length.
+        // SAFETY: `span.start..span.end` is within the text's UTF-16 length, which is `attr`'s.
         unsafe {
             CFMutableAttributedString::set_attributes(
                 Some(&attr),
@@ -384,87 +442,72 @@ fn prepare(fonts: &mut Fonts, text: &str, runs: &[TextRun], direction: Direction
                 false,
             )
         };
-        span_fonts.push(font);
     }
-    if span_fonts.is_empty() {
-        let style = runs.first().map_or(&default_style, |r| &r.style);
-        span_fonts.push(fonts.resolve(style));
-    }
-
-    let span_boxes = span_fonts
-        .iter()
-        .enumerate()
-        .map(|(i, font)| {
-            let run = runs.get(spans.get(i).map_or(0, |s| s.run));
-            line_box(font, run.and_then(|r| r.style.line_height))
-        })
-        .collect();
-
-    let mut hard = Vec::new();
-    let mut s = 0;
-    for i in 0..n16 {
-        if text16[i] == 0x0A {
-            let e = if i > s && text16[i - 1] == 0x0D {
-                i - 1
-            } else {
-                i
-            };
-            hard.push((s, e));
-            s = i + 1;
-        }
-    }
-    hard.push((s, n16));
-    let cuts = direction != Direction::Rtl && !runs.iter().any(|r| r.style.no_break);
-    Prepared {
-        text16,
-        byte_of,
-        spans,
-        span_fonts,
-        span_boxes,
-        attr,
-        ts: OnceCell::new(),
-        flows: hard.iter().map(|_| OnceCell::new()).collect(),
-        hard,
-        cuts,
-    }
+    attr
 }
 
 pub(crate) fn layout(
     fonts: &mut Fonts,
+    words: &mut Words,
     cache: &mut ShapeCache<Prepared>,
     text: &str,
     runs: &[TextRun],
     opts: &LayoutOptions,
 ) -> TextLayout {
-    let prep = cache.get_or_insert_with(text, runs, opts.direction, || {
-        prepare(fonts, text, runs, opts.direction)
-    });
-    lay_out(fonts, prep, text, runs, opts)
+    /// A text this short that CoreText was not asked for is put together from its words again
+    /// as soon as it is found.
+    const SHORT: usize = 64;
+    let key = cache::hash_shape_key(text, runs, opts.direction);
+    if let Some(prep) = cache.get(key, text, runs, opts.direction) {
+        return lay_out(fonts, words, prep, text, runs, opts);
+    }
+    let prep = prepare(fonts, text, runs, opts.direction);
+    let layout = lay_out(fonts, words, &prep, text, runs, opts);
+    if prep.attr.get().is_some() || text.len() > SHORT {
+        cache.insert(key, text, runs, opts.direction, prep);
+    }
+    layout
 }
 
 fn lay_out(
     fonts: &mut Fonts,
+    words: &mut Words,
     prep: &Prepared,
     text: &str,
     runs: &[TextRun],
     opts: &LayoutOptions,
 ) -> TextLayout {
-    let mut shaper = Shaper {
-        fonts,
-        runs,
-        default_style: TextStyle::default(),
-        prep,
-        memo: Vec::new(),
-        ids: Vec::new(),
-        positions: Vec::new(),
-        advances: Vec::new(),
-        indices: Vec::new(),
-    };
-    shaper.run(text, opts)
+    let mut shaper = Shaper::new(fonts, words, prep, text, runs);
+    shaper.direction = opts.direction;
+    shaper.run(opts)
 }
 
 impl<'a> Shaper<'a> {
-    fn run(&mut self, text: &str, opts: &LayoutOptions) -> TextLayout {
+    fn new(
+        fonts: &'a mut Fonts,
+        words: &'a mut Words,
+        prep: &'a Prepared,
+        text: &'a str,
+        runs: &'a [TextRun],
+    ) -> Shaper<'a> {
+        Shaper {
+            fonts,
+            words,
+            text,
+            direction: Direction::Auto,
+            runs,
+            default_style: TextStyle::default(),
+            prep,
+            memo: Vec::new(),
+            ids: Vec::new(),
+            positions: Vec::new(),
+            advances: Vec::new(),
+            indices: Vec::new(),
+        }
+    }
+
+    fn run(&mut self, opts: &LayoutOptions) -> TextLayout {
+        let text = self.text;
         let mw = opts
             .max_width
             .filter(|w| w.is_finite())
@@ -588,16 +631,7 @@ impl<'a> Shaper<'a> {
         if !prep.cuts || hs == he || he - hs > LONGEST || !text[hs..].iter().all(|u| flows(*u)) {
             return None;
         }
-        let line = self.make_line(hs, he);
-        let drawn = self.drawn(&line, 0);
-        // Each glyph after the one before it, in the text and on the line.
-        let clusters = drawn
-            .glyphs
-            .windows(2)
-            .all(|g| g[0].cluster <= g[1].cluster);
-        if !clusters || !drawn.at.windows(2).all(|x| x[0] <= x[1]) {
-            return None;
-        }
+        let (drawn, reach) = self.line_of_words(hs..he)?;
         let mut stops = Vec::new();
         let mut glyph = 0;
         let mut glyph_at = |i: usize| {
@@ -649,23 +683,99 @@ impl<'a> Shaper<'a> {
         }
         Some(Flow {
             start: hs,
-            reach: visible_width(&line),
+            reach,
             drawn,
             stops,
         })
+    }
+
+    /// The glyphs of a hard line and how far it reaches, from the words that are known, else from
+    /// CoreText, which its words are then known from. `None` when they are not in the order of
+    /// the text.
+    fn line_of_words(&mut self, range: Range<usize>) -> Option<(Drawn, f64)> {
+        let prep = self.prep;
+        let (runs, default_style) = (self.runs, TextStyle::default());
+        let span = |at: usize| {
+            let i = prep.spans.partition_point(|s| s.end <= at);
+            let s = &prep.spans[i.min(prep.spans.len() - 1)];
+            let style = runs.get(s.run).map_or(&default_style, |r| &r.style);
+            (style, s.run.min(u16::MAX as usize) as u16, s.end)
+        };
+        let line = Line {
+            text: self.text,
+            text16: &prep.text16,
+            byte_of: &prep.byte_of,
+            range: range.clone(),
+        };
+        if let Some(known) = self.words.draw(&line, span) {
+            return Some(known);
+        }
+        let shaped = self.shape_words(&line, span);
+        while let Some(style) = self.words.untried(&line, span) {
+            self.try_figures(style);
+        }
+        shaped
+    }
+
+    /// Has CoreText make the hard line, and keeps its words.
+    fn shape_words<'s>(
+        &mut self,
+        line: &Line<'_>,
+        span: impl FnMut(usize) -> (&'s TextStyle, u16, usize),
+    ) -> Option<(Drawn, f64)> {
+        let shaped = self.make_line(line.range.start, line.range.end);
+        let drawn = self.drawn(&shaped, 0);
+        // Each glyph after the one before it, in the text and on the line.
+        let clusters = drawn
+            .glyphs
+            .windows(2)
+            .all(|g| g[0].cluster <= g[1].cluster);
+        if !clusters || !drawn.at.windows(2).all(|x| x[0] <= x[1]) {
+            return None;
+        }
+        let reach = visible_width(&shaped);
+        self.words.keep(line, &drawn, reach, span);
+        Some((drawn, reach))
+    }
+
+    /// Sees whether the font draws a figure the same wherever it is in a number.
+    fn try_figures(&mut self, style: &TextStyle) {
+        for text in PROBES {
+            let runs = [TextRun {
+                range: 0..text.len(),
+                style: style.clone(),
+            }];
+            let prep = prepare(self.fonts, text, &runs, Direction::Auto);
+            let line = Line {
+                text,
+                text16: &prep.text16,
+                byte_of: &prep.byte_of,
+                range: 0..text.len(),
+            };
+            let mut shaper = Shaper::new(self.fonts, self.words, &prep, text, &runs);
+            shaper.shape_words(&line, |_| (style, 0, text.len()));
+        }
+        self.words.tried(style);
+    }
+
+    fn attr(&self) -> &'a CFAttributedString {
+        let prep = self.prep;
+        prep.attr
+            .get_or_init(|| attributed(prep, self.text, self.runs, self.direction))
+            .as_ref()
     }
 
     fn typesetter(&self) -> &'a CTTypesetter {
         let prep = self.prep;
         // SAFETY: `attr` is a valid retained `CFAttributedString`.
         prep.ts
-            .get_or_init(|| unsafe { CTTypesetter::with_attributed_string(prep.attr.as_ref()) })
+            .get_or_init(|| unsafe { CTTypesetter::with_attributed_string(self.attr()) })
     }
 
     fn make_line(&self, start: usize, end: usize) -> CFRetained<CTLine> {
         if (start, end) == (0, self.prep.text16.len()) && self.prep.ts.get().is_none() {
             // SAFETY: `attr` is a valid retained `CFAttributedString`.
-            return unsafe { CTLine::with_attributed_string(self.prep.attr.as_ref()) };
+            return unsafe { CTLine::with_attributed_string(self.attr()) };
         }
         // SAFETY: `start..end` is a valid UTF-16 range within the typesetter's attributed string.
         unsafe {
@@ -939,7 +1049,7 @@ impl<'a> Shaper<'a> {
         let sub = unsafe {
             CFAttributedString::with_substring(
                 None,
-                Some(self.prep.attr.as_ref()),
+                Some(self.attr()),
                 CFRange {
                     location: piece.start as CFIndex,
                     length: len,
@@ -1149,7 +1259,7 @@ mod tests {
             &[spaced],
             &[TextStyle::default(), tall, digits, style("Georgia", 20.0)],
         ];
-        let mut fonts = Fonts::new();
+        let (mut fonts, mut words) = (Fonts::new(), Words::default());
         let (mut cut, mut all) = (0, 0);
         for text in TEXTS {
             for (styles, every) in sets.iter().flat_map(|s| [(*s, 1000), (*s, 7)]) {
@@ -1157,8 +1267,10 @@ mod tests {
                 let kept = prepare(&mut fonts, text, &runs, Direction::Auto);
                 let mut asked = prepare(&mut fonts, text, &runs, Direction::Auto);
                 asked.cuts = false;
+                let attr = attributed(&asked, text, &runs, Direction::Auto);
                 // SAFETY: `attr` is a valid retained `CFAttributedString`.
-                let ts = unsafe { CTTypesetter::with_attributed_string(asked.attr.as_ref()) };
+                let ts = unsafe { CTTypesetter::with_attributed_string(attr.as_ref()) };
+                let _ = asked.attr.set(attr);
                 let _ = asked.ts.set(ts);
                 for wrap in [
                     TextWrap::Word,
@@ -1181,8 +1293,8 @@ mod tests {
                                 ellipsis: max_lines.is_some(),
                                 ..LayoutOptions::default()
                             };
-                            let a = lay_out(&mut fonts, &kept, text, &runs, &opts);
-                            let b = lay_out(&mut fonts, &asked, text, &runs, &opts);
+                            let a = lay_out(&mut fonts, &mut words, &kept, text, &runs, &opts);
+                            let b = lay_out(&mut fonts, &mut words, &asked, text, &runs, &opts);
                             let lines = |l: &TextLayout| -> Vec<_> {
                                 l.lines.iter().map(|l| (l.range.clone(), l.width)).collect()
                             };
@@ -1201,5 +1313,96 @@ mod tests {
         }
         // Not all of them asked of CoreText.
         assert!(cut * 2 > all, "{cut} of {all}");
+    }
+    /// Whether two layouts are the same, but for the last digit of a sum made in another order.
+    fn same(a: &TextLayout, b: &TextLayout) -> bool {
+        let near = |a: f32, b: f32| (a - b).abs() < 1e-4;
+        let line = |l: &LineInfo| (l.range.clone(), l.glyphs.clone(), l.height, l.baseline);
+        let glyph = |g: &GlyphPos| (g.font, g.size, g.id, g.y, g.cluster, g.run);
+        a.lines.iter().map(line).eq(b.lines.iter().map(line))
+            && a.glyphs.iter().map(glyph).eq(b.glyphs.iter().map(glyph))
+            && near(a.size.w, b.size.w)
+            && a.lines
+                .iter()
+                .zip(&b.lines)
+                .all(|(a, b)| near(a.width, b.width))
+            && a.glyphs
+                .iter()
+                .zip(&b.glyphs)
+                .all(|(a, b)| near(a.x, b.x) && near(a.advance, b.advance))
+    }
+
+    /// Lines put together from words of other lines are the ones CoreText makes.
+    #[test]
+    fn lines_of_known_words_are_the_lines_the_system_makes() {
+        let of = |name: &str, size| style(name, size);
+        let styles = [
+            TextStyle::default(),
+            TextStyle {
+                size: 13.0,
+                weight: 600,
+                line_height: Some(18.0),
+                ..TextStyle::default()
+            },
+            TextStyle {
+                letter_spacing: -0.3,
+                ..of("Helvetica Neue", 13.5)
+            },
+            of("Times New Roman", 17.0),
+            of("Hoefler Text", 16.0),
+            of("Avenir Next", 15.0),
+            of("Menlo", 12.0),
+            of("ui-serif", 18.0),
+        ];
+        let words: Vec<&str> = TEXTS
+            .iter()
+            .flat_map(|t| t.split_whitespace())
+            .filter(|w| w.encode_utf16().all(flows))
+            .chain(["AVA", "T.", "Yo,", "P", "1", "11", "r", "f", "\u{201d}A"])
+            .collect();
+        let mut fonts = Fonts::new();
+        let mut known = Words::default();
+        let (mut seed, mut joined, mut all) = (7u64, 0, 0);
+        let mut next = |n: usize| {
+            seed = seed
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
+            (seed >> 33) as usize % n
+        };
+        for i in 0..24_000 {
+            let mut text = String::new();
+            for _ in 0..1 + next(6) {
+                if i % 3 == 0 {
+                    let sign = ["", "", "$", "+", "-"][next(5)];
+                    let of = [10, 1000, 1_000_000][next(3)];
+                    let end = [".00", ",250", "%", ""][next(4)];
+                    text.push_str(&format!("{sign}{}.{}{end}", next(of), next(100)));
+                } else {
+                    text.push_str(words[next(words.len())]);
+                }
+                text.push_str([" ", " ", " ", "  ", ""][next(5)]);
+            }
+            // Mostly one style, and at times two that meet in the text.
+            let of = &styles[i % styles.len()..][..1 + usize::from(i % 7 == 0 && i % 8 < 7)];
+            let runs = runs(&text, of, 9);
+            let runs = if of.len() == 1 {
+                vec![TextRun {
+                    range: 0..text.len(),
+                    style: of[0].clone(),
+                }]
+            } else {
+                runs
+            };
+            let kept = prepare(&mut fonts, &text, &runs, Direction::Auto);
+            let mut asked = prepare(&mut fonts, &text, &runs, Direction::Auto);
+            asked.cuts = false;
+            let opts = LayoutOptions::default();
+            let a = lay_out(&mut fonts, &mut known, &kept, &text, &runs, &opts);
+            let b = lay_out(&mut fonts, &mut known, &asked, &text, &runs, &opts);
+            assert!(same(&a, &b), "{text:?} {of:?}\n{a:?}\n{b:?}");
+            all += 1;
+            joined += usize::from(kept.attr.get().is_none());
+        }
+        assert!(joined * 20 > all, "{joined} of {all}");
     }
 }
