@@ -1,5 +1,5 @@
-# The one gate on a Mac. The macOS job of CI runs `make check`; green here means green there.
-# The web job runs `make web`, which is apart from it as it needs more tools.
+# The one gate on a Mac. The `check` job of CI runs `make check`; green here means green there.
+# The `web` job runs `make web`, which is apart from it as it needs more tools.
 # The toolchain is pinned in rust-toolchain.toml.
 .PHONY: check fmt lint security test portable smoke web
 

@@ -10,9 +10,9 @@ How this repository keeps a change correct without relying on whoever (or whatev
 make check
 ```
 
-It runs `fmt`, `lint`, `security`, `test`, `portable` and `smoke`, in that order, and is what the macOS job of CI runs. Read the exit code of `make` itself (`make check > log 2>&1; echo $?`), not of a pipe behind it.
+It runs `fmt`, `lint`, `security`, `test`, `portable` and `smoke`, in that order, and is what the `check` job of CI runs. Read the exit code of `make` itself (`make check > log 2>&1; echo $?`), not of a pipe behind it.
 
-`make check` proves a change on macOS with CoreText and Metal. The second job of CI runs `make web`: clippy for wasm, a debug build of the gallery, and every page of it opened in headless Chrome (`scripts/check-web.mjs`), which fails on a page that does not come up and on a warning or an error in the console. It does not look at the pictures, and WebGL2 is not run. Nothing checks Linux, Windows, iOS or Android: the code for them and the bundle scripts, but for the macOS one, are unverified until those jobs come back. Only the text engine they share is compared, on the Mac: `make portable` runs the scripts on it (see [Snapshots](#snapshots)).
+`make check` proves a change on macOS with CoreText and Metal. The `web` job of CI, on macOS too, runs `make web`: clippy for wasm, a debug build of the gallery, and every page of it opened in headless Chrome (`scripts/check-web.mjs`), which fails on a page that does not come up and on a warning or an error in the console. It does not look at the pictures, and WebGL2 is not run. Nothing checks Linux, Windows, iOS or Android: the code for them and the bundle scripts, but for the macOS one, are unverified until those jobs come back. Only the text engine they share is compared, on the Mac: `make portable` runs the scripts on it (see [Snapshots](#snapshots)).
 
 ## The seven layers
 

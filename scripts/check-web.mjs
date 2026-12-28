@@ -6,8 +6,8 @@
 //   node scripts/check-web.mjs target/web/gallery            # every page
 //   node scripts/check-web.mjs target/web/gallery map color  # these pages
 //
-// It needs Chrome (the one `CHROME` names, else the installed one) and no package. On Linux the
-// GPU is Chrome's software one, so it runs on a machine that has none.
+// It needs Chrome (the one `CHROME` names, else the installed one), a GPU, and no package.
+// Chrome's software GPU will do, and takes half an hour for all the pages.
 
 import { spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -22,7 +22,7 @@ if (!dir) {
   process.exit(2);
 }
 
-/** How long the app has to start, and a page to come up, in ms: a software GPU is slow. */
+/** How long the app has to start, and a page to come up, in ms. */
 const START = 120_000;
 const PAGE = 20_000;
 
@@ -62,17 +62,6 @@ const installed = {
   darwin: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
   linux: "google-chrome",
 };
-// ANGLE, which Chrome puts the page together with, has to be the software one by its own name: over
-// Vulkan it asks for a surface a machine with no screen does not have, and Chrome's GPU process
-// ends again and again, with every WebGPU device in it.
-const software = [
-  "--enable-features=Vulkan",
-  "--use-angle=swiftshader",
-  "--use-vulkan=swiftshader",
-  "--use-webgpu-adapter=swiftshader",
-  "--enable-unsafe-swiftshader",
-  "--disable-vulkan-surface",
-];
 const profile = mkdtempSync(join(tmpdir(), "weft-web-"));
 const chrome = spawn(
   process.env.CHROME ?? installed[process.platform] ?? "chrome",
@@ -83,7 +72,6 @@ const chrome = spawn(
     "--no-first-run",
     "--no-default-browser-check",
     "--enable-unsafe-webgpu",
-    ...(process.platform === "linux" ? software : []),
     "about:blank",
   ],
   { stdio: ["ignore", "ignore", "ignore", "pipe", "pipe"] },
@@ -139,11 +127,11 @@ let session;
 const page = (method, params) => send(method, params, session);
 
 async function evaluate(expression) {
-  const { result, exceptionDetails } = await page("Runtime.evaluate", {
-    expression,
-    awaitPromise: true,
-    returnByValue: true,
+  const late = sleep(START, undefined, { ref: false }).then(() => {
+    throw new Error(`the page does not answer after ${START / 1000} s`);
   });
+  const answer = page("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
+  const { result, exceptionDetails } = await Promise.race([answer, late]);
   if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
   return result.value;
 }

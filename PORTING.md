@@ -122,6 +122,6 @@ Hazards:
 
 The gallery is the example: `scripts/build-web.sh` builds it and runs `wasm-bindgen`; `gallery/web/index.html` is the page. For an app of your own, build the `wasm32-unknown-unknown` binary, run `wasm-bindgen --target web --no-typescript`, and load the module from a page that has a `<canvas id="weft">` sized by its style and calls the module's default export. `main` runs when the module is initialised, and `std::env::args` is empty.
 
-`make web` builds the gallery and opens every page of it in headless Chrome; CI runs it on Linux.
+`make web` builds the gallery and opens every page of it in headless Chrome; CI runs it on a Mac.
 
-Not run: a browser on Windows, a touch screen, an input method of a real keyboard (composition events were sent by script), a real drag from outside the browser (drag events were sent by script), and WebGPU on any GPU but the one of a Mac and Chrome's software one.
+Not run: a browser on Windows or Linux, a touch screen, an input method of a real keyboard (composition events were sent by script), a real drag from outside the browser (drag events were sent by script), and WebGPU on any GPU but the one of a Mac.
