@@ -517,10 +517,10 @@ impl<S: 'static> Scene3D<S> {
 
         let mut view = el().key(self.key);
         if self.spin != 0.0 && !cam.is_dragging() && !cx.reduced_motion() {
-            // 30 steps a second, written to the camera, so a drag takes hold of the model where
-            // it is drawn and lets go of it there; the window wakes only for them.
+            // Written to the camera at each frame, so a drag takes hold of the model where
+            // it is drawn and lets go of it there.
             let spin = self.spin;
-            view = view.on_visible_interval_with(1.0 / 30.0, move |s, a| {
+            view = view.on_visible_interval_with(1.0 / 60.0, move |s, a| {
                 get(s).orbit((spin * a.elapsed()) % 360.0, 0.0);
             });
         }

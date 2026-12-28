@@ -543,7 +543,7 @@ pub fn scrubber(s: &App, cx: &Cx) -> El<App> {
     })
     .build(cx);
     if st.playing {
-        demo = demo.on_interval_with(1.0 / 30.0, |s: &mut App, a| {
+        demo = demo.on_visible_interval_with(1.0 / 60.0, |s: &mut App, a| {
             let m = &mut s.motion_effects_theming.motion;
             m.playhead = (m.playhead + f64::from(a.elapsed()) * 1000.0) % 12_000.0;
         });

@@ -109,39 +109,15 @@ fn a_value_outside_the_bar_is_limited_and_the_fill_stays_inside() {
 }
 
 #[test]
-fn a_bar_with_no_end_is_busy_and_runs_back_and_forth_inside_itself() {
+fn a_bar_with_no_end_and_a_spinner_move_without_the_view() {
     let mut rt = runtime(None);
     let n = node(&mut rt, "p");
     assert!(has(&n, "busy"));
     assert!(n["now"].is_null(), "no value to report");
-    let bar = rect(&mut rt, "p");
-    let mut seen = Vec::new();
-    for _ in 0..40 {
-        for _ in 0..4 {
-            rt.advance(1.0 / 60.0);
-        }
-        let run = rect(&mut rt, "p:run");
-        assert!(
-            run.x >= bar.x - 0.5 && run.x + run.w <= bar.x + bar.w + 0.5,
-            "{run:?}"
-        );
-        seen.push(run.x);
-    }
-    let (lo, hi) = seen
-        .iter()
-        .fold((f32::MAX, f32::MIN), |(l, h), &x| (l.min(x), h.max(x)));
-    assert!(hi - lo > bar.w * 0.4, "it travelled: {lo}..{hi}");
-    assert!(seen.windows(2).any(|w| w[1] < w[0]), "and came back");
-}
-
-#[test]
-fn a_bar_with_no_end_and_a_spinner_ask_for_a_frame_ten_to_twenty_times_a_second() {
-    let mut rt = runtime(None);
-    let ran = frames(&mut rt, 1.0);
-    assert!(
-        (15..=22).contains(&ran),
-        "the view ran {ran} times in one second at sixty frames a second"
-    );
+    rt.advance(1.0 / 60.0);
+    assert!(rt.is_animating() && rt.frame_delay().is_none());
+    assert!(!rt.is_settling(), "a loop is not on its way to rest");
+    assert_eq!(frames(&mut rt, 1.0), 0, "the view does not run for them");
 }
 
 #[test]
@@ -149,13 +125,10 @@ fn when_motion_is_reduced_nothing_runs_by_itself() {
     let mut rt = runtime(None);
     rt.set_reduced_motion(true);
     rt.advance(0.0);
-    let before = rect(&mut rt, "p:run");
     let ran = frames(&mut rt, 1.0);
     assert_eq!(ran, 0, "no frame was asked for");
-    assert_eq!(rect(&mut rt, "p:run"), before);
-    // It rests in the middle, and tools still hear that it is busy.
-    let bar = rect(&mut rt, "p");
-    assert!((before.x + before.w / 2.0 - (bar.x + bar.w / 2.0)).abs() < 1.0);
+    assert!(!rt.is_animating());
+    // Tools still hear that it is busy.
     assert!(has(&node(&mut rt, "p"), "busy"));
     assert!(has(&node(&mut rt, "sp"), "busy"));
 }
@@ -425,10 +398,11 @@ fn idle_tooltip_and_paused_status_indicators_schedule_zero_timers() {
         rt.timer_delay()
     );
 
-    // Enabling pulse on StatusIndicator arms a phase timer again.
+    // A pulse moves, and still arms no timer: the view does not run for it.
     rt.update(|s, _| s.pulse = true);
-    rt.advance(0.0);
-    assert!(rt.timer_delay().is_some());
+    rt.advance(1.0 / 60.0);
+    assert!(rt.is_animating());
+    assert!(rt.timer_delay().is_none());
 }
 
 #[test]

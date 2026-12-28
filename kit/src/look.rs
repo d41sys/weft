@@ -5,7 +5,8 @@ use std::rc::Rc;
 use weft::motion::{Motion, Transition};
 use weft::{
     Act, Align, Builtin, Cap, Color, ColorExt, ControlShape, Cross, Cursor, Cx, Direction, El,
-    Family, Join, Justify, Key, Path, Point, Rect, Repeat, Side, Theme, col, icon, path, row, text,
+    Family, Join, Justify, Key, Path, Point, Rect, Repeat, Side, Theme, col, el, icon, path, row,
+    text,
 };
 
 use crate::choice::Tone;
@@ -991,6 +992,38 @@ pub(crate) fn shimmer_text<S>(
         .key(key)
         .min_w(0.0)
         .child(sheen(line, 0.65, band, secs))
+}
+
+/// `part` turning about its centre for ever, a whole turn every `secs`, on the renderer's clock:
+/// no view runs for it. While `moves` is false (reduced motion) it is another part that holds
+/// still, so the one that turns starts again when motion comes back.
+pub(crate) fn turning<S>(part: El<S>, key: &str, secs: f32, clockwise: bool, moves: bool) -> El<S> {
+    if !moves {
+        return part.key(format!("{key}:still"));
+    }
+    part.key(key.to_string()).enter(
+        Transition::new(Motion::linear(secs).repeat(Repeat::Forever, false)).turn(if clockwise {
+            -360.0
+        } else {
+            360.0
+        }),
+    )
+}
+
+/// The breathing halo of what is live now, `side` px across: it swells from `from` of its size
+/// and back on the renderer's clock, and holds still under reduced motion.
+pub(crate) fn halo<S>(color: Color, side: f32, from: f32) -> El<S> {
+    el().absolute()
+        .start(0.0)
+        .top(0.0)
+        .size(side, side)
+        .radius(side / 2.0)
+        .fill(color.with_alpha(0.28))
+        .enter(
+            Transition::new(Motion::ease(0.9).repeat(Repeat::Forever, true))
+                .scale(from)
+                .opacity(0.2),
+        )
 }
 
 /// The kit's one sheen: the text `line`, drawn once at `rest` opacity, lit to full by a band

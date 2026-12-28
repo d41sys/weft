@@ -215,7 +215,7 @@ fn item(cx: &Cx, id: u32, reduced: bool) -> View {
         .justify(Justify::SpaceBetween)
         .fill(c.sunken)
         .border(1.0, c.line)
-        .radius(t.radii.medium)
+        .radius(t.radii.large)
         .enter(enter)
         .exit(exit)
         .child(

@@ -647,8 +647,7 @@ pub use selection::Selection;
 pub use settings::SettingsBlocks;
 pub use settings::{SettingsCard, SettingsRow, Swatch, SwatchPicker};
 pub use shaders::{
-    ShaderBackdrop, ShaderCategory, ShaderPreset, ShaderStudio, ShaderSwatch, bayer_4x4,
-    shader_snippet,
+    ShaderBackdrop, ShaderCategory, ShaderPreset, ShaderStudio, ShaderSwatch, shader_snippet,
 };
 pub use shortcut_recorder::{ShortcutChord, ShortcutRecorder, ShortcutRecorderModel};
 pub use showcase::{
@@ -935,8 +934,7 @@ pub mod primitives {
     pub use crate::section::{Section, SectionLayout};
     pub use crate::segment_track::{Segment, SegmentTrack};
     pub use crate::shaders::{
-        ShaderBackdrop, ShaderCategory, ShaderPreset, ShaderStudio, ShaderSwatch, bayer_4x4,
-        shader_snippet,
+        ShaderBackdrop, ShaderCategory, ShaderPreset, ShaderStudio, ShaderSwatch, shader_snippet,
     };
     pub use crate::showcase::{
         AspectRatio, AvatarGroup, Carousel, Rating, StatCard, StepItem, StepState, Steps,

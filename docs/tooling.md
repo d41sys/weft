@@ -66,7 +66,8 @@ Each frame record includes:
 - Work counters (`views`, `layouts`, `texts_shaped`, `rows_built`, `lists_built`).
 - `why` the frame drew (`start`, `state`, `input`, `motion`, `resize`, `settings`, `tokens`, `pictures`, `events`).
 - `awake` reasons keeping the loop active (`motion`, `placing`, `blink`, `autoscroll`, `glide`, `pictures`, `pending`; empty when sleeping).
-- `draw_ms` (window thread present time; `null` in headless runs) and `gpu_ms` (GPU timestamp span from first render pass to final blit; `null` when unavailable).
+- `at_ms` (when the window had drawn the frame, from the start of the record: the steps between frames show the ones that were missed; `null` in headless runs).
+- `draw_ms` (window thread present time; `null` in headless runs), `wait_ms` (how much of it went to waiting for the display to hand over a picture to draw on) and `gpu_ms` (GPU timestamp span from first render pass to final blit; `null` when unavailable).
 - `input_ms` (from the first input the frame shows to the frame being given to the display; `null` when no input changed it). On macOS it starts at the system's time of the event, elsewhere when the window hears of it. `scripts/key-smoke.sh typing` types into a real window and prints the median and the slowest.
 
 The `memory` section breaks down bytes held by owner: `text` layouts, decoded `pictures` (plus `gpu_bytes` after a window draws), `elements`, glyph `atlas`, offscreen `layers`, vertex/uniform `buffers`, and `heap` (when `weft::CountingAlloc` is installed as `#[global_allocator]`, as in `weft-gallery`).

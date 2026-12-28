@@ -220,14 +220,6 @@ generic @0,0,1100,900
             generic @327.47,287,66.2,16
              generic @327.47,287,16,16
               progressbar #action-save:busy @327.47,287,16,16 lb=""
-               generic @333.87,287,3.2,3.2
-               generic @338.4,288.87,3.2,3.2
-               generic @340.27,293.4,3.2,3.2
-               generic @338.4,297.93,3.2,3.2
-               generic @333.87,299.8,3.2,3.2
-               generic @329.35,297.93,3.2,3.2
-               generic @327.47,293.4,3.2,3.2
-               generic @329.35,288.87,3.2,3.2
              text @351.47,287,42.2,16 t="Saving"
            generic #action-save:face:2 @329.34,291,62.47,18
             generic @329.34,292,62.47,16

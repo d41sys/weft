@@ -8,6 +8,7 @@
 //! 3. A text that is cut has a tooltip that says all of it.
 //! 4. The light under the pointer slides between three or more items that are side by side: it
 //!    slides from the one to the next (`Runtime::light_crosses`).
+//! 5. A box in the corner of a frame is not rounder than the frame.
 
 use std::collections::BTreeSet;
 use std::sync::Mutex;
@@ -25,8 +26,9 @@ enum Rule {
     Faint,
     Cut,
     Jumps,
+    Rounder,
 }
-use Rule::{Cut, Faint, Jumps, Uneven};
+use Rule::{Cut, Faint, Jumps, Rounder, Uneven};
 
 /// What breaks a rule: the page, the element's key (or the nearest one around it), the rule, and
 /// what is wrong.
@@ -171,6 +173,31 @@ fn uneven(all: &[Look], i: usize) -> Option<String> {
         .map(|(side, gap)| format!("{gap:.1} px {side} it, {top:.1} px above it"))
 }
 
+/// Rule 5: what is wrong with `i`, when it sits in a corner of the frame around it, a little way
+/// from both sides of it. A circle or a pill is round as it is meant to be.
+fn rounder(all: &[Look], i: usize) -> Option<String> {
+    let seen = |l: &Look| l.fill.is_some() || l.hover_fill.is_some() || l.border.is_some();
+    let b = &all[i];
+    let half = |l: &Look| l.rect.w.min(l.rect.h) / 2.0;
+    if !seen(b) || b.radius.iter().any(|r| *r > half(b) - SAME) {
+        return None;
+    }
+    let frame = around(all, i).find(|l| seen(l))?;
+    let (inner, outer) = (b.rect, frame.rect);
+    let left = inner.x - outer.x;
+    let right = outer.x + outer.w - inner.x - inner.w;
+    let top = inner.y - outer.y;
+    let bottom = outer.y + outer.h - inner.y - inner.h;
+    [(left, top), (right, top), (right, bottom), (left, bottom)]
+        .into_iter()
+        .zip(b.radius.into_iter().zip(frame.radius))
+        .find(|((across, down), (own, round))| {
+            let near = |gap: &f32| (1.0..=8.0).contains(gap);
+            near(across) && near(down) && *round > 0.0 && *own > round.min(half(frame)) + SAME
+        })
+        .map(|(_, (own, round))| format!("a corner of {own:.1} px inside one of {round:.1}"))
+}
+
 /// Rule 2: what is wrong with `i`, when it is an empty tick box or radio dot.
 fn faint(all: &[Look], i: usize) -> Option<String> {
     let b = &all[i];
@@ -284,6 +311,7 @@ fn check(id: &'static str, rt: &mut Runtime<App>, faults: &mut BTreeSet<Fault>) 
             (Uneven, uneven(&all, i)),
             (Faint, faint(&all, i)),
             (Cut, cut()),
+            (Rounder, rounder(&all, i)),
         ] {
             let Some(what) = what else { continue };
             faults.insert((id, name(i), rule, what));

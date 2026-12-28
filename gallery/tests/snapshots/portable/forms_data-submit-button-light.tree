@@ -313,14 +313,6 @@ generic @0,0,1100,900
            generic @532.07,513,86.87,16
             generic #submit-pending:beside @532.07,513,16,16
              progressbar #submit-pending:busy @532.07,513,16,16 lb=""
-              generic @538.47,513,3.2,3.2
-              generic @542.99,514.87,3.2,3.2
-              generic @544.87,519.4,3.2,3.2
-              generic @542.99,523.93,3.2,3.2
-              generic @538.47,525.8,3.2,3.2
-              generic @533.94,523.93,3.2,3.2
-              generic @532.07,519.4,3.2,3.2
-              generic @533.94,514.87,3.2,3.2
             text @556.07,513,62.87,16 t="Sending…"
         button #submit-disabled @650.94,503,63.89,36 lb="Send" dis
          generic #submit-disabled:words @666.94,513,31.89,16 dis

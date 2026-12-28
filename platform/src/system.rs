@@ -17,6 +17,27 @@ pub fn on_main_thread() -> bool {
     }
 }
 
+/// Asks the system to run the calling thread as one a person is waiting on. An application in a
+/// bundle has that from its launch; one started from a terminal keeps the terminal's priority,
+/// which is that of a compiler, and loses the processor in the middle of a frame while a build
+/// runs. Only macOS and iOS have classes of threads to ask for.
+pub(crate) fn run_interactive() {
+    #[cfg(any(target_os = "macos", target_os = "ios"))]
+    {
+        /// `QOS_CLASS_USER_INTERACTIVE` of `sys/qos.h`.
+        const USER_INTERACTIVE: std::ffi::c_uint = 0x21;
+        unsafe extern "C" {
+            fn pthread_set_qos_class_self_np(
+                class: std::ffi::c_uint,
+                relative: std::ffi::c_int,
+            ) -> std::ffi::c_int;
+        }
+        // SAFETY: the call reads its two numbers and changes the calling thread's priority only;
+        // a refusal leaves the thread as it was.
+        let _ = unsafe { pthread_set_qos_class_self_np(USER_INTERACTIVE, 0) };
+    }
+}
+
 /// The system's own setting for dark mode, for a system whose window library does not report one
 /// (Android's); light elsewhere, where the window library says.
 pub(crate) fn dark_fallback() -> bool {

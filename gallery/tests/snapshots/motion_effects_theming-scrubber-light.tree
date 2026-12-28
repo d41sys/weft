@@ -299,7 +299,7 @@ generic @0,0,1100,900
            image @321,297,14,14 deco
           text @350,296,78.35,16 t="Edit timeline"
           generic @436.35,293.5,147.2,21
-           text #scrubber-demo:timecode @445.35,297.5,129.2,13 t="00:04.16 / 00:12.00"
+           text #scrubber-demo:timecode @445.35,297.5,129.2,13 t="00:04.18 / 00:12.00"
           generic @591.54,304,290.7,0
           button #scrubber-demo:seek-back @890.24,292,24,24 lb="Step backward" tab
            image @895.24,297,14,14 deco
@@ -491,11 +491,11 @@ generic @0,0,1100,900
                 text @596.5,450.5,53.7,13 t="Meet weft"
               generic @746.23,457,296.77,0
           generic @424,345,620,129
-           generic #scrubber-demo:ph-pre @424,345,211.81,129
-           generic #scrubber-demo:ph @635.81,345,10,129
-            image @636.31,345,9,9 deco trim_end=1 trim_start=0
-            generic @640.06,354,1.5,120
-           generic #scrubber-demo:ph-post @645.81,345,398.19,129
+           generic #scrubber-demo:ph-pre @424,345,212.65,129
+           generic #scrubber-demo:ph @636.65,345,10,129
+            image @637.15,345,9,9 deco trim_end=1 trim_start=0
+            generic @640.9,354,1.5,120
+           generic #scrubber-demo:ph-post @646.65,345,397.35,129
         generic @301,499,758,18
          text #scrubber-note @301,499,152.72,18 t="4.2 s, zoom 1x, clip demo"
       generic @301,529,758,80

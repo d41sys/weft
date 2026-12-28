@@ -115,7 +115,7 @@ impl<S: 'static> ContextualSaveBar<S> {
             .align(Align::Center)
             .fill(c.raised)
             .border(1.0, c.warning.with_alpha(0.55))
-            .radius(t.radii.medium)
+            .radius(t.radii.large)
             .enter(reveal_slip(8.0))
             .child(
                 StatusIndicator::tone(Tone::Warning)

@@ -323,7 +323,7 @@ impl Scene for RuntimeCore {
     }
 
     fn is_settling(&self) -> bool {
-        RuntimeCore::is_settling(self)
+        self.is_arriving()
     }
 
     fn advance(&mut self, seconds: f32) {
@@ -669,7 +669,7 @@ impl<S: 'static> Scene for Runtime<S> {
         self.core.is_animating()
     }
     fn is_settling(&self) -> bool {
-        self.core.is_settling()
+        self.core.is_arriving()
     }
     fn advance(&mut self, seconds: f32) {
         self.core.advance(seconds);

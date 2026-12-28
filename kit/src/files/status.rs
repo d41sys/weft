@@ -5,15 +5,15 @@ use std::rc::Rc;
 
 use weft::motion::Motion;
 use weft::{
-    Act, Builtin, Cap, Color, Cx, El, Join, Key, Path, Point, Rect, Repeat, Role, Transition, el,
-    icon, path, row, text,
+    Act, Builtin, Cap, Color, Cx, El, Join, Key, Path, Point, Rect, Role, Transition, el, icon,
+    path, row, text,
 };
 
 use crate::choice::Tone;
 use crate::look::{
     Action, Press, Pressing, Travel, check_enter, count_words, eased_width, held, hover_veil,
     mark_enter, mark_exit, pressable, quick, scaled, solid_danger_fill, solid_success_fill,
-    switch_in, tone_color, tone_ink, tone_tint,
+    switch_in, tone_color, tone_ink, tone_tint, turning,
 };
 
 // ---- The bell ----
@@ -254,22 +254,18 @@ fn glyph<S>(cx: &Cx, key: &str, state: RunState, size: f32) -> El<S> {
                 std::f32::consts::FRAC_PI_2 * 1.4,
             );
             let spin = el()
-                .key(format!("{key}:spin"))
                 .absolute()
                 .left(0.0)
                 .top(0.0)
                 .size(size, size)
                 .child(line(arc, ink, 2.0));
-            let spin = if cx.reduced_motion() {
-                spin
-            } else {
-                // A whole turn, on the renderer's clock.
-                spin.enter(
-                    Transition::new(Motion::linear(0.9).repeat(Repeat::Forever, false))
-                        .opacity(1.0)
-                        .turn(-360.0),
-                )
-            };
+            let spin = turning(
+                spin,
+                &format!("{key}:spin"),
+                0.9,
+                true,
+                !cx.reduced_motion(),
+            );
             out = out
                 .child(line(circle(6.5), ink.with_alpha(0.22), 2.0))
                 .child(spin)

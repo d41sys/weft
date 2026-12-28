@@ -1,14 +1,11 @@
 //! [`StatusIndicator`]: the one coloured dot that says how something is (online, building,
-//! failing), in three sizes, with a pulse while it is live (`cx.phase`, never blocking a headless
-//! `settle`) and its words beside it.
+//! failing), in three sizes, with a halo that breathes while it is live and its words
+//! beside it.
 
 use weft::{Align, Cx, El, Key, Role, el, row, text};
 
 use crate::choice::Tone;
-use crate::look::tone_color;
-
-/// Seconds between the steps of the pulse around the dot.
-const PULSE_STEP: f32 = 0.10;
+use crate::look::{halo, tone_color};
 
 /// A state with its tone and its words, for [`StatusIndicator::state`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -169,29 +166,17 @@ impl StatusIndicator {
         let dot = self.size.diameter();
         let box_sz = dot + 6.0;
         let mut indicator = el().size(box_sz, box_sz).shrink(0.0).center();
-        if self.pulse && !cx.reduced_motion() {
-            let ask = cx.phased(PULSE_STEP);
-            let phase = (ask.step % 16) as f32 / 15.0;
-            indicator = indicator.phased(ask);
-            let ring_sz = dot + phase * 6.0;
-            let alpha = ((1.0 - phase) * 0.45).clamp(0.0, 0.45);
-            let offset = (box_sz - ring_sz) * 0.5;
-            indicator = indicator.child(
-                el().absolute()
-                    .left(offset)
-                    .top(offset)
-                    .size(ring_sz, ring_sz)
-                    .radius(ring_sz * 0.5)
-                    .fill(dot_col.with_alpha(alpha))
-                    .a11y_hidden(true),
-            );
-        }
         indicator = indicator.child(
             el().size(dot, dot)
                 .radius(dot * 0.5)
                 .fill(dot_col)
                 .a11y_hidden(true),
         );
+        if self.pulse && !cx.reduced_motion() {
+            // Over the dot, whose colour it has, so that it is a part of its own when a pulse
+            // starts later, and comes in with its motion.
+            indicator = indicator.child(halo(dot_col, box_sz, dot / box_sz).a11y_hidden(true));
+        }
 
         let a11y_label = self
             .label

@@ -1107,6 +1107,7 @@ impl RuntimeCore {
         let tb = &self.theme.scrollbar;
         let reduced = self.reduced;
         let mut any = false;
+        let mut hold = None;
         for n in &mut self.nodes {
             let Some(sc) = n.scroll.as_deref_mut() else {
                 continue;
@@ -1136,10 +1137,18 @@ impl RuntimeCore {
             if active.is_some() || !sc.fading(tb) {
                 continue;
             }
+            // Nothing changes on the screen until the hold is over: the window sleeps till then.
+            let left = tb.hold - sc.idle;
+            if left > dt {
+                sc.idle += dt;
+                hold = Some(hold.map_or(left - dt, |h: f32| h.min(left - dt)));
+                continue;
+            }
             sc.idle += dt;
             self.list = None;
             any |= sc.fading(tb);
         }
+        self.bars_hold = hold;
         any
     }
 }

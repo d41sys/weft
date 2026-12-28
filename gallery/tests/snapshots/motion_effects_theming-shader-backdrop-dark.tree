@@ -208,10 +208,7 @@ generic @0,0,1100,900 hov
       generic @301,259,758,264
        generic @301,259,758,264
         region #shader-backdrop-demo @301,259,758,220 lb="Mercury shader backdrop"
-         generic @302,260,756,218
-          generic @302,260,756,218
-          generic @302,260,756,218
-          generic @302,260,756,218
+         image @302,260,756,218
          generic @302,260,756,218
           generic @486.79,320,386.41,98
            generic @507.79,341,344.41,56
