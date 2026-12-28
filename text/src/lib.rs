@@ -474,21 +474,23 @@ struct FontSystemState {
 
 impl FontSystemState {
     fn layout(&mut self, text: &str, runs: &[TextRun], opts: &LayoutOptions) -> Arc<TextLayout> {
-        if let Some(hit) = self.cache.get(text, runs, opts) {
+        let hash = cache::hash_key(text, runs, opts);
+        if let Some(hit) = self.cache.get(hash, text, runs, opts) {
             return hit;
         }
         let layout = Arc::new(match long::pieces(text, opts) {
             Some(pieces) => long::join(text, runs, pieces, |text, runs| {
                 // A piece is short, so it is laid out whole.
-                self.cache.get(text, runs, opts).unwrap_or_else(|| {
+                let hash = cache::hash_key(text, runs, opts);
+                self.cache.get(hash, text, runs, opts).unwrap_or_else(|| {
                     let piece = Arc::new(self.engine.layout(text, runs, opts));
-                    self.cache.insert(text, runs, opts, piece.clone());
+                    self.cache.insert(hash, text, runs, opts, piece.clone());
                     piece
                 })
             }),
             None => self.engine.layout(text, runs, opts),
         });
-        self.cache.insert(text, runs, opts, layout.clone());
+        self.cache.insert(hash, text, runs, opts, layout.clone());
         layout
     }
 }

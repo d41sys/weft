@@ -732,35 +732,44 @@ impl RuntimeCore {
             0.0_f64,
             by_rows.map_or(0.0, |l| finite_non_neg(l.heights.total())),
         );
-        for &c in &n.children {
-            let cn = &self.nodes[c];
-            if cn.leaving || cn.props.overlay.is_some() {
-                continue;
-            }
-            let right = f64::from(cn.rect.right() + cn.margin.right) - ox;
-            if right.is_finite() {
-                content.0 = content.0.max(right);
-            }
-            if by_rows.is_none() {
-                // A list is as long as its rows are together, which is not the length it was laid
-                // out with when a row was measured since: what is read goes by the length it has.
-                let bottom = match cn
-                    .list
-                    .as_deref()
-                    .filter(|_| super::rows::sized_by_rows(&cn.props))
-                {
-                    Some(l) => {
-                        let edge = cn.props.pad.y() + 2.0 * cn.props.border.map_or(0.0, |(w, _)| w);
-                        f64::from(cn.rect.y) + l.heights.total() + f64::from(edge)
+        let known = n.scroll.as_deref().and_then(|sc| sc.extent);
+        let mut lasts = true;
+        if let Some((_, extent)) = known.filter(|&(placed, _)| placed == self.placed) {
+            content = extent;
+        } else {
+            for &c in &n.children {
+                let cn = &self.nodes[c];
+                if cn.leaving || cn.props.overlay.is_some() {
+                    continue;
+                }
+                let right = f64::from(cn.rect.right() + cn.margin.right) - ox;
+                if right.is_finite() {
+                    content.0 = content.0.max(right);
+                }
+                if by_rows.is_none() {
+                    // A list is as long as its rows are together, which is not the length it was laid
+                    // out with when a row was measured since: what is read goes by the length it has.
+                    let bottom = match cn
+                        .list
+                        .as_deref()
+                        .filter(|_| super::rows::sized_by_rows(&cn.props))
+                    {
+                        Some(l) => {
+                            lasts = false;
+                            let edge =
+                                cn.props.pad.y() + 2.0 * cn.props.border.map_or(0.0, |(w, _)| w);
+                            f64::from(cn.rect.y) + l.heights.total() + f64::from(edge)
+                        }
+                        None => f64::from(cn.rect.bottom()),
+                    };
+                    let end = bottom + f64::from(cn.margin.bottom) - oy;
+                    if end.is_finite() {
+                        content.1 = content.1.max(end);
                     }
-                    None => f64::from(cn.rect.bottom()),
-                };
-                let end = bottom + f64::from(cn.margin.bottom) - oy;
-                if end.is_finite() {
-                    content.1 = content.1.max(end);
                 }
             }
         }
+        let extent = (lasts && by_rows.is_none()).then_some((self.placed, content));
         content.0 = finite_non_neg(content.0 + f64::from(p[1]));
         content.1 = finite_non_neg(
             content.1
@@ -833,6 +842,7 @@ impl RuntimeCore {
             x = max_x;
         }
         let sc = self.nodes[si].scroll.as_deref_mut().expect("a view");
+        sc.extent = extent;
         if shift_y != 0.0
             && let Some(g) = sc.glide.as_mut()
         {
@@ -944,7 +954,8 @@ impl RuntimeCore {
     /// The pointer is over `path`: the bar under it is the one active, and the view it is in
     /// shows its bars.
     pub(super) fn bar_hover(&mut self, path: &[usize], p: Point) {
-        for i in 0..self.nodes.len() {
+        for k in 0..self.stateful.len() {
+            let i = self.stateful[k];
             if self.nodes[i].scroll.is_none() {
                 continue;
             }
@@ -1091,8 +1102,8 @@ impl RuntimeCore {
 
     /// The button is up: no thumb is held.
     pub(super) fn bar_release(&mut self) {
-        for n in &mut self.nodes {
-            if let Some(sc) = n.scroll.as_deref_mut()
+        for &i in &self.stateful {
+            if let Some(sc) = self.nodes[i].scroll.as_deref_mut()
                 && sc.grab.take().is_some()
             {
                 sc.wake();
@@ -1109,8 +1120,8 @@ impl RuntimeCore {
         let reduced = self.reduced;
         let mut any = false;
         let mut hold = None;
-        for n in &mut self.nodes {
-            let Some(sc) = n.scroll.as_deref_mut() else {
+        for &i in &self.stateful {
+            let Some(sc) = self.nodes[i].scroll.as_deref_mut() else {
                 continue;
             };
             let active = sc.grab.or(sc.over);

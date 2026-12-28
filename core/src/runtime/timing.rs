@@ -89,7 +89,8 @@ impl RuntimeCore {
     pub(super) fn any_moving(&self) -> bool {
         let hidden = self.hidden;
         self.glowing
-            || self.nodes.iter().any(|n| {
+            || self.lively.iter().any(|&i| {
+                let n = &self.nodes[i];
                 n.anim
                     .as_ref()
                     .is_some_and(|a| a.moving(held(hidden, n.unseen)))
@@ -141,7 +142,7 @@ impl RuntimeCore {
             .chain(self.row_asks.iter().map(|r| &r.ask))
             .map(|a| (a.id, (false, false)))
             .collect();
-        for i in 0..self.nodes.len() {
+        for &i in &self.lively {
             let n = &self.nodes[i];
             let unseen = only_drawn(n) && !n.leaving && !self.can_be_seen(i);
             let n = &mut self.nodes[i];
@@ -263,7 +264,7 @@ impl RuntimeCore {
         }
         self.redo_stepped_rows();
         let mut due = Vec::new();
-        for i in 0..self.nodes.len() {
+        for &i in &self.lively {
             let n = &self.nodes[i];
             let Some(t) = self.ticking(i) else {
                 // A timer out of sight starts its wait again when it comes back.
@@ -342,7 +343,7 @@ impl RuntimeCore {
         let clock = self.clock;
         let mut least: Option<f64> = None;
         let mut note = |left: f64| least = Some(least.map_or(left, |l| l.min(left)));
-        for i in 0..self.nodes.len() {
+        for &i in &self.lively {
             let n = &self.nodes[i];
             let Some(t) = self.ticking(i) else {
                 continue;

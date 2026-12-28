@@ -95,7 +95,7 @@ impl RuntimeCore {
     /// change what a held width asks for, and the eased steps after it keep what is measured
     /// here.
     pub(super) fn probe_widths(&mut self, part: Part) {
-        if !self.nodes.iter().any(|n| n.ease_w.is_some()) {
+        if !self.lively.iter().any(|&i| self.nodes[i].ease_w.is_some()) {
             return;
         }
         let mut held = self.part(part);
@@ -143,7 +143,7 @@ impl RuntimeCore {
     /// it was given.
     fn ease_sizes(&mut self, part: Part) -> bool {
         let eases = |n: &Node| n.props.ease_height.is_some() || n.props.ease_width.is_some();
-        if !self.nodes.iter().any(eases) {
+        if !self.lively.iter().any(|&i| eases(&self.nodes[i])) {
             self.growing = false;
             return false;
         }
@@ -194,7 +194,8 @@ impl RuntimeCore {
                 };
             }
         }
-        self.growing = self.nodes.iter().any(|n| {
+        self.growing = self.lively.iter().any(|&i| {
+            let n = &self.nodes[i];
             let held = |motion: Option<Motion>, axis: Axis| {
                 motion.is_some() && axis.grow(n).is_some_and(|e| e.forced)
             };
@@ -216,8 +217,8 @@ impl RuntimeCore {
     /// Takes the sizes that ease to where they are going, as reduced motion asks.
     pub(super) fn finish_eases(&mut self) {
         let mut any = false;
-        for n in &mut self.nodes {
-            for e in Self::grows(n) {
+        for &i in &self.lively {
+            for e in Self::grows(&mut self.nodes[i]) {
                 let to = e.target();
                 e.snap(to);
                 any = true;
@@ -234,8 +235,8 @@ impl RuntimeCore {
     pub(super) fn step_eases(&mut self, seconds: f32) -> bool {
         let dt = seconds.min(MAX_STEP);
         let mut moved = false;
-        for n in &mut self.nodes {
-            for e in Self::grows(n) {
+        for &i in &self.lively {
+            for e in Self::grows(&mut self.nodes[i]) {
                 e.step(dt);
                 moved = true;
             }

@@ -29,7 +29,7 @@ use crate::chrome_sys::{self, Materials};
 use crate::dock::{self, StatusItem};
 use crate::drag::{DragOut, Dragged, DropAction};
 use crate::drive::{Drive, Turn};
-use crate::frames::{FrameClock, Pacing};
+use crate::frames::{FrameClock, FrameQueue, Pacing};
 use crate::front::{self, WindowState};
 #[cfg(not(mobile))]
 use crate::gesture::Touches;
@@ -822,6 +822,7 @@ struct Win {
     frame_at: Option<Instant>,
     /// The display's refresh, the cap and the input that lifts it.
     clock: FrameClock,
+    queue: FrameQueue,
     /// Calls for the frames of motion the display paces, in step with the screen's refresh.
     link: Option<crate::frames::DisplayLink>,
     /// How the scene asked frames to be paced, as the window was last given it.
@@ -1172,10 +1173,10 @@ impl Win {
         }
         let millihertz = crate::frames::display_millihertz(&self.surf.window);
         self.clock.set_refresh(millihertz);
-        if self
-            .surf
-            .set_frame_latency(crate::frames::frame_latency(millihertz))
-        {
+        if self.surf.set_frame_latency(crate::frames::frame_latency(
+            millihertz,
+            self.queue.wants_two(),
+        )) {
             self.surf.renderer.invalidate();
         }
         if let Some(link) = &mut self.link {
@@ -1370,6 +1371,7 @@ impl Win {
         self.wake_at = None;
         self.frame_at = None;
         self.released = false;
+        let mut waited = Duration::ZERO;
         let (animating, settling, delay) = {
             let mut scene = self.scene.borrow_mut();
             let time_gpu = scene.wants_gpu_timing();
@@ -1379,6 +1381,7 @@ impl Win {
                     .arrival
                     .take()
                     .map(|at| at.elapsed().as_secs_f32() * 1e3);
+                waited = Duration::from_secs_f32(report.wait_ms / 1e3);
                 scene.drawn(report);
             }
             (
@@ -1389,6 +1392,7 @@ impl Win {
         };
         self.trim.drawn(Instant::now());
         let mut by_link = false;
+        let mut each_refresh = false;
         if animating {
             self.last_tick = Some(now);
             match delay {
@@ -1403,6 +1407,11 @@ impl Win {
                     }
                     let in_step = self.surf.waits_at_present();
                     let due = self.clock.next_frame(now, later, in_step);
+                    each_refresh = in_step && due <= later;
+                    if each_refresh {
+                        let spent = (later - now).saturating_sub(waited);
+                        self.queue.drawn(now, spent, self.clock.refresh());
+                    }
                     if due > later {
                         self.frame_at = Some(due);
                     } else if in_step && self.link.is_some() {
@@ -1415,6 +1424,9 @@ impl Win {
         } else {
             self.last_tick = None;
             self.clock.reset_phase();
+        }
+        if !each_refresh {
+            self.queue.pause(!animating || delay.is_some());
         }
         if let Some(link) = &mut self.link {
             link.run(by_link);
@@ -1926,6 +1938,7 @@ impl Host {
             wake_at: None,
             frame_at: None,
             clock: FrameClock::default(),
+            queue: FrameQueue::default(),
             link: {
                 let proxy = self.proxy.clone();
                 crate::frames::DisplayLink::new(move || {

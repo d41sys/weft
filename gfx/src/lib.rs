@@ -31,6 +31,7 @@ use web_time::Instant;
 use weft_base::{BlendMode, Color, Edges, Filter, Point, Projective, Radii, Rect, Size, Transform};
 use weft_text::{FontSystem, TextLayout};
 
+pub use crate::damage::{Stretch, stretches};
 pub use crate::drawn::{
     DrawSpec, DrawTarget, Drawing, GpuMesh, LayerEffect, MeshView, SHADER_VALUES, Shader,
     ShaderError, Vertex,

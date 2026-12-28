@@ -11,6 +11,7 @@ portable = ["dep:fontdb", "dep:rustybuzz", "dep:swash", "dep:unicode-bidi", "dep
 [dependencies]
 weft-base.workspace = true
 unicode-segmentation.workspace = true
+foldhash.workspace = true
 
 [target.'cfg(not(any(target_os = "macos", target_os = "ios")))'.dependencies]
 fontdb.workspace = true

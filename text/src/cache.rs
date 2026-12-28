@@ -1,10 +1,10 @@
 //! Bounded layout cache keyed by (text, runs, options).
 
 use std::collections::HashMap;
-use std::collections::hash_map::DefaultHasher;
-use std::hash::{Hash, Hasher};
-use std::sync::Arc;
+use std::hash::{BuildHasher, Hash, Hasher};
+use std::sync::{Arc, LazyLock};
 
+use foldhash::fast::{FoldHasher, RandomState};
 use weft_base::Direction;
 
 use crate::{LayoutOptions, TextLayout, TextRun, TextStyle};
@@ -19,9 +19,9 @@ const SHAPE_CAPACITY: usize = 4096;
 /// (a block of code that streams, a file being typed in) is another entry at every step, and
 /// some hundred of them are a lot of memory long before they are too many entries.
 const BUDGET: usize = 32 << 20;
-const SHAPE_BUDGET: usize = 16 << 20;
-/// What the system's shaped form of a byte of text takes, about.
-const SHAPED_BYTE: usize = 64;
+const SHAPE_BUDGET: usize = 28 << 20;
+/// What the shaped form of a byte of text takes, about: the system's, and the line cut from it.
+const SHAPED_BYTE: usize = 112;
 
 /// Canonical bit representation for `f32` cache keys: all `NaN` payloads collapse to one value
 /// and `-0.0` collapses to `+0.0`, keeping hashing and key equality strictly consistent.
@@ -37,6 +37,13 @@ fn f32_key(v: f32) -> u32 {
 
 fn opt_f32_key(v: Option<f32>) -> Option<u32> {
     v.map(f32_key)
+}
+
+/// A hasher of the keys, whole paragraphs that are hashed at every width they are laid out in:
+/// one made for long input, with a seed of the process, as the text may be anyone's.
+fn hasher() -> FoldHasher<'static> {
+    static SEED: LazyLock<RandomState> = LazyLock::new(RandomState::default);
+    SEED.build_hasher()
 }
 
 fn hash_runs(runs: &[TextRun], h: &mut impl Hasher) {
@@ -181,7 +188,7 @@ pub(crate) struct LayoutCache {
     tick: u64,
 }
 
-fn hash_key(text: &str, runs: &[TextRun], opts: &LayoutOptions) -> u64 {
+pub(crate) fn hash_key(text: &str, runs: &[TextRun], opts: &LayoutOptions) -> u64 {
     let LayoutOptions {
         max_width,
         wrap,
@@ -191,7 +198,7 @@ fn hash_key(text: &str, runs: &[TextRun], opts: &LayoutOptions) -> u64 {
         ellipsis,
         end_reserve,
     } = opts;
-    let mut h = DefaultHasher::new();
+    let mut h = hasher();
     text.hash(&mut h);
     hash_runs(runs, &mut h);
     opt_f32_key(*max_width).hash(&mut h);
@@ -205,8 +212,10 @@ fn hash_key(text: &str, runs: &[TextRun], opts: &LayoutOptions) -> u64 {
 }
 
 impl LayoutCache {
+    /// The layout kept for the key, whose `hash_key` is `hash`.
     pub(crate) fn get(
         &mut self,
+        hash: u64,
         text: &str,
         runs: &[TextRun],
         opts: &LayoutOptions,
@@ -215,7 +224,7 @@ impl LayoutCache {
         let tick = self.tick;
         let entry = self
             .buckets
-            .get_mut(&hash_key(text, runs, opts))?
+            .get_mut(&hash)?
             .iter_mut()
             .find(|e| &*e.text == text && runs_eq(&e.runs, runs) && opts_eq(&e.opts, opts))?;
         entry.used = tick;
@@ -224,12 +233,12 @@ impl LayoutCache {
 
     pub(crate) fn insert(
         &mut self,
+        hash: u64,
         text: &str,
         runs: &[TextRun],
         opts: &LayoutOptions,
         layout: Arc<TextLayout>,
     ) {
-        let hash = hash_key(text, runs, opts);
         if let Some(bucket) = self.buckets.get_mut(&hash)
             && let Some(entry) = bucket
                 .iter_mut()
@@ -279,7 +288,7 @@ impl LayoutCache {
 }
 
 fn hash_shape_key(text: &str, runs: &[TextRun], direction: Direction) -> u64 {
-    let mut h = DefaultHasher::new();
+    let mut h = hasher();
     text.hash(&mut h);
     hash_runs(runs, &mut h);
     direction.hash(&mut h);
@@ -419,7 +428,13 @@ mod tests {
             ..LayoutOptions::default()
         };
         let healthy = dummy_layout(120.0);
-        cache.insert("good", &healthy_runs, &healthy_opts, healthy.clone());
+        cache.insert(
+            hash_key("good", &healthy_runs, &healthy_opts),
+            "good",
+            &healthy_runs,
+            &healthy_opts,
+            healthy.clone(),
+        );
 
         let nan_runs = [TextRun {
             range: 0..4,
@@ -438,8 +453,22 @@ mod tests {
         let nan_layout = dummy_layout(0.0);
 
         for _ in 0..CAPACITY {
-            if cache.get("nan!", &nan_runs, &nan_opts).is_none() {
-                cache.insert("nan!", &nan_runs, &nan_opts, nan_layout.clone());
+            if cache
+                .get(
+                    hash_key("nan!", &nan_runs, &nan_opts),
+                    "nan!",
+                    &nan_runs,
+                    &nan_opts,
+                )
+                .is_none()
+            {
+                cache.insert(
+                    hash_key("nan!", &nan_runs, &nan_opts),
+                    "nan!",
+                    &nan_runs,
+                    &nan_opts,
+                    nan_layout.clone(),
+                );
             }
         }
 
@@ -447,7 +476,16 @@ mod tests {
         assert_eq!(cache.len, 2);
         let nan_bucket = &cache.buckets[&hash_key("nan!", &nan_runs, &nan_opts)];
         assert_eq!(nan_bucket.len(), 1);
-        assert!(cache.get("good", &healthy_runs, &healthy_opts).is_some());
+        assert!(
+            cache
+                .get(
+                    hash_key("good", &healthy_runs, &healthy_opts),
+                    "good",
+                    &healthy_runs,
+                    &healthy_opts
+                )
+                .is_some()
+        );
 
         // Alternate NaN bit pattern (-NaN) also hits the same cached entry.
         let neg_nan_runs = [TextRun {
@@ -464,7 +502,16 @@ mod tests {
             end_reserve: -f32::NAN,
             ..LayoutOptions::default()
         };
-        assert!(cache.get("nan!", &neg_nan_runs, &neg_nan_opts).is_some());
+        assert!(
+            cache
+                .get(
+                    hash_key("nan!", &neg_nan_runs, &neg_nan_opts),
+                    "nan!",
+                    &neg_nan_runs,
+                    &neg_nan_opts
+                )
+                .is_some()
+        );
 
         // Signed zeros (-0.0 vs +0.0) hash and compare identically.
         let neg_zero_opts = LayoutOptions {
@@ -477,22 +524,54 @@ mod tests {
             end_reserve: 0.0,
             ..LayoutOptions::default()
         };
-        cache.insert("zero", &healthy_runs, &neg_zero_opts, dummy_layout(1.0));
-        assert!(cache.get("zero", &healthy_runs, &pos_zero_opts).is_some());
+        cache.insert(
+            hash_key("zero", &healthy_runs, &neg_zero_opts),
+            "zero",
+            &healthy_runs,
+            &neg_zero_opts,
+            dummy_layout(1.0),
+        );
+        assert!(
+            cache
+                .get(
+                    hash_key("zero", &healthy_runs, &pos_zero_opts),
+                    "zero",
+                    &healthy_runs,
+                    &pos_zero_opts
+                )
+                .is_some()
+        );
     }
 
     #[test]
     fn a_long_text_that_grows_does_not_fill_the_caches_with_its_past() {
         let (mut layouts, mut shapes) = (LayoutCache::default(), ShapeCache::<usize>::default());
         let opts = LayoutOptions::default();
-        layouts.insert("ab", &[], &opts, dummy_layout(1.0));
+        layouts.insert(
+            hash_key("ab", &[], &opts),
+            "ab",
+            &[],
+            &opts,
+            dummy_layout(1.0),
+        );
         let step = "x".repeat(64 * 1024);
         let mut text = String::new();
         for i in 0..200 {
             text.push_str(&step);
             // What is still drawn is asked for again, and stays.
-            assert!(layouts.get("ab", &[], &opts).is_some(), "step {i}");
-            layouts.insert(&text, &[], &opts, dummy_layout(1.0));
+            assert!(
+                layouts
+                    .get(hash_key("ab", &[], &opts), "ab", &[], &opts)
+                    .is_some(),
+                "step {i}"
+            );
+            layouts.insert(
+                hash_key(&text, &[], &opts),
+                &text,
+                &[],
+                &opts,
+                dummy_layout(1.0),
+            );
             assert_eq!(
                 *shapes.get_or_insert_with(&text, &[], Direction::Ltr, || i),
                 i
@@ -503,7 +582,11 @@ mod tests {
         let sum: usize = layouts.buckets.values().flatten().map(kept).sum();
         assert_eq!(layouts.bytes, sum);
         // One that is over the budget alone is kept, by itself: it is what is drawn.
-        assert!(layouts.get(&text, &[], &opts).is_some());
+        assert!(
+            layouts
+                .get(hash_key(&text, &[], &opts), &text, &[], &opts)
+                .is_some()
+        );
         assert_eq!(shapes.len, 1);
     }
 

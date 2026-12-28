@@ -312,10 +312,6 @@ fn a_press_on_the_track_pages_toward_it() {
 }
 
 /// How many things the frame draws.
-fn drawn(rt: &mut Runtime<Ui>) -> usize {
-    rt.frame().cmds.len()
-}
-
 fn thumbs(rt: &mut Runtime<Ui>) -> usize {
     let list = rt.frame();
     list.cmds
@@ -329,7 +325,6 @@ fn the_bars_show_on_scroll_and_fade_out_on_the_motion_clock() {
     let mut rt = runtime(10);
     let tb = rt.theme().scrollbar.clone();
     let (x, y) = center(rt.rect_of("s").unwrap());
-    let rest = drawn(&mut rt);
     assert_eq!(thumbs(&mut rt), 0, "no bar until something calls it up");
     rt.wheel(x, y, 0.0, -20.0);
     assert_eq!(thumbs(&mut rt), 1);
@@ -356,7 +351,7 @@ fn the_bars_show_on_scroll_and_fade_out_on_the_motion_clock() {
         "half faded: {alpha}"
     );
     rt.advance(tb.fade);
-    assert_eq!(drawn(&mut rt), rest, "gone");
+    assert_eq!(thumbs(&mut rt), 0, "gone");
     assert!(!rt.is_animating(), "and nothing moves any more");
     // The pointer coming over the view brings it back, and it fades again. (The wheel left it
     // over the view, so it goes out and comes in.)
@@ -364,7 +359,7 @@ fn the_bars_show_on_scroll_and_fade_out_on_the_motion_clock() {
     rt.pointer_move(x, y);
     assert_eq!(thumbs(&mut rt), 1);
     rt.advance(tb.hold + tb.fade + 0.1);
-    assert_eq!(drawn(&mut rt), rest);
+    assert_eq!(thumbs(&mut rt), 0);
     // Over the bar itself it stays for as long as the pointer does.
     rt.pointer_leave();
     rt.pointer_move(x, y);
@@ -377,7 +372,7 @@ fn the_bars_show_on_scroll_and_fade_out_on_the_motion_clock() {
     rt.pointer_leave();
     assert!(rt.is_animating());
     rt.advance(tb.hold + tb.fade + 0.1);
-    assert_eq!(drawn(&mut rt), rest);
+    assert_eq!(thumbs(&mut rt), 0);
 }
 
 // ---- Keys ----

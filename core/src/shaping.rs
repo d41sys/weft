@@ -70,6 +70,18 @@ fn same_lines(at: f32, layout: &TextLayout, width: f32) -> bool {
     !layout.truncated && width >= layout.size.w && width <= at + crate::runtime::WRAP_SLACK
 }
 
+/// Whether `text` has surely no place to break: a word of ASCII letters and digits, or a number
+/// with its sign, points and per cent. Its narrowest layout is the one it has on a line.
+fn is_one_word(text: &str) -> bool {
+    let word = text.strip_prefix(['+', '-', '$', '#']).unwrap_or(text);
+    let word = word.strip_suffix('%').unwrap_or(word);
+    let middle = |b: &u8| b.is_ascii_alphanumeric() || matches!(b, b'.' | b',');
+    word.as_bytes()
+        .first()
+        .is_some_and(u8::is_ascii_alphanumeric)
+        && word.bytes().all(|b| middle(&b))
+}
+
 impl TextCache {
     /// Drops cached layouts so subsequent passes re-shape against the current `FontSystem`.
     pub(crate) fn clear(&mut self) {
@@ -152,8 +164,13 @@ impl TextCache {
         if let Some(l) = &self.narrowest {
             return Arc::clone(l);
         }
-        stats.texts_shaped += 1;
         let mut options = spec.options(Some(0.0));
+        if options.max_lines.is_none() && is_one_word(spec.text) {
+            let l = self.layout(fonts, stats, spec, None);
+            self.narrowest = Some(Arc::clone(&l));
+            return l;
+        }
+        stats.texts_shaped += 1;
         if options.wrap == TextWrap::Word {
             options.wrap = TextWrap::WordsOnly;
         }
@@ -172,5 +189,45 @@ impl TextCache {
         stats.texts_shaped += 1;
         let runs = spec.runs_fitted(fonts);
         fonts.layout(spec.text, &runs, &spec.options(max_width))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use weft_text::{LayoutOptions, TextRun};
+
+    #[test]
+    fn one_word_is_never_broken() {
+        let mut fonts = FontSystem::new();
+        for text in [
+            "Total",
+            "3.14",
+            "$1,234.56",
+            "-12.5%",
+            "#a1b2",
+            "v1.2.3",
+            "a,b.c",
+            "x1",
+        ] {
+            assert!(is_one_word(text), "{text}");
+            let run = [TextRun {
+                range: 0..text.len(),
+                style: Default::default(),
+            }];
+            let mut at = |max_width, wrap| {
+                let options = LayoutOptions {
+                    max_width,
+                    wrap,
+                    ..Default::default()
+                };
+                fonts.layout(text, &run, &options)
+            };
+            let narrowest = at(Some(0.0), TextWrap::WordsOnly);
+            assert_eq!(narrowest.size, at(None, TextWrap::Word).size, "{text}");
+        }
+        for text in ["", "two words", "well-known", "a/b", "50%%", "é", "a\nb"] {
+            assert!(!is_one_word(text), "{text}");
+        }
     }
 }

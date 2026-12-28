@@ -9,44 +9,41 @@ const EPSILON: f32 = 0.01;
 impl RuntimeCore {
     /// Works out how far each sticky node is from its place. True when one moved.
     pub(super) fn update_sticky(&mut self) -> bool {
-        let count = self.nodes.len();
         let mut sticky = Vec::new();
-        for (li, n) in self.nodes.iter().enumerate() {
-            if let Some(id) = self.section_header(li) {
-                sticky.push(id);
-            }
+        for &li in &self.lively {
+            let n = &self.nodes[li];
+            sticky.extend(self.section_header(li));
             if n.leaving {
                 continue;
             }
             if n.props.sticky {
-                sticky.push(n.id);
+                sticky.push(li);
             }
             if n.props.sticky_rows > 0 {
                 let cols = n.props.grid.as_ref().map_or(1, |g| g.len()).max(1);
                 let cells = n.props.sticky_rows.saturating_mul(cols);
-                sticky.extend(n.children.iter().take(cells).map(|&c| self.nodes[c].id));
+                sticky.extend(n.children.iter().take(cells).copied());
             }
         }
-        if sticky.is_empty() && self.nodes.iter().all(|n| n.nudge == 0.0) {
-            return false;
-        }
-        let mut nudges = vec![0.0f32; count];
-        for id in sticky {
-            if let Some(i) = self.index_of(id) {
-                nudges[i] = self.sticky_nudge(i);
-            }
-        }
+        // What was kept from its place and is no more goes back to it.
+        let was = std::mem::take(&mut self.nudged);
         let mut moved = false;
-        let mut dirty = Vec::new();
-        for (i, (n, to)) in self.nodes.iter_mut().zip(nudges).enumerate() {
+        for (i, to) in was
+            .iter()
+            .filter(|i| !sticky.contains(i))
+            .map(|&i| (i, 0.0))
+            .chain(sticky.iter().map(|&i| (i, self.sticky_nudge(i))))
+            .collect::<Vec<_>>()
+        {
+            let n = &mut self.nodes[i];
             if (n.nudge - to).abs() > EPSILON {
                 n.nudge = to;
-                dirty.push(i);
                 moved = true;
+                crate::keep::invalidate_paint(&mut self.nodes, i);
             }
-        }
-        for i in dirty {
-            crate::keep::invalidate_paint(&mut self.nodes, i);
+            if self.nodes[i].nudge != 0.0 {
+                self.nudged.push(i);
+            }
         }
         if moved {
             self.list = None;
@@ -56,7 +53,7 @@ impl RuntimeCore {
 
     /// The node of the section header of the list `li` that governs the top of its view, when the
     /// list has headers (`sticky_header_rows`) and the row is built.
-    fn section_header(&self, li: usize) -> Option<crate::keep::NodeId> {
+    fn section_header(&self, li: usize) -> Option<usize> {
         let n = &self.nodes[li];
         if n.leaving {
             return None;
@@ -66,7 +63,7 @@ impl RuntimeCore {
         let (v0, _) = self.view_span(li);
         let row = headers.row_of(headers.governing(st.heights.row_at(v0))?);
         let k = st.child_of(row)?;
-        Some(self.nodes[*n.children.get(k)?].id)
+        n.children.get(k).copied()
     }
 
     /// How far down from its place the node `i` is kept: as far as the scrolling has taken
