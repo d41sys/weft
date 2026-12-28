@@ -107,13 +107,18 @@ impl Mirror {
         let container: HtmlElement = make("div")?
             .dyn_into()
             .map_err(|_| "cannot make the container")?;
+        // The `transform` moves nothing: it makes the container what the `fixed` elements in it
+        // are placed from. What is out of the window is clipped and not `hidden` where the browser
+        // knows the word: a screen reader brings an element into view, which would scroll a
+        // `hidden` container and leave every element out of its place.
         attrs(
             &container,
             &[
                 ("data-weft-a11y", ""),
                 (
                     "style",
-                    "position:fixed;left:0;top:0;width:0;height:0;overflow:hidden;opacity:0;\
+                    "position:fixed;left:0;top:0;width:0;height:0;overflow:hidden;overflow:clip;\
+                     opacity:0;transform:translate(0);\
                      pointer-events:none;user-select:none;-webkit-user-select:none",
                 ),
             ],
