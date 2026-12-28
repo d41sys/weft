@@ -654,9 +654,10 @@ impl NameList {
         }
         let rest = &self.names[shown..];
         let others = l.others.say(cx, rest.len() as u64);
-        // A text's trailing space takes no room, so the gap before the count is its stand-in.
+        // A text's trailing space takes no room, so the gap before the count is its stand-in:
+        // one space, less the room the count keeps for its ring.
         line.gap(if l.and.ends_with(char::is_whitespace) {
-            t.spacing.s1
+            size * 0.28 - 1.0
         } else {
             0.0
         })
@@ -676,7 +677,6 @@ impl NameList {
                 .radius(t.radii.small)
                 // Room for the ring, clear of the words before it.
                 .pad_xy(1.0, 0.0)
-                .margin_start(2.0)
                 .child(words(others).weight(t.text.weight.semibold)),
         )
     }

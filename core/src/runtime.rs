@@ -215,7 +215,11 @@ pub struct RuntimeCore {
     fonts: Option<FontSystem>,
     /// Last `FontSystem::generation()` seen by this runtime; mismatch triggers re-shaping.
     font_generation: u64,
+    /// Made again by `set_nodes` alone.
     pub(crate) nodes: Vec<Node>,
+    /// The nodes with a scroll, list or field state, in tree order. Those are few, and are asked
+    /// after several times a frame, in a tree that can have tens of thousands of nodes.
+    stateful: Vec<usize>,
     next_id: NodeId,
     stats: Stats,
     icons: IconCache,
@@ -736,6 +740,7 @@ impl RuntimeCore {
             fonts,
             font_generation,
             nodes: Vec::new(),
+            stateful: Vec::new(),
             next_id: 1,
             stats: Stats::default(),
             icons: IconCache::default(),
@@ -2430,6 +2435,15 @@ impl RuntimeCore {
         self.list = None;
     }
 
+    /// Puts `nodes` in the place of the ones there are.
+    fn set_nodes(&mut self, nodes: Vec<Node>) {
+        self.nodes = nodes;
+        self.stateful.clear();
+        let holds = |n: &Node| n.scroll.is_some() || n.list.is_some() || n.field.is_some();
+        self.stateful
+            .extend((0..self.nodes.len()).filter(|&i| holds(&self.nodes[i])));
+    }
+
     fn index_of(&self, id: NodeId) -> Option<usize> {
         self.nodes.iter().position(|n| n.id == id)
     }
@@ -3425,7 +3439,7 @@ impl RuntimeCore {
             self.note_shared();
             let old = std::mem::take(&mut self.nodes);
             let (nodes, changed) = keep::reconcile(old, root, &mut self.next_id, &mut self.stats);
-            self.nodes = nodes;
+            self.set_nodes(nodes);
             self.relight();
             self.view_stale = false;
             self.eased_only = false;
@@ -3693,7 +3707,7 @@ impl RuntimeCore {
             live += usize::from(!dead[i]);
         }
         let old = std::mem::take(&mut self.nodes);
-        self.nodes = old
+        let left = old
             .into_iter()
             .enumerate()
             .filter(|&(i, _)| !dead[i])
@@ -3708,6 +3722,7 @@ impl RuntimeCore {
                 n
             })
             .collect();
+        self.set_nodes(left);
         self.list = None;
         self.sel_stale = true;
         self.prune();

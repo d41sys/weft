@@ -216,9 +216,9 @@ generic @0,0,1100,900
           generic @317,268,83.96,18
            generic @317,269,16,16
             generic #record-memo:dot @320.04,272.04,9.92,9.92
-           generic @341,268,59.96,18
-            generic #record-memo:face:0 @348.97,263,44.02,18
-             text @348.97,264,44.02,16 t="Record"
+           generic #record-memo:faces @341,268,59.96,18
+            generic #record-memo:face:0 @341,263,44.02,18
+             text @341,264,44.02,16 t="Record"
             generic #record-memo:face:1 @341,268,59.96,18
              generic @341,268,59.96,18
               generic @341,269,23,16

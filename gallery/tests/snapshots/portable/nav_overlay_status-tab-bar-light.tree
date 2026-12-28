@@ -202,15 +202,15 @@ generic @0,0,1100,900 hov
           generic @302,260,388,200
            text @318,276,356,18 t="The page of /inbox"
           navigation #tab-bar-phone @302,460,388,60 lb="Main"
-           link #tab-bar-phone:0 @311,465,69.05,50 lb="Home" ck=false tab
-            generic @329.99,471,31.07,38
-             image @334.52,471,22,22 deco
-             text @329.99,495,31.07,14 t="Home"
-           link #tab-bar-phone:1 @384.05,465,74.91,50 lb="Search" ck=false tab
-            generic @403.04,471,36.93,38
-             image @410.5,471,22,22 deco
-             text @403.04,495,36.93,14 t="Search"
-           link #tab-bar-phone:2 @462.96,465,66.93,50 lb="Inbox, 3 unread" ck tab
+           link #tab-bar-phone:0 @307,465,70.65,50 lb="Home" ck=false tab
+            generic @326.79,471,31.07,38
+             image @331.32,471,22,22 deco
+             text @326.79,495,31.07,14 t="Home"
+           link #tab-bar-phone:1 @381.65,465,76.51,50 lb="Search" ck=false tab
+            generic @401.44,471,36.93,38
+             image @408.9,471,22,22 deco
+             text @401.44,495,36.93,14 t="Search"
+           link #tab-bar-phone:2 @462.16,465,68.53,50 lb="Inbox, 3 unread" ck tab
             generic @481.95,471,28.95,38
              generic @485.42,471,22,22
               image @485.42,471,22,22 deco
@@ -218,18 +218,18 @@ generic @0,0,1100,900 hov
                generic @499.52,467,16,16
                 text #tab-bar-phone:2:count:3 @504.34,469,6.36,12 t="3"
              text @481.95,495,28.95,14 t="Inbox"
-           link #tab-bar-phone:3 @533.89,465,77.95,50 lb="Activity, new" ck=false tab
-            generic @552.88,471,39.97,38
-             generic @561.86,471,22,22
-              image @561.86,471,22,22 deco
-              generic #tab-bar-phone:3:dot @573.96,465,12,16
-               generic @573.96,469,12,12
-                generic @575.96,471,8,8
-             text @552.88,495,39.97,14 t="Activity"
-           button #tab-bar-phone:more @615.83,465,65.17,50 lb="More" ck=false tab
-            generic @634.82,471,27.19,38
-             image @637.42,471,22,22 deco
-             text @634.82,495,27.19,14 t="More"
+           link #tab-bar-phone:3 @534.69,465,79.55,50 lb="Activity, new" ck=false tab
+            generic @554.48,471,39.97,38
+             generic @563.46,471,22,22
+              image @563.46,471,22,22 deco
+              generic #tab-bar-phone:3:dot @575.56,465,12,16
+               generic @575.56,469,12,12
+                generic @577.56,471,8,8
+             text @554.48,495,39.97,14 t="Activity"
+           button #tab-bar-phone:more @618.23,465,66.77,50 lb="More" ck=false tab
+            generic @638.02,471,27.19,38
+             image @640.62,471,22,22 deco
+             text @638.02,495,27.19,14 t="More"
         text #tab-bar-note @301,533,758,18 t="More: Help"
       generic @301,563,758,40
        generic @301,563,758,18

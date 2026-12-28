@@ -283,7 +283,7 @@ generic @0,0,1100,900
               generic @499.86,418.2,81.43,20
                generic @499.86,418.2,20,20
                 text @506.34,420.2,7.04,16 t="8"
-              generic #calendar-main:chosen:2026-12-08 @497.86,416.2,85.43,67.2
+              generic #calendar-main:chosen:2026-12-08 @495.86,414.2,89.43,71.2
               button #calendar-main:event:standup:2026-12-08 @499.86,440.2,81.43,18 lb="Standup"
                generic @499.86,440.2,3,18
                text @506.86,441.2,70.43,16 t="Standup"
@@ -453,15 +453,15 @@ generic @0,0,1100,900
           generic @456.02,980,171.98,22
            heading @464.02,980,163.98,22 t="December 2026"
          radiogroup #calendar-narrow:views @314,1015,314,32 lb="Team calendar"
-          radio #calendar-narrow:view:0 @318,1019,65.79,24 lb="Month" ck tab
-           generic #calendar-narrow:views:pill:0 @318,1019,65.79,24
-           text @331,1023,39.79,16 t="Month"
-          radio #calendar-narrow:view:1 @384.79,1019,60.92,24 lb="Week" ck=false tab
-           text @397.79,1023,34.92,16 t="Week"
-          radio #calendar-narrow:view:2 @446.72,1019,50.04,24 lb="Day" ck=false tab
-           text @459.72,1023,24.04,16 t="Day"
-          radio #calendar-narrow:view:3 @497.76,1019,74.05,24 lb="Agenda" ck=false tab
-           text @510.76,1023,48.05,16 t="Agenda"
+          radio #calendar-narrow:view:0 @318,1019,75.75,24 lb="Month" ck tab
+           generic #calendar-narrow:views:pill:0 @318,1019,75.75,24
+           text @335.98,1023,39.79,16 t="Month"
+          radio #calendar-narrow:view:1 @394.75,1019,75.75,24 lb="Week" ck=false tab
+           text @415.16,1023,34.92,16 t="Week"
+          radio #calendar-narrow:view:2 @471.5,1019,75.75,24 lb="Day" ck=false tab
+           text @497.36,1023,24.04,16 t="Day"
+          radio #calendar-narrow:view:3 @548.25,1019,75.75,24 lb="Agenda" ck=false tab
+           text @562.1,1023,48.05,16 t="Agenda"
         generic #calendar-narrow:period:0:2026-12 @314,1059,314,361
          generic @314,1059,314,361
           generic @314,1059,314,254

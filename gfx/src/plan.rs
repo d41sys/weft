@@ -349,8 +349,9 @@ struct Sheet {
 const SHEET_LAYER: u32 = 256;
 /// The side of the first sheet of a depth, and of the ones after it.
 const SHEET_SIDES: [u32; 2] = [512, 1024];
-/// Sheets of one depth; layers that find no room have textures of their own.
-const SHEETS: usize = 6;
+/// Sheets of one depth; layers that find no room have textures of their own. Those take as much
+/// memory and a pass each, so this only ends the search for room in a picture of nothing else.
+const SHEETS: usize = 64;
 /// Fewer layers than this in a frame are not worth a sheet.
 const SHEET_WORTH: usize = 6;
 

@@ -454,8 +454,7 @@ impl<S: 'static> Treemap<S> {
             let tile_id = tile.id.clone();
             let mut btn = el()
                 .key(format!("{k}:tile-{}", tile.id))
-                .role(Role::Button)
-                .press(t, Press::Standard)
+                .role(Role::Image)
                 .label(format!("{}, {}, {}", tile.label, val_str, delta_str))
                 .selected(is_sel)
                 .absolute()
@@ -464,8 +463,6 @@ impl<S: 'static> Treemap<S> {
                 .size(tw, th)
                 .radius(t.radii.small)
                 .fill(rest_fill)
-                .hover_fill(hover_surface(t, rest_fill))
-                .pressed_fill(held_surface(t, rest_fill))
                 .border(if is_sel { 2.0 } else { 1.0 }, border_col)
                 .clip()
                 .animate(quick(t))
@@ -474,7 +471,12 @@ impl<S: 'static> Treemap<S> {
             if let Some(ref on_sel) = self.on_select {
                 let f = Rc::clone(on_sel);
                 let id_click = tile_id.clone();
-                btn = btn.on_press_with(move |s, a| f(s, a, id_click.clone()));
+                btn = btn
+                    .role(Role::Button)
+                    .press(t, Press::Standard)
+                    .hover_fill(hover_surface(t, rest_fill))
+                    .pressed_fill(held_surface(t, rest_fill))
+                    .on_press_with(move |s, a| f(s, a, id_click.clone()));
 
                 let f_key = Rc::clone(on_sel);
                 let ids = ordered_ids.clone();
@@ -493,9 +495,10 @@ impl<S: 'static> Treemap<S> {
                     f_key(s, a, target_id);
                     true
                 });
+                btn = pressable(t, btn, false);
             }
 
-            canvas = canvas.child(pressable(t, btn, false));
+            canvas = canvas.child(btn);
         }
 
         // Detail summary footer

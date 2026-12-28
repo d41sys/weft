@@ -91,9 +91,15 @@ pub fn toolbar(s: &App, cx: &Cx) -> El<App> {
                     "toolbar-file",
                     "File",
                     [
-                        ToolbarItem::button("toolbar-new", "New").icon(Builtin::Plus),
-                        ToolbarItem::button("toolbar-open", "Open").icon(Builtin::Folder),
-                        ToolbarItem::button("toolbar-save", "Save").icon(Builtin::Save),
+                        ToolbarItem::button("toolbar-new", "New")
+                            .icon(Builtin::Plus)
+                            .on_press(|s: &mut App, _| say(s, "toolbar", "New")),
+                        ToolbarItem::button("toolbar-open", "Open")
+                            .icon(Builtin::Folder)
+                            .on_press(|s: &mut App, _| say(s, "toolbar", "Opened")),
+                        ToolbarItem::button("toolbar-save", "Save")
+                            .icon(Builtin::Save)
+                            .on_press(|s: &mut App, _| say(s, "toolbar", "Saved")),
                         ToolbarItem::separator(),
                         ToolbarItem::button("toolbar-print", "Print")
                             .icon(Builtin::Printer)

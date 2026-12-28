@@ -236,7 +236,10 @@ impl<S: 'static> Slider<S> {
                 });
         }
         // Smooth spring slide on click / keyboard steps; instant 1:1 tracking while dragging.
-        thumb = pressable(t, thumb, self.disabled).cursor(Cursor::Grab);
+        // Disabled, the slider dims as one, or its track would show through the thumb.
+        thumb = pressable(t, thumb, self.disabled)
+            .cursor(Cursor::Grab)
+            .opacity(1.0);
         let mut fill = el()
             .key(format!("{key}:fill"))
             .grow(frac)
@@ -251,6 +254,7 @@ impl<S: 'static> Slider<S> {
         let mut root = row()
             .min_w(96.0)
             .h(28.0)
+            .opacity(if self.disabled { 0.5 } else { 1.0 })
             .align(Align::Center)
             .cursor(if self.disabled {
                 Cursor::NotAllowed

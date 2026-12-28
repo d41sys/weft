@@ -219,9 +219,9 @@ generic @0,0,1100,900
          group #image-zoom-viewer:stage @301,299,758,300 lb="weft-256.png" tab
           generic @207.5,262.75,945,372.5
            image @207.5,271.5,945,355
-          generic @943.76,556,104.24,32
-           button #image-zoom-viewer:stage:out @947.76,560,23.34,24 lb="Zoom out" tab
-            text @955.76,565,7.34,14 t="−"
+          generic @943.1,556,104.9,32
+           button #image-zoom-viewer:stage:out @947.1,560,24,24 lb="Zoom out" tab
+            image @952.1,565,14,14 deco
            button #image-zoom-viewer:stage:reset @973.1,560,44.9,24 lb="Reset zoom" tab
             text @981.1,565,28.9,14 t="125%"
            button #image-zoom-viewer:stage:in @1020,560,24,24 lb="Zoom in" tab

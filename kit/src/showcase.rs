@@ -5,8 +5,8 @@ use std::rc::Rc;
 
 use weft::motion::{Motion, Transition};
 use weft::{
-    Act, Adjust, Align, Builtin, Cap, Cursor, Cx, El, Join, Key, KeyEvent, Path, Point, Rect, Role,
-    col, el, path, row, text,
+    Act, Adjust, Align, Builtin, Cap, Current, Cursor, Cx, El, Join, Key, KeyEvent, Path, Point,
+    Rect, Role, col, el, path, row, text,
 };
 
 use crate::avatar::Avatar;
@@ -243,7 +243,10 @@ impl<S: 'static> Carousel<S> {
                     Some(_) => Travel::between(self.previous, current),
                     None => Travel::Forward,
                 };
-                slide = switch_in(slide_key, travel, t, slide);
+                slide = switch_in(slide_key, travel, t, slide)
+                    .w_full()
+                    .h_full()
+                    .center();
             }
             row()
                 .w_full()
@@ -274,7 +277,9 @@ impl<S: 'static> Carousel<S> {
                 && !on
             {
                 let cb = Rc::clone(cb);
-                d = d.on_press_with(move |s, a| cb(s, a, i));
+                d = d
+                    .hover_fill(c.text_muted)
+                    .on_press_with(move |s, a| cb(s, a, i));
             }
             dots = dots.child(pressable(t, d, false));
         }
@@ -628,6 +633,11 @@ impl<S: 'static> Steps<S> {
                 )
             } else {
                 item_row
+            };
+            let node = if step.state == StepState::Current {
+                node.current_kind(Current::Step)
+            } else {
+                node
             };
             bar = bar.child(node);
             if i + 1 < total {

@@ -5,7 +5,7 @@ use std::sync::LazyLock;
 
 use weft::{
     Align, Cx, Icon, ImageFit, Justify, OpenOptions, Picture, PictureState, Role, SaveOptions, col,
-    el, icon, image, row, text,
+    el, icon, image, row, text, wrap_row,
 };
 
 use super::parts::{Kind, View, button, caption, section, tag};
@@ -230,8 +230,9 @@ fn preview(s: &App, cx: &Cx) -> View {
         .grow(1.0)
         .w(0.0)
         .child(
-            row()
-                .gap(t.spacing.s2)
+            wrap_row()
+                .gap(t.spacing.s1)
+                .line_gap(t.spacing.s2)
                 .child(raster_tile("png", "PNG", &s.engine.swatch))
                 .child(raster_tile("jpeg", "JPEG", &s.engine.jpeg_sample))
                 .child(raster_tile("gif", "GIF", &s.engine.gif_sample))

@@ -220,27 +220,27 @@ generic @0,0,1140,2516 hov
            image #format-png @650,351,66,72 lb="PNG sample"
            text @650,425,24.1,13 t="PNG"
            text #format-png-state @650,440,40.52,13 t="96 x 48"
-          generic @724,351,66,102
-           image #format-jpeg @724,351,66,72 lb="JPEG sample"
-           text @724,425,28.91,13 t="JPEG"
-           text #format-jpeg-state @724,440,40.59,13 t="64 x 48"
-          generic @798,351,66,102
-           image #format-gif @798,351,66,72 lb="GIF sample"
-           text @798,425,18.27,13 t="GIF"
-           text #format-gif-state @798,440,40.41,13 t="48 x 36"
-          generic @872,351,66,102
-           image #format-webp @872,351,66,72 lb="WebP sample"
-           text @872,425,31.35,13 t="WebP"
-           text #format-webp-state @872,440,40.59,13 t="64 x 48"
-          generic @946,351,66,102
-           image #format-heic @946,351,66,72 lb="HEIC sample"
-           text @946,425,26.79,13 t="HEIC"
-           text #format-heic-state @946,440,40.59,13 t="64 x 48"
-          generic @1020,351,66,102
-           image #format-svg @1020,351,66,72 lb="SVG sample"
-            image #format-svg-icon @1029,363,48,48 deco
-           text @1020,425,23.14,13 t="SVG"
-           text #format-svg-state @1020,440,40.62,13 t="48 x 48"
+          generic @720,351,66,102
+           image #format-jpeg @720,351,66,72 lb="JPEG sample"
+           text @720,425,28.91,13 t="JPEG"
+           text #format-jpeg-state @720,440,40.59,13 t="64 x 48"
+          generic @790,351,66,102
+           image #format-gif @790,351,66,72 lb="GIF sample"
+           text @790,425,18.27,13 t="GIF"
+           text #format-gif-state @790,440,40.41,13 t="48 x 36"
+          generic @860,351,66,102
+           image #format-webp @860,351,66,72 lb="WebP sample"
+           text @860,425,31.35,13 t="WebP"
+           text #format-webp-state @860,440,40.59,13 t="64 x 48"
+          generic @930,351,66,102
+           image #format-heic @930,351,66,72 lb="HEIC sample"
+           text @930,425,26.79,13 t="HEIC"
+           text #format-heic-state @930,440,40.59,13 t="64 x 48"
+          generic @1000,351,66,102
+           image #format-svg @1000,351,66,72 lb="SVG sample"
+            image #format-svg-icon @1009,363,48,48 deco
+           text @1000,425,23.14,13 t="SVG"
+           text #format-svg-state @1000,440,40.62,13 t="48 x 48"
          text @650,465,453,16 t="Formats: PNG, JPEG, GIF, WebP, HEIC (off-thread) and vector SVG."
       generic @280,525,840,216
        heading @297,542,806,18 t="Typed drops"

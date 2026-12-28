@@ -248,8 +248,8 @@ generic @0,0,1100,900
         group #find-bar-code @301,359,758,115
          generic @302,360,756,36
           image @312,371,14,14 deco
-          generic @334,378,684.8,0
-          text @1026.8,371.5,27.2,13 t="Rust"
+          generic @334,378,678.8,0
+          text @1020.8,371.5,27.2,13 t="Rust"
          generic @302,396,756,1
          generic #find-bar-code:body @302,397,756,76
           generic @302,397,756,76 sc=0,0,0,0 end

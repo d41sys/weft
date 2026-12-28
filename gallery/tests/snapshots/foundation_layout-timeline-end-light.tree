@@ -272,7 +272,7 @@ generic @0,0,1100,900
          generic @301,-1187,22,62
           generic @301,-1187,22,22
            image @306,-1182,12,12 deco
-          generic @311.5,-1161,1,32
+          generic @311.5,-1161,1,36
          generic @335,-1187,724,38
           generic @335,-1185,724,18
            text @335,-1185,648,18 t="Visual checks passed"
@@ -421,7 +421,7 @@ generic @0,0,1100,900
          generic @301,-61,22,74
           generic @301,-50,22,22
            image @306,-45,12,12 deco
-          generic @311.5,-24,1,33
+          generic @311.5,-24,1,44
          generic @335,-61,724,62
           generic @348,-48,698,36
            generic @348,-48,698,18
@@ -432,7 +432,7 @@ generic @0,0,1100,900
          generic @301,13,22,74
           generic @301,24,22,22
            image @306,29,12,12 deco
-          generic @311.5,50,1,33
+          generic @311.5,50,1,48
          generic @335,13,724,62
           generic @348,26,698,36
            generic @348,26,698,18

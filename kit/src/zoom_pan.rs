@@ -218,7 +218,12 @@ impl<S: 'static> ZoomPan<S> {
                 .fill(c.raised)
                 .border(1.0, c.line)
                 .radius(t.radii.small)
-                .child(hud_btn("out", "−".into(), "Zoom out", |m| m.zoom_by(0.8)))
+                .child(
+                    IconButton::new(format!("{key}:out"), "Zoom out", Builtin::Minus)
+                        .size(ButtonSize::XSmall)
+                        .on_press(move |s, _| get(s).zoom_by(0.8))
+                        .build(cx),
+                )
                 .child(hud_btn(
                     "reset",
                     format!("{pct}%"),

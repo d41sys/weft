@@ -197,30 +197,30 @@ generic @0,0,1100,900
        text @301,229,758,18 t="Each run the tiles' outlines draw on round the square, the tiles fill in, a sheen crosses them, and they fade to start again."
       generic @301,259,758,72
        generic @301,259,758,72
-        generic @301,271,34,48
-         progressbar #logo-loader-24 @306,271,24,24 lb="Loading"
-          generic @306,271,24,24
-           image #logo-loader-24:fill0:after @306,271,24,24 deco trim_end=1 trim_start=0
-           image #logo-loader-24:line0:after @306,271,24,24 deco trim_end=1 trim_start=0
-           image #logo-loader-24:fill1:after @306,271,24,24 deco trim_end=1 trim_start=0
-           image #logo-loader-24:line1:after @306,271,24,24 deco trim_end=1 trim_start=0
-           image #logo-loader-24:fill2:after @306,271,24,24 deco trim_end=1 trim_start=0
-           image #logo-loader-24:line2:after @306,271,24,24 deco trim_end=1 trim_start=0
-           image #logo-loader-24:fill3:after @306,271,24,24 deco trim_end=1 trim_start=0
-           image #logo-loader-24:line3:after @306,271,24,24 deco trim_end=1 trim_start=0
-         text @301,303,34,16 t="24 px"
-        generic @351,267,34,56
-         progressbar #logo-loader-32 @352,267,32,32 lb="Loading"
-          generic @352,267,32,32
-           image #logo-loader-32:fill0:after @352,267,32,32 deco trim_end=1 trim_start=0
-           image #logo-loader-32:line0:after @352,267,32,32 deco trim_end=1 trim_start=0
-           image #logo-loader-32:fill1:after @352,267,32,32 deco trim_end=1 trim_start=0
-           image #logo-loader-32:line1:after @352,267,32,32 deco trim_end=1 trim_start=0
-           image #logo-loader-32:fill2:after @352,267,32,32 deco trim_end=1 trim_start=0
-           image #logo-loader-32:line2:after @352,267,32,32 deco trim_end=1 trim_start=0
-           image #logo-loader-32:fill3:after @352,267,32,32 deco trim_end=1 trim_start=0
-           image #logo-loader-32:line3:after @352,267,32,32 deco trim_end=1 trim_start=0
-         text @351,307,34,16 t="32 px"
+        generic @301,283,34,48
+         progressbar #logo-loader-24 @306,283,24,24 lb="Loading"
+          generic @306,283,24,24
+           image #logo-loader-24:fill0:after @306,283,24,24 deco trim_end=1 trim_start=0
+           image #logo-loader-24:line0:after @306,283,24,24 deco trim_end=1 trim_start=0
+           image #logo-loader-24:fill1:after @306,283,24,24 deco trim_end=1 trim_start=0
+           image #logo-loader-24:line1:after @306,283,24,24 deco trim_end=1 trim_start=0
+           image #logo-loader-24:fill2:after @306,283,24,24 deco trim_end=1 trim_start=0
+           image #logo-loader-24:line2:after @306,283,24,24 deco trim_end=1 trim_start=0
+           image #logo-loader-24:fill3:after @306,283,24,24 deco trim_end=1 trim_start=0
+           image #logo-loader-24:line3:after @306,283,24,24 deco trim_end=1 trim_start=0
+         text @301,315,34,16 t="24 px"
+        generic @351,275,34,56
+         progressbar #logo-loader-32 @352,275,32,32 lb="Loading"
+          generic @352,275,32,32
+           image #logo-loader-32:fill0:after @352,275,32,32 deco trim_end=1 trim_start=0
+           image #logo-loader-32:line0:after @352,275,32,32 deco trim_end=1 trim_start=0
+           image #logo-loader-32:fill1:after @352,275,32,32 deco trim_end=1 trim_start=0
+           image #logo-loader-32:line1:after @352,275,32,32 deco trim_end=1 trim_start=0
+           image #logo-loader-32:fill2:after @352,275,32,32 deco trim_end=1 trim_start=0
+           image #logo-loader-32:line2:after @352,275,32,32 deco trim_end=1 trim_start=0
+           image #logo-loader-32:fill3:after @352,275,32,32 deco trim_end=1 trim_start=0
+           image #logo-loader-32:line3:after @352,275,32,32 deco trim_end=1 trim_start=0
+         text @351,315,34,16 t="32 px"
         generic @401,259,102,72
          progressbar #logo-loader-48 @428,259,48,48 lb="Loading"
           generic @428,259,48,48

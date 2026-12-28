@@ -224,12 +224,12 @@ generic @0,0,1100,900
             generic @483,278,1,232
             generic @484,278,515,232
              tablist #editor-demo:tabs @484,278,515,52.5
-              tab #editor-demo:tab:plan.py @490,290.25,160,28 lb="plan.py" tab
-               text @502,297.75,39.38,13 t="plan.py"
-              tab #editor-demo:tab:costs.py @652,290.25,160,28 lb="costs.py" tab
-               text @665,297.75,45.62,13 t="costs.py"
-              tab #editor-demo:tab:README @814,290.25,160,28 lb="README" tab
-               text @826,297.75,46.52,13 t="README"
+              tab #editor-demo:tab:plan.py @487,290.25,160,28 lb="plan.py" tab
+               text @499,297.75,39.38,13 t="plan.py"
+              tab #editor-demo:tab:costs.py @649,290.25,160,28 lb="costs.py" tab
+               text @662,297.75,45.62,13 t="costs.py"
+              tab #editor-demo:tab:README @811,290.25,160,28 lb="README" tab
+               text @823,297.75,46.52,13 t="README"
              generic @484,330.5,515,1
              generic @484,331.5,515,178.5
               generic @484,341.5,46,158.5

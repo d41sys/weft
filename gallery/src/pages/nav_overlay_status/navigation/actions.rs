@@ -150,8 +150,10 @@ pub fn button(s: &App, cx: &Cx) -> El<App> {
                 "button-sizes",
                 "Sizes",
                 demos(cx).children(SIZES.iter().map(|(name, size)| {
-                    Button::new(format!("button-size-{}", name.to_lowercase()), *name)
+                    let name = *name;
+                    Button::new(format!("button-size-{}", name.to_lowercase()), name)
                         .size(*size)
+                        .on_press(move |s: &mut App, _| say(s, "button", format!("Pressed {name}")))
                         .build(cx)
                 })),
             )
@@ -166,12 +168,14 @@ pub fn button(s: &App, cx: &Cx) -> El<App> {
                     .child(
                         Button::new("button-new", "New file")
                             .icon(Builtin::Plus)
+                            .on_press(|s: &mut App, _| say(s, "button", "Pressed New file"))
                             .build(cx),
                     )
                     .child(
                         Button::new("button-next", "Continue")
                             .variant(ButtonVariant::Secondary)
                             .trailing_icon(Builtin::ArrowRight)
+                            .on_press(|s: &mut App, _| say(s, "button", "Pressed Continue"))
                             .build(cx),
                     )
                     .child(
@@ -179,6 +183,7 @@ pub fn button(s: &App, cx: &Cx) -> El<App> {
                             .variant(ButtonVariant::Ghost)
                             .icon(Builtin::Upload)
                             .stacked(true)
+                            .on_press(|s: &mut App, _| say(s, "button", "Pressed Upload"))
                             .build(cx),
                     ),
             )
@@ -217,6 +222,7 @@ Button::new("upload", "Upload").icon(Builtin::Upload).stacked(true).build(cx)"#,
                         Button::new("button-delete", "Delete")
                             .danger(true)
                             .icon(Builtin::Trash)
+                            .on_press(|s: &mut App, _| say(s, "button", "Pressed Delete"))
                             .build(cx),
                     )
                     .child(
@@ -254,9 +260,13 @@ Button::new("star", "Starred").selected(s.starred).build(cx)"#,
                     ]
                     .iter()
                     .map(|(name, tone)| {
-                        Button::new(format!("button-tone-{}", name.to_lowercase()), *name)
+                        let name = *name;
+                        Button::new(format!("button-tone-{}", name.to_lowercase()), name)
                             .variant(ButtonVariant::Ghost)
                             .tone(*tone)
+                            .on_press(move |s: &mut App, _| {
+                                say(s, "button", format!("Pressed {name}"))
+                            })
                             .build(cx)
                     }),
                 ),
@@ -309,13 +319,17 @@ pub fn icon_button(s: &App, cx: &Cx) -> El<App> {
                 "icon-button-sizes",
                 "Sizes",
                 demos(cx).children(SIZES.iter().map(|(name, size)| {
+                    let name = *name;
                     IconButton::new(
                         format!("icon-button-size-{}", name.to_lowercase()),
-                        *name,
+                        name,
                         Builtin::Settings,
                     )
                     .variant(ButtonVariant::Secondary)
                     .size(*size)
+                    .on_press(move |s: &mut App, _| {
+                        say(s, "icon-button", format!("Pressed {name}"))
+                    })
                     .build(cx)
                 })),
             )
@@ -340,11 +354,13 @@ pub fn icon_button(s: &App, cx: &Cx) -> El<App> {
                     .child(
                         IconButton::new("icon-button-delete", "Delete", Builtin::Trash)
                             .danger(true)
+                            .on_press(|s: &mut App, _| say(s, "icon-button", "Pressed Delete"))
                             .build(cx),
                     )
                     .child(
                         IconButton::new("icon-button-close", "Close", Builtin::Close)
                             .tone(Tone::Neutral)
+                            .on_press(|s: &mut App, _| say(s, "icon-button", "Pressed Close"))
                             .build(cx),
                     )
                     .child(
@@ -372,6 +388,25 @@ pub fn icon_button(s: &App, cx: &Cx) -> El<App> {
 
 pub fn toggle_button(s: &App, cx: &Cx) -> El<App> {
     let m = model(s);
+    // A sample that starts on and flips as a real one does.
+    let sample = |key: &'static str, words: &'static str| {
+        Toggle::new(key, words, !m.toggled_off.contains(&key)).on_change(
+            move |s: &mut App, _, on| {
+                let off = &mut st(s).toggled_off;
+                off.retain(|k| *k != key);
+                if !on {
+                    off.push(key);
+                }
+            },
+        )
+    };
+    let size_keys = [
+        "toggle-button-size-xsmall",
+        "toggle-button-size-compact",
+        "toggle-button-size-small",
+        "toggle-button-size-medium",
+        "toggle-button-size-large",
+    ];
     let marks = [
         ("bold", "Bold", Builtin::Bold, m.bold),
         ("italic", "Italic", Builtin::Italic, m.italic),
@@ -425,7 +460,7 @@ pub fn toggle_button(s: &App, cx: &Cx) -> El<App> {
                             .build(cx),
                     )
                     .child(
-                        Toggle::new("toggle-button-grid", "Grid view", true)
+                        sample("toggle-button-grid", "Grid view")
                             .icon(Builtin::Grid)
                             .variant(ButtonVariant::Outline)
                             .build(cx),
@@ -449,8 +484,8 @@ pub fn toggle_button(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "toggle-button-sizes",
                 "Sizes",
-                demos(cx).children(SIZES.iter().map(|(name, size)| {
-                    Toggle::new(format!("toggle-button-size-{}", name.to_lowercase()), *name, true)
+                demos(cx).children(SIZES.iter().zip(size_keys).map(|((name, size), key)| {
+                    sample(key, name)
                         .icon(Builtin::Pin)
                         .size(*size)
                         .build(cx)
@@ -464,21 +499,21 @@ pub fn toggle_button(s: &App, cx: &Cx) -> El<App> {
                 "Soft, pill & outline styles",
                 demos(cx)
                     .child(
-                        Toggle::new("toggle-soft", "Soft", true)
+                        sample("toggle-soft", "Soft")
                             .icon(Builtin::Sparkle)
                             .style(ToggleStyle::Soft)
                             .tone(Tone::Accent)
                             .build(cx),
                     )
                     .child(
-                        Toggle::new("toggle-pill", "Pinned", true)
+                        sample("toggle-pill", "Pinned")
                             .icon(Builtin::Pin)
                             .style(ToggleStyle::Pill)
                             .tone(Tone::Success)
                             .build(cx),
                     )
                     .child(
-                        Toggle::new("toggle-outline", "Alert", true)
+                        sample("toggle-outline", "Alert")
                             .icon(Builtin::Bell)
                             .style(ToggleStyle::Outline)
                             .tone(Tone::Warning)
@@ -759,6 +794,17 @@ pub fn split_button(s: &App, cx: &Cx) -> El<App> {
                             .variant(ButtonVariant::Secondary)
                             .icon(Builtin::Download)
                             .size(ButtonSize::Small)
+                            .items(vec![
+                                MenuOption::new("Export as PDF").on_press(|s: &mut App, _| {
+                                    say(s, "split-button", "Exported as PDF")
+                                }),
+                                MenuOption::new("Export as CSV").on_press(|s: &mut App, _| {
+                                    say(s, "split-button", "Exported as CSV")
+                                }),
+                            ])
+                            .open(m.split_export_open)
+                            .on_open(|s: &mut App, open| st(s).split_export_open = open)
+                            .on_press(|s: &mut App, _| say(s, "split-button", "Exported"))
                             .build(cx),
                     )
                     .child(
@@ -766,9 +812,14 @@ pub fn split_button(s: &App, cx: &Cx) -> El<App> {
                             .danger(true)
                             .icon(Builtin::Trash)
                             .items(vec![
-                                MenuOption::new("Delete and keep a copy"),
-                                MenuOption::new("Delete forever").danger(true),
+                                MenuOption::new("Delete and keep a copy").on_press(
+                                    |s: &mut App, _| say(s, "split-button", "Deleted, a copy kept"),
+                                ),
+                                MenuOption::new("Delete forever").danger(true).on_press(
+                                    |s: &mut App, _| say(s, "split-button", "Deleted for good"),
+                                ),
                             ])
+                            .on_press(|s: &mut App, _| say(s, "split-button", "Deleted"))
                             .open(m.split_danger_open)
                             .on_open(|s: &mut App, open| st(s).split_danger_open = open)
                             .build(cx),

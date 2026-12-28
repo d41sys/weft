@@ -260,8 +260,8 @@ generic @0,0,1100,900
           image @312,907,14,14 deco
           generic @334,905,43.44,18
            text @340,907,31.44,14 t="L2–L3"
-          generic @385.44,914,637.57,0
-          text @1031.01,907,22.99,14 t="Rust"
+          generic @385.44,914,631.57,0
+          text @1025.01,907,22.99,14 t="Rust"
          generic @302,932,756,1
          generic #code-block-select:body @302,933,756,156
           generic #code-block-select:gutter @302,933,36,156
@@ -316,8 +316,8 @@ generic @0,0,1100,900
        group #code-block-diff @301,1264,758,195
         generic @302,1265,756,36
          image @312,1276,14,14 deco
-         generic @334,1283,689.01,0
-         text @1031.01,1276,22.99,14 t="Rust"
+         generic @334,1283,683.01,0
+         text @1025.01,1276,22.99,14 t="Rust"
         generic @302,1301,756,1
         generic #code-block-diff:body @302,1302,756,156
          generic #code-block-diff:gutter @302,1302,36,156
@@ -384,8 +384,8 @@ generic @0,0,1100,900
         generic @302,1658,756,36
          image @312,1669,14,14 deco
          text @334,1669,57.98,14 t="Cargo.toml"
-         generic @399.98,1676,614.68,0
-         text @1022.66,1669,31.34,14 t="TOML"
+         generic @399.98,1676,608.68,0
+         text @1016.66,1669,31.34,14 t="TOML"
         generic @302,1694,756,1
         generic #code-block-long:body @302,1695,756,140
          generic @302,1695,756,140

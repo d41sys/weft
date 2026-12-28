@@ -371,8 +371,9 @@ generic @0,0,1100,900
         generic @314,1120,234,28
          button #date-picker-fr:prev @314,1120,28,28 lb="Mois précédent" tab
           image @321,1127,14,14 deco
-         generic @342,1126,178,16
-          text @396.93,1126,68.14,16 t="mars 2026"
+         generic @342,1120,178,28
+          button #date-picker-fr:title @389.54,1120,82.92,28 lb="mars 2026" tab
+           text @397.54,1126,66.92,16 t="mars 2026"
          button #date-picker-fr:next @520,1120,28,28 lb="Mois suivant" tab
           image @527,1127,14,14 deco
         generic #date-picker-fr:days @314,1156,234,234

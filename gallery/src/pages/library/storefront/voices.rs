@@ -117,6 +117,7 @@ pub fn examples(id: &str, s: &App, cx: &Cx) -> Option<Vec<Example>> {
                     &mut st(s).voices.wall
                 })
                 .height(380.0)
+                .surface(cx.theme().colors.raised)
                 .build(cx),
             )
             .description("Each column moves at its own pace and holds still under the pointer.")

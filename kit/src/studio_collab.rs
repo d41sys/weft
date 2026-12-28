@@ -590,6 +590,8 @@ impl<S: 'static> Scrubber<S> {
         let gutter_w = 104.0_f32;
         let ticks = 5usize;
         let tick_ms = eff_span / ticks as f64;
+        let whole = |ms: f64| ((ms / 100.0).round() as u64).is_multiple_of(10);
+        let ticks_in_tenths = !(0..=ticks).all(|i| whole(win_start + i as f64 * tick_ms));
         // What a seek is pulled onto: the ticks of the ruler and the edges of the clips.
         let marks: Rc<[f64]> = (0..=ticks)
             .map(|i| win_start + i as f64 * tick_ms)
@@ -610,8 +612,13 @@ impl<S: 'static> Scrubber<S> {
         for i in 0..=ticks {
             let frac = i as f64 / ticks as f64;
             let ts = win_start + frac * eff_span;
-            let secs = (ts / 1000.0).floor() as u64;
-            let lbl = format!("{:02}:{:02}", secs / 60, secs % 60);
+            // A tick between two seconds says its tenth, or its time would be a wrong one.
+            let tenths = (ts / 100.0).round() as u64;
+            let (secs, tenth) = (tenths / 10, tenths % 10);
+            let mut lbl = format!("{:02}:{:02}", secs / 60, secs % 60);
+            if ticks_in_tenths {
+                lbl.push_str(&format!(".{tenth}"));
+            }
             ruler_ticks = ruler_ticks.child(
                 col()
                     .align(Align::Center)

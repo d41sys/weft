@@ -1610,6 +1610,23 @@ mod tests {
             .map(|(a, b)| a.abs_diff(*b))
             .max();
         assert!(off <= Some(1), "a channel is {off:?} off");
+
+        // A thousand of them are in a few sheets still.
+        let mut cmds = Vec::new();
+        for i in 0..1000u64 {
+            let (x, y) = ((i % 40) as f32 * 9.0, (i / 40) as f32 * 9.0);
+            let bounds = Rect::new(x, y, 72.0, 44.0);
+            cmds.push(Cmd::PushLayer(layer(i, bounds, i as f32 * 0.1)));
+            cmds.push(Cmd::Rect {
+                rect: bounds,
+                radii: Radii::ZERO,
+                paint: Paint::Solid(Color::BLACK),
+            });
+            cmds.push(Cmd::PopLayer);
+        }
+        r.apart = false;
+        r.render_to_image(&device, &queue, &mut fonts, &DisplayList { cmds, ..list });
+        assert!(passes(&r) < 40, "{} passes", passes(&r));
     }
 
     #[test]

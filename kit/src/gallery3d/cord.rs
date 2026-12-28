@@ -5,7 +5,7 @@ use std::rc::Rc;
 use weft::motion::Motion;
 use weft::{Act, Cursor, Cx, DragPhase, El, Key, Role, Transition, el};
 
-use crate::look::{Handler, held, hover};
+use crate::look::{Handler, held, hover, mark_border};
 
 /// How far a cord has to be pulled to switch, and how far it gives.
 const SWITCHES: f32 = 28.0;
@@ -81,7 +81,7 @@ impl<S: 'static> PullCord<S> {
             .left(width * 0.5 - 1.0)
             .top(0.0)
             .size(2.0, long)
-            .fill(c.line_strong);
+            .fill(mark_border(t));
         let mut knob = el()
             .absolute()
             .left((width - bead) * 0.5)
@@ -90,7 +90,7 @@ impl<S: 'static> PullCord<S> {
             .size(bead, bead)
             .radius(bead * 0.5)
             .fill(if on { c.accent } else { c.raised })
-            .border(1.0, if on { c.accent } else { c.line_strong });
+            .border(1.0, if on { c.accent } else { mark_border(t) });
         // Under the pointer it goes with it; let go, it springs back.
         let spring = if m.held {
             Motion::ease(0.0)

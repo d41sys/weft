@@ -27,12 +27,12 @@ pub fn petal_chart(s: &App, cx: &Cx) -> El<App> {
         "petal-chart-demo",
         "Runtime budgets",
         [
-            PetalSlice::new("Layout", 92.0, "0.34 ms", Tone::Accent),
-            PetalSlice::new("Text", 78.0, "0.52 ms", Tone::Success),
-            PetalSlice::new("Shaders", 86.0, "0.61 ms", Tone::Warning),
-            PetalSlice::new("Input", 96.0, "0.14 ms", Tone::Accent),
-            PetalSlice::new("Audio", 68.0, "0.88 ms", Tone::Neutral),
-            PetalSlice::new("Idle", 100.0, "0.00 ms", Tone::Success),
+            PetalSlice::new("Layout", 34.0, "0.34 ms", Tone::Accent),
+            PetalSlice::new("Text", 52.0, "0.52 ms", Tone::Success),
+            PetalSlice::new("Shaders", 61.0, "0.61 ms", Tone::Warning),
+            PetalSlice::new("Input", 14.0, "0.14 ms", Tone::Accent),
+            PetalSlice::new("Audio", 88.0, "0.88 ms", Tone::Neutral),
+            PetalSlice::new("Idle", 3.0, "0.03 ms", Tone::Success),
         ],
     )
     .center("0.42 ms", "Mean")

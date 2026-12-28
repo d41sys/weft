@@ -571,12 +571,14 @@ impl<S: 'static> TvFrame<S> {
         let (ow, top) = (sw + 14.0, sh + 14.0);
         let oh = top + 34.0;
         let metal = self.finish.color(t);
-        let foot = |x: f32, lean: f32| {
+        // The two feet lean away from each other, each the other's mirror.
+        let foot = |x: f32, mirrored: bool| {
+            let at = |x: f32, y: f32| Point::new(if mirrored { 44.0 - x } else { x }, y);
             let mut p = Path::new();
-            p.move_to(Point::new(14.0, 0.0))
-                .line_to(Point::new(30.0, 0.0))
-                .line_to(Point::new(22.0 + lean, 34.0))
-                .line_to(Point::new(14.0 + lean, 34.0))
+            p.move_to(at(14.0, 0.0))
+                .line_to(at(30.0, 0.0))
+                .line_to(at(8.0, 34.0))
+                .line_to(at(0.0, 34.0))
                 .close();
             path(p)
                 .view_box(Rect::new(0.0, 0.0, 44.0, 34.0))
@@ -588,8 +590,8 @@ impl<S: 'static> TvFrame<S> {
                 .a11y_hidden(true)
         };
         let root = el()
-            .child(foot(110.0, -14.0))
-            .child(foot(ow - 154.0, 8.0))
+            .child(foot(110.0, false))
+            .child(foot(ow - 154.0, true))
             .child(body(t, self.finish, 0.0, 0.0, ow, top, 10.0))
             .child(
                 part(2.0, 2.0, ow - 4.0, top - 4.0)

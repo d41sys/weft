@@ -244,21 +244,27 @@ generic @0,0,1100,900
        heading @301,476,758,22 t="Horizontal, with icons"
       generic @301,510,758,16
        radiogroup #radio-group-layout @301,510,758,16 lb="Layout"
-        generic @301,510,44.05,16
-         radio #radio-group-layout:0 @301,510,44.05,16 lb="List" ck=false tab
+        generic @301,510,63.05,16
+         radio #radio-group-layout:0 @301,510,63.05,16 lb="List" ck=false tab
           generic @301,511,14,14
            generic @308,518,0,0
-          text @323,510,22.05,16 t="List"
-        generic @361.05,510,48.16,16
-         radio #radio-group-layout:1 @361.05,510,48.16,16 lb="Grid" ck=false tab
-          generic @361.05,511,14,14
-           generic @368.05,518,0,0
-          text @383.05,510,26.16,16 t="Grid"
-        generic @425.21,510,58.71,16
-         radio #radio-group-layout:2 @425.21,510,58.71,16 lb="Board" ck tab
-          generic @425.21,511,14,14
-           generic #radio-group-layout:2:dot @428.71,514.5,7,7
-          text @447.21,510,36.71,16 t="Board"
+          generic @323,510,41.05,16
+           image @323,511.5,13,13 deco
+           text @342,510,22.05,16 t="List"
+        generic @380.05,510,67.16,16
+         radio #radio-group-layout:1 @380.05,510,67.16,16 lb="Grid" ck=false tab
+          generic @380.05,511,14,14
+           generic @387.05,518,0,0
+          generic @402.05,510,45.16,16
+           image @402.05,511.5,13,13 deco
+           text @421.05,510,26.16,16 t="Grid"
+        generic @463.21,510,77.71,16
+         radio #radio-group-layout:2 @463.21,510,77.71,16 lb="Board" ck tab
+          generic @463.21,511,14,14
+           generic #radio-group-layout:2:dot @466.71,514.5,7,7
+          generic @485.21,510,55.71,16
+           image @485.21,511.5,13,13 deco
+           text @504.21,510,36.71,16 t="Board"
       generic @301,538,758,18
        generic @301,538,758,18
         text @301,538,7.31,18 t="•"

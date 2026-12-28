@@ -482,7 +482,7 @@ impl<S: 'static> SlopeChart<S> {
             let delta_str = fmt_signed_num(item.delta(), prefix, suffix);
             let mut pill = row()
                 .key(format!("{k}:item-{}", item.id))
-                .role(Role::Button)
+                .role(Role::Image)
                 .label(format!(
                     "{}: {} → {} ({})",
                     item.label,
@@ -501,9 +501,6 @@ impl<S: 'static> SlopeChart<S> {
                 } else {
                     Color::TRANSPARENT
                 })
-                .hover_fill(if is_sel { hover_selected(t) } else { hover(t) })
-                .pressed_fill(held(t))
-                .press(t, Press::Standard)
                 .border(1.0, if is_sel { c.line_strong } else { c.line })
                 .child(
                     el().size(7.0, 7.0)
@@ -532,40 +529,39 @@ impl<S: 'static> SlopeChart<S> {
             if !reduced {
                 pill = pill.animate(quick(t));
             }
-            if let Some(f) = &self.on_select {
-                let cb = Rc::clone(f);
-                let id_c = item.id.clone();
-                pill = pill.on_press_with(move |s, a| cb(s, a, id_c.clone()));
-            }
             if let Some(f) = &self.on_hover {
                 let cb = Rc::clone(f);
                 let id_c = item.id.clone();
-                pill = pill.on_hover_with(move |s, a, over| cb(s, a, over.then(|| id_c.clone())));
+                pill = pill
+                    .hover_fill(if is_sel { hover_selected(t) } else { hover(t) })
+                    .on_hover_with(move |s, a, over| cb(s, a, over.then(|| id_c.clone())));
             }
-            let nav_ids = ids.clone();
-            let k_nav = k.clone();
-            let on_sel_k = self.on_select.clone();
-            pill = pill.on_key_with(move |s, a, ev: &KeyEvent| {
-                if nav_ids.is_empty() {
-                    return false;
-                }
-                let next = match ev.key.as_str() {
-                    "ArrowRight" | "ArrowDown" => Some((idx + 1) % nav_ids.len()),
-                    "ArrowLeft" | "ArrowUp" => Some((idx + nav_ids.len() - 1) % nav_ids.len()),
-                    _ => None,
-                };
-                if let Some(ni) = next {
+            if let Some(f) = &self.on_select {
+                let cb = Rc::clone(f);
+                let id_c = item.id.clone();
+                pill = pill
+                    .role(Role::Button)
+                    .press(t, Press::Standard)
+                    .hover_fill(if is_sel { hover_selected(t) } else { hover(t) })
+                    .pressed_fill(held(t))
+                    .on_press_with(move |s, a| cb(s, a, id_c.clone()));
+                let nav_ids = ids.clone();
+                let k_nav = k.clone();
+                let cb = Rc::clone(f);
+                pill = pill.on_key_with(move |s, a, ev: &KeyEvent| {
+                    let ni = match ev.key.as_str() {
+                        "ArrowRight" | "ArrowDown" => (idx + 1) % nav_ids.len(),
+                        "ArrowLeft" | "ArrowUp" => (idx + nav_ids.len() - 1) % nav_ids.len(),
+                        _ => return false,
+                    };
                     let tid = nav_ids[ni].clone();
                     a.focus(Key::from(format!("{k_nav}:item-{tid}")));
-                    if let Some(cb) = &on_sel_k {
-                        cb(s, a, tid);
-                    }
+                    cb(s, a, tid);
                     true
-                } else {
-                    false
-                }
-            });
-            pills = pills.child(pressable(t, pill, false));
+                });
+                pill = pressable(t, pill, false);
+            }
+            pills = pills.child(pill);
         }
 
         col()
@@ -937,18 +933,15 @@ impl<S: 'static> BridgeWaterfall<S> {
             let mut bar_btn = DataTheme::current()
                 .bar(t, el(), fill_col, 0.0)
                 .key(format!("{k}:bar-{}", step.id))
-                .role(Role::Button)
+                .role(Role::Image)
                 .label(format!("{}: {}", step.label, val_txt))
                 .selected(is_sel)
-                .press(t, Press::Standard)
                 .absolute()
                 .left(bx)
                 .top(top_y)
                 .w(bar_w)
                 .h(bar_h)
                 .radius(t.radii.small)
-                .hover_fill(hover_surface(t, base_col))
-                .pressed_fill(held_surface(t, base_col))
                 .border(
                     if is_sel { 1.5 } else { 0.0 },
                     if is_sel {
@@ -964,37 +957,34 @@ impl<S: 'static> BridgeWaterfall<S> {
             if let Some(ref f) = self.on_select {
                 let cb = Rc::clone(f);
                 let sid = step.id.clone();
-                bar_btn = bar_btn.on_press_with(move |s, a| cb(s, a, sid.clone()));
-            }
-            let nav_ids = step_ids.clone();
-            let k_nav = k.clone();
-            let on_sel_k = self.on_select.clone();
-            bar_btn = bar_btn.on_key_with(move |s, a, ev: &KeyEvent| {
-                if nav_ids.is_empty() {
-                    return false;
-                }
-                let next = match ev.key.as_str() {
-                    "ArrowRight" => Some((idx + 1) % nav_ids.len()),
-                    "ArrowLeft" => Some((idx + nav_ids.len() - 1) % nav_ids.len()),
-                    "Home" => Some(0),
-                    "End" => Some(nav_ids.len() - 1),
-                    _ => None,
-                };
-                if let Some(ni) = next {
+                bar_btn = bar_btn
+                    .role(Role::Button)
+                    .press(t, Press::Standard)
+                    .hover_fill(hover_surface(t, base_col))
+                    .pressed_fill(held_surface(t, base_col))
+                    .on_press_with(move |s, a| cb(s, a, sid.clone()));
+                let nav_ids = step_ids.clone();
+                let k_nav = k.clone();
+                let cb = Rc::clone(f);
+                bar_btn = bar_btn.on_key_with(move |s, a, ev: &KeyEvent| {
+                    let ni = match ev.key.as_str() {
+                        "ArrowRight" => (idx + 1) % nav_ids.len(),
+                        "ArrowLeft" => (idx + nav_ids.len() - 1) % nav_ids.len(),
+                        "Home" => 0,
+                        "End" => nav_ids.len() - 1,
+                        _ => return false,
+                    };
                     let tid = nav_ids[ni].clone();
                     a.focus(Key::from(format!("{k_nav}:bar-{tid}")));
-                    if let Some(ref cb) = on_sel_k {
-                        cb(s, a, tid);
-                    }
+                    cb(s, a, tid);
                     true
-                } else {
-                    false
-                }
-            });
+                });
+                bar_btn = pressable(t, bar_btn, false);
+            }
 
             let val_y = (top_y - 16.0).max(2.0);
             canvas = canvas
-                .child(pressable(t, bar_btn, false))
+                .child(bar_btn)
                 .child(
                     text(val_txt)
                         .absolute()

@@ -352,10 +352,10 @@ generic @0,0,1100,1000 hov
            generic @314.5,319,1,50
           generic @341,287,480,82
            generic @341,287,480,28
-            text @341,287,91.26,18 t="Nora Lindqvist"
-            text @436.26,287,92.05,18 t="commented on"
-            link #feed:a:what @532.31,287,78.89,18 lb="Pricing page" t="Pricing page" tab
-            text @619.2,288,28.29,16 t="09:41"
+            text @341,292,91.26,18 t="Nora Lindqvist"
+            text @436.26,292,92.05,18 t="commented on"
+            link #feed:a:what @532.31,292,78.89,18 lb="Pricing page" t="Pricing page" tab
+            text @619.2,293,28.29,16 t="09:41"
            generic @341,319,480,34
             text @353,327,456,18 t="Can we show the yearly price first?"
          listitem #feed:b @301,369,520,44 hov
@@ -365,10 +365,10 @@ generic @0,0,1100,1000 hov
              text @306.3,376,17.4,14 t="MB"
           generic @341,369,480,44 hov
            generic @341,369,480,28
-            text @341,369,89.42,18 t="Marco Bianchi"
-            text @434.42,369,49.16,18 t="shipped"
-            link #feed:b:what @487.58,369,85.41,18 lb="Faster search" t="Faster search" tab
-            text @580.99,370,27.91,16 t="08:15"
+            text @341,374,89.42,18 t="Marco Bianchi"
+            text @434.42,374,49.16,18 t="shipped"
+            link #feed:b:what @487.58,374,85.41,18 lb="Faster search" t="Faster search" tab
+            text @580.99,375,27.91,16 t="08:15"
          generic #feed:day:Yesterday @301,413,520,28
           heading @301,413,520,16 t="Yesterday"
          listitem #feed:c @301,441,520,44
@@ -379,10 +379,10 @@ generic @0,0,1100,1000 hov
            generic @314.5,473,1,12
           generic @341,441,480,44
            generic @341,441,480,28
-            text @341,441,64.15,18 t="Hana Sato"
-            text @409.15,441,37.31,18 t="joined"
-            link #feed:c:what @450.46,441,108.62,18 lb="the Design space" t="the Design space" tab
-            text @567.08,442,27.15,16 t="17:02"
+            text @341,446,64.15,18 t="Hana Sato"
+            text @409.15,446,37.31,18 t="joined"
+            link #feed:c:what @450.46,446,108.62,18 lb="the Design space" t="the Design space" tab
+            text @567.08,447,27.15,16 t="17:02"
          listitem #feed:d @301,485,520,44
           generic @301,485,28,44
            image @301,485,28,28 lb="Sam Okafor"
@@ -390,10 +390,10 @@ generic @0,0,1100,1000 hov
              text @307.2,492,15.61,14 t="SO"
           generic @341,485,480,44
            generic @341,485,480,28
-            text @341,485,73.58,18 t="Sam Okafor"
-            text @418.58,485,57.52,18 t="uploaded"
-            link #feed:d:what @480.09,485,60.56,18 lb="Q4 report" t="Q4 report" tab
-            text @548.65,486,25.85,16 t="11:30"
+            text @341,490,73.58,18 t="Sam Okafor"
+            text @418.58,490,57.52,18 t="uploaded"
+            link #feed:d:what @480.09,490,60.56,18 lb="Q4 report" t="Q4 report" tab
+            text @548.65,491,25.85,16 t="11:30"
         generic @301,541,520,28
          button #feed-add @301,541,140.04,28 lb="Something happens" tab
           text @309,547,124.04,16 t="Something happens"

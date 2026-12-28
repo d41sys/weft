@@ -739,35 +739,35 @@ generic @0,0,1100,1500
        heading @301,1843,758,22 t="Size, line and colour"
       generic @301,1877,758,88
        generic @301,1877,758,88
-        generic @301,1901,26.88,40
-         image #small @306.44,1901,16,16 lb="Alerts"
-          generic #small:play-0-000 @306.44,1901,16,16
-           image @306.44,1901,16,16 deco trim_end=1 trim_start=0
-           image @306.44,1901,16,16 deco trim_end=1 trim_start=0
-           image @306.44,1901,16,16 deco trim_end=1 trim_start=0
-         text @301,1925,26.88,16 t="16 px"
+        generic @301,1925,26.88,40
+         image #small @306.44,1925,16,16 lb="Alerts"
+          generic #small:play-0-000 @306.44,1925,16,16
+           image @306.44,1925,16,16 deco trim_end=1 trim_start=0
+           image @306.44,1925,16,16 deco trim_end=1 trim_start=0
+           image @306.44,1925,16,16 deco trim_end=1 trim_start=0
+         text @301,1949,26.88,16 t="16 px"
         generic @343.88,1877,64,88
          generic #large @343.88,1877,64,64
           generic #large:play-0-010 @343.88,1877,64,64
            image @343.88,1877,64,64 deco trim_end=1 trim_start=0
            image @343.88,1877,64,64 deco trim_end=1 trim_start=0
          text @348.36,1949,55.04,16 t="64 px, thin"
-        generic @423.88,1893,37.91,56
-         generic #danger @426.84,1893,32,32
-          generic #danger:play-0-010 @426.84,1893,32,32
-           image @426.84,1893,32,32 deco trim_end=1 trim_start=0
-           image @426.84,1893,32,32 deco trim_end=1 trim_start=0
-           image @426.84,1893,32,32 deco trim_end=1 trim_start=0
-         text @423.88,1933,37.91,16 t="Danger"
-        generic @477.8,1893,43.14,56
-         generic #working @483.36,1893,32,32
-          generic #working:play-0-010 @483.36,1893,32,32
-           image @483.36,1893,32,32 deco trim_end=1 trim_start=0
-           image @483.36,1893,32,32 deco trim_end=1 trim_start=0
-           image @483.36,1893,32,32 deco trim_end=1 trim_start=0
-           image @483.36,1893,32,32 deco trim_end=1 trim_start=0
-           image @483.36,1893,32,32 deco trim_end=1 trim_start=0
-         text @477.8,1933,43.14,16 t="Working"
+        generic @423.88,1909,37.91,56
+         generic #danger @426.84,1909,32,32
+          generic #danger:play-0-010 @426.84,1909,32,32
+           image @426.84,1909,32,32 deco trim_end=1 trim_start=0
+           image @426.84,1909,32,32 deco trim_end=1 trim_start=0
+           image @426.84,1909,32,32 deco trim_end=1 trim_start=0
+         text @423.88,1949,37.91,16 t="Danger"
+        generic @477.8,1909,43.14,56
+         generic #working @483.36,1909,32,32
+          generic #working:play-0-010 @483.36,1909,32,32
+           image @483.36,1909,32,32 deco trim_end=1 trim_start=0
+           image @483.36,1909,32,32 deco trim_end=1 trim_start=0
+           image @483.36,1909,32,32 deco trim_end=1 trim_start=0
+           image @483.36,1909,32,32 deco trim_end=1 trim_start=0
+           image @483.36,1909,32,32 deco trim_end=1 trim_start=0
+         text @477.8,1949,43.14,16 t="Working"
       generic #moving-looks:code @301,1977,758,36
        button #moving-looks:code:header @301,1977,758,36 lb="Code" tab
         image #moving-looks:code:header:chevron @313,1988,14,14 deco

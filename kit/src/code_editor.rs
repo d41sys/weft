@@ -255,11 +255,12 @@ impl<S: 'static> CodeEditor<S> {
                             .weight(t.text.weight.semibold)
                             .color(c.text_strong),
                     )
-                    .child(
+                    // One line is seen at a glance and needs no count.
+                    .children((line_count != 1).then(|| {
                         text(format!("{line_count} lines"))
                             .font_size(t.text.xs.size)
-                            .color(c.text_muted),
-                    )
+                            .color(c.text_muted)
+                    }))
                     .child(
                         text(indent_label)
                             .font_size(t.text.xs.size)

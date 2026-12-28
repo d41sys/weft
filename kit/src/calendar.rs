@@ -650,7 +650,8 @@ impl<S: 'static> Calendar<S> {
         );
         let mut views = SegmentTrack::new(format!("{k}:views"), self.labels.calendar.clone())
             .size(ButtonSize::Small)
-            .equal(false)
+            // On a line of its own the switch fills it, and its segments share it.
+            .equal(self.compact())
             .selected(Some(m.view.index()));
         for words in &self.labels.views {
             views = views.segment(Segment::new(words.clone()));
@@ -810,10 +811,10 @@ impl<S: 'static> Calendar<S> {
                         format!("{k}:chosen"),
                         el().key(format!("{k}:chosen:{}", day.to_iso()))
                             .absolute()
-                            .start(2.0)
-                            .end(2.0)
-                            .top(2.0)
-                            .bottom(2.0)
+                            .start(0.0)
+                            .end(0.0)
+                            .top(0.0)
+                            .bottom(0.0)
                             .radius(t.radii.small)
                             .border(1.5, c.accent)
                             .a11y_hidden(true),

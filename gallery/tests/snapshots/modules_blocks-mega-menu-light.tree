@@ -246,7 +246,7 @@ generic @0,0,1100,900
           button #mega-menu-nav:trigger:2 @525.99,315,92.66,28 lb="Company" ck=false tab
            text @533.99,321,58.66,16 t="Company"
            image @598.65,323,12,12 deco
-         generic #mega-menu-nav:panel-wrap @318,362,724,164
+         generic #mega-menu-nav:panel-wrap @318,352,724,174
           group #mega-menu-nav:panel:0 @318,362,724,164
            generic @331,375,698,138
             list #mega-menu-nav:group:0 @331,375,205,138 lb="Build"

@@ -197,11 +197,11 @@ generic @0,0,1100,900
          button #carousel-slide-demo:prev @301,325,28,28 lb="Previous slide" tab
           image @308,332,14,14 deco
          generic @337,259,686,160
-          generic #carousel-slide-demo:slide:1 @522.64,296,314.72,86
-           generic @522.64,296,314.72,86
-            generic @539.64,313,280.72,52
-             heading @539.64,313,280.72,26 t="Theme live"
-             text @539.64,347,280.72,18 t="Accent, corners and scale change as you look."
+          generic #carousel-slide-demo:slide:1 @338,260,684,158
+           generic @338,260,684,158
+            generic @355,277,650,52
+             heading @355,277,650,26 t="Theme live"
+             text @355,311,650,18 t="Accent, corners and scale change as you look."
          button #carousel-slide-demo:next @1031,325,28,28 lb="Next slide" tab
           image @1038,332,14,14 deco
         generic @653,427,54,6

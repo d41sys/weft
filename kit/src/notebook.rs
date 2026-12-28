@@ -875,6 +875,7 @@ fn render_output<S: 'static>(key: &str, out: &CellOutput, cx: &Cx) -> El<S> {
                 for h in headers {
                     hr = hr.child(
                         text(h.clone())
+                            .w(0.0)
                             .grow(1.0)
                             .min_w(0.0)
                             .font_size(t.text.xs.size)
@@ -898,6 +899,7 @@ fn render_output<S: 'static>(key: &str, out: &CellOutput, cx: &Cx) -> El<S> {
                 for cell in r {
                     rr = rr.child(
                         text(cell.clone())
+                            .w(0.0)
                             .grow(1.0)
                             .min_w(0.0)
                             .family(Family::Mono)

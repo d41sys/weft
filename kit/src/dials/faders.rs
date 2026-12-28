@@ -511,8 +511,9 @@ impl<S: 'static> Equalizer<S> {
                     .size(width, 1.0)
                     .fill(c.line),
             )
-            .child(bank)
+            // Behind the caps, which it would cut through.
             .child(curve)
+            .child(bank)
             // The values grow from the low band to the high one in every language.
             .dir(weft::Direction::Ltr);
         if self.disabled {

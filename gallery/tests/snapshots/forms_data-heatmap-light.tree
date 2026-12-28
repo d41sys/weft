@@ -275,14 +275,15 @@ generic @0,0,1100,900 hov
            row #heatmap-demo:row:2 @314,350,732,28 hov
             rowheader @314,357.5,26.46,13
              text @312.43,357.5,24.03,13 t="Wed"
-            cell #heatmap-demo:cell:2:0 @343.46,350,84.82,28 lb="Wed, 0h: 3; Wed 0h; 3 visits" tab
-            cell #heatmap-demo:cell:2:1 @431.28,350,84.82,28 lb="Wed, 3h: 1; Wed 3h; 1 visits" tab
-            cell #heatmap-demo:cell:2:2 @519.09,350,84.82,28 lb="Wed, 6h: 5; Wed 6h; 5 visits" tab
-            cell #heatmap-demo:cell:2:3 @606.91,350,84.82,28 lb="Wed, 9h: 24; Wed 9h; 24 visits" tab
-            cell #heatmap-demo:cell:2:4 @694.73,350,84.82,28 lb="Wed, 12h: 33; Wed 12h; 33 visits" tab
-            cell #heatmap-demo:cell:2:5 @782.55,350,87.82,28 lb="Wed, 15h: 38; Wed 15h; 38 visits" hov tab
-            cell #heatmap-demo:cell:2:6 @873.36,350,84.82,28 lb="Wed, 18h: 27; Wed 18h; 27 visits" tab
-            cell #heatmap-demo:cell:2:7 @961.18,350,84.82,28 lb="Wed, 21h: 12; Wed 21h; 12 visits" tab
+            cell #heatmap-demo:cell:2:0 @343.46,350,85.19,28 lb="Wed, 0h: 3; Wed 0h; 3 visits" tab
+            cell #heatmap-demo:cell:2:1 @431.65,350,85.19,28 lb="Wed, 3h: 1; Wed 3h; 1 visits" tab
+            cell #heatmap-demo:cell:2:2 @519.84,350,85.19,28 lb="Wed, 6h: 5; Wed 6h; 5 visits" tab
+            cell #heatmap-demo:cell:2:3 @608.04,350,85.19,28 lb="Wed, 9h: 24; Wed 9h; 24 visits" tab
+            cell #heatmap-demo:cell:2:4 @696.23,350,85.19,28 lb="Wed, 12h: 33; Wed 12h; 33 visits" tab
+            cell #heatmap-demo:cell:2:5 @784.42,350,85.19,28 lb="Wed, 15h: 38; Wed 15h; 38 visits" hov tab
+             generic @784.42,350,85.19,28 hov
+            cell #heatmap-demo:cell:2:6 @872.61,350,85.19,28 lb="Wed, 18h: 27; Wed 18h; 27 visits" tab
+            cell #heatmap-demo:cell:2:7 @960.81,350,85.19,28 lb="Wed, 21h: 12; Wed 21h; 12 visits" tab
            row #heatmap-demo:row:3 @314,381,732,28
             rowheader @314,388.5,26.46,13
              text @316.4,388.5,20.06,13 t="Thu"

@@ -232,10 +232,11 @@ generic @0,0,1100,900 hov
        generic @301,259,758,70
         status #loader @301,259,758,40
          generic #loader:failed @301,259,758,40
-          image @567.38,272,14,14 deco
-          text @593.38,272,105.39,14 t="Could not load more"
-          button #loader:load @710.78,263,81.84,32 lb="Try again" tab
-           text @722.78,271,57.84,16 t="Try again"
+          generic @569.38,272,127.39,14
+           image @569.38,272,14,14 deco
+           text @591.38,272,105.39,14 t="Could not load more"
+          button #loader:load @708.78,263,81.84,32 lb="Try again" tab
+           text @720.78,271,57.84,16 t="Try again"
         text #infinite-loader-note @301,311,758,18 t="Failed"
       generic #infinite-loader-main:code @301,341,758,36
        button #infinite-loader-main:code:header @301,341,758,36 lb="Code" tab
@@ -258,10 +259,11 @@ generic @0,0,1100,900 hov
           text @655.28,558,71.44,14 t="Loading more"
         status #loader-failed @301,593,758,40
          generic #loader-failed:failed @301,593,758,40
-          image @567.38,606,14,14 deco
-          text @593.38,606,105.39,14 t="Could not load more"
-          button #loader-failed:load @710.78,597,81.84,32 lb="Try again" tab
-           text @722.78,605,57.84,16 t="Try again"
+          generic @569.38,606,127.39,14
+           image @569.38,606,14,14 deco
+           text @591.38,606,105.39,14 t="Could not load more"
+          button #loader-failed:load @708.78,597,81.84,32 lb="Try again" tab
+           text @720.78,605,57.84,16 t="Try again"
         status #loader-end @301,641,758,40
          generic #loader-end:end @301,641,758,40
           generic @301,660.5,320.36,1
