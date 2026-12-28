@@ -796,11 +796,11 @@ mod tests {
                 device, queue, &mut fonts, list, target, width, height, timer,
             )
         };
-        assert!(render(&first, false, timer.as_mut()).1.is_none());
         assert!(
             render(&first, false, None).0.damage.is_some(),
             "it is drawn"
         );
+        assert!(render(&first, false, timer.as_mut()).1.is_none());
         let (shown, timing) = render(&first, true, timer.as_mut());
         assert!(shown.damage.is_none(), "it is not drawn again");
         assert_eq!(timing.is_some(), timer.is_some(), "the timer is free");
