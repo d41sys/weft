@@ -1,8 +1,8 @@
 //! Space and graphs: Map, Canvas, Scene, NodeGraph and Schematic.
 
 use std::rc::Rc;
-use std::time::Instant;
 
+use web_time::Instant;
 use weft::{Align, Cx, El, col, el, row, text};
 use weft_kit::{
     Board, Button, ButtonSize, ButtonVariant, CanvasBox, GeoPin, GraphEdge, GraphNode, NodeGraph,

@@ -995,9 +995,13 @@ impl<S: 'static> TileMap<S> {
             }
         }
 
+        // The credit and the zoom buttons have a key each: a press on them holds the map, which
+        // puts the clock before them, and a press is lost on an element that is not the same
+        // one when it is let go.
         if let Some(credit) = self.attribution {
             map = map.child(
                 row()
+                    .key(format!("{k}:credit"))
                     .absolute()
                     .end(6.0)
                     .bottom(6.0)
@@ -1026,6 +1030,7 @@ impl<S: 'static> TileMap<S> {
             // One stack, in and out a line apart, the way most maps put them.
             map = map.child(
                 col()
+                    .key(format!("{k}:zoom"))
                     .absolute()
                     .end(10.0)
                     .top(10.0)

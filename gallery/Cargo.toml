@@ -12,6 +12,7 @@ hot-reload = ["weft/hot-reload"]
 weft = { workspace = true, features = ["kit", "md", "media"] }
 weft-md.workspace = true
 weft-kit.workspace = true
+web-time.workspace = true
 
 [build-dependencies]
 weft-catalog.workspace = true

@@ -12,6 +12,15 @@ press nav:/editors/map
 settle
 expect page-map w > 600
 snapshot modules_blocks-map-light
+# The pointer on the zoom buttons, which are over what it drags.
+expect map-world:pin:newyork x > 480
+press-at 932 306
+tick 1500
+expect map-world:pin:newyork x < 420
+press-at 932 335
+tick 1500
+expect map-world:pin:newyork x > 480
+move -10 -10
 # The bubble zooms onto its pins; a pin opens its popup, which closes again.
 press map-world:cluster:paris
 tick 600

@@ -3867,6 +3867,7 @@ version = "0.1.0"
 dependencies = [
  "pollster",
  "serde_json",
+ "web-time",
  "weft",
  "weft-catalog",
  "weft-gfx",

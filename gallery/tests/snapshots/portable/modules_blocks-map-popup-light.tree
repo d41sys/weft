@@ -198,9 +198,9 @@ generic @0,0,1100,900
            generic @708,605,10,10
           button #map-world:pin:london @539,314,24,24 lb="London" tab
            generic @545,320,12,12
-          generic @780.65,630,173.35,20
+          generic #map-world:credit @780.65,630,173.35,20
            text @786.65,632,161.35,16 t="© OpenStreetMap contributors"
-          generic @914,288,36,65
+          generic #map-world:zoom @914,288,36,65
            button #map-world:zoom-in @918,292,28,28 lb="Zoom in" tab
             image @925,299,14,14 deco
            generic @918,320,28,1

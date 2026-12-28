@@ -4,8 +4,8 @@
 //! the OSM tile usage policy asks) and send it back through the runtime's `Proxy`.
 //!
 //! A window is online; a script, a snapshot or a tree is not (see `main.rs`), so the goldens
-//! never depend on the network. Offline, `LiveTiles` stays empty and the map draws the bundled
-//! zooms 0 to 2 larger.
+//! never depend on the network; nor is a page in a browser, which has no directory to cache in.
+//! Offline, `LiveTiles` stays empty and the map draws the bundled zooms 0 to 2 larger.
 
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet, VecDeque};
@@ -13,8 +13,8 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::rc::Rc;
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
-use std::time::{Duration, Instant};
 
+use web_time::{Duration, Instant};
 use weft::{Picture, Proxy, Runtime};
 use weft_kit::{MapView, TileId};
 

@@ -16,7 +16,9 @@
 //!
 //! What a node becomes: one `<div>` with an `id`, a `role` and the `aria-*` attributes for its
 //! name, description, states, value, place in a set and relations; its place as `style` so that the
-//! browser's own tools find it where the canvas shows it; and, for a text, the text. Text runs
+//! browser's own tools find it where the canvas shows it (`fixed`, which counts from the mirror's
+//! container however deep the element is: the tree's places are all from the window's corner, and
+//! `absolute` would count from the element it is in); and, for a text, the text. Text runs
 //! (the lines of a field, which exist for a platform that follows a caret in them) are not
 //! elements: a field is one element with its text. Messages (a node with a `live` property: what
 //! is told with no element of the window, `Runtime::announce`, a live region that changed) are not
@@ -650,7 +652,7 @@ fn describe(id: u64, node: &Node, scale: f64) -> Desc {
         a.insert(
             "style",
             format!(
-                "position:absolute;margin:0;left:{};top:{};width:{};height:{}",
+                "position:fixed;margin:0;left:{};top:{};width:{};height:{}",
                 px(b.x0 / scale),
                 px(b.y0 / scale),
                 px((b.x1 - b.x0) / scale),
@@ -1147,7 +1149,7 @@ mod tests {
         dom.run(&tree.apply(&update(nodes, 0, true), 2.0));
         assert_eq!(
             dom.attr(1, "style"),
-            Some("position:absolute;margin:0;left:10px;top:20px;width:100px;height:20px")
+            Some("position:fixed;margin:0;left:10px;top:20px;width:100px;height:20px")
         );
         assert_eq!(dom.attr(1, "aria-labelledby"), Some("weft-a11y-2"));
         assert_eq!(
