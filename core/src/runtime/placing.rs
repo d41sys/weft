@@ -38,6 +38,8 @@ struct Slot {
     row_limit: RowLimit,
     /// The decoded image or video intrinsic size applied when `style` was built.
     intrinsic_size: Option<(u32, u32)>,
+    /// Whether the parent was a grid when `style` was built.
+    in_grid: bool,
 }
 
 pub(super) struct Placing {
@@ -57,6 +59,8 @@ pub(super) struct Placing {
     in_tree: Vec<bool>,
     /// For each node of the list: did it, or anything in it, come or change.
     touched: Vec<bool>,
+    /// For each node of the list: is it, or anything in it, measured again.
+    resized: Vec<bool>,
     /// For each node of the list: its taffy node, when it is in the layout.
     tid: Vec<taffy::NodeId>,
     scratch: Vec<taffy::NodeId>,
@@ -77,6 +81,7 @@ impl Placing {
             node_of: Vec::new(),
             in_tree: Vec::new(),
             touched: Vec::new(),
+            resized: Vec::new(),
             tid: Vec::new(),
             scratch: Vec::new(),
         }
@@ -153,6 +158,8 @@ impl Placing {
         }
         self.touched.clear();
         self.touched.resize(n, false);
+        self.resized.clear();
+        self.resized.resize(n, false);
         self.tid.clear();
         self.tid.resize(n, taffy::NodeId::from(0u64));
         self.node_of.resize(self.slots.len(), 0);
@@ -161,23 +168,20 @@ impl Placing {
         for i in (0..n).rev() {
             let node = &nodes[i];
             let mut own = node.relayout;
-            let mut kids_changed = false;
+            let mut kids_resized = false;
             let mut below = false;
             for &c in &node.children {
-                if self.in_tree[c] {
-                    kids_changed |= self.touched[c];
-                } else {
-                    below |= self.touched[c];
-                }
+                below |= self.touched[c];
+                kids_resized |= self.resized[c];
             }
             // The text measures itself with the element at its end: when that changes, so does it.
             if node.props.trailing
                 && let Some(&c) = node.children.last()
             {
-                kids_changed |= self.touched[c];
+                kids_resized |= self.touched[c];
             }
             if !self.in_tree[i] {
-                self.touched[i] = own | below | kids_changed;
+                self.touched[i] = own | below;
                 continue;
             }
             seen += 1;
@@ -191,6 +195,7 @@ impl Placing {
                 };
                 parent.props.scroll.any() || along
             });
+            let in_grid = node.parent.is_some_and(|p| nodes[p].props.grid.is_some());
             let is_list_overlay = node.parent.is_some_and(|p| {
                 nodes[p]
                     .list
@@ -226,22 +231,27 @@ impl Placing {
                         || dynamic
                         || slot.outer_rtl != outer_rtl
                         || slot.parent_no_shrink != parent_no_shrink
+                        || slot.in_grid != in_grid
                         || slot.row_limit != row_limit
                         || slot.intrinsic_size != intrinsic;
+                    let mut resized = own;
                     if needs_style {
                         let mut style =
                             style_of(&node.props, is_root.then_some(size), node.rtl, outer_rtl);
-                        adjust_style(nodes, i, &mut style, limits);
+                        // Other words in a box of a fixed size are no change to the tree.
+                        resized &= !adjust_style(nodes, i, &mut style, limits);
                         if slot.style != style {
                             self.tree
                                 .set_style(slot.taffy, style.clone())
                                 .expect("the node is there");
                             slot.style = style;
                             own = true;
+                            resized = true;
                         }
                         slot.was_root = is_root;
                         slot.outer_rtl = outer_rtl;
                         slot.parent_no_shrink = parent_no_shrink;
+                        slot.in_grid = in_grid;
                         slot.was_list_overlay = is_list_overlay;
                         slot.row_limit = row_limit;
                         slot.intrinsic_size = intrinsic;
@@ -254,11 +264,13 @@ impl Placing {
                             .expect("the children are there");
                         slot.kids.clone_from(&self.scratch);
                         own = true;
+                        resized = true;
                     }
                     slot.epoch = epoch;
                     self.node_of[s] = i;
                     self.tid[i] = slot.taffy;
-                    if own || kids_changed {
+                    self.resized[i] = resized || kids_resized;
+                    if self.resized[i] {
                         // Everything above is measured again, whatever taffy knows of the
                         // state of its caches.
                         self.tree.mark_dirty(slot.taffy).expect("the node is there");
@@ -291,6 +303,7 @@ impl Placing {
                         was_list_overlay: is_list_overlay,
                         row_limit,
                         intrinsic_size: intrinsic,
+                        in_grid,
                     };
                     if s == self.slots.len() {
                         self.slots.push(Some(slot));
@@ -301,10 +314,11 @@ impl Placing {
                     }
                     self.by_id.insert(node.id, s);
                     self.tid[i] = taffy;
+                    self.resized[i] = true;
                     stats.layout_nodes_built += 1;
                 }
             }
-            self.touched[i] = own | below | kids_changed;
+            self.touched[i] = own | below;
         }
         if seen != self.by_id.len() {
             // The nodes that were not in this frame's layout have gone, or are out of it for now.
