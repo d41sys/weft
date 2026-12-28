@@ -6,7 +6,9 @@
 //! refresh; where the system has a display link (`DisplayLink`, macOS) the next frame starts
 //! at the display's next refresh, otherwise the loop asks for it at once. One that does not
 //! present in step (`Vsync::Off`) would draw as fast as it can, so the loop waits for the next
-//! refresh itself. On a fast display a second frame may wait to be shown (`frame_latency`).
+//! refresh itself. On a fast display, and while motion misses refreshes that it would not miss
+//! with the CPU and the GPU at work side by side, a second frame may wait to be shown
+//! (`frame_latency`, `FrameQueue`).
 //! The refresh is the most the screen can show (`display_millihertz`): 120 Hz on a ProMotion
 //! screen, 144 or 240 on a fast external one. `Pacing::max_fps` brings every frame down to a
 //! lower rate, to save power or to measure. Motion that nobody is steering (a spinner, a
@@ -197,6 +199,11 @@ impl FrameClock {
         }
     }
 
+    /// Seconds between refreshes of the display.
+    pub(crate) fn refresh(&self) -> Duration {
+        self.refresh
+    }
+
     /// Clears the display-sync phase anchor when an animation stops or the device recovers.
     pub(crate) fn reset_phase(&mut self) {
         self.phase = None;
@@ -276,12 +283,100 @@ impl FrameClock {
 /// lasts no more than 7 ms, so a second costs less than one frame does at 70 Hz, and it is
 /// needed there: the system gives back the drawable that was shown about 2.5 ms after a
 /// refresh, so with one frame in flight each frame of 5 ms at 200 Hz waits for it and misses
-/// refreshes. Elsewhere that was not measured, and one stays.
-pub(crate) fn frame_latency(refresh_millihertz: Option<u32>) -> u32 {
-    if cfg!(target_os = "macos") && refresh_millihertz.is_some_and(|mhz| mhz >= 144_000) {
+/// refreshes. On a slower one there is a second while `behind` (`FrameQueue::wants_two`).
+/// Elsewhere neither was measured, and one stays.
+pub(crate) fn frame_latency(refresh_millihertz: Option<u32>, behind: bool) -> u32 {
+    let fast = refresh_millihertz.is_some_and(|mhz| mhz >= 144_000);
+    if cfg!(target_os = "macos") && (fast || behind) {
         2
     } else {
         1
+    }
+}
+
+/// Lets a second frame wait to be shown while motion needs it. With one, the CPU starts a frame
+/// when the GPU is done with the last, so a frame whose CPU and GPU time are each under a refresh
+/// but together over it is shown at every other refresh; with two they work side by side. A
+/// second frame waiting is up to a refresh more between input and picture, so it is for motion
+/// seen to miss refreshes only, and only until it rests.
+#[derive(Clone, Copy, Debug, Default)]
+pub(crate) struct FrameQueue {
+    state: Queue,
+    /// When the last frame that asked for the next one at once started, and whether what the
+    /// CPU did for it fits in a refresh.
+    last: Option<(Instant, bool)>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Queue {
+    /// One frame waits; so many in a row were late with the CPU in time.
+    One { late: u32 },
+    /// Two wait, on trial: so many frames were seen, so many of them late.
+    Trial { seen: u32, late: u32 },
+    /// Two wait, and it helps.
+    Two,
+    /// Two did not help (the GPU alone is over a refresh, say): one until the motion rests.
+    GaveUp,
+}
+
+impl Default for Queue {
+    fn default() -> Queue {
+        Queue::One { late: 0 }
+    }
+}
+
+impl FrameQueue {
+    /// Late frames in a row that are no hiccup.
+    const LATE: u32 = 5;
+    /// Frames after which a second one waiting is judged, and how many of the first of them,
+    /// which fill the queue, do not count.
+    const TRIAL: u32 = 20;
+    const FILL: u32 = 4;
+
+    /// A frame started at `started` for which the CPU worked for `spent`, waits apart, and the
+    /// next is wanted at the next refresh.
+    pub(crate) fn drawn(&mut self, started: Instant, spent: Duration, refresh: Duration) {
+        let before = self.last.replace((started, spent < refresh));
+        let Some((at, in_time)) = before else {
+            return;
+        };
+        let late = started.saturating_duration_since(at) > refresh.mul_f32(1.5);
+        self.state = match self.state {
+            Queue::One { late: n } if late && in_time => {
+                if n + 1 < Self::LATE {
+                    Queue::One { late: n + 1 }
+                } else {
+                    Queue::Trial { seen: 0, late: 0 }
+                }
+            }
+            Queue::One { .. } => Queue::One { late: 0 },
+            Queue::Trial { seen, late: n } => {
+                let seen = seen + 1;
+                let n = n + u32::from(late && seen > Self::FILL);
+                if seen < Self::TRIAL {
+                    Queue::Trial { seen, late: n }
+                } else if n * 2 > Self::TRIAL - Self::FILL {
+                    Queue::GaveUp
+                } else {
+                    Queue::Two
+                }
+            }
+            settled @ (Queue::Two | Queue::GaveUp) => settled,
+        };
+    }
+
+    /// The next frame is not wanted at the next refresh, but `resting` says whether the motion
+    /// is over or only slower.
+    pub(crate) fn pause(&mut self, resting: bool) {
+        self.last = None;
+        if resting {
+            self.state = Queue::default();
+        }
+    }
+
+    /// Whether a second frame may wait.
+    pub(crate) fn wants_two(&self) -> bool {
+        matches!(self.state, Queue::Trial { .. } | Queue::Two)
     }
 }
 
@@ -714,13 +809,64 @@ mod tests {
     }
 
     #[test]
-    fn only_a_fast_display_lets_a_second_frame_wait() {
-        assert_eq!(frame_latency(None), 1);
-        assert_eq!(frame_latency(Some(60_000)), 1);
-        assert_eq!(frame_latency(Some(120_000)), 1);
-        assert_eq!(frame_latency(Some(143_856)), 1);
-        let fast = if cfg!(target_os = "macos") { 2 } else { 1 };
-        assert_eq!(frame_latency(Some(144_000)), fast);
-        assert_eq!(frame_latency(Some(200_000)), fast);
+    fn only_a_fast_display_or_one_behind_lets_a_second_frame_wait() {
+        assert_eq!(frame_latency(None, false), 1);
+        assert_eq!(frame_latency(Some(120_000), false), 1);
+        assert_eq!(frame_latency(Some(143_856), false), 1);
+        let two = if cfg!(target_os = "macos") { 2 } else { 1 };
+        assert_eq!(frame_latency(Some(144_000), false), two);
+        assert_eq!(frame_latency(Some(120_000), true), two);
+    }
+
+    /// Feeds `queue` a frame for each of `intervals` (in refreshes since the one before), with
+    /// `spent` of a refresh of CPU time each.
+    fn run(queue: &mut FrameQueue, at: &mut Instant, intervals: &[f32], spent: f32) {
+        let refresh = Duration::from_micros(8_333);
+        for i in intervals {
+            *at += refresh.mul_f32(*i);
+            queue.drawn(*at, refresh.mul_f32(spent), refresh);
+        }
+    }
+
+    #[test]
+    fn a_second_frame_waits_only_while_motion_misses_refreshes_it_need_not() {
+        let mut at = Instant::now();
+        let mut q = FrameQueue::default();
+        // On time, or late now and then: one.
+        run(&mut q, &mut at, &[1.0; 50], 0.7);
+        run(&mut q, &mut at, &[2.0, 2.0, 2.0, 1.0].repeat(10), 0.7);
+        assert!(!q.wants_two());
+        // Late because the CPU alone takes longer than a refresh: a second would not help.
+        run(&mut q, &mut at, &[2.0; 50], 1.2);
+        assert!(!q.wants_two());
+        // Late with the CPU in time: two, which stay through a hiccup and go when it rests.
+        run(&mut q, &mut at, &[2.0; 6], 0.7);
+        assert!(q.wants_two());
+        run(&mut q, &mut at, &[1.0; 30], 0.7);
+        run(&mut q, &mut at, &[3.0; 30], 0.7);
+        assert!(q.wants_two());
+        q.pause(false);
+        assert!(q.wants_two());
+        q.pause(true);
+        assert!(!q.wants_two());
+    }
+
+    #[test]
+    fn a_second_frame_that_does_not_help_is_given_up_until_the_motion_rests() {
+        let mut at = Instant::now();
+        let mut q = FrameQueue::default();
+        run(&mut q, &mut at, &[3.0; 7], 0.2);
+        assert!(q.wants_two());
+        run(&mut q, &mut at, &[3.0; 20], 0.2);
+        assert!(!q.wants_two());
+        run(&mut q, &mut at, &[3.0; 100], 0.2);
+        assert!(!q.wants_two());
+        // Time asleep between two motions is no late frame.
+        q.pause(true);
+        for _ in 0..20 {
+            run(&mut q, &mut at, &[40.0], 0.2);
+            q.pause(true);
+        }
+        assert!(!q.wants_two());
     }
 }
