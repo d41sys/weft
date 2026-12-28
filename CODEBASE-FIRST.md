@@ -12,7 +12,7 @@ make check
 
 It runs `fmt`, `lint`, `security`, `test`, `portable` and `smoke`, in that order, and is what the macOS job of CI runs. Read the exit code of `make` itself (`make check > log 2>&1; echo $?`), not of a pipe behind it.
 
-`make check` proves a change on macOS with CoreText and Metal, and so does CI, which runs nothing else. Nothing checks Linux, Windows, the web, iOS or Android: the code for them and the bundle scripts are unverified until those jobs come back. Only the text engine they share is compared, on the Mac: `make portable` runs the scripts on it (see [Snapshots](#snapshots)).
+`make check` proves a change on macOS with CoreText and Metal. The second job of CI runs `make web`: clippy for wasm, a debug build of the gallery, and every page of it opened in headless Chrome (`scripts/check-web.mjs`), which fails on a page that does not come up and on a warning or an error in the console. It does not look at the pictures, and WebGL2 is not run. Nothing checks Linux, Windows, iOS or Android: the code for them and the bundle scripts, but for the macOS one, are unverified until those jobs come back. Only the text engine they share is compared, on the Mac: `make portable` runs the scripts on it (see [Snapshots](#snapshots)).
 
 ## The seven layers
 
@@ -23,7 +23,7 @@ It runs `fmt`, `lint`, `security`, `test`, `portable` and `smoke`, in that order
 | 3 | Testing | Unit tests; scripts (`*.weft`) that drive each page and compare a tree and a picture with a golden, and the tree again on the portable text engine; mutated-corpus smoke tests of the decoders | `make test`, `make portable` |
 | 4 | Formal methods | Four fuzz targets in `fuzz/` for the decoders of untrusted input: Markdown, pictures, SVG, clipboard | Run by hand on nightly; not in `make check` or CI |
 | 5 | Runtime | `// SAFETY:` on every `unsafe` block; untrusted input bounded before it is decoded; `WEFT_*` development variables read only through `weft_base::dev::var`, so a release build ignores them | Review; `scripts/check-security.sh` for the dependency rules |
-| 6 | Feedback loop | One command at the root; CI calls the same command; `Cargo.lock` committed and `--locked` everywhere; `cargo deny` for advisories, bans, licences and sources | `make check`, `.github/workflows/ci.yml`, `deny.toml` |
+| 6 | Feedback loop | One command at the root; CI calls the same command; `Cargo.lock` committed and `--locked` everywhere; `cargo deny` for advisories, bans, licences and sources | `make check`, `make web`, `.github/workflows/ci.yml`, `deny.toml` |
 | 7 | Agent judgment | `AGENTS.md`: the procedure, the targets, the rules a machine cannot check yet | Review of the diff |
 
 ## Every change: clean, check, verify, review
@@ -94,7 +94,7 @@ A new component is held to them by having a page. When the test fails, fix the c
 | 3 | Testing | Unit, script and snapshot tests | No property tests for the parsers and decoders (Markdown, SVG, pictures, clipboard) |
 | 4 | Formal | Four fuzz targets | They never run automatically. No model of the stateful parts (focus, overlays, the frame loop) |
 | 5 | Runtime | `SAFETY` comments on the `unsafe` blocks | Six `debug_assert`s outside tests; invariants are mostly unstated. Nothing checks that an `unsafe` block has its comment |
-| 6 | Feedback | `make check` is the only job of CI, with the same `cargo deny` as on the Mac | No job for Linux, Windows, the web, iOS or Android. When they were removed the web, iOS and Android builds did not compile. `RUSTSEC-2026-0206` (`rustybuzz` unmaintained) is ignored in `deny.toml` until the shaper is replaced |
+| 6 | Feedback | CI runs `make check`, with the same `cargo deny` as on the Mac, and `make web` | No job for Linux, Windows, iOS or Android. When they were removed the iOS and Android builds did not compile. `RUSTSEC-2026-0206` (`rustybuzz` unmaintained) is ignored in `deny.toml` until the shaper is replaced |
 | 7 | Judgment | `AGENTS.md` | No skill for the recurring jobs (regenerating goldens, adding a decoder) |
 
 ## Next, in order
@@ -103,4 +103,4 @@ A new component is held to them by having a page. When the test fails, fix the c
 2. Property tests for the Markdown, SVG, picture and clipboard decoders: no panic, and output within the stated bounds, for any input.
 3. Run the fuzz targets on a schedule in CI.
 4. A check that every `unsafe` block has a `// SAFETY:` comment, so that rule leaves `AGENTS.md`.
-5. Before a job for another system comes back: make its build compile (`weft-gfx` for the web, `weft-platform` for iOS, `weft-mobile` for Android).
+5. Before a job for another system comes back: make its build compile (`weft-platform` for iOS, `weft-mobile` for Android).

@@ -72,7 +72,7 @@ For host hazards and porting checklists, see [PORTING.md](../PORTING.md).
 
 - **Android and iOS** compile and have headless unit/script tests for touch mapping, safe areas, and soft-keyboard composition (`platform/src/touch.rs`, `insets.rs`, `softkeys.rs`, `core/scripts/host/phone-*.weft`), but have **not yet been run on a physical device, emulator, or simulator**. See [PORTING.md](../PORTING.md) for the first-device checklist.
 - **Windows and Linux** windowing and OS integration paths beyond compilation and headless tests have not yet been verified in live desktop sessions.
-- **Web** was verified manually in a headless browser on both WebGPU and WebGL2; CI builds the wasm target without launching a browser.
+- **Web:** CI builds the gallery and opens every page of it in headless Chrome on Linux, with WebGPU on a software GPU (`make web`). It fails on a warning or an error in the console; it does not look at the pictures. WebGL2 was verified manually in a headless browser.
 
 ## Screen-reader manual verification checklist
 
