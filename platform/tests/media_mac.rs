@@ -23,7 +23,9 @@ mod mac {
 
     fn turn_run_loop() {
         use objc2_core_foundation::{CFRunLoop, kCFRunLoopDefaultMode};
-        CFRunLoop::run_in_mode(unsafe { kCFRunLoopDefaultMode }, 0.01, false);
+        // SAFETY: `kCFRunLoopDefaultMode` is an immutable CoreFoundation global constant.
+        let mode = unsafe { kCFRunLoopDefaultMode };
+        CFRunLoop::run_in_mode(mode, 0.01, false);
     }
 
     fn until(v: &mut dyn VideoDecoder, done: impl Fn(&Poll) -> bool) -> Poll {
