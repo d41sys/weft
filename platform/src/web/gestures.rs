@@ -47,7 +47,8 @@ pub(crate) fn watch(
         }
     };
     let mut listeners = Vec::new();
-    // A pinch is a wheel with Control held. Each is a step, with no beginning or end of its own.
+    // A pinch is a wheel with Control held. Nothing says where one begins or ends, so each begins
+    // one: a step that only went on would go to the element the first of them was over.
     {
         let (at, send) = (at.clone(), send.clone());
         listeners.push(Listener::new(
@@ -62,7 +63,7 @@ pub(crate) fn watch(
                 e.stop_immediate_propagation();
                 let scale = browser::pinch_of_wheel(e.delta_y(), e.delta_mode());
                 send(&[GestureEvent::pinch(
-                    GesturePhase::Update,
+                    GesturePhase::Begin,
                     at(e.client_x(), e.client_y()),
                     scale,
                 )]);
