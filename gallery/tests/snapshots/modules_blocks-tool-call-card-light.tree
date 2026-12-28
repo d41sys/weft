@@ -299,14 +299,6 @@ generic @0,0,1100,900
           text @922.09,804.5,34,13 t="42 ms"
           generic #tool-running:mark:Running @964.09,803,16,16
            progressbar #tool-running:mark:Running:spin @965.09,804,14,14 lb="Running"
-            generic @970.69,804,2.8,2.8
-            generic @974.65,805.64,2.8,2.8
-            generic @976.29,809.6,2.8,2.8
-            generic @974.65,813.56,2.8,2.8
-            generic @970.69,815.2,2.8,2.8
-            generic @966.73,813.56,2.8,2.8
-            generic @965.09,809.6,2.8,2.8
-            generic @966.73,805.64,2.8,2.8
           generic #tool-running:status @988.09,801,61.91,20
            text @997.09,804.5,43.91,13 t="Running"
          generic @302,829,756,1

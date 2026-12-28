@@ -36,14 +36,6 @@ generic @0,0,460,1100 hov
           button #run:head @46,264,368,34 lb="Update the price table 3/4" tab
            generic @58,272,18,18
             progressbar #run:overall:running @60,274,14,14 lb=""
-             generic @65.6,274,2.8,2.8
-             generic @69.56,275.64,2.8,2.8
-             generic @71.2,279.6,2.8,2.8
-             generic @69.56,283.56,2.8,2.8
-             generic @65.6,285.2,2.8,2.8
-             generic @61.64,283.56,2.8,2.8
-             generic @60,279.6,2.8,2.8
-             generic @61.64,275.64,2.8,2.8
            text @88,272,258.6,18 t="Update the price table"
            text @358.6,273,17.4,16 t="3/4"
            image @388,274,14,14 deco
@@ -88,14 +80,6 @@ generic @0,0,460,1100 hov
              generic @58,432,18,18
               generic @58,432,18,18
                progressbar #run:3:running @60,434,14,14 lb=""
-                generic @65.6,434,2.8,2.8
-                generic @69.56,435.64,2.8,2.8
-                generic @71.2,439.6,2.8,2.8
-                generic @69.56,443.56,2.8,2.8
-                generic @65.6,445.2,2.8,2.8
-                generic @61.64,443.56,2.8,2.8
-                generic @60,439.6,2.8,2.8
-                generic @61.64,435.64,2.8,2.8
             generic @88,432,314,30
              generic @88,432,314,18
               text @88,432,302,18 t="Write the summary"

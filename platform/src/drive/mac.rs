@@ -22,6 +22,9 @@
 //! key Tab             # a key, with any of: shift cmd alt ctrl
 //! key a cmd
 //! type ab c           # the rest of the line, a key for each character
+//! move 120 80         # the pointer goes to a point
+//! wheel 120 80 -40    # a trackpad scrolls by that many px, with the pointer at a point
+//! wait 500            # nothing for that many milliseconds; what moves goes on
 //! ```
 //!
 //! A key is a character of a US keyboard (a shifted one, `A` or `!`, holds Shift) or one of
@@ -61,6 +64,7 @@ const FUNCTION: usize = 1 << 23;
 const KEY_DOWN: usize = 10;
 const MOUSE_DOWN: usize = 1;
 const MOUSE_UP: usize = 2;
+const MOUSE_MOVED: usize = 5;
 
 /// Keys with a character, on a US keyboard: the key, the key with Shift, and its code.
 const ANSI: &[(char, char, u16)] = &[
@@ -145,6 +149,10 @@ pub(crate) enum Step {
     Key(Chord),
     Down(f64, f64),
     Up(f64, f64),
+    Move(f64, f64),
+    /// Where, and how far down the content goes.
+    Wheel(f64, f64, f64),
+    Wait(Duration),
 }
 
 /// The key named `name` with the modifier `flags` held.
@@ -225,17 +233,20 @@ pub(crate) fn parse(source: &str) -> Result<Vec<Step>, String> {
         }
         let mut words = trimmed.split_whitespace();
         match words.next() {
-            Some("click") => {
-                let mut num = || {
-                    words
-                        .next()
-                        .and_then(|w| w.parse::<f64>().ok())
-                        .filter(|v| v.is_finite())
-                        .ok_or_else(|| at("click wants two numbers: x y".to_string()))
-                };
-                let (x, y) = (num()?, num()?);
-                steps.push(Step::Down(x, y));
-                steps.push(Step::Up(x, y));
+            Some(verb @ ("click" | "move" | "wheel" | "wait")) => {
+                let numbers = words
+                    .map(|w| w.parse::<f64>().ok().filter(|v| v.is_finite()))
+                    .collect::<Option<Vec<f64>>>()
+                    .unwrap_or_default();
+                match (verb, &numbers[..]) {
+                    ("click", &[x, y]) => steps.extend([Step::Down(x, y), Step::Up(x, y)]),
+                    ("move", &[x, y]) => steps.push(Step::Move(x, y)),
+                    ("wheel", &[x, y, dy]) => steps.push(Step::Wheel(x, y, dy)),
+                    ("wait", &[ms]) if ms >= 0.0 => {
+                        steps.push(Step::Wait(Duration::from_secs_f64(ms / 1e3)));
+                    }
+                    _ => return Err(at(format!("`{trimmed}` has the wrong numbers"))),
+                }
             }
             Some("key") => {
                 let name = words
@@ -270,6 +281,8 @@ pub(crate) struct Drive {
     progress: Instant,
     started: bool,
     sent: isize,
+    /// The end of a `wait` that is running.
+    until: Option<Instant>,
 }
 
 impl Drive {
@@ -291,6 +304,7 @@ impl Drive {
             progress: Instant::now(),
             started: false,
             sent: 0,
+            until: None,
         }))
     }
 
@@ -302,6 +316,12 @@ impl Drive {
 
     /// Sends the next step into `window` when a frame came since the last.
     pub(crate) fn turn(&mut self, window: &Window) -> Turn {
+        if let Some(until) = self.until {
+            if Instant::now() < until {
+                return Turn::Wait;
+            }
+            self.until = None;
+        }
         if !self.ready {
             return if self.progress.elapsed() > FRAME_DEADLINE {
                 Turn::Failed(format!(
@@ -320,6 +340,10 @@ impl Drive {
         let Some(step) = self.steps.pop_front() else {
             return Turn::Finished;
         };
+        if let Step::Wait(time) = step {
+            self.until = Some(Instant::now() + time);
+            return Turn::Wait;
+        }
         self.ready = false;
         self.progress = Instant::now();
         self.sent += 1;
@@ -368,11 +392,13 @@ fn send(window: &Window, step: &Step, number: isize) -> Result<(), String> {
                 ]
             }
         }
-        Step::Down(x, y) | Step::Up(x, y) => {
-            let kind = if matches!(step, Step::Down(..)) {
-                MOUSE_DOWN
-            } else {
-                MOUSE_UP
+        Step::Wait(_) => return Ok(()),
+        Step::Wheel(x, y, dy) => return wheel(view, *x, *y, *dy),
+        Step::Down(x, y) | Step::Up(x, y) | Step::Move(x, y) => {
+            let kind = match step {
+                Step::Down(..) => MOUSE_DOWN,
+                Step::Up(..) => MOUSE_UP,
+                _ => MOUSE_MOVED,
             };
             // SAFETY: the view is flipped, so its points are the scene's; the window's are
             // what the event wants. The documented constructor of a mouse event.
@@ -400,6 +426,32 @@ fn send(window: &Window, step: &Step, number: isize) -> Result<(), String> {
     let event = event.ok_or("the system made no event")?;
     // SAFETY: a plain message to the window, as the application makes it.
     let _: () = unsafe { msg_send![&*ns_window, sendEvent: &*event] };
+    Ok(())
+}
+
+/// Hands `view` the wheel event of a trackpad: the content goes up by `-dy` px under a point.
+fn wheel(view: &AnyObject, x: f64, y: f64, dy: f64) -> Result<(), String> {
+    use objc2_core_graphics::{CGEvent, CGScrollEventUnit};
+
+    let cg = CGEvent::new_scroll_wheel_event2(None, CGScrollEventUnit::Pixel, 1, dy as i32, 0, 0)
+        .ok_or("the system made no wheel event")?;
+    // SAFETY: getters and conversions of a live view and of the screens, on the main thread. The
+    // event has no window, so it says where it is on the screen, from the bottom; the window
+    // library reads that as a place in the window, so it is given one.
+    unsafe {
+        let at: NSPoint = msg_send![
+            view,
+            convertPoint: NSPoint::new(x, y),
+            toView: None::<&AnyObject>
+        ];
+        let screens: Retained<AnyObject> = msg_send![class!(NSScreen), screens];
+        let first: Option<Retained<AnyObject>> = msg_send![&*screens, firstObject];
+        let frame: objc2_foundation::NSRect =
+            msg_send![&*first.ok_or("there is no screen")?, frame];
+        CGEvent::set_location(Some(&cg), NSPoint::new(at.x, frame.size.height - at.y));
+        let event: Option<Retained<AnyObject>> = msg_send![class!(NSEvent), eventWithCGEvent: &*cg];
+        let _: () = msg_send![view, scrollWheel: &*event.ok_or("the system made no event")?];
+    }
     Ok(())
 }
 
@@ -469,11 +521,23 @@ mod tests {
     }
 
     #[test]
+    fn moves_wheels_and_waits() {
+        let steps = parse("move 1 2\nwheel 3 4 -40\nwait 250\n").unwrap();
+        let wait = Step::Wait(Duration::from_millis(250));
+        assert_eq!(
+            steps,
+            [Step::Move(1.0, 2.0), Step::Wheel(3.0, 4.0, -40.0), wait]
+        );
+    }
+
+    #[test]
     fn bad_lines_are_named() {
         assert!(parse("key").unwrap_err().starts_with("line 1:"));
         assert!(parse("\nkey Nope").unwrap_err().starts_with("line 2:"));
         assert!(parse("key a hyper").is_err());
         assert!(parse("click 1").is_err());
+        assert!(parse("wheel 1 2").is_err());
+        assert!(parse("wait -1").is_err());
         assert!(parse("jump").is_err());
     }
 }

@@ -554,6 +554,7 @@ impl Surf {
             // Occluded or timed out: winit reports when drawing can resume; asking again here would spin.
             _ => return None,
         };
+        let waited = started.elapsed();
         let view = frame
             .texture
             .create_view(&wgpu::TextureViewDescriptor::default());
@@ -580,6 +581,7 @@ impl Surf {
         self.queue.present(frame);
         Some(DrawReport {
             ms: started.elapsed().as_secs_f32() * 1e3,
+            wait_ms: waited.as_secs_f32() * 1e3,
             gpu: self.renderer.usage(),
             gpu_timing,
             input_ms: None,

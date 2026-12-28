@@ -311,14 +311,6 @@ generic @0,0,1100,900
            image @468.6,722.6,12.8,12.8 deco
           generic #icon-button-sync:over @467,721,16,16
            progressbar #icon-button-sync:busy @467,721,16,16 lb=""
-            generic @473.4,721,3.2,3.2
-            generic @477.93,722.87,3.2,3.2
-            generic @479.8,727.4,3.2,3.2
-            generic @477.93,731.93,3.2,3.2
-            generic @473.4,733.8,3.2,3.2
-            generic @468.87,731.93,3.2,3.2
-            generic @467,727.4,3.2,3.2
-            generic @468.87,722.87,3.2,3.2
         button #icon-button-off @509,711,36,36 lb="Locked" dis
          image @519,721,16,16 deco dis
       generic #icon-button-states:code @301,759,758,36

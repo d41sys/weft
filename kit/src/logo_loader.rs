@@ -213,7 +213,7 @@ impl<S: 'static> LogoLoader<S> {
                             ],
                         )
                         .translate(-band + (s + band) * p, 0.0)
-                        .animate(glide()),
+                        .animate(glide(SPIN_STEP)),
                 ),
             );
         }
@@ -242,7 +242,7 @@ fn stage<S>(at: u64, start: u64, len: u64) -> (f32, impl Fn(&str, El<S>) -> El<S
     let still = if at < start { "before" } else { "after" };
     (p, move |key: &str, e: El<S>| {
         if moving {
-            e.key(format!("{key}:moving")).animate(glide())
+            e.key(format!("{key}:moving")).animate(glide(SPIN_STEP))
         } else {
             e.key(format!("{key}:{still}"))
         }

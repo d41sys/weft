@@ -140,7 +140,10 @@ struct Record {
     moving: bool,
     why: u16,
     awake: u16,
+    /// When the window had drawn it, from the start of the record.
+    at_ms: Option<f32>,
     draw_ms: Option<f32>,
+    wait_ms: Option<f32>,
     input_ms: Option<f32>,
     gpu_timing: Option<weft_gfx::GpuTiming>,
 }
@@ -196,7 +199,9 @@ impl Record {
             .as_ref()
             .and_then(|timing| timing.get().copied().flatten());
         for (name, value) in [
+            ("at_ms", self.at_ms),
             ("draw_ms", self.draw_ms),
+            ("wait_ms", self.wait_ms),
             ("gpu_ms", gpu_ms),
             ("input_ms", self.input_ms),
         ] {
@@ -264,6 +269,8 @@ enum Out {
 
 pub(crate) struct Trace {
     out: Out,
+    /// When the record began.
+    started: Instant,
     frame: u64,
     spent: [Duration; PHASES.len()],
     /// The counters at the end of the last frame.
@@ -283,6 +290,7 @@ impl Trace {
     fn with(out: Out, stats: Stats) -> Trace {
         Trace {
             out,
+            started: Instant::now(),
             frame: 0,
             spent: [Duration::ZERO; PHASES.len()],
             seen: stats,
@@ -377,7 +385,9 @@ impl Trace {
             moving,
             why: self.why,
             awake,
+            at_ms: None,
             draw_ms: None,
+            wait_ms: None,
             input_ms: None,
             gpu_timing: None,
         };
@@ -415,7 +425,9 @@ impl Trace {
     /// A window drew the last frame. Its GPU timing can arrive on a later frame.
     pub(crate) fn drawn(&mut self, report: DrawReport) {
         if let Some(mut record) = self.pending.take() {
+            record.at_ms = Some(self.started.elapsed().as_secs_f32() * 1e3);
             record.draw_ms = Some(report.ms);
+            record.wait_ms = Some(report.wait_ms);
             record.input_ms = report.input_ms;
             record.gpu_timing = report.gpu_timing;
             self.queue(record);

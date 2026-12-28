@@ -219,6 +219,7 @@ fn a_frame_of_a_window_is_written_with_what_the_draw_took() {
         &mut rt,
         DrawReport {
             ms: 2.5,
+            wait_ms: 1.5,
             gpu: GpuUse::default(),
             gpu_timing: None,
             input_ms: Some(7.5),
@@ -227,6 +228,7 @@ fn a_frame_of_a_window_is_written_with_what_the_draw_took() {
     let lines = sink.lines();
     assert_eq!(lines.len(), 2);
     assert_eq!(lines[1]["draw_ms"], 2.5);
+    assert_eq!(lines[1]["wait_ms"], 1.5);
     assert_eq!(lines[1]["input_ms"], 7.5);
     assert_eq!(lines[1].get("gpu_ms"), Some(&Value::Null));
     assert_eq!(lines[1]["frame"], 2);

@@ -259,15 +259,21 @@ generic @0,0,1100,900
         progressbar #og-card-basic-card @301,291,360,243 lb="weft"
          generic @302,292,358,140
           generic @302,292,358,140
+           generic @302,292,358,140
          generic @302,432,358,101
           generic @314,444,334,16
            generic @314,444,16,16
+            generic @314,444,16,16
            generic @336,446.5,92,11
+            generic @336,446.5,92,11
           generic @314,468,210,15
+           generic @314,468,210,15
           generic @314,491,334,30
            generic @314,491,334,11
+            generic @314,491,334,11
            generic @314,510,334,11
             generic @314,510,227.12,11
+             generic @314,510,227.12,11
             generic @541.12,510,106.88,11
         text #og-card-note @301,546,758,18 t="Opened weft.dev"
       generic @301,576,758,18

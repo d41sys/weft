@@ -196,6 +196,9 @@ pub struct DrawReport {
     /// the wait of the present, which is where a slow GPU shows. It is the time on the thread of
     /// the window, not a timestamp taken by the GPU.
     pub ms: f32,
+    /// Milliseconds of it that the window waited for the system to give back a picture to draw
+    /// into: the frames before it were still on their way to the display.
+    pub wait_ms: f32,
     /// What the renderer holds on the GPU after it.
     pub gpu: weft_gfx::GpuUse,
     /// The GPU time of this frame, if sampled. Read the result after a later frame.
@@ -974,6 +977,10 @@ const MULTI_CLICK_SLOP: f32 = 4.0;
 /// machine) must not make a movement jump.
 const MAX_FRAME_SECONDS: f32 = 0.1;
 
+/// The least sleep [`Win::catch_up`] counts before input: a mouse sends a thousand moves a second,
+/// and the next frame counts what is shorter.
+const CATCH_UP: Duration = Duration::from_millis(8);
+
 fn icon(c: Cursor) -> CursorIcon {
     match c {
         Cursor::Default => CursorIcon::Default,
@@ -1510,6 +1517,27 @@ impl Win {
         }
     }
 
+    /// How long ago the scene was last told the time.
+    fn slept(&self) -> Duration {
+        self.last_tick.map_or(Duration::ZERO, |last| last.elapsed())
+    }
+
+    /// Before input: a scene that sleeps until a set time (a blink, scroll bars about to fade)
+    /// gets the time it slept, so that it counts however often input comes, and what the input
+    /// starts begins at its start.
+    fn catch_up(&mut self) {
+        let slept = self.slept();
+        if self.wake_at.is_none() || slept < CATCH_UP {
+            return;
+        }
+        let mut scene = self.scene.borrow_mut();
+        // The frames of a motion tell it the time.
+        if !scene.is_animating() || scene.frame_delay().is_some() {
+            self.last_tick = self.last_tick.map(|last| last + slept);
+            scene.advance(slept.as_secs_f32());
+        }
+    }
+
     /// After input: the pointer shape follows the scene, and a frame is asked for only when
     /// the scene has something new to draw. Only such input steers motion (lifts the cap on
     /// motion nobody steers): a pointer passing over things that do not answer it is not
@@ -1525,8 +1553,9 @@ impl Win {
         let dirty = self.scene.borrow().is_dirty();
         if dirty {
             self.clock.steer(Instant::now());
-            // What came in restarts a blink: time before it does not count towards the next.
-            if self.wake_at.is_some() {
+            // What came in may start a motion, which has no time behind it: a sleep that
+            // `catch_up` did not count is not counted.
+            if self.wake_at.is_some() && self.slept() >= CATCH_UP {
                 self.last_tick = None;
             }
             // While the display link calls for frames, its next tick draws this.
@@ -1686,25 +1715,28 @@ impl Win {
     /// the motion's, past the cap. What falls due longer before it (under a low ceiling) is
     /// woken for, so a tooltip's delay is not stretched by a frame of a few a second.
     fn deadline(&self, can_draw: bool) -> Option<Instant> {
-        /// The longest a wake waits for the next frame of paced motion: a frame of 30 a second.
-        const SERVED_WITHIN: Duration = Duration::from_millis(34);
-        let (wake, frame) = match (can_draw, self.frame_at) {
-            (false, _) => (None, None),
-            (true, Some(frame)) => (
-                self.wake_at
-                    .filter(|w| frame.saturating_duration_since(*w) > SERVED_WITHIN),
-                Some(frame),
-            ),
-            (true, None) => (self.wake_at, None),
-        };
         #[cfg(mobile)]
         let touch = self.touch_at;
         #[cfg(not(mobile))]
         let touch = None;
-        [wake, frame, self.trim.deadline(), touch]
+        let draw = self.draws_at().filter(|_| can_draw);
+        [draw, self.trim.deadline(), touch]
             .into_iter()
             .flatten()
             .min()
+    }
+
+    /// When the next frame is due that time brings.
+    fn draws_at(&self) -> Option<Instant> {
+        /// The longest a wake waits for the next frame of paced motion: a frame of 30 a second.
+        const SERVED_WITHIN: Duration = Duration::from_millis(34);
+        match (self.frame_at, self.wake_at) {
+            (Some(frame), Some(wake)) if frame.saturating_duration_since(wake) > SERVED_WITHIN => {
+                Some(wake)
+            }
+            (Some(frame), _) => Some(frame),
+            (None, wake) => wake,
+        }
     }
 }
 
@@ -2497,6 +2529,7 @@ impl ApplicationHandler<HostEvent> for Host {
             HostEvent::Wake(id) => {
                 let win = self.ids.get(&id).and_then(|w| self.wins.get_mut(w));
                 if let Some(win) = win {
+                    win.catch_up();
                     win.scene.borrow_mut().poll();
                     win.after_input();
                 } else if id == WindowId::MAIN {
@@ -2540,10 +2573,7 @@ impl ApplicationHandler<HostEvent> for Host {
                 let touch_due = win.touch_at.is_some_and(|at| at <= requested_resume);
                 #[cfg(not(mobile))]
                 let touch_due = false;
-                if win.wake_at.is_some_and(|at| at <= requested_resume)
-                    || win.frame_at.is_some_and(|at| at <= requested_resume)
-                    || touch_due
-                {
+                if touch_due || win.draws_at().is_some_and(|at| at <= requested_resume) {
                     win.surf.window.request_redraw();
                 }
             }
@@ -2578,11 +2608,6 @@ impl ApplicationHandler<HostEvent> for Host {
         }
         // What a scene was told in this turn (files dropped on it) may have asked for windows.
         self.apply_windows(el);
-        // Steps being played are looked at on every turn: a frame ends the wait for the next.
-        if self.drive.is_some() {
-            el.set_control_flow(ControlFlow::Poll);
-            return;
-        }
         let mut deadline = self
             .wins
             .values()
@@ -2590,6 +2615,12 @@ impl ApplicationHandler<HostEvent> for Host {
             .min();
         if polling {
             let at = Instant::now() + DRAG_POLL;
+            deadline = Some(deadline.map_or(at, |d| d.min(at)));
+        }
+        // Steps being played are looked at again soon: a frame, or time, ends the wait for the
+        // next. What the windows wait for still comes when it is due.
+        if self.drive.is_some() {
+            let at = Instant::now() + Duration::from_millis(1);
             deadline = Some(deadline.map_or(at, |d| d.min(at)));
         }
         el.set_control_flow(match deadline {
@@ -2668,6 +2699,9 @@ impl ApplicationHandler<HostEvent> for Host {
             return;
         };
         win.tool.process_event(&win.surf.window, &event);
+        if !matches!(event, WindowEvent::RedrawRequested) {
+            win.catch_up();
+        }
         match event {
             WindowEvent::CloseRequested => {
                 self.close_asked(id);
@@ -2939,6 +2973,7 @@ pub fn run_scene<S: Scene + 'static>(title: &str, size: Size, scene: S) -> Resul
     if let Some(doc) = web::document() {
         doc.set_title(title);
     }
+    crate::system::run_interactive();
     #[allow(unused_mut)]
     let mut builder = EventLoop::<HostEvent>::with_user_event();
     #[cfg(target_os = "android")]

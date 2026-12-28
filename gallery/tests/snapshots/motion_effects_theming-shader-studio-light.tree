@@ -210,12 +210,7 @@ generic @0,0,1100,900 hov
        generic @301,259,758,593 hov
         region #shader-studio-demo @301,259,758,563 lb="GPU Shader Studio" hov
          region #shader-studio-demo:stage @301,259,758,210 lb="Borealis shader backdrop"
-          generic @302,260,756,208
-           generic @302,260,756,208
-           generic @302,260,756,208
-           generic @302,260,756,208
-           generic @302,260,756,208
-           image @302,260,480,91.81 deco trim_end=1 trim_start=0
+          image @302,260,756,208
           generic @302,260,756,208
            generic @480.05,306,399.91,116
             generic @591.64,323,176.73,20
@@ -245,12 +240,7 @@ generic @0,0,1100,900 hov
            generic @301,521,183.5,121
             option #shader-studio-demo:sw:Borealis @301,521,183.5,121 lb="Borealis" tab
              generic @302.5,522.5,180.5,68
-              generic @302.5,522.5,180.5,68
-               generic @302.5,522.5,180.5,68
-               generic @302.5,522.5,180.5,68
-               generic @302.5,522.5,180.5,68
-               generic @302.5,522.5,180.5,68
-               image @302.5,522.5,480,91.95 deco trim_end=1 trim_start=0
+              image @302.5,522.5,180.5,68
              generic @302.5,590.5,180.5,50
               generic @311.5,599.5,162.5,16
                text @311.5,599.5,143.5,16 t="Borealis"
@@ -259,11 +249,7 @@ generic @0,0,1100,900 hov
            generic @492.5,521,183.5,121
             option #shader-studio-demo:sw:SilkMesh @492.5,521,183.5,120 lb="Silk Mesh" tab
              generic @493.5,522,181.5,68
-              generic @493.5,522,181.5,68
-               generic @493.5,522,181.5,68
-               generic @493.5,522,181.5,68
-               generic @493.5,522,181.5,68
-               generic @493.5,522,181.5,68
+              image @493.5,522,181.5,68
              generic @493.5,590,181.5,50
               generic @502.5,599,163.5,16
                text @502.5,599,157.5,16 t="Silk Mesh"
@@ -272,9 +258,7 @@ generic @0,0,1100,900 hov
            generic @684,521,183.5,121
             option #shader-studio-demo:sw:Mercury @684,521,183.5,120 lb="Mercury" tab
              generic @685,522,181.5,68
-              generic @685,522,181.5,68
-               generic @685,522,181.5,68
-               generic @685,522,181.5,68
+              image @685,522,181.5,68
              generic @685,590,181.5,50
               generic @694,599,163.5,16
                text @694,599,157.5,16 t="Mercury"
@@ -283,10 +267,7 @@ generic @0,0,1100,900 hov
            generic @875.5,521,183.5,121
             option #shader-studio-demo:sw:SunsetGlass @875.5,521,183.5,120 lb="Sunset Glass" tab
              generic @876.5,522,181.5,68
-              generic @876.5,522,181.5,68
-               generic @876.5,522,181.5,68
-               generic @876.5,522,181.5,68
-               generic @876.5,522,181.5,68
+              image @876.5,522,181.5,68
              generic @876.5,590,181.5,50
               generic @885.5,599,163.5,16
                text @885.5,599,157.5,16 t="Sunset Glass"
@@ -296,10 +277,7 @@ generic @0,0,1100,900 hov
            generic @301,650,183.5,120
             option #shader-studio-demo:sw:Contour @301,650,183.5,120 lb="Contour" tab
              generic @302,651,181.5,68
-              generic @302,651,181.5,68
-               generic @302,651,181.5,68
-               image @302,651,480,178.44 deco trim_end=1 trim_start=0
-               image @302,651,480,161.73 deco trim_end=1 trim_start=0
+              image @302,651,181.5,68
              generic @302,719,181.5,50
               generic @311,728,163.5,16
                text @311,728,157.5,16 t="Contour"
@@ -308,11 +286,7 @@ generic @0,0,1100,900 hov
            generic @492.5,650,183.5,120
             option #shader-studio-demo:sw:IrisOrb @492.5,650,183.5,120 lb="Iris Orb" tab
              generic @493.5,651,181.5,68
-              generic @493.5,651,181.5,68
-               generic @493.5,651,181.5,68
-               generic @493.5,651,181.5,68
-               generic @493.5,651,181.5,68
-                generic @536.25,637,96,96
+              image @493.5,651,181.5,68
              generic @493.5,719,181.5,50
               generic @502.5,728,163.5,16
                text @502.5,728,157.5,16 t="Iris Orb"
@@ -321,10 +295,7 @@ generic @0,0,1100,900 hov
            generic @684,650,183.5,120
             option #shader-studio-demo:sw:BayerDrift @684,650,183.5,120 lb="Bayer Drift" tab
              generic @685,651,181.5,68
-              generic @685,651,181.5,68
-               generic @685,651,181.5,68
-               image @685,651,295,135 deco trim_end=1 trim_start=0
-               image @685,651,298.4,138.4 deco trim_end=1 trim_start=0
+              image @685,651,181.5,68
              generic @685,719,181.5,50
               generic @694,728,163.5,16
                text @694,728,157.5,16 t="Bayer Drift"
@@ -333,10 +304,7 @@ generic @0,0,1100,900 hov
            generic @875.5,650,183.5,120
             option #shader-studio-demo:sw:EmberBloom @875.5,650,183.5,120 lb="Ember Bloom" tab
              generic @876.5,651,181.5,68
-              generic @876.5,651,181.5,68
-               generic @876.5,651,181.5,68
-               generic @876.5,651,181.5,68
-               image @876.5,651,234.4,68.51 deco trim_end=1 trim_start=0
+              image @876.5,651,181.5,68
              generic @876.5,719,181.5,50
               generic @885.5,728,163.5,16
                text @885.5,728,157.5,16 t="Ember Bloom"
@@ -368,12 +336,7 @@ generic @0,0,1100,900 hov
         generic @301,1050,758,1017
          option #shader-swatch-Borealis @301,1050,758,120 lb="Borealis" tab
           generic @302,1051,756,68
-           generic @302,1051,756,68
-            generic @302,1051,756,68
-            generic @302,1051,756,68
-            generic @302,1051,756,68
-            generic @302,1051,756,68
-            image @302,1051,480,91.95 deco trim_end=1 trim_start=0
+           image @302,1051,756,68
           generic @302,1119,756,50
            generic @311,1128,738,16
             text @311,1128,732,16 t="Borealis"
@@ -381,11 +344,7 @@ generic @0,0,1100,900 hov
            text @311,1147,738,13 t="Aurora & Mesh"
          option #shader-swatch-SilkMesh @301,1178,758,120 lb="Silk Mesh" tab
           generic @302,1179,756,68
-           generic @302,1179,756,68
-            generic @302,1179,756,68
-            generic @302,1179,756,68
-            generic @302,1179,756,68
-            generic @302,1179,756,68
+           image @302,1179,756,68
           generic @302,1247,756,50
            generic @311,1256,738,16
             text @311,1256,732,16 t="Silk Mesh"
@@ -393,9 +352,7 @@ generic @0,0,1100,900 hov
            text @311,1275,738,13 t="Aurora & Mesh"
          option #shader-swatch-Mercury @301,1306,758,121 lb="Mercury" tab
           generic @302.5,1307.5,755,68
-           generic @302.5,1307.5,755,68
-            generic @302.5,1307.5,755,68
-            generic @302.5,1307.5,755,68
+           image @302.5,1307.5,755,68
           generic @302.5,1375.5,755,50
            generic @311.5,1384.5,737,16
             text @311.5,1384.5,718,16 t="Mercury"
@@ -403,10 +360,7 @@ generic @0,0,1100,900 hov
            text @311.5,1403.5,737,13 t="Liquid & Glass"
          option #shader-swatch-SunsetGlass @301,1435,758,120 lb="Sunset Glass" tab
           generic @302,1436,756,68
-           generic @302,1436,756,68
-            generic @302,1436,756,68
-            generic @302,1436,756,68
-            generic @302,1436,756,68
+           image @302,1436,756,68
           generic @302,1504,756,50
            generic @311,1513,738,16
             text @311,1513,732,16 t="Sunset Glass"
@@ -414,10 +368,7 @@ generic @0,0,1100,900 hov
            text @311,1532,738,13 t="Liquid & Glass"
          option #shader-swatch-Contour @301,1563,758,120 lb="Contour" tab
           generic @302,1564,756,68
-           generic @302,1564,756,68
-            generic @302,1564,756,68
-            image @302,1564,480,178.44 deco trim_end=1 trim_start=0
-            image @302,1564,480,161.73 deco trim_end=1 trim_start=0
+           image @302,1564,756,68
           generic @302,1632,756,50
            generic @311,1641,738,16
             text @311,1641,732,16 t="Contour"
@@ -425,11 +376,7 @@ generic @0,0,1100,900 hov
            text @311,1660,738,13 t="Warp & 3D"
          option #shader-swatch-IrisOrb @301,1691,758,120 lb="Iris Orb" tab
           generic @302,1692,756,68
-           generic @302,1692,756,68
-            generic @302,1692,756,68
-            generic @302,1692,756,68
-            generic @302,1692,756,68
-             generic @632,1678,96,96
+           image @302,1692,756,68
           generic @302,1760,756,50
            generic @311,1769,738,16
             text @311,1769,732,16 t="Iris Orb"
@@ -437,10 +384,7 @@ generic @0,0,1100,900 hov
            text @311,1788,738,13 t="Warp & 3D"
          option #shader-swatch-BayerDrift @301,1819,758,120 lb="Bayer Drift" tab
           generic @302,1820,756,68
-           generic @302,1820,756,68
-            generic @302,1820,756,68
-            image @302,1820,295,135 deco trim_end=1 trim_start=0
-            image @302,1820,298.4,138.4 deco trim_end=1 trim_start=0
+           image @302,1820,756,68
           generic @302,1888,756,50
            generic @311,1897,738,16
             text @311,1897,732,16 t="Bayer Drift"
@@ -448,10 +392,7 @@ generic @0,0,1100,900 hov
            text @311,1916,738,13 t="Dither & Retro"
          option #shader-swatch-EmberBloom @301,1947,758,120 lb="Ember Bloom" tab
           generic @302,1948,756,68
-           generic @302,1948,756,68
-            generic @302,1948,756,68
-            generic @302,1948,756,68
-            image @302,1948,234.4,68.51 deco trim_end=1 trim_start=0
+           image @302,1948,756,68
           generic @302,2016,756,50
            generic @311,2025,738,16
             text @311,2025,732,16 t="Ember Bloom"

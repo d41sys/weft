@@ -23,7 +23,7 @@ use weft::{
 use crate::button::{ButtonSize, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::geo_map::{GeoPin, GeoPoint};
-use crate::look::{Press, Pressing, pressable, quick, tone_color};
+use crate::look::{Inset, Press, Pressing, pressable, quick, tone_color};
 use crate::popover::Popover;
 use crate::typography::{Text, TypeSize, TypeWeight};
 
@@ -1012,7 +1012,7 @@ impl<S: 'static> TileMap<S> {
             let centre = Point::new(size.w * 0.5, size.h * 0.5);
             let zoom = |key: &str, words: String, glyph: Builtin, by: f32| {
                 IconButton::new(format!("{k}:{key}"), words, glyph)
-                    .size(ButtonSize::Small)
+                    .size(ButtonSize::Compact)
                     .on_press(move |s, _| {
                         if still {
                             get(s).zoom_at(by, centre, size);
@@ -1022,16 +1022,17 @@ impl<S: 'static> TileMap<S> {
                     })
                     .build(cx)
             };
+            let nest = Inset::of(t);
             // One stack, in and out a line apart, the way most maps put them.
             map = map.child(
                 col()
                     .absolute()
                     .end(10.0)
                     .top(10.0)
-                    .pad(2.0)
+                    .pad(nest.pad(1.0))
                     .fill(c.raised)
                     .border(1.0, c.line)
-                    .radius(t.radii.medium)
+                    .radius(nest.outer())
                     .child(zoom("zoom-in", zin, Builtin::Plus, 1.0))
                     .child(el().h(1.0).w_full().fill(c.line).a11y_hidden(true))
                     .child(zoom("zoom-out", zout, Builtin::Minus, -1.0)),

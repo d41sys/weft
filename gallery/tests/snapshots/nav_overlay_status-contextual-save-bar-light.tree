@@ -236,14 +236,6 @@ generic @0,0,1100,900
           text @998.94,597.6,36.5,12.8 t="Publish"
          generic #contextual-save-bar-busy:save:over @982.38,588,69.62,32
           progressbar #contextual-save-bar-busy:save:busy @1010.19,597,14,14 lb=""
-           generic @1015.79,597,2.8,2.8
-           generic @1019.75,598.64,2.8,2.8
-           generic @1021.39,602.6,2.8,2.8
-           generic @1019.75,606.56,2.8,2.8
-           generic @1015.79,608.2,2.8,2.8
-           generic @1011.83,606.56,2.8,2.8
-           generic @1010.19,602.6,2.8,2.8
-           generic @1011.83,598.64,2.8,2.8
       generic #contextual-save-bar-saving:code @301,639,758,36
        button #contextual-save-bar-saving:code:header @301,639,758,36 lb="Code" tab
         image #contextual-save-bar-saving:code:header:chevron @313,650,14,14 deco

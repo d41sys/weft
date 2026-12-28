@@ -247,9 +247,7 @@ generic @0,0,1100,900
        text @301,715,758,18 t="With no value a short part runs back and forth; reduced motion rests it in the middle."
       generic @301,745,758,8
        progressbar #progress-bar-busy @301,745,758,8 lb="Connecting"
-        generic @301,745,246.35,8
-        generic #progress-bar-busy:run @547.35,745,265.3,8
-        generic @812.65,745,246.35,8
+        image #progress-bar-busy:run @301,745,758,8
       generic #progress-bar-indeterminate:code @301,765,758,36
        button #progress-bar-indeterminate:code:header @301,765,758,36 lb="Code" tab
         image #progress-bar-indeterminate:code:header:chevron @313,776,14,14 deco

@@ -336,10 +336,13 @@ generic @0,0,1100,900
         group @301,1245,758,36 lb="Loading"
          generic #persona:skeleton-coin @301,1245,36,36
           generic @301,1245,36,36
+           generic @301,1245,36,36
          generic #persona:skeleton-lines @347,1249,712,28
           generic @347,1249,712,28
            generic @347,1249,108,13
+            generic @347,1249,108,13
            generic @347,1266,72,11
+            generic @347,1266,72,11
       generic #user-tag:code @301,1293,758,36
        button #user-tag:code:header @301,1293,758,36 lb="Code" tab
         image #user-tag:code:header:chevron @313,1304,14,14 deco

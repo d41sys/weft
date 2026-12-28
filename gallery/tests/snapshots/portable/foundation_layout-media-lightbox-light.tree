@@ -260,11 +260,13 @@ generic @0,0,1100,900
          generic #media-states-pending @301,1065,200,133.33
           image #media-states-pending:frame @301,1065,200,133.33 lb="Not fetched yet"
            generic @301,1065,200,133.33
+            generic @301,1065,200,133.33
          text @379.85,1206.33,42.29,16 t="pending"
         generic @517,1065,200,157.33
          generic #media-states-loading @517,1065,200,133.33
           image #media-states-loading:frame @517,1065,200,133.33 lb="Still fetching"
            generic @517,1065,200,133.33
+            generic @517,1065,200,133.33
          text @583.63,1206.33,66.75,16 t="loading(true)"
         generic @733,1065,200,157.33
          generic #media-states-failed @733,1065,200,133.33

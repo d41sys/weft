@@ -1,5 +1,6 @@
-// The spinners made of dots: five on a five by five board and two of points on a ball.
-// 0 which, 1..5 the colour.
+// The spinners and the bar with no end that are drawn whole on the GPU's own clock.
+// Values: 0 which, 1..4 the colour, 5 whether it moves (1) or is held still (0), 6..8 what only
+// that one reads.
 
 const TURN = 6.28318530718;
 
@@ -59,19 +60,117 @@ fn lit(which: i32, c: vec2f) -> f32 {
     }
 }
 
+// How much of a box `half` from its middle to its sides covers `p`, seen from its middle.
+fn boxed(p: vec2f, half: vec2f, corner: f32) -> f32 {
+    let q = abs(p) - (half - corner);
+    let d = length(max(q, vec2f(0.0))) + min(max(q.x, q.y), 0.0) - corner;
+    let soft = 0.5 / frame.scale;
+    return 1.0 - smoothstep(-soft, soft, d);
+}
+
+// Lights that run round `count` places in `secs`: how lit place `i` is, 1 as the head gets to it
+// and then fading over the whole round. The head comes up over the last place before it.
+fn chased(i: f32, count: f32, secs: f32) -> f32 {
+    let age = fract(frame.time / secs - i / count) * count;
+    return max(1.0 - age / count, smoothstep(count - 1.0, count, age));
+}
+
+// A wave from 0 to 1 and back every `secs`, `lag` of a round behind; held half way.
+fn swell(secs: f32, lag: f32) -> f32 {
+    return select(0.5, 0.5 - 0.5 * cos((frame.time / secs - lag) * TURN), value(5u) > 0.5);
+}
+
+fn ring(p: vec2f, side: f32) -> f32 {
+    let dot = max(side / 5.0, 2.0);
+    let r = (side - dot) * 0.5;
+    var ink = 0.0;
+    for (var i = 0; i < 8; i++) {
+        let a = f32(i) * TURN / 8.0;
+        let on = boxed(p - vec2f(sin(a), -cos(a)) * r, vec2f(dot * 0.5), dot * 0.5);
+        ink = max(ink, on * (0.2 + 0.8 * chased(f32(i), 8.0, 0.8)));
+    }
+    return ink;
+}
+
+fn segments(p: vec2f, side: f32) -> f32 {
+    let half = vec2f(max(side / 12.0, 1.5), side * 0.26) * 0.5;
+    var ink = 0.0;
+    for (var i = 0; i < 12; i++) {
+        let a = f32(i) * TURN / 12.0;
+        let c = cos(a);
+        let s = sin(a);
+        // The place seen from a tick that stands upright.
+        let q = vec2f(c * p.x + s * p.y, c * p.y - s * p.x) + vec2f(0.0, side * 0.5 - half.y);
+        let lit = select(0.55, 0.16 + 0.84 * chased(f32(i), 12.0, 1.2), value(5u) > 0.5);
+        ink = max(ink, boxed(q, half, half.x) * lit);
+    }
+    return ink;
+}
+
+fn three_dots(at: vec2f) -> f32 {
+    let d = frame.size.y;
+    let pitch = d + max(d * 0.7, 3.0);
+    let i = clamp(floor(at.x / pitch), 0.0, 2.0);
+    let v = swell(1.08, i / 3.0);
+    let lit = select(0.6, 0.28 + 0.72 * v * v, value(5u) > 0.5);
+    return boxed(at - vec2f(i * pitch + d * 0.5, d * 0.5), vec2f(d * 0.5), d * 0.5) * lit;
+}
+
+fn bars(at: vec2f, side: f32) -> f32 {
+    let wide = max(side / 8.0, 2.0);
+    let pitch = (side - wide) / 4.0;
+    let i = clamp(round((at.x - wide * 0.5) / pitch), 0.0, 4.0);
+    let v = swell(1.2, i / 6.0);
+    let half = vec2f(wide, side * 0.9 * (0.35 + 0.65 * v)) * 0.5;
+    return boxed(at - vec2f(i * pitch + wide * 0.5, side * 0.5), half, wide * 0.5) * (0.45 + 0.55 * v);
+}
+
+fn grid(at: vec2f, side: f32) -> f32 {
+    let size = side / 3.6;
+    let pitch = (side - size) * 0.5;
+    let cell = clamp(round((at - size * 0.5) / pitch), vec2f(0.0), vec2f(2.0));
+    let v = swell(1.4, (cell.x + cell.y) / 7.0);
+    let half = size * 0.5 * (0.55 + 0.45 * v);
+    let corner = min(min(size / 3.0, value(6u)), half);
+    return boxed(at - size * 0.5 - cell * pitch, vec2f(half), corner) * (0.25 + 0.75 * v);
+}
+
+// The part of a bar with no end that runs from one side to the other and back.
+fn run(at: vec2f) -> vec4f {
+    let long = frame.size.x * 0.35;
+    let left = (frame.size.x - long) * swell(3.6, 0.0);
+    let p = at - vec2f(left, 0.0);
+    let half = vec2f(long, frame.size.y) * 0.5;
+    let ink = boxed(p - half, half, min(half.x, half.y));
+    // From the colour to where the theme's gradient ends.
+    let along = clamp((p.x + p.y) / (long + frame.size.y), 0.0, 1.0);
+    let near = vec3f(value(1u), value(2u), value(3u));
+    return vec4f(mix(near, vec3f(value(6u), value(7u), value(8u)), along), value(4u) * ink);
+}
+
 fn paint(at: vec2f) -> vec4f {
     let side = min(frame.size.x, frame.size.y);
     let soft = 0.5 / frame.scale;
     let which = i32(value(0u));
+    let mid = at - frame.size * 0.5;
     var ink = 0.0;
-    if which < 5 {
+    if which == 12 {
+        return run(at);
+    } else if which == 7 {
+        ink = ring(mid, side);
+    } else if which == 8 {
+        ink = segments(mid, side);
+    } else if which == 9 {
+        ink = three_dots(at);
+    } else if which == 10 {
+        ink = bars(at, side);
+    } else if which == 11 {
+        ink = grid(at, side);
+    } else if which < 5 {
         let gap = side / 5.0;
         let cell = clamp(floor(at / gap), vec2f(0.0), vec2f(4.0));
         let half = gap * 0.38;
-        let corner = half * 0.45;
-        let q = abs(at - (cell + 0.5) * gap) - (half - corner);
-        let d = length(max(q, vec2f(0.0))) + min(max(q.x, q.y), 0.0) - corner;
-        ink = (1.0 - smoothstep(-soft, soft, d)) * (0.14 + 0.86 * lit(which, cell));
+        ink = boxed(at - (cell + 0.5) * gap, vec2f(half), half * 0.45) * (0.14 + 0.86 * lit(which, cell));
     } else {
         const COUNT = 44;
         let t = frame.time;

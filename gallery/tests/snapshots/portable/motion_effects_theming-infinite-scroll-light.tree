@@ -274,14 +274,6 @@ generic @0,0,1100,900
           text @1011.1,829,34.9,16 t="Layout"
         generic #infinite-scroll-busy:loading @301,867,758,44
          progressbar #infinite-scroll-busy:spinner @670,879,20,20 lb="Loading more posts"
-          generic @678,879,4,4
-          generic @683.66,881.34,4,4
-          generic @686,887,4,4
-          generic @683.66,892.66,4,4
-          generic @678,895,4,4
-          generic @672.34,892.66,4,4
-          generic @670,887,4,4
-          generic @672.34,881.34,4,4
       generic #infinite-scroll-loading:code @301,923,758,36
        button #infinite-scroll-loading:code:header @301,923,758,36 lb="Code" tab
         image #infinite-scroll-loading:code:header:chevron @313,934,14,14 deco

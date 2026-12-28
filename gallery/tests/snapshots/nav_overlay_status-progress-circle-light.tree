@@ -237,7 +237,7 @@ generic @0,0,1100,900
         generic @586.99,487,54.4,64
          progressbar #progress-circle-busy @594.19,487,40,40 lb="Working"
           image @594.19,487,40,40 deco trim_end=1 trim_start=0
-          image #progress-circle-busy:arc @594.19,487,40,40 deco trim_end=0.3 trim_start=0
+          image #progress-circle-busy:arc:run:still @594.19,487,40,40 deco trim_end=0.3 trim_start=0
          text @586.99,535,54.4,16 t="No value"
       generic @301,563,758,18
        generic @301,563,758,18

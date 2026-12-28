@@ -300,6 +300,8 @@ pub struct RuntimeCore {
     rows_pending: bool,
     /// Some scroll bar is on its way out.
     bars_fading: bool,
+    /// Seconds until the first of the bars that are held in sight starts to fade.
+    bars_hold: Option<f32>,
     /// Some element's height or width is held back while it eases to the one it asks for
     /// (`ease_height`, `ease_width`).
     growing: bool,
@@ -782,6 +784,7 @@ impl RuntimeCore {
             row_budget: crate::list::RowBudget::new(crate::list::ROW_BUDGET),
             rows_pending: false,
             bars_fading: false,
+            bars_hold: None,
             growing: false,
             eased_only: false,
             probe_stale: false,
@@ -1058,6 +1061,7 @@ impl RuntimeCore {
     /// changes with time.
     pub fn is_animating(&self) -> bool {
         self.is_moving()
+            || self.bars_hold.is_some()
             || self.is_blinking()
             || self.is_autoscrolling()
             || self.is_gliding()
@@ -1077,6 +1081,12 @@ impl RuntimeCore {
     /// screen to settle waits for this, and finds a breathing dot as it is at the moment the
     /// rest has stopped.
     pub fn is_settling(&self) -> bool {
+        self.bars_hold.is_some() || self.is_arriving()
+    }
+
+    /// `is_settling` without scroll bars that are held in sight before they fade: what the
+    /// window draws at the display's own rate to its end.
+    pub(crate) fn is_arriving(&self) -> bool {
         self.is_placing()
             || self.growing
             || self.glowing

@@ -232,17 +232,11 @@ generic @0,0,1100,900
           generic #typing-indicator-active:post @334,269,0,0
          text @345,259.5,133.04,19 t="Someone is typing"
         status #typing-indicator-bubble @301,291,758,32 lb="Ana is typing"
-         generic @314,304,26,6
-          generic @314,304,6,6
-          generic @324,304,6,6
-          generic @334,304,6,6
-         text @348,299,80.98,16 t="Ana is typing"
+         progressbar #typing-indicator-bubble:dots @314,304,26.4,6 lb="Ana is typing"
+         text @348.4,299,80.98,16 t="Ana is typing"
         status #typing-indicator-inline @301,335,758,16 lb="Two people are typing"
-         generic @301,340,26,6
-          generic @301,340,6,6
-          generic @311,340,6,6
-          generic @321,340,6,6
-         text @335,335,138.11,16 t="Two people are typing"
+         progressbar #typing-indicator-inline:dots @301,340,26.4,6 lb="Two people are typing"
+         text @335.4,335,138.11,16 t="Two people are typing"
       generic @301,363,758,18
        generic @301,363,758,18
         text @301,363,7.31,18 t="•"

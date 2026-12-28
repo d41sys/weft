@@ -15,8 +15,7 @@ use std::rc::Rc;
 
 use weft::motion::{Motion, Transition};
 use weft::{
-    Act, Align, Builtin, Color, Cx, Edges, El, Family, Key, Repeat, Role, Side, col, el, icon, row,
-    text,
+    Act, Align, Builtin, Color, Cx, Edges, El, Family, Key, Role, Side, col, el, icon, row, text,
 };
 
 use crate::ai_ops::CitationSource;
@@ -30,7 +29,7 @@ use crate::disclosure::{Disclosure, disclosure_gutter, disclosure_row_h};
 use crate::divider::Divider;
 use crate::hover::{HoverCard, HoverModel};
 use crate::look::{
-    Action, disclosure_body, eased_height, ink_on_fill, pop_spring, quick, reveal_slip,
+    Action, disclosure_body, eased_height, halo, ink_on_fill, pop_spring, quick, reveal_slip,
     shimmer_text, solid_success_fill, tone_color,
 };
 use crate::progress::Spinner;
@@ -46,20 +45,7 @@ pub(crate) fn pulse_dot<S>(key: &str, color: Color, size: f32) -> El<S> {
         .shrink(0.0)
         .center()
         .a11y_hidden(true)
-        .child(
-            el().key(format!("{key}:halo"))
-                .absolute()
-                .start(0.0)
-                .top(0.0)
-                .size(side, side)
-                .radius(side / 2.0)
-                .fill(color.with_alpha(0.28))
-                .enter(
-                    Transition::new(Motion::ease(0.9).repeat(Repeat::Forever, true))
-                        .scale(0.5)
-                        .opacity(0.2),
-                ),
-        )
+        .child(halo(color, side, 0.5).key(format!("{key}:halo")))
         .child(el().size(size, size).radius(size / 2.0).fill(color))
 }
 

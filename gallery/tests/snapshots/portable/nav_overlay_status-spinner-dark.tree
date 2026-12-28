@@ -200,50 +200,18 @@ generic @0,0,1100,900
         generic @301,259,48,72
          generic @301,259,48,48
           progressbar #spinner-ring-16 @317,275,16,16 lb="Loading"
-           generic @323.4,275,3.2,3.2
-           generic @327.93,276.87,3.2,3.2
-           generic @329.8,281.4,3.2,3.2
-           generic @327.93,285.93,3.2,3.2
-           generic @323.4,287.8,3.2,3.2
-           generic @318.87,285.93,3.2,3.2
-           generic @317,281.4,3.2,3.2
-           generic @318.87,276.87,3.2,3.2
          text @311.56,315,26.88,16 t="16 px"
         generic @365,259,48,72
          generic @365,259,48,48
           progressbar #spinner-ring-24 @377,271,24,24 lb="Loading"
-           generic @386.6,271,4.8,4.8
-           generic @393.39,273.81,4.8,4.8
-           generic @396.2,280.6,4.8,4.8
-           generic @393.39,287.39,4.8,4.8
-           generic @386.6,290.2,4.8,4.8
-           generic @379.81,287.39,4.8,4.8
-           generic @377,280.6,4.8,4.8
-           generic @379.81,273.81,4.8,4.8
          text @374.39,315,29.23,16 t="24 px"
         generic @429,259,48,72
          generic @429,259,48,48
           progressbar #spinner-ring-32 @437,267,32,32 lb="Loading"
-           generic @449.8,267,6.4,6.4
-           generic @458.85,270.75,6.4,6.4
-           generic @462.6,279.8,6.4,6.4
-           generic @458.85,288.85,6.4,6.4
-           generic @449.8,292.6,6.4,6.4
-           generic @440.75,288.85,6.4,6.4
-           generic @437,279.8,6.4,6.4
-           generic @440.75,270.75,6.4,6.4
          text @438.46,315,29.09,16 t="32 px"
         generic @493,259,48,72
          generic @493,259,48,48
           progressbar #spinner-ring-48 @493,259,48,48 lb="Loading"
-           generic @512.2,259,9.6,9.6
-           generic @525.78,264.62,9.6,9.6
-           generic @531.4,278.2,9.6,9.6
-           generic @525.78,291.78,9.6,9.6
-           generic @512.2,297.4,9.6,9.6
-           generic @498.62,291.78,9.6,9.6
-           generic @493,278.2,9.6,9.6
-           generic @498.62,264.62,9.6,9.6
          text @502.25,315,29.5,16 t="48 px"
       generic @301,343,758,18
        generic @301,343,758,18
@@ -263,49 +231,25 @@ generic @0,0,1100,900
         generic @301,529,32,56
          generic @301,529,32,32
           progressbar #spinner-style-ring @301,529,32,32 lb="Loading"
-           generic @313.8,529,6.4,6.4
-           generic @322.85,532.75,6.4,6.4
-           generic @326.6,541.8,6.4,6.4
-           generic @322.85,550.85,6.4,6.4
-           generic @313.8,554.6,6.4,6.4
-           generic @304.75,550.85,6.4,6.4
-           generic @301,541.8,6.4,6.4
-           generic @304.75,532.75,6.4,6.4
          text @305.51,569,22.99,16 t="Ring"
         generic @349,529,32,56
          generic @349,529,32,32
           progressbar #spinner-style-dots @351.8,542,26.4,6 lb="Loading"
-           generic @351.8,542,6,6
-           generic @362,542,6,6
-           generic @372.2,542,6,6
          text @353.08,569,23.83,16 t="Dots"
         generic @397,529,32,56
          generic @397,529,32,32
           progressbar #spinner-style-arc @397,529,32,32 lb="Loading"
            image @397,529,32,32 deco trim_end=1 trim_start=0
-           image #spinner-style-arc:arc:0 @397,529,32,32 deco trim_end=0.42 trim_start=0
+           generic #spinner-style-arc:arc:still @397,529,32,32
+            image @397,529,32,32 deco trim_end=0.43 trim_start=0
          text @404.08,569,17.83,16 t="Arc"
         generic @445,529,32,56
          generic @445,529,32,32
           progressbar #spinner-style-bars @445,529,32,32 lb="Loading"
-           generic @445,535.28,4,19.44
-           generic @452,535.28,4,19.44
-           generic @459,535.28,4,19.44
-           generic @466,535.28,4,19.44
-           generic @473,535.28,4,19.44
          text @449.34,569,23.32,16 t="Bars"
         generic @493,529,32,56
          generic @493,529,32,32
           progressbar #spinner-style-grid @493,529,32,32 lb="Loading"
-           generic @494,530,6.89,6.89
-           generic @505.56,530,6.89,6.89
-           generic @517.11,530,6.89,6.89
-           generic @494,541.56,6.89,6.89
-           generic @505.56,541.56,6.89,6.89
-           generic @517.11,541.56,6.89,6.89
-           generic @494,553.11,6.89,6.89
-           generic @505.56,553.11,6.89,6.89
-           generic @517.11,553.11,6.89,6.89
          text @498.07,569,21.85,16 t="Grid"
         generic @541,529,32,56
          generic @541,529,32,32
@@ -336,18 +280,6 @@ generic @0,0,1100,900
         generic @711.77,529,52.06,56
          generic @721.8,529,32,32
           progressbar #spinner-style-segments @721.8,529,32,32 lb="Loading"
-           generic @736.46,529,2.67,8.32
-           generic @740.48,530.48,6.47,8.54
-           generic @743.78,535.85,8.54,6.47
-           generic @745.48,543.67,8.32,2.67
-           generic @743.78,547.69,8.54,6.47
-           generic @740.48,550.98,6.47,8.54
-           generic @736.46,552.68,2.67,8.32
-           generic @728.64,550.98,6.47,8.54
-           generic @723.27,547.69,8.54,6.47
-           generic @721.8,543.67,8.32,2.67
-           generic @723.27,535.85,8.54,6.47
-           generic @728.64,530.48,6.47,8.54
          text @711.77,569,52.06,16 t="Segments"
         generic @779.83,529,34.08,56
          generic @780.87,529,32,32
@@ -379,23 +311,23 @@ generic @0,0,1100,900
         generic @926.2,529,34.28,56
          generic @927.34,529,32,32
           progressbar #spinner-style-comet @927.34,529,32,32 lb="Loading"
-           generic #spinner-style-comet:comet:0 @927.34,529,32,32
+           generic #spinner-style-comet:comet:still @927.34,529,32,32
             image @927.34,529,32,32 deco trim_end=0.7 trim_start=0
             generic @928.04,547.62,3.56,3.56
          text @926.2,569,34.28,16 t="Comet"
         generic @976.48,529,32,56
          generic @976.48,529,32,32
           progressbar #spinner-style-duo @976.48,529,32,32 lb="Loading"
-           image #spinner-style-duo:outer:0 @976.48,529,32,32 deco trim_end=0.3 trim_start=0
-           image #spinner-style-duo:inner:0 @976.48,529,32,32 deco trim_end=0.3 trim_start=0
+           image #spinner-style-duo:outer:still @976.48,529,32,32 deco trim_end=0.3 trim_start=0
+           image #spinner-style-duo:inner:still @976.48,529,32,32 deco trim_end=0.3 trim_start=0
          text @981.96,569,21.04,16 t="Duo"
         generic @1024.48,529,32,56
          generic @1024.48,529,32,32
           progressbar #spinner-style-clock @1024.48,529,32,32 lb="Loading"
            image #spinner-style-clock:face @1024.48,529,32,32 deco trim_end=1 trim_start=0
-           generic #spinner-style-clock:short:0 @1018.63,523.14,43.71,43.71
+           generic #spinner-style-clock:short:still @1018.63,523.14,43.71,43.71
             generic @1033.81,540.49,8.23,6.07
-           generic #spinner-style-clock:long:0 @1024.48,529,32,32
+           generic #spinner-style-clock:long:still @1024.48,529,32,32
             generic @1039.34,534.12,2.29,12.02
          text @1025.67,569,29.62,16 t="Clock"
         generic @301,597,35.35,56
@@ -730,17 +662,8 @@ generic @0,0,1100,900
       generic @301,1923,758,8
        generic @301,1923,758,8
         progressbar #spinner-dots-small @301,1925,18,4 lb="Typing"
-         generic @301,1925,4,4
-         generic @308,1925,4,4
-         generic @315,1925,4,4
         progressbar #spinner-dots-medium @335,1924,26.4,6 lb="Typing"
-         generic @335,1924,6,6
-         generic @345.2,1924,6,6
-         generic @355.4,1924,6,6
         progressbar #spinner-dots-large @377.4,1923,35.2,8 lb="Typing"
-         generic @377.4,1923,8,8
-         generic @391,1923,8,8
-         generic @404.6,1923,8,8
       generic #spinner-dots:code @301,1943,758,36
        button #spinner-dots:code:header @301,1943,758,36 lb="Code" tab
         image #spinner-dots:code:header:chevron @313,1954,14,14 deco
@@ -753,58 +676,18 @@ generic @0,0,1100,900
        generic @301,2079,758,48
         generic @301,2079,37.79,48
          progressbar #spinner-neutral @307.89,2079,24,24 lb="Neutral"
-          generic @317.49,2079,4.8,4.8
-          generic @324.28,2081.81,4.8,4.8
-          generic @327.09,2088.6,4.8,4.8
-          generic @324.28,2095.39,4.8,4.8
-          generic @317.49,2098.2,4.8,4.8
-          generic @310.7,2095.39,4.8,4.8
-          generic @307.89,2088.6,4.8,4.8
-          generic @310.7,2081.81,4.8,4.8
          text @301,2111,37.79,16 t="Neutral"
         generic @354.79,2079,36.67,48
          progressbar #spinner-accent @361.12,2079,24,24 lb="Accent"
-          generic @370.72,2079,4.8,4.8
-          generic @377.51,2081.81,4.8,4.8
-          generic @380.32,2088.6,4.8,4.8
-          generic @377.51,2095.39,4.8,4.8
-          generic @370.72,2098.2,4.8,4.8
-          generic @363.93,2095.39,4.8,4.8
-          generic @361.12,2088.6,4.8,4.8
-          generic @363.93,2081.81,4.8,4.8
          text @354.79,2111,36.67,16 t="Accent"
         generic @407.45,2079,44.16,48
          progressbar #spinner-success @417.53,2079,24,24 lb="Success"
-          generic @427.13,2079,4.8,4.8
-          generic @433.92,2081.81,4.8,4.8
-          generic @436.73,2088.6,4.8,4.8
-          generic @433.92,2095.39,4.8,4.8
-          generic @427.13,2098.2,4.8,4.8
-          generic @420.34,2095.39,4.8,4.8
-          generic @417.53,2088.6,4.8,4.8
-          generic @420.34,2081.81,4.8,4.8
          text @407.45,2111,44.16,16 t="Success"
         generic @467.61,2079,43.18,48
          progressbar #spinner-warning @477.2,2079,24,24 lb="Warning"
-          generic @486.8,2079,4.8,4.8
-          generic @493.59,2081.81,4.8,4.8
-          generic @496.4,2088.6,4.8,4.8
-          generic @493.59,2095.39,4.8,4.8
-          generic @486.8,2098.2,4.8,4.8
-          generic @480.01,2095.39,4.8,4.8
-          generic @477.2,2088.6,4.8,4.8
-          generic @480.01,2081.81,4.8,4.8
          text @467.61,2111,43.18,16 t="Warning"
         generic @526.79,2079,37.91,48
          progressbar #spinner-danger @533.75,2079,24,24 lb="Danger"
-          generic @543.35,2079,4.8,4.8
-          generic @550.13,2081.81,4.8,4.8
-          generic @552.95,2088.6,4.8,4.8
-          generic @550.13,2095.39,4.8,4.8
-          generic @543.35,2098.2,4.8,4.8
-          generic @536.56,2095.39,4.8,4.8
-          generic @533.75,2088.6,4.8,4.8
-          generic @536.56,2081.81,4.8,4.8
          text @526.79,2111,37.91,16 t="Danger"
       generic #spinner-tones:code @301,2139,758,36
        button #spinner-tones:code:header @301,2139,758,36 lb="Code" tab
@@ -822,27 +705,11 @@ generic @0,0,1100,900
           text @321.22,2306.6,33.76,12.8 t="Saving"
          generic #spinner-button-save:over @301,2295,74.2,36
           progressbar #spinner-button-save:busy @330.1,2305,16,16 lb=""
-           generic @336.5,2305,3.2,3.2
-           generic @341.03,2306.87,3.2,3.2
-           generic @342.9,2311.4,3.2,3.2
-           generic @341.03,2315.93,3.2,3.2
-           generic @336.5,2317.8,3.2,3.2
-           generic @331.97,2315.93,3.2,3.2
-           generic @330.1,2311.4,3.2,3.2
-           generic @331.97,2306.87,3.2,3.2
         button #spinner-button-sync @383.2,2295,82.35,36 lb="Syncing" tab
          generic #spinner-button-sync:words @404.23,2306.6,40.28,12.8
           text @404.23,2306.6,40.28,12.8 t="Syncing"
          generic #spinner-button-sync:over @383.2,2295,82.35,36
           progressbar #spinner-button-sync:busy @416.37,2305,16,16 lb=""
-           generic @422.77,2305,3.2,3.2
-           generic @427.3,2306.87,3.2,3.2
-           generic @429.17,2311.4,3.2,3.2
-           generic @427.3,2315.93,3.2,3.2
-           generic @422.77,2317.8,3.2,3.2
-           generic @418.25,2315.93,3.2,3.2
-           generic @416.37,2311.4,3.2,3.2
-           generic @418.25,2306.87,3.2,3.2
       generic #spinner-button:code @301,2343,758,36
        button #spinner-button:code:header @301,2343,758,36 lb="Code" tab
         image #spinner-button:code:header:chevron @313,2354,14,14 deco

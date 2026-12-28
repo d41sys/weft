@@ -23,24 +23,21 @@ use crate::dropdown::Dropdown;
 use crate::look::{
     Action, Handler, Press, Pressing, RowLight, count_words, eased_height, gentle, held, hover,
     hover_selected, pressable, quick, reveal_slip, row_ink, row_weight, selected_fill,
-    selection_mark, tone_color, tone_ink, tone_tint,
+    selection_mark, tone_color, tone_ink, tone_tint, turning,
 };
 use crate::persona::{Presence, derive_initials};
 use crate::pickers::search_line;
-use crate::progress::{Spinner, SpinnerVariant};
+use crate::progress::{Spinner, SpinnerVariant, glide};
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::tag::Tag;
 use crate::tag::TagSize;
 use crate::typography::{Text, TextInk, TypeSize, TypeWeight};
 
-/// Seconds between the steps of the typing dots and the voice orb, and between the working
-/// indicator's verbs (`VERB_STEPS` of them).
-const TYPING_STEP: f32 = 0.22;
-const WORKING_STEP: f32 = 0.14;
-/// Steps of `WORKING_STEP` a verb of the working indicator is shown for.
-const VERB_STEPS: f32 = 14.0;
+/// Seconds a verb of the working indicator is shown for.
+const VERB_SECS: f32 = 1.96;
 /// Seconds the working indicator's arc takes to turn once.
 const WORKING_TURN: f32 = 1.4;
+/// Seconds between the steps of the voice bars, which glide from one to the next.
 const VOICE_STEP: f32 = 0.08;
 
 fn presence_tone(p: Presence) -> Tone {
@@ -1413,23 +1410,10 @@ impl TypingIndicator {
 
         let t = cx.theme();
         let c = &t.colors;
-        let dot_col = tone_color(t, self.tone);
-        let reduced = cx.reduced_motion();
-        let ask = (!reduced).then(|| cx.phased(TYPING_STEP));
-        let phase = ask.map_or(1, |p| p.step % 6);
-
-        let mut dots = row().align(Align::Center).gap(4.0).a11y_hidden(true);
-        for i in 0..3u64 {
-            let lit = (phase == i * 2) || (phase == i * 2 + 1);
-            let op = if reduced {
-                0.70 - (i as f32) * 0.14
-            } else if lit {
-                1.0
-            } else {
-                0.30
-            };
-            dots = dots.child(el().size(6.0, 6.0).radius(3.0).fill(dot_col).opacity(op));
-        }
+        let dots = Spinner::dots(format!("{}:dots", self.key), self.label.clone())
+            .tone(self.tone)
+            .build(cx)
+            .a11y_hidden(true);
 
         let mut out = row()
             .key(self.key)
@@ -1453,7 +1437,7 @@ impl TypingIndicator {
                 .fill(c.sunken)
                 .border(1.0, c.line);
         }
-        out.phased(ask)
+        out
     }
 }
 
@@ -1470,15 +1454,8 @@ fn working_arc<S>(key: &str, accent: Color, reduced: bool) -> El<S> {
     ring.arc(Point::new(s * 0.5, s * 0.5), r, r, -FRAC_PI_2, TAU);
 
     // The lit arc turns on the renderer's clock, a whole turn a loop: a running status
-    // costs no view run. Under reduced motion it stays at the top; it is another arc then
-    // (`:arc:still`), so the one that turns starts again when motion comes back.
-    let arc_key = if reduced {
-        format!("{}:arc:still", key)
-    } else {
-        format!("{}:arc", key)
-    };
-    let mut arc = path(ring.clone())
-        .key(arc_key)
+    // costs no view run. Under reduced motion it stays at the top.
+    let arc = path(ring.clone())
         .view_box(view)
         .size(s, s)
         .absolute()
@@ -1487,15 +1464,7 @@ fn working_arc<S>(key: &str, accent: Color, reduced: bool) -> El<S> {
         .path_stroke(accent, 1.75)
         .stroke_cap(Cap::Round)
         .trim(0.0, 0.32);
-    if !reduced {
-        arc = arc.enter(
-            Transition::new(
-                weft::motion::Motion::linear(WORKING_TURN)
-                    .repeat(weft::motion::Repeat::Forever, false),
-            )
-            .turn(-360.0),
-        );
-    }
+    let arc = turning(arc, &format!("{key}:arc"), WORKING_TURN, true, !reduced);
     el().size(s, s)
         .shrink(0.0)
         .a11y_hidden(true)
@@ -1614,7 +1583,7 @@ impl WorkingIndicator {
         // The verbs are the status an assistive tool reads: they turn on the plain clock, which
         // is not held while the indicator is out of sight. One verb asks no clock at all.
         let verb_idx = if self.verbs.len() > 1 && !reduced {
-            (cx.phase(WORKING_STEP * VERB_STEPS) as usize) % self.verbs.len()
+            (cx.phase(VERB_SECS) as usize) % self.verbs.len()
         } else {
             0
         };
@@ -1984,9 +1953,12 @@ impl<S: 'static> VoiceVisualizer<S> {
                         } else {
                             accent
                         });
-                    if self.state == VoiceState::Idle || cx.reduced_motion() {
-                        bar = bar.animate(gentle(t));
-                    }
+                    // Between two steps of the view a bar runs on to its next height.
+                    bar = bar.animate(if ask.is_some() {
+                        glide(VOICE_STEP)
+                    } else {
+                        gentle(t)
+                    });
                     bar_row = bar_row.child(bar);
                 }
                 row()

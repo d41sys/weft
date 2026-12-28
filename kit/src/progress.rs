@@ -2,34 +2,27 @@
 
 use std::cell::RefCell;
 use std::f32::consts::{FRAC_PI_2, TAU};
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, LazyLock};
 
 use weft::motion::{Motion, Repeat, Transition};
 use weft::{
-    Align, Cap, Color, ColorExt, Cx, El, Gradient, GradientStop, Justify, Key, Path, Point, Rect,
-    Role, Shader, Theme, col, el, path, row, shader, text,
+    Align, Cap, Color, ColorExt, Cx, El, Gradient, GradientStop, Key, Path, Point, Rect, Role,
+    Shader, Theme, col, el, path, row, shader, text,
 };
 
 mod solid;
 
 use crate::choice::Tone;
-use crate::look::{gentle, quick, tone_color};
+use crate::look::{gentle, quick, tone_color, turning};
 
-/// Steps of the moving part of a bar with no end, and of the clock of a spinner and a logo
-/// loader, in seconds. The view is built again at each step and at no other time: between two
-/// steps a spinner's parts [`glide`] on the renderer alone.
-const BAR_STEP: f32 = 0.05;
+/// Steps of the clock of the spinners the view moves and of a logo loader, in seconds. The view
+/// is built again at each step and at no other time: between two steps the parts [`glide`] on
+/// the renderer alone.
 pub(crate) const SPIN_STEP: f32 = 0.1;
-const ARC_STEP: f32 = 0.08;
-const PULSE_STEP: f32 = 0.12;
-
-/// Steps in one pass of the bar, and the share of the bar's width that moves.
-const BAR_PASS: u64 = 36;
-const BAR_PART: f32 = 0.35;
 
 /// A progress bar. With a value (0 to 1) it fills that much, as `range` for assistive tools;
-/// with none it is busy with no end in sight, and a short part runs back and forth, a few
-/// times a second (reduced motion: it rests in the middle). The name is `label`, the value in
+/// with none it is busy with no end in sight, and a short part runs back and forth on the
+/// renderer's clock (reduced motion: it rests in the middle). The name is `label`, the value in
 /// words (`value_text`) the app's.
 pub struct ProgressBar {
     key: Key,
@@ -109,38 +102,20 @@ impl ProgressBar {
                     .child(el().grow(1.0 - v as f32))
             }
             None => {
-                // Where the moving part is: a pass there and a pass back.
-                let ask = (!cx.reduced_motion()).then(|| cx.phased(BAR_STEP));
-                let at = ask.map_or(0.5, |p| {
-                    let step = p.step % (2 * BAR_PASS);
-                    let along = if step < BAR_PASS {
-                        step
-                    } else {
-                        2 * BAR_PASS - step
-                    };
-                    along as f32 / BAR_PASS as f32
-                });
-                let left = at * (1.0 - BAR_PART);
+                let end = t.gradient_end(color).unwrap_or(color);
+                let run = dotted(12.0, color, !cx.reduced_motion(), [end.r, end.g, end.b]);
                 bar.busy(true)
-                    .phased(ask)
-                    .child(el().grow(left))
-                    .child(
-                        el().key(format!("{}:run", self.key))
-                            .grow(BAR_PART)
-                            .radius(t.radii.pill)
-                            .fill(color),
-                    )
-                    .child(el().grow(1.0 - BAR_PART - left))
+                    .child(run.key(format!("{}:run", self.key)).grow(1.0).h(8.0))
             }
         }
     }
 }
 
-/// Visual style of a [`Spinner`]. Most are a handful of elements moved by their transform and
-/// opacity: the view is built again once per step of the spinner's clock (ten times a second),
-/// and between two steps the parts glide on the renderer alone. The ones made of dots (`Pixel…`,
-/// `Swarm`, `Vortex`) are drawn by the GPU on its own clock, and the view does not run for them.
-/// Reduced motion draws each one still.
+/// Visual style of a [`Spinner`]. The plain ones (`Ring`, `Dots`, `Segments`, `Bars`, `Grid`) and
+/// the ones made of dots (`Pixel…`, `Swarm`, `Vortex`) are drawn by the GPU on its own clock, and
+/// the ones that only turn (`Arc`, `Comet`, `Duo`, `Clock`) by the renderer's: the view does not
+/// run for them. The others are elements the view moves ten times a second, which glide in
+/// between. Reduced motion draws each one still.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SpinnerVariant {
     /// Eight dots arranged around a ring, lit in turn (default).
@@ -224,16 +199,46 @@ impl SpinnerVariant {
             SpinnerVariant::PixelRipple => 4.0,
             SpinnerVariant::Swarm => 5.0,
             SpinnerVariant::Vortex => 6.0,
+            SpinnerVariant::Ring => 7.0,
+            SpinnerVariant::Segments => 8.0,
+            SpinnerVariant::Dots => 9.0,
+            SpinnerVariant::Bars => 10.0,
+            SpinnerVariant::Grid => 11.0,
             _ => return None,
         })
     }
+
+    /// Whether the view has to move its parts (see [`SPIN_STEP`]).
+    fn stepped(self) -> bool {
+        self.dotted().is_none()
+            && !matches!(
+                self,
+                SpinnerVariant::Arc
+                    | SpinnerVariant::Comet
+                    | SpinnerVariant::Duo
+                    | SpinnerVariant::Clock
+            )
+    }
 }
 
-fn dotted_shader() -> &'static Shader {
-    static SHADER: OnceLock<Shader> = OnceLock::new();
-    SHADER.get_or_init(|| {
+/// A picture of `dots.wgsl` in `color`; `more` are the values that only `which` reads.
+fn dotted<S>(which: f32, color: Color, moves: bool, more: [f32; 3]) -> El<S> {
+    static SHADER: LazyLock<Shader> = LazyLock::new(|| {
         Shader::picture(include_str!("progress/dots.wgsl")).expect("the kit's own shader")
-    })
+    });
+    shader(&SHADER)
+        .shader_values([
+            which,
+            color.r,
+            color.g,
+            color.b,
+            color.a,
+            f32::from(u8::from(moves)),
+            more[0],
+            more[1],
+            more[2],
+        ])
+        .shader_plays(moves)
 }
 
 /// A spinner in one of the [`SpinnerVariant`] styles: eight dots round a ring by default, or
@@ -302,15 +307,10 @@ impl Spinner {
     pub fn build<S>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let color = self.ink.unwrap_or_else(|| tone_color(t, self.tone));
+        let moves = !cx.reduced_motion();
         // The step of the spinner's clock, asked for by the spinner it draws, so a spinner off
         // screen asks for no frame; none when nothing moves, so no frame is asked for.
-        let period = if self.variant == SpinnerVariant::Dots {
-            DOTS_STEP
-        } else {
-            SPIN_STEP
-        };
-        let dotted = self.variant.dotted();
-        let ask = (dotted.is_none() && !cx.reduced_motion()).then(|| cx.phased(period));
+        let ask = (moves && self.variant.stepped()).then(|| cx.phased(SPIN_STEP));
         let step = ask.map(|p| p.step);
         let key = self.key.as_str().to_string();
         let s = if self.variant == SpinnerVariant::Dots {
@@ -318,15 +318,11 @@ impl Spinner {
         } else {
             self.size.max(8.0)
         };
-        // The styles laid out in a line are rows; the others place their parts themselves.
-        let frame = match self.variant {
-            SpinnerVariant::Dots | SpinnerVariant::Bars | SpinnerVariant::Shimmer => row(),
-            _ => match dotted {
-                Some(which) => shader(dotted_shader())
-                    .shader_values([which, color.r, color.g, color.b, color.a])
-                    .shader_plays(!cx.reduced_motion()),
-                None => el(),
-            },
+        // Three dots are a line; the others place their parts themselves.
+        let frame = match (self.variant, self.variant.dotted()) {
+            (SpinnerVariant::Shimmer, _) => row(),
+            (_, Some(which)) => dotted(which, color, moves, [t.radii.small, 0.0, 0.0]),
+            _ => el(),
         };
         let root = frame
             .key(self.key)
@@ -338,21 +334,17 @@ impl Spinner {
             .enter(Transition::fade(quick(t)).scale(0.8))
             .exit(Transition::fade(Motion::ease(t.motion.fast * 0.75)).scale(0.8));
         match self.variant {
-            SpinnerVariant::Ring => ring_spinner(root, s, color, step),
-            SpinnerVariant::Dots => dots_spinner(root, s, color, step),
-            SpinnerVariant::Arc => arc_spinner(root, &key, s, color, step),
-            SpinnerVariant::Bars => bars_spinner(root, s, color, step),
-            SpinnerVariant::Grid => grid_spinner(root, t, s, color, step),
+            SpinnerVariant::Dots => root.size(s * 3.0 + dots_gap(s) * 2.0, s),
+            SpinnerVariant::Arc => arc_spinner(root, &key, s, color, moves),
             SpinnerVariant::Orbit => orbit_spinner(root, &key, s, color, step),
             SpinnerVariant::Thinking => thinking_spinner(root, &key, s, ai_hues(t, color), step),
             SpinnerVariant::Shimmer => shimmer_spinner(root, s, ai_hues(t, color), step),
-            SpinnerVariant::Segments => segments_spinner(root, s, color, step),
             SpinnerVariant::Morph => morph_spinner(root, &key, s, color, step),
             SpinnerVariant::Helix => helix_spinner(root, &key, s, color, step),
             SpinnerVariant::Ripple => ripple_spinner(root, &key, s, color, step),
-            SpinnerVariant::Comet => comet_spinner(root, &key, s, color, step),
-            SpinnerVariant::Duo => duo_spinner(root, &key, s, color, step),
-            SpinnerVariant::Clock => clock_spinner(root, &key, s, color, step),
+            SpinnerVariant::Comet => comet_spinner(root, &key, s, color, moves),
+            SpinnerVariant::Duo => duo_spinner(root, &key, s, color, moves),
+            SpinnerVariant::Clock => clock_spinner(root, &key, s, color, moves),
             SpinnerVariant::Infinity => infinity_spinner(root, &key, s, color, step),
             SpinnerVariant::Flip => flip_spinner(root, t, &key, s, color, step),
             SpinnerVariant::Track => track_spinner(root, &key, s, color, step),
@@ -362,7 +354,11 @@ impl Spinner {
             SpinnerVariant::Coin => solid::coin(root, &key, s, color, step),
             SpinnerVariant::Layers => solid::layers(root, s, color, step),
             SpinnerVariant::Planet => solid::planet(root, &key, s, color, step),
-            SpinnerVariant::PixelTwinkle
+            SpinnerVariant::Ring
+            | SpinnerVariant::Segments
+            | SpinnerVariant::Bars
+            | SpinnerVariant::Grid
+            | SpinnerVariant::PixelTwinkle
             | SpinnerVariant::PixelScan
             | SpinnerVariant::PixelChase
             | SpinnerVariant::PixelRise
@@ -373,14 +369,14 @@ impl Spinner {
     }
 }
 
-/// How a part of a spinner moves to where the next step of its clock puts it: at an even speed,
+/// How a part moves to where the next `step` (in seconds) of its clock puts it: at an even speed,
 /// over two steps. Each step sets the next target half way through the run, which carries on
 /// from where the part is, so the steps join into one motion at the clock's own speed, a step
 /// behind it. The run is said to repeat for ever, which it never gets to (a new target comes
 /// first): it is a motion that never ends, as a spinner is, and a script's `settle` does not
 /// wait for it.
-pub(crate) fn glide() -> Motion {
-    Motion::linear(SPIN_STEP * 2.0).repeat(Repeat::Forever, false)
+pub(crate) fn glide(step: f32) -> Motion {
+    Motion::linear(step * 2.0).repeat(Repeat::Forever, false)
 }
 
 /// A part of a spinner that [`glide`]s while the spinner's clock runs, and holds still, with no
@@ -392,14 +388,16 @@ trait Glides {
 impl<S> Glides for El<S> {
     fn glide_on(self, step: Option<u64>) -> Self {
         match step {
-            Some(_) => self.animate(glide()),
+            Some(_) => self.animate(glide(SPIN_STEP)),
             None => self,
         }
     }
 }
 
-/// How long one step of the three dots of [`SpinnerVariant::Dots`] lasts, in seconds.
-const DOTS_STEP: f32 = 0.18;
+/// The room between the dots of [`SpinnerVariant::Dots`], `d` px across (as `dots.wgsl` has it).
+fn dots_gap(d: f32) -> f32 {
+    (d * 0.7).max(3.0)
+}
 
 /// Where a wave of `steps` steps a turn is at `step`, `lag` steps behind its start: 0 at its
 /// lowest, 1 at its highest, eased in and out. Still (`None`), it is half way.
@@ -420,7 +418,7 @@ fn turn(step: Option<u64>, per_step: f32) -> (f32, u64) {
 }
 
 /// Steps of the clock before a part that turns starts again from nought: a whole number of
-/// turns of every style (10 steps a turn for Arc, 40 for Thinking, 100 for the short hand of Clock).
+/// turns of every style (40 steps a turn for Thinking).
 const TURN_RUN: u64 = 1000;
 
 /// Three hues for the model-at-work styles: `color` and its neighbours on the colour wheel
@@ -469,41 +467,10 @@ fn at<S>(part: El<S>, x: f32, y: f32) -> El<S> {
     part.absolute().left(x).top(y)
 }
 
-fn ring_spinner<S>(root: El<S>, s: f32, color: Color, step: Option<u64>) -> El<S> {
-    let lit = step.map_or(0, |k| (k % 8) as usize);
-    let dot = (s / 5.0).max(2.0);
-    let ring = (s - dot) / 2.0;
-    let mut out = root.size(s, s);
-    for i in 0..8usize {
-        let angle = i as f32 * std::f32::consts::FRAC_PI_4;
-        // Eight steps of fading behind the lit one.
-        let age = (lit + 8 - i) % 8;
-        out = out.child(
-            at(el(), ring + ring * angle.sin(), ring - ring * angle.cos())
-                .size(dot, dot)
-                .radius(dot / 2.0)
-                .fill(color)
-                .opacity(1.0 - age as f32 * 0.11),
-        );
-    }
-    out
-}
-
-fn dots_spinner<S>(root: El<S>, d: f32, color: Color, step: Option<u64>) -> El<S> {
-    let mut out = root.align(Align::Center).gap((d * 0.7).max(3.0));
-    for i in 0..3u64 {
-        // Each dot is lit for two of six steps, one after another; still, they are all half lit.
-        let opacity = match step {
-            None => 0.6,
-            Some(k) if (k % 6) / 2 == i => 1.0,
-            Some(_) => 0.28,
-        };
-        out = out.child(el().size(d, d).radius(d * 0.5).fill(color).opacity(opacity));
-    }
-    out
-}
-
-fn arc_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Option<u64>) -> El<S> {
+fn arc_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, moves: bool) -> El<S> {
+    /// The most of the ring the arc covers, and the share of that it shrinks to.
+    const LENGTH: f32 = 0.72;
+    const SHORT: f32 = 1.0 / 6.0;
     let sw = (s / 9.0).clamp(1.5, 4.0);
     let r = (s - sw) * 0.5;
     let view = Rect::new(0.0, 0.0, s, s);
@@ -511,73 +478,32 @@ fn arc_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Option<u64
     circle.arc(Point::new(s * 0.5, s * 0.5), r, r, -FRAC_PI_2, TAU);
     // The arc turns at an even speed while its length swings between a short dash and most of
     // the ring, a little out of time with the turn so that no two turns look the same.
-    let len = 0.12 + 0.6 * wave(step, 0, 14);
-    let (deg, run) = turn(step, 36.0);
+    let arc = path(circle.clone())
+        .view_box(view)
+        .size(s, s)
+        .path_stroke(color, sw)
+        .stroke_cap(Cap::Round);
+    let arc = if moves {
+        arc.key(format!("{key}:line")).trim(0.0, LENGTH).enter(
+            Transition::new(Motion::ease_in_out(0.7).repeat(Repeat::Forever, true)).draw(SHORT),
+        )
+    } else {
+        arc.trim(0.0, LENGTH * 0.6)
+    };
     root.size(s, s)
         .child(
-            at(path(circle.clone()), 0.0, 0.0)
+            at(path(circle), 0.0, 0.0)
                 .view_box(view)
                 .size(s, s)
                 .path_stroke(color.with_alpha(0.14), sw),
         )
-        .child(
-            at(path(circle), 0.0, 0.0)
-                .key(format!("{key}:arc:{run}"))
-                .view_box(view)
-                .size(s, s)
-                .path_stroke(color, sw)
-                .stroke_cap(Cap::Round)
-                .trim(0.0, len)
-                .rotate(deg)
-                .glide_on(step),
-        )
-}
-
-fn bars_spinner<S>(root: El<S>, s: f32, color: Color, step: Option<u64>) -> El<S> {
-    let bw = (s / 8.0).max(2.0);
-    let mut out = root
-        .size(s, s)
-        .align(Align::Center)
-        .justify(Justify::SpaceBetween);
-    for i in 0..5u64 {
-        let v = wave(step, i * 2, 12);
-        out = out.child(
-            el().w(bw)
-                .h(s * 0.9)
-                .radius(bw / 2.0)
-                .fill(color)
-                .scale_xy(1.0, 0.35 + 0.65 * v)
-                .opacity(0.45 + 0.55 * v)
-                .glide_on(step),
-        );
-    }
-    out
-}
-
-fn grid_spinner<S>(root: El<S>, t: &Theme, s: f32, color: Color, step: Option<u64>) -> El<S> {
-    let cell = s / 3.6;
-    let gap = (s - cell * 3.0) / 2.0;
-    let radius = (cell / 3.0).min(t.radii.small);
-    let mut out = root.size(s, s);
-    for row_at in 0..3u64 {
-        for col_at in 0..3u64 {
-            let v = wave(step, (row_at + col_at) * 2, 14);
-            out = out.child(
-                at(
-                    el(),
-                    col_at as f32 * (cell + gap),
-                    row_at as f32 * (cell + gap),
-                )
-                .size(cell, cell)
-                .radius(radius)
-                .fill(color)
-                .scale(0.55 + 0.45 * v)
-                .opacity(0.25 + 0.75 * v)
-                .glide_on(step),
-            );
-        }
-    }
-    out
+        .child(turning(
+            at(el(), 0.0, 0.0).size(s, s).child(arc),
+            &format!("{key}:arc"),
+            1.0,
+            true,
+            moves,
+        ))
 }
 
 fn orbit_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Option<u64>) -> El<S> {
@@ -719,36 +645,6 @@ fn shimmer_spinner<S>(root: El<S>, s: f32, hues: [Color; 3], step: Option<u64>) 
     out
 }
 
-fn segments_spinner<S>(root: El<S>, s: f32, color: Color, step: Option<u64>) -> El<S> {
-    const TICKS: u64 = 12;
-    let lit = step.map_or(0, |k| k % TICKS);
-    let (tw, tl) = ((s / 12.0).max(1.5), s * 0.26);
-    let (mid, reach) = (s * 0.5, (s - tl) * 0.5);
-    let mut out = root.size(s, s);
-    for i in 0..TICKS {
-        let deg = i as f32 * 360.0 / TICKS as f32;
-        let (sin, cos) = deg.to_radians().sin_cos();
-        // Still, every tick is at the same middle strength.
-        let opacity = match step {
-            None => 0.55,
-            Some(_) => 1.0 - ((lit + TICKS - i) % TICKS) as f32 * 0.07,
-        };
-        out = out.child(
-            at(
-                el(),
-                mid + reach * sin - tw * 0.5,
-                mid - reach * cos - tl * 0.5,
-            )
-            .size(tw, tl)
-            .radius(tw * 0.5)
-            .fill(color)
-            .rotate(deg)
-            .opacity(opacity),
-        );
-    }
-    out
-}
-
 fn morph_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Option<u64>) -> El<S> {
     let d = s * 0.6;
     let inset = (s - d) * 0.5;
@@ -838,7 +734,7 @@ fn ripple_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Option<
     )
 }
 
-fn comet_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Option<u64>) -> El<S> {
+fn comet_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, moves: bool) -> El<S> {
     /// How much of the ring the comet covers.
     const LENGTH: f32 = 0.7;
     let sw = (s / 9.0).clamp(1.5, 4.0);
@@ -846,7 +742,6 @@ fn comet_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Option<u
     let mid = s * 0.5;
     let mut circle = Path::new();
     circle.arc(Point::new(mid, mid), r, r, -FRAC_PI_2, TAU);
-    let (deg, run) = turn(step, 36.0);
     // The tail grows from clear at the top to the full colour at the head, clockwise.
     let tail = Gradient::Conic {
         center: Point::new(0.5, 0.5),
@@ -867,60 +762,56 @@ fn comet_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Option<u
         ]),
     };
     let (sin, cos) = (LENGTH * TAU).sin_cos();
-    root.size(s, s).child(
-        at(el(), 0.0, 0.0)
-            .key(format!("{key}:comet:{run}"))
-            .size(s, s)
-            .rotate(deg)
-            .glide_on(step)
-            .child(
-                at(path(circle), 0.0, 0.0)
-                    .view_box(Rect::new(0.0, 0.0, s, s))
-                    .size(s, s)
-                    .path_stroke_gradient(tail, sw)
-                    .trim(0.0, LENGTH),
-            )
-            .child(
-                at(el(), mid + r * sin - sw * 0.5, mid - r * cos - sw * 0.5)
-                    .size(sw, sw)
-                    .radius(sw * 0.5)
-                    .fill(color),
-            ),
-    )
+    let comet = at(el(), 0.0, 0.0)
+        .size(s, s)
+        .child(
+            at(path(circle), 0.0, 0.0)
+                .view_box(Rect::new(0.0, 0.0, s, s))
+                .size(s, s)
+                .path_stroke_gradient(tail, sw)
+                .trim(0.0, LENGTH),
+        )
+        .child(
+            at(el(), mid + r * sin - sw * 0.5, mid - r * cos - sw * 0.5)
+                .size(sw, sw)
+                .radius(sw * 0.5)
+                .fill(color),
+        );
+    root.size(s, s)
+        .child(turning(comet, &format!("{key}:comet"), 1.0, true, moves))
 }
 
-fn duo_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Option<u64>) -> El<S> {
+fn duo_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, moves: bool) -> El<S> {
     let sw = (s / 11.0).clamp(1.5, 3.0);
     let mid = s * 0.5;
     let view = Rect::new(0.0, 0.0, s, s);
     // The outer arc turns a whole turn a second; the inner one, the other way, three quarters.
     // Still, they face each other across the middle.
-    let (outer, run) = turn(step, 36.0);
-    let (inner, _) = turn(step, 27.0);
-    let arc = |name: &str, r: f32, deg: f32, ink: Color| {
+    let arc = |name: &str, r: f32, deg: f32, ink: Color, secs: f32, clockwise: bool| {
         let mut ring = Path::new();
         ring.arc(Point::new(mid, mid), r, r, -FRAC_PI_2, TAU);
-        at(path(ring), 0.0, 0.0)
-            .key(format!("{key}:{name}:{run}"))
+        let part = at(path(ring), 0.0, 0.0)
             .view_box(view)
             .size(s, s)
             .path_stroke(ink, sw)
             .stroke_cap(Cap::Round)
             .trim(0.0, 0.3)
-            .rotate(deg)
-            .glide_on(step)
+            .rotate(deg);
+        turning(part, &format!("{key}:{name}"), secs, clockwise, moves)
     };
     root.size(s, s)
-        .child(arc("outer", (s - sw) * 0.5, outer, color))
+        .child(arc("outer", (s - sw) * 0.5, 0.0, color, 1.0, true))
         .child(arc(
             "inner",
             (s - sw) * 0.5 - sw * 2.2,
-            180.0 - inner,
+            180.0,
             color.with_alpha(0.55),
+            4.0 / 3.0,
+            false,
         ))
 }
 
-fn clock_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Option<u64>) -> El<S> {
+fn clock_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, moves: bool) -> El<S> {
     let sw = (s / 14.0).clamp(1.25, 2.5);
     let mid = s * 0.5;
     let mut face = Path::new();
@@ -932,22 +823,18 @@ fn clock_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Option<u
         TAU,
     );
     // The long hand a turn a second, the short one a turn in ten; still, it is ten o'clock.
-    let (long, run) = turn(step, 36.0);
-    let (short, _) = turn(step, 3.6);
-    let short = if step.is_some() { short } else { 300.0 };
     // A hand is a bar up from the middle of a box the size of the face, which turns about it.
-    let hand = |name: &str, reach: f32, deg: f32| {
-        at(el(), 0.0, 0.0)
-            .key(format!("{key}:{name}:{run}"))
+    let hand = |name: &str, reach: f32, still: f32, secs: f32| {
+        let part = at(el(), 0.0, 0.0)
             .size(s, s)
-            .rotate(deg)
-            .glide_on(step)
+            .rotate(if moves { 0.0 } else { still })
             .child(
                 at(el(), mid - sw * 0.5, mid - reach)
                     .size(sw, reach + sw * 0.5)
                     .radius(sw * 0.5)
                     .fill(color),
-            )
+            );
+        turning(part, &format!("{key}:{name}"), secs, true, moves)
     };
     root.size(s, s)
         .child(
@@ -957,8 +844,8 @@ fn clock_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Option<u
                 .size(s, s)
                 .path_stroke(color.with_alpha(0.3), sw),
         )
-        .child(hand("short", s * 0.22, short))
-        .child(hand("long", s * 0.34, long))
+        .child(hand("short", s * 0.22, 300.0, 10.0))
+        .child(hand("long", s * 0.34, 0.0, 1.0))
 }
 
 fn infinity_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Option<u64>) -> El<S> {
@@ -1184,24 +1071,13 @@ impl ProgressCircle {
             .size(s, s)
             .path_stroke(t.colors.line, sw);
 
-        let arc_ask = (self.value.is_none() && !cx.reduced_motion()).then(|| cx.phased(ARC_STEP));
-        let (start, end, busy) = match self.value {
-            Some(v) => {
-                let v = if v.is_finite() {
-                    v.clamp(0.0, 1.0) as f32
-                } else {
-                    0.0
-                };
-                (0.0, v, false)
-            }
-            None => {
-                let step = arc_ask.map_or(0.0, |p| (p.step % 24) as f32 / 24.0);
-                (step, (step + 0.30) % 1.0, true)
-            }
+        let (end, busy) = match self.value {
+            Some(v) if v.is_finite() => (v.clamp(0.0, 1.0) as f32, false),
+            Some(_) => (0.0, false),
+            None => (0.30, true),
         };
 
-        let mut arc = path(ring)
-            .key(format!("{}:arc", self.key))
+        let arc = path(ring)
             .view_box(view)
             .size(s, s)
             .absolute()
@@ -1209,10 +1085,13 @@ impl ProgressCircle {
             .top(0.0)
             .path_stroke(color, sw)
             .stroke_cap(Cap::Round)
-            .trim(start, end);
-        if !busy {
-            arc = arc.animate(gentle(t));
-        }
+            .trim(0.0, end);
+        let key = format!("{}:arc", self.key);
+        let arc = if busy {
+            turning(arc, &format!("{key}:run"), 1.9, true, !cx.reduced_motion())
+        } else {
+            arc.key(key).animate(gentle(t))
+        };
 
         let mut root = el()
             .key(self.key)
@@ -1224,7 +1103,7 @@ impl ProgressCircle {
             .child(arc);
 
         if busy {
-            root = root.busy(true).phased(arc_ask);
+            root = root.busy(true);
         } else if let Some(v) = self.value {
             let clean = if v.is_finite() {
                 v.clamp(0.0, 1.0)
@@ -1336,18 +1215,30 @@ impl Skeleton {
     /// Builds the skeleton element.
     pub fn build<S>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let ask = (!cx.reduced_motion()).then(|| cx.phased(PULSE_STEP));
-        let pulse = ask.map_or(0.5, |a| {
-            let p = (a.step % 16) as f32 / 16.0;
-            0.5 - 0.5 * (p * std::f32::consts::TAU).cos()
-        });
-        let fill = t.colors.sunken.mix(t.colors.line, 0.35 + pulse * 0.45);
+        let tint = |share: f32| t.colors.sunken.mix(t.colors.line, share);
+        // Each block is filled at its faintest, under its strongest that comes and goes on the
+        // renderer's clock.
+        let block = |radius: f32| {
+            let bone = el().radius(radius);
+            if cx.reduced_motion() {
+                return bone.fill(tint(0.575));
+            }
+            bone.fill(tint(0.35)).child(
+                el().absolute()
+                    .left(0.0)
+                    .right(0.0)
+                    .top(0.0)
+                    .bottom(0.0)
+                    .radius(radius)
+                    .fill(tint(0.8))
+                    .enter(Transition::fade(
+                        Motion::ease_in_out(0.96).repeat(Repeat::Forever, true),
+                    )),
+            )
+        };
         let mut out = match self.kind {
             SkeletonKind::Rect { w, h, radius } => {
-                let mut e = el()
-                    .h(h)
-                    .radius(radius.unwrap_or(t.radii.medium))
-                    .fill(fill);
+                let mut e = block(radius.unwrap_or(t.radii.medium)).h(h);
                 if let Some(w) = w {
                     e = e.w(w).shrink(0.0);
                 } else {
@@ -1355,12 +1246,12 @@ impl Skeleton {
                 }
                 e
             }
-            SkeletonKind::Circle(d) => el().size(d, d).shrink(0.0).radius(d * 0.5).fill(fill),
+            SkeletonKind::Circle(d) => block(d * 0.5).size(d, d).shrink(0.0),
             SkeletonKind::Lines { count, line_h } => {
                 let mut stack = col().w_full().gap(t.spacing.s2);
                 for i in 0..count {
                     let is_last = count > 1 && i + 1 == count;
-                    let mut line = el().h(line_h).radius(t.radii.small).fill(fill);
+                    let mut line = block(t.radii.small).h(line_h);
                     if is_last {
                         line = row().w_full().child(line.grow(0.68)).child(el().grow(0.32));
                     } else {
@@ -1374,6 +1265,6 @@ impl Skeleton {
         if let Some(label) = self.label {
             out = out.role(Role::ProgressBar).label(label).busy(true);
         }
-        out.phased(ask)
+        out
     }
 }

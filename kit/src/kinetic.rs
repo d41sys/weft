@@ -24,27 +24,23 @@ use crate::tag::Tag;
 // AnimatedBeam (GPU Curved Integration Beam Hub)
 // ---------------------------------------------------------------------------
 
+/// The point a share `t` of the way along a smooth horizontal S-curve.
+fn beam_point(from: Point, to: Point, t: f32) -> Point {
+    let u = 1.0 - t;
+    let (a, b, c, d) = (u * u * u, 3.0 * u * u * t, 3.0 * u * t * t, t * t * t);
+    let mid_x = (from.x + to.x) * 0.5;
+    Point::new(
+        a * from.x + (b + c) * mid_x + d * to.x,
+        (a + b) * from.y + (c + d) * to.y,
+    )
+}
+
 /// Samples a smooth horizontal S-curve (`from -> to`) into `steps + 1` points for GPU path
 /// rendering and pulse orb positioning.
 pub fn beam_curve_points(from: Point, to: Point, steps: usize) -> Vec<Point> {
     let steps = steps.max(4);
-    let mid_x = (from.x + to.x) * 0.5;
-    let c1 = Point::new(mid_x, from.y);
-    let c2 = Point::new(mid_x, to.y);
     (0..=steps)
-        .map(|i| {
-            let t = i as f32 / steps as f32;
-            let u = 1.0 - t;
-            let x = u * u * u * from.x
-                + 3.0 * u * u * t * c1.x
-                + 3.0 * u * t * t * c2.x
-                + t * t * t * to.x;
-            let y = u * u * u * from.y
-                + 3.0 * u * u * t * c1.y
-                + 3.0 * u * t * t * c2.y
-                + t * t * t * to.y;
-            Point::new(x, y)
-        })
+        .map(|i| beam_point(from, to, i as f32 / steps as f32))
         .collect()
 }
 
@@ -78,7 +74,7 @@ impl AnimatedBeam {
 
     /// Sets the pulse position along each beam (`0.0..=1.0`).
     pub fn pulse_phase(mut self, phase: f32) -> Self {
-        self.pulse_phase = phase.clamp(0.05, 0.95);
+        self.pulse_phase = phase.rem_euclid(1.0);
         self
     }
 
@@ -121,13 +117,16 @@ impl AnimatedBeam {
                     base_tracks.line_to(pt);
                 }
             }
-            let p_idx = ((self.pulse_phase + offset).fract() * (pts.len() - 4) as f32) as usize;
-            let end_idx = (p_idx + 4).min(pts.len() - 1);
-            active_pulses.move_to(pts[p_idx]);
-            for &pt in &pts[p_idx + 1..=end_idx] {
-                active_pulses.line_to(pt);
+            // The pulse grows out of the start and runs into the end, so it goes round without
+            // a jump.
+            const LENGTH: f32 = 0.2;
+            let tail = (self.pulse_phase + offset).fract() * (1.0 + LENGTH) - LENGTH;
+            let (from, to) = (tail.max(0.0), (tail + LENGTH).min(1.0));
+            active_pulses.move_to(beam_point(a, b, from));
+            for i in 1..=6 {
+                active_pulses.line_to(beam_point(a, b, from + (to - from) * i as f32 / 6.0));
             }
-            orb_pts.push(pts[end_idx]);
+            orb_pts.push(beam_point(a, b, to));
         };
 
         for (i, &y) in src_ys.iter().enumerate() {

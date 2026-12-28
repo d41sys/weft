@@ -256,14 +256,6 @@ generic @0,0,1100,900 hov
         status #loader-loading @301,545,758,40
          generic #loader-loading:loading @301,545,758,40
           progressbar #loader-loading:spin @633.28,558,14,14 lb="Loading more"
-           generic @638.88,558,2.8,2.8
-           generic @642.84,559.64,2.8,2.8
-           generic @644.48,563.6,2.8,2.8
-           generic @642.84,567.56,2.8,2.8
-           generic @638.88,569.2,2.8,2.8
-           generic @634.92,567.56,2.8,2.8
-           generic @633.28,563.6,2.8,2.8
-           generic @634.92,559.64,2.8,2.8
           text @655.28,558,71.44,14 t="Loading more"
         status #loader-failed @301,593,758,40
          generic #loader-failed:failed @301,593,758,40
