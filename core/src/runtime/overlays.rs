@@ -337,7 +337,7 @@ impl RuntimeCore {
     /// Whether the element an overlay is placed against is not where the overlay was placed
     /// for: it was scrolled or moved since.
     pub(super) fn overlays_moved(&self) -> bool {
-        (0..self.nodes.len()).any(|i| {
+        self.lively.iter().any(|&i| {
             let n = &self.nodes[i];
             n.props
                 .overlay
@@ -360,12 +360,16 @@ impl RuntimeCore {
 
     /// One layout of the overlays, for [`layout_overlays`](Self::layout_overlays).
     pub(super) fn place_overlays(&mut self) {
-        let list: Vec<usize> = (0..self.nodes.len())
+        let list: Vec<usize> = self
+            .lively
+            .iter()
+            .copied()
             .filter(|&i| self.nodes[i].props.overlay.is_some() && !self.is_leaving(i))
             .collect();
         if list.is_empty() {
             return;
         }
+        self.placed += 1;
         let window = Size::new(self.size.0, self.size.1);
         let limits = {
             let fonts = self.fonts.get_or_insert_with(weft_text::FontSystem::new);

@@ -227,7 +227,10 @@ impl Tracker {
             }
             Cmd::Text { origin, layout, .. } => {
                 let em = layout.glyphs.iter().fold(0.0f32, |m, g| m.max(g.size));
-                let r = Rect::new(origin.x, origin.y, layout.size.w, layout.size.h);
+                // Lines that end at the end of a wider box start past the size of the text.
+                let right = |l: &weft_text::LineInfo| l.x + l.width;
+                let w = layout.lines.iter().map(right).fold(layout.size.w, f32::max);
+                let r = Rect::new(origin.x, origin.y, w, layout.size.h);
                 self.lift(r.outset(2.0 + 0.3 * em))
             }
             Cmd::Path {
@@ -299,6 +302,43 @@ impl Tracker {
             _ => {}
         }
     }
+}
+
+/// Some commands of a list that stand by themselves: each clip and layer they begin, they end.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Stretch {
+    /// The command after the last of them. They begin where the stretch before ends.
+    pub end: usize,
+    /// Where they can change pixels.
+    pub bounds: Rect,
+}
+
+/// `cmds` in stretches of `least` commands or a little more, so that what is out of sight in a
+/// long list of commands can be left out. Bounds that are no numbers are everywhere; a stretch
+/// that changes no pixel has no size.
+pub fn stretches(cmds: &[Cmd], least: usize) -> Vec<Stretch> {
+    const EVERYWHERE: Rect = Rect::new(-1.0e9, -1.0e9, 2.0e9, 2.0e9);
+    let mut out = Vec::with_capacity(cmds.len() / least.max(1) + 1);
+    let mut around = Tracker::default();
+    let (mut from, mut bounds) = (0, None::<Rect>);
+    for (i, c) in cmds.iter().enumerate() {
+        let b = around.bounds(c);
+        if !is_finite_rect(&b) {
+            bounds = Some(EVERYWHERE);
+        } else if !b.is_empty() {
+            bounds = Some(bounds.map_or(b, |r| r.union(&b)));
+        }
+        around.apply(c);
+        let last = i + 1 == cmds.len();
+        if last || (around.stack.is_empty() && i + 1 - from >= least) {
+            out.push(Stretch {
+                end: i + 1,
+                bounds: bounds.take().unwrap_or(Rect::ZERO),
+            });
+            from = i + 1;
+        }
+    }
+    out
 }
 
 /// Window-space regions each backdrop layer reads (its box spread by the filter reach).

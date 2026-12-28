@@ -2,7 +2,10 @@
 //! display commands while invalidating accurately on state, hover, focus, theme, and selection
 //! changes.
 
-use weft_core::{Color, Cx, El, Runtime, Scheme, Theme, col, el, list, memo, row, text};
+use weft_core::{
+    Color, Cx, El, Runtime, Scheme, Shadow, TextAlign, Theme, col, el, list, memo, row, text,
+};
+use weft_gfx::{Cmd, Paint};
 
 struct Panel {
     tick: u32,
@@ -137,4 +140,84 @@ fn scrolling_virtual_list_reuses_row_paint_via_translation() {
         "expected overlapping rows to reuse paint across larger scroll"
     );
     assert_ne!(scrolled, scrolled2);
+}
+
+const ROWS: u8 = 200;
+const ROW_H: f32 = 20.0;
+
+/// Rows with a colour of their own and a shadow below each, in a view that scrolls: right in it,
+/// or all in one box.
+fn long_view(boxed: &bool, _cx: &Cx) -> El<bool> {
+    let rows = (0..ROWS).map(|i| {
+        el().h(ROW_H)
+            .shrink(0.0)
+            .fill(Color::rgba8(i, 7, 7, 255))
+            .shadow(Shadow::new(0.0, 30.0, 0.0, 0.0, Color::rgba8(i, 9, 9, 255)))
+    });
+    let view = col().key("view").w(100.0).h(110.0).scroll();
+    col().child(if *boxed {
+        view.child(col().shrink(0.0).children(rows))
+    } else {
+        view.children(rows)
+    })
+}
+
+#[test]
+fn a_long_list_draws_what_can_be_seen_of_it_and_no_more() {
+    for boxed in [false, true] {
+        let mut rt = Runtime::new(boxed, long_view, (300.0, 300.0), 2.0, false);
+        let mut at = 0.0;
+        for step in [0.0, 7.0, 500.0, 1.0, -300.0, 9999.0, -9999.0] {
+            rt.wheel(50.0, 50.0, 0.0, -step);
+            at = (at + step).clamp(0.0, f32::from(ROWS) * ROW_H - 110.0);
+            let cmds = &rt.frame().cmds;
+            let mut drawn = 0;
+            for i in 0..ROWS {
+                let top = f32::from(i) * ROW_H - at;
+                let fill = cmds.iter().find_map(|c| match c {
+                    Cmd::Rect {
+                        rect,
+                        paint: Paint::Solid(c),
+                        ..
+                    } if *c == Color::rgba8(i, 7, 7, 255) => Some(rect.y),
+                    _ => None,
+                });
+                let shadow = cmds.iter().any(|c| match c {
+                    Cmd::Shadow { color, .. } => *color == Color::rgba8(i, 9, 9, 255),
+                    _ => false,
+                });
+                if top + ROW_H > 0.0 && top < 110.0 {
+                    let y = fill.unwrap_or_else(|| panic!("row {i} at {at} is drawn"));
+                    assert!((y - top).abs() < 0.01, "row {i} at {at}: {y}, not {top}");
+                }
+                // The shadow of a row above the view reaches into it.
+                if top + ROW_H + 30.0 > 0.0 && top + 30.0 < 110.0 {
+                    assert!(shadow, "the shadow of row {i} at {at} is drawn");
+                }
+                drawn += usize::from(fill.is_some());
+            }
+            assert!(drawn < 40, "{drawn} rows drawn at {at}");
+        }
+    }
+}
+
+#[test]
+fn text_at_the_end_of_a_wide_row_is_drawn_when_the_view_is_there() {
+    let view = |_: &(), _: &Cx| {
+        let rows = (0..40).map(|i| {
+            text(format!("{i}"))
+                .key(format!("t{i}"))
+                .w(400.0)
+                .shrink(0.0)
+                .text_align(TextAlign::End)
+        });
+        col().child(col().key("view").w(100.0).h(110.0).scroll().children(rows))
+    };
+    let mut rt = Runtime::new((), view, (300.0, 300.0), 2.0, false);
+    let texts = |rt: &mut Runtime<()>| {
+        let is_text = |c: &&Cmd| matches!(c, Cmd::Text { .. });
+        rt.frame().cmds.iter().filter(is_text).count()
+    };
+    rt.wheel(50.0, 50.0, -300.0, 0.0);
+    assert!(texts(&mut rt) >= 5, "the numbers are at the end that shows");
 }

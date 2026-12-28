@@ -526,6 +526,10 @@ pub(crate) struct PaintFrame<'a> {
     pub(crate) ring: Option<usize>,
     pub(crate) focus: Option<usize>,
     pub(crate) backdrop: Backdrop,
+    /// The nodes that may be overlays, in tree order.
+    pub(crate) lively: &'a [usize],
+    /// The node the pointer holds.
+    pub(crate) carried: Option<usize>,
 }
 
 struct PaintResources<'a> {
@@ -553,6 +557,8 @@ pub(crate) fn display_list(
         ring,
         focus,
         backdrop,
+        lively,
+        carried,
     } = frame;
     let dark = theme.scheme.is_dark();
     if let Some(r) = ring {
@@ -590,28 +596,34 @@ pub(crate) fn display_list(
         }
     }
     if !nodes.is_empty() {
-        node(nodes, 0, &ctx, false, (0.0, 0.0), &mut res, &mut cmds);
+        let place = Place {
+            off: (0.0, 0.0),
+            view: Rect::new(0.0, 0.0, size.w, size.h),
+            loose: true,
+        };
+        node(nodes, 0, &ctx, false, place, &mut res, &mut cmds);
         cmds.append(&mut res.ring);
         // The overlays are drawn over all of it, where they are in the window and not where they
         // were written, the one later in the tree over the one before it.
-        for i in 1..nodes.len() {
-            if nodes[i].props.overlay.is_some() {
+        for &i in lively {
+            if i > 0 && nodes[i].props.overlay.is_some() {
                 // It is drawn apart from the part it was written in, with that one's theme.
                 let part = keep::part_theme(nodes, i).cloned();
                 let ctx = part.as_deref().map_or(ctx, |t| ctx.under(t));
-                node(nodes, i, &ctx, false, (0.0, 0.0), &mut res, &mut cmds);
+                node(nodes, i, &ctx, false, place, &mut res, &mut cmds);
                 cmds.append(&mut res.ring);
             }
         }
         // What the pointer holds is over all of it, where the pointer has it.
-        for i in 1..nodes.len() {
-            if nodes[i].lift.is_some() && !nodes[i].leaving {
-                let off = carried_around(nodes, i);
-                let part = keep::part_theme(nodes, i).cloned();
-                let ctx = part.as_deref().map_or(ctx, |t| ctx.under(t));
-                node(nodes, i, &ctx, false, off, &mut res, &mut cmds);
-                cmds.append(&mut res.ring);
-            }
+        if let Some(i) = carried.filter(|&i| nodes[i].lift.is_some() && !nodes[i].leaving) {
+            let place = Place {
+                off: carried_around(nodes, i),
+                ..place
+            };
+            let part = keep::part_theme(nodes, i).cloned();
+            let ctx = part.as_deref().map_or(ctx, |t| ctx.under(t));
+            node(nodes, i, &ctx, false, place, &mut res, &mut cmds);
+            cmds.append(&mut res.ring);
         }
     }
     DisplayList {
@@ -913,19 +925,76 @@ fn visual_bounds(nodes: &[Node], i: usize, ring: Option<usize>) -> Rect {
     r
 }
 
-/// `off` is where this node's space is in the space of the layer it is drawn in: the shifts of
-/// what is around it. A layer carries its node's `off` in its transform, so inside it is zero.
+/// Where a node is drawn, in the space of the layer it is drawn in.
+#[derive(Clone, Copy)]
+struct Place {
+    /// Where the node's space is: the shifts of what is around it. A layer carries its node's
+    /// `off` in its transform, so inside it is zero.
+    off: (f64, f64),
+    /// What can be seen of it: nothing outside this changes a pixel.
+    view: Rect,
+    /// What is around the node is drawn anew each time, and keeps nothing of what it draws.
+    loose: bool,
+}
+
+/// In a layer nothing is known to be out of sight: it can be put anywhere.
+const ANYWHERE: Rect = Rect::new(-1.0e9, -1.0e9, 2.0e9, 2.0e9);
+
+/// Whether what is kept of a node is drawn without some of it that is out of sight: when it is
+/// much, or nothing around keeps it.
+fn leaves_out(cache: &PaintCache, place: Place) -> bool {
+    /// Fewer commands than this are drawn whole for what keeps them.
+    const MANY: usize = 64;
+    (place.loose || cache.cmds.len() >= MANY)
+        && cache
+            .stretches()
+            .iter()
+            .any(|s| !s.bounds.is_empty() && !seen(cache, s, place))
+}
+
+/// Whether `s` of what is kept can be seen.
+fn seen(cache: &PaintCache, s: &weft_gfx::Stretch, place: Place) -> bool {
+    let (dx, dy) = cache.moved_to(place.off);
+    moved(s.bounds, dx, dy).intersects(&place.view)
+}
+
+/// Draws what is kept of a node. True when some was left out.
+fn draw_kept(cache: &PaintCache, place: Place, cmds: &mut Vec<Cmd>) -> bool {
+    let (dx, dy) = cache.moved_to(place.off);
+    let mut draw = |some: &[Cmd]| {
+        if place.off == cache.off {
+            cmds.extend_from_slice(some);
+        } else {
+            push_translated(some, dx, dy, cmds);
+        }
+    };
+    if !leaves_out(cache, place) {
+        draw(&cache.cmds);
+        return false;
+    }
+    let mut from = 0;
+    for s in cache.stretches() {
+        if seen(cache, s, place) {
+            draw(&cache.cmds[from..s.end]);
+        }
+        from = s.end;
+    }
+    true
+}
+
 /// Returns `true` when this subtree contains dynamic state (animations, focus, scroll, fields,
-/// video, overlays, selection, find, lists) and therefore must not be cached at an ancestor.
+/// video, overlays, selection, find, lists) or was not drawn whole, and therefore must not be
+/// cached at an ancestor.
 fn node(
     nodes: &mut [Node],
     i: usize,
     ctx: &Ctx,
     disabled: bool,
-    off: (f64, f64),
+    place: Place,
     res: &mut PaintResources<'_>,
     cmds: &mut Vec<Cmd>,
 ) -> bool {
+    let off = place.off;
     // A part with a theme of its own: the element and all that is in it are drawn with it.
     let part = nodes[i].props.theme.clone();
     let of_part;
@@ -967,18 +1036,10 @@ fn node(
             && cache.disabled == disabled
             && cache.hovered == n.hovered
             && cache.pressed == n.pressed
+            && (cache.off == off || !cache.has_layer)
         {
-            if cache.off == off {
-                cmds.extend_from_slice(&cache.cmds);
-                res.stats.paint_reused += 1;
-                return false;
-            } else if !cache.has_layer {
-                let dx = (off.0 - cache.off.0) as f32;
-                let dy = (off.1 - cache.off.1) as f32;
-                push_translated(&cache.cmds, dx, dy, cmds);
-                res.stats.paint_reused += 1;
-                return false;
-            }
+            res.stats.paint_reused += 1;
+            return draw_kept(cache, place, cmds);
         }
         own_dynamic
     };
@@ -993,6 +1054,16 @@ fn node(
             paint: Paint::Solid(color),
         });
     }
+    let inside = Place {
+        off: open.inner,
+        view: match (open.layer, open.clips) {
+            (false, false) => place.view,
+            (false, true) => place.view.intersect(&open.rect),
+            (true, false) => ANYWHERE,
+            (true, true) => open.rect,
+        },
+        loose: dynamic,
+    };
     // What is kept at the top of a scroll view is drawn after what passes under it, and a
     // z-index puts a child over or under its siblings; what the pointer holds is drawn last
     // of all, elsewhere.
@@ -1002,7 +1073,7 @@ fn node(
         if nodes[c].props.overlay.is_some() || nodes[c].lift.is_some() {
             dynamic = true;
         } else {
-            dynamic |= node(nodes, c, ctx, open.child_disabled, open.inner, res, cmds);
+            dynamic |= node(nodes, c, ctx, open.child_disabled, inside, res, cmds);
             if !res.ring.is_empty() {
                 cmds.append(&mut res.ring);
             }
@@ -1020,7 +1091,7 @@ fn node(
                 dynamic = true;
                 continue;
             }
-            dynamic |= node(nodes, c, ctx, open.child_disabled, open.inner, res, cmds);
+            dynamic |= node(nodes, c, ctx, open.child_disabled, inside, res, cmds);
             if !res.ring.is_empty() {
                 res.ring_stack.append(&mut res.ring);
             }
@@ -1033,6 +1104,13 @@ fn node(
     close(nodes, i, ctx, &open, res, cmds);
     if !dynamic && cmds.len() > start {
         keep_paint(nodes, i, ctx, disabled, off, &open, &cmds[start..]);
+        if let Some(cache) = nodes[i].paint.as_deref()
+            && leaves_out(cache, place)
+        {
+            // The next frame leaves out what this one does.
+            cmds.truncate(start);
+            dynamic = draw_kept(cache, place, cmds);
+        }
     } else if dynamic {
         nodes[i].paint = None;
     }
@@ -1623,6 +1701,7 @@ fn keep_paint(
         }
     }
     nodes[i].paint = Some(Box::new(PaintCache {
+        stretches: std::cell::OnceCell::new(),
         cmds: drawn.to_vec(),
         env_hash: ctx.env_hash,
         disabled,

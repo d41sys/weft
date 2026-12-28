@@ -495,8 +495,9 @@ impl RuntimeCore {
         let redo = std::mem::take(&mut self.rows_redo);
         self.rows_wanted = false;
         let mut lists: Vec<NodeId> = self
-            .nodes
+            .stateful
             .iter()
+            .map(|&i| &self.nodes[i])
             .filter(|n| n.list.is_some())
             .map(|n| n.id)
             .collect();
@@ -527,7 +528,8 @@ impl RuntimeCore {
         let mut plans: Vec<(ListSpec, Plan, bool, HashSet<usize>)> = Vec::new();
         let mut inside = Vec::new();
         let wanted: HashSet<NodeId> = lists.iter().copied().collect();
-        for li in 0..self.nodes.len() {
+        for k in 0..self.stateful.len() {
+            let li = self.stateful[k];
             if !wanted.contains(&self.nodes[li].id) {
                 continue;
             }
@@ -574,7 +576,7 @@ impl RuntimeCore {
         let mut holders: Vec<HashSet<usize>> = Vec::new();
         for (spec, plan, all, again) in &plans {
             let rows = plan.rows();
-            let li = self.nodes.iter().position(|n| n.id == plan.id);
+            let li = self.index_of(plan.id);
             let theme = li.and_then(|li| keep::part_theme(&self.nodes, li).cloned());
             // The rows that are built, not placeholders.
             let real: HashSet<usize> = li
@@ -723,7 +725,7 @@ impl RuntimeCore {
         self.prune();
 
         for (((_, plan, _, _), row_keys), holder) in plans.iter().zip(keys).zip(holders) {
-            let Some(li) = self.nodes.iter().position(|n| n.id == plan.id) else {
+            let Some(li) = self.index_of(plan.id) else {
                 continue;
             };
             let rows = plan.rows();

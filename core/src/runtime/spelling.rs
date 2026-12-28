@@ -199,9 +199,10 @@ impl RuntimeCore {
     pub fn spell_delay(&self) -> Option<f32> {
         self.spell.as_ref()?;
         let clock = self.clock;
-        (0..self.nodes.len())
-            .filter(|&fi| self.nodes[fi].field.is_some() && self.spell_on(fi))
-            .filter_map(|fi| {
+        self.stateful
+            .iter()
+            .filter(|&&fi| self.nodes[fi].field.is_some() && self.spell_on(fi))
+            .filter_map(|&fi| {
                 let st = self.nodes[fi].field.as_deref()?;
                 st.spell.delay(clock, st.buf.is_composing())
             })

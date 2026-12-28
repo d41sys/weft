@@ -11,8 +11,10 @@ use weft_gfx::Cmd;
 /// it by exactly one.
 const ONE_STEP: f32 = 0.055;
 
+/// The message takes its height at once: words below a height that is held back are not drawn.
 fn streaming(chunks: &[&str]) -> Runtime<Doc> {
-    let doc = Doc::new(markdown().reveal(true)).with_chunks(chunks.iter().map(|c| c.to_string()));
+    let md = markdown().ease(false).reveal(true);
+    let doc = Doc::new(md).with_chunks(chunks.iter().map(|c| c.to_string()));
     let mut rt = runtime(doc, 700.0);
     // The first view is what the message already holds: nothing.
     rt.tree();
@@ -322,7 +324,7 @@ fn a_step_builds_the_open_block_only_and_parses_nothing() {
 
 #[test]
 fn without_the_option_words_are_whole_and_nothing_wakes() {
-    let doc = Doc::new(markdown()).with_chunks(["Hello world".to_string()]);
+    let doc = Doc::new(markdown().ease(false)).with_chunks(["Hello world".to_string()]);
     let mut rt = runtime(doc, 700.0);
     rt.tree();
     append(&mut rt);

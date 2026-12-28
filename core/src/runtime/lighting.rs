@@ -146,7 +146,7 @@ impl RuntimeCore {
         let hand = std::mem::take(&mut self.light_slides) && !self.reduced;
         let mut swapped = Vec::new();
         let lights = |n: &Node| n.props.hover_group || (n.hovered && hands_on(n));
-        if !self.glowing && !self.nodes.iter().any(lights) {
+        if !self.glowing && !self.lively.iter().any(|&i| lights(&self.nodes[i])) {
             return swapped;
         }
         // The first lit item of a group is the outermost of those under the pointer.

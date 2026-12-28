@@ -41,6 +41,23 @@ pub(crate) struct PaintCache {
     pub pressed: bool,
     pub off: (f64, f64),
     pub has_layer: bool,
+    /// Found when it is first asked for.
+    pub stretches: std::cell::OnceCell<Vec<weft_gfx::Stretch>>,
+}
+
+impl PaintCache {
+    /// The commands in stretches that can be left out when they are out of sight.
+    pub fn stretches(&self) -> &[weft_gfx::Stretch] {
+        /// How many commands are left out or drawn together.
+        const STRETCH: usize = 16;
+        self.stretches
+            .get_or_init(|| weft_gfx::stretches(&self.cmds, STRETCH))
+    }
+
+    /// How far the commands are moved when the node's space is at `off`.
+    pub fn moved_to(&self, off: (f64, f64)) -> (f32, f32) {
+        ((off.0 - self.off.0) as f32, (off.1 - self.off.1) as f32)
+    }
 }
 
 /// Clears the cached paint of node `i` and all of its ancestors up to the root.
@@ -288,6 +305,9 @@ impl NodeState {
         }
         if self.scroll.is_none() && self.list.is_none() {
             self.shift = (0.0, 0.0);
+        }
+        if self.props.interval.is_none() {
+            self.timer.set(None);
         }
     }
 
@@ -1034,6 +1054,7 @@ mod tests {
             pressed: false,
             off: (0.0, 0.0),
             has_layer: false,
+            stretches: Default::default(),
         })
     }
 

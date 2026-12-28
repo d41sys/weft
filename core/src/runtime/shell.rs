@@ -729,7 +729,7 @@ impl RuntimeCore {
                 material,
             });
         }
-        for i in 0..self.nodes.len() {
+        for &i in &self.lively {
             if let Some(material) = self.nodes[i].props.material
                 && !self.is_leaving(i)
             {

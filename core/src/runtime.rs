@@ -220,6 +220,16 @@ pub struct RuntimeCore {
     /// The nodes with a scroll, list or field state, in tree order. Those are few, and are asked
     /// after several times a frame, in a tree that can have tens of thousands of nodes.
     stateful: Vec<usize>,
+    /// The nodes the walks of each frame have something to ask of (`lively`), in tree order.
+    /// Made again with the nodes, which decides them: what moves on a node is made for what the
+    /// view says of it.
+    lively: Vec<usize>,
+    /// The id of each node.
+    ids: Vec<NodeId>,
+    /// How often the nodes, or where they are, were changed.
+    placed: u64,
+    /// The nodes kept away from their place by the scrolling (`NodeState::nudge`).
+    nudged: Vec<usize>,
     next_id: NodeId,
     stats: Stats,
     icons: IconCache,
@@ -720,6 +730,42 @@ impl<S: 'static> Runtime<S> {
     }
 }
 
+/// Whether the walks of a frame have something to ask of node `n`: it moves or may, waits for
+/// time, stays in view, holds rows, casts a light, or is drawn apart from where it is in the tree.
+fn lively(n: &Node) -> bool {
+    let p = &n.props;
+    moves(n)
+        || n.leaving
+        || n.unseen
+        || n.glow.is_some()
+        || n.ease.is_some()
+        || n.ease_w.is_some()
+        || p.ease_height.is_some()
+        || p.ease_width.is_some()
+        || p.interval.is_some()
+        || p.phased.is_some()
+        || p.drawn.is_some()
+        || p.effect.is_some()
+        || p.sticky
+        || p.sticky_rows > 0
+        || p.list.is_some()
+        || p.hover_group
+        || p.hover_fill.is_some()
+        || p.overlay.is_some()
+        || p.material.is_some()
+}
+
+/// Whether something moves on node `n`, or does when what it asks for changes.
+fn moves(n: &Node) -> bool {
+    let p = &n.props;
+    n.anim.is_some()
+        || p.animate.is_some()
+        || p.enter.is_some()
+        || p.exit.is_some()
+        || p.reveal.is_some()
+        || n.shaken
+}
+
 impl RuntimeCore {
     pub(crate) fn new_raw_with_fonts(
         state: Box<AnyState>,
@@ -741,6 +787,10 @@ impl RuntimeCore {
             font_generation,
             nodes: Vec::new(),
             stateful: Vec::new(),
+            lively: Vec::new(),
+            nudged: Vec::new(),
+            ids: Vec::new(),
+            placed: 0,
             next_id: 1,
             stats: Stats::default(),
             icons: IconCache::default(),
@@ -1157,7 +1207,8 @@ impl RuntimeCore {
         let mut stepped = false;
         let mut any = false;
         let hidden = self.hidden;
-        for n in &mut self.nodes {
+        for &i in &self.lively {
+            let n = &mut self.nodes[i];
             let held = held(hidden, n.unseen);
             if let Some(a) = n.anim.as_mut()
                 && a.moving(held)
@@ -1659,6 +1710,7 @@ impl RuntimeCore {
                 .and_then(|id| self.index_of(id))
                 .or(focus);
             let backdrop = self.backdrop();
+            let carried = self.carry.as_ref().and_then(|c| self.index_of(c.id));
             let mut list = paint::display_list(
                 &mut self.nodes,
                 paint::PaintFrame {
@@ -1668,6 +1720,8 @@ impl RuntimeCore {
                     ring,
                     focus: shown,
                     backdrop,
+                    lively: &self.lively,
+                    carried,
                 },
                 &mut self.icons,
                 &mut self.stats,
@@ -2441,13 +2495,26 @@ impl RuntimeCore {
     fn set_nodes(&mut self, nodes: Vec<Node>) {
         self.nodes = nodes;
         self.stateful.clear();
-        let holds = |n: &Node| n.scroll.is_some() || n.list.is_some() || n.field.is_some();
-        self.stateful
-            .extend((0..self.nodes.len()).filter(|&i| holds(&self.nodes[i])));
+        self.lively.clear();
+        self.nudged.clear();
+        self.ids.clear();
+        self.placed += 1;
+        for (i, n) in self.nodes.iter().enumerate() {
+            self.ids.push(n.id);
+            if n.scroll.is_some() || n.list.is_some() || n.field.is_some() {
+                self.stateful.push(i);
+            }
+            if lively(n) {
+                self.lively.push(i);
+            }
+            if n.nudge != 0.0 {
+                self.nudged.push(i);
+            }
+        }
     }
 
     fn index_of(&self, id: NodeId) -> Option<usize> {
-        self.nodes.iter().position(|n| n.id == id)
+        self.ids.iter().position(|&n| n == id)
     }
 
     /// The node with this key that is not leaving.
@@ -3613,34 +3680,27 @@ impl RuntimeCore {
     /// how its `exit` ends; a node that came in new starts from how its `enter` begins.
     fn retarget(&mut self) {
         self.targets_stale = false;
-        let moves = |n: &Node| {
-            n.anim.is_some()
-                || n.props.animate.is_some()
-                || n.props.enter.is_some()
-                || n.props.exit.is_some()
-                || n.props.reveal.is_some()
-                || n.shaken
-        };
         let carry = std::mem::take(&mut self.eased_only);
         let swapped = self.aim_lights();
-        if !self.nodes.iter().any(moves) {
+        let moving: Vec<usize> = self
+            .lively
+            .iter()
+            .copied()
+            .filter(|&i| moves(&self.nodes[i]))
+            .collect();
+        if moving.is_empty() {
             self.animating = false;
             self.shared_from.clear();
             return;
         }
         let reduced = self.reduced;
-        let count = self.nodes.len();
-        let mut disabled = vec![false; count];
-        let mut gone = vec![false; count];
-        for i in 0..count {
-            let n = &self.nodes[i];
-            let (d, g) = n.parent.map_or((false, false), |p| (disabled[p], gone[p]));
-            disabled[i] = d || n.props.disabled;
-            gone[i] = g || n.leaving;
-            if g || !moves(n) {
+        for &i in &moving {
+            // What is in a node that leaves goes with it, as it is.
+            if self.nodes[i].parent.is_some_and(|p| self.is_leaving(p)) {
                 continue;
             }
-            let t = self.targets(i, disabled[i]);
+            let disabled = self.is_disabled(i);
+            let t = self.targets(i, disabled);
             let n = &mut *self.nodes[i];
             if n.leaving {
                 let Some(exit) = n.props.exit else { continue };
@@ -3651,7 +3711,7 @@ impl RuntimeCore {
                 a.go_away(&away, Some(exit.motion), reduced);
                 continue;
             }
-            let came = self.came_from(i, disabled[i]);
+            let came = self.came_from(i, disabled);
             let pose = self.pose(i, reduced);
             let n = &mut *self.nodes[i];
             let entering = std::mem::take(&mut n.entering);
@@ -3683,11 +3743,6 @@ impl RuntimeCore {
             self.settle_fill(i);
         }
         self.shared_from.clear();
-        for n in &mut self.nodes {
-            if !moves(n) && !n.anim.as_ref().is_some_and(|a| a.settling()) {
-                n.anim = None;
-            }
-        }
         self.animating = self.any_moving();
         self.drop_finished();
     }
@@ -3695,7 +3750,7 @@ impl RuntimeCore {
     /// Takes out the leaving nodes whose exit is over, with what is in them.
     fn drop_finished(&mut self) {
         let done = |n: &Node| n.leaving && n.anim.as_ref().is_some_and(|a| !a.away_running());
-        if !self.nodes.iter().any(done) {
+        if !self.lively.iter().any(|&i| done(&self.nodes[i])) {
             return;
         }
         let count = self.nodes.len();
@@ -3778,6 +3833,7 @@ impl RuntimeCore {
     /// under a node that changed is placed and shaped again.
     fn layout_once(&mut self) {
         self.stats.layouts_run += 1;
+        self.placed += 1;
         if self.nodes.is_empty() {
             return;
         }

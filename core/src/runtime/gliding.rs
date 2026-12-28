@@ -177,7 +177,8 @@ impl RuntimeCore {
         let dt = f64::from(seconds.min(MAX_STEP));
         let dt_f32 = seconds.min(MAX_STEP);
         let mut any = false;
-        for si in 0..self.nodes.len() {
+        for k in 0..self.stateful.len() {
+            let si = self.stateful[k];
             let props = self.nodes[si].props.scroll;
             let Some(sc) = self.nodes[si].scroll.as_deref_mut() else {
                 continue;
@@ -283,8 +284,9 @@ impl RuntimeCore {
         {
             sc.glide = None;
         }
-        self.glides = self.nodes.iter().any(|n| {
-            n.scroll
+        self.glides = self.stateful.iter().any(|&i| {
+            self.nodes[i]
+                .scroll
                 .as_deref()
                 .is_some_and(|s| s.glide.is_some() || s.has_physics())
         });
@@ -343,8 +345,9 @@ impl RuntimeCore {
             }
         }
         self.glides = !self.centres.is_empty()
-            || self.nodes.iter().any(|n| {
-                n.scroll
+            || self.stateful.iter().any(|&i| {
+                self.nodes[i]
+                    .scroll
                     .as_deref()
                     .is_some_and(|s| s.glide.is_some() || s.has_physics())
             });

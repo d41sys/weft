@@ -187,9 +187,14 @@ impl RuntimeCore {
 
     /// Lets go of a held element that the view no longer has.
     pub(super) fn dnd_prune(&mut self) {
-        if let Some(c) = &self.carry
-            && self.index_of(c.id).is_none_or(|i| self.is_leaving(i))
-        {
+        let Some(at) = self.carry.as_ref().map(|c| self.index_of(c.id)) else {
+            return;
+        };
+        if at.is_none_or(|i| self.is_leaving(i)) {
+            if let Some(i) = at {
+                self.nodes[i].lift = None;
+                crate::keep::invalidate_paint(&mut self.nodes, i);
+            }
             self.carry = None;
             self.press = None;
             self.drag_changed();

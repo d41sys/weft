@@ -67,6 +67,28 @@ fn a_timer_runs_when_its_period_is_over_and_not_before() {
 }
 
 #[test]
+fn a_timer_taken_off_and_put_back_does_not_count_the_time_between() {
+    fn view(on: &(bool, Vec<f32>), _: &Cx) -> El<(bool, Vec<f32>)> {
+        let clock = el().key("clock").size(10.0, 10.0);
+        col().child(if on.0 {
+            clock.on_interval_with(1.0, |s: &mut (bool, Vec<f32>), a| s.1.push(a.elapsed()))
+        } else {
+            clock
+        })
+    }
+    let mut rt = Runtime::new((true, Vec::new()), view, (100.0, 100.0), 1.0, false);
+    rt.advance(0.1);
+    rt.advance(0.5);
+    rt.update(|s, _| s.0 = false);
+    rt.advance(100.0);
+    rt.update(|s, _| s.0 = true);
+    rt.advance(0.1);
+    assert!(rt.state().1.is_empty(), "{:?}", rt.state().1);
+    rt.advance(1.0);
+    assert_eq!(rt.state().1, [1.0]);
+}
+
+#[test]
 fn a_timer_that_fell_behind_runs_once_and_says_how_long_it_covers() {
     let mut rt = runtime();
     rt.update(|s, _| s.on = true);

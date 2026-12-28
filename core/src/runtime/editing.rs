@@ -804,7 +804,8 @@ impl RuntimeCore {
     /// Scrolls the fields whose caret moved so that it is in view, with a margin: sideways for
     /// a field, up and down for an area. A field whose text is not laid out yet waits.
     pub(super) fn reveal_carets(&mut self) {
-        for fi in 0..self.nodes.len() {
+        for at in 0..self.stateful.len() {
+            let fi = self.stateful[at];
             if !self.nodes[fi].field.as_deref().is_some_and(|f| f.reveal) {
                 continue;
             }
