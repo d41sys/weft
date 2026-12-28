@@ -62,9 +62,12 @@ const installed = {
   darwin: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
   linux: "google-chrome",
 };
+// ANGLE, which Chrome puts the page together with, has to be the software one by its own name: over
+// Vulkan it asks for a surface a machine with no screen does not have, and Chrome's GPU process
+// ends again and again, with every WebGPU device in it.
 const software = [
   "--enable-features=Vulkan",
-  "--use-angle=vulkan",
+  "--use-angle=swiftshader",
   "--use-vulkan=swiftshader",
   "--use-webgpu-adapter=swiftshader",
   "--enable-unsafe-swiftshader",
