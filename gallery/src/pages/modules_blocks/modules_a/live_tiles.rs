@@ -1,46 +1,40 @@
 //! OpenStreetMap tiles fetched on demand for the Map page. The kit draws what it is handed and
-//! asks through `TileMap::on_need` for what it lacks; this answers from a cache on disk, or
-//! queues the tile for two worker threads that fetch it with `curl` (at most two at a time, as
-//! the OSM tile usage policy asks) and send it back through the runtime's `Proxy`.
+//! asks through `TileMap::on_need` for what it lacks; this queues the tile for its [`Fetcher`],
+//! which sends it back through the runtime's `Proxy`. On a desktop that is `curl` on two threads
+//! and a cache on disk (`desktop`), in a browser the page's own `fetch` and cache (`web`).
 //!
-//! A window is online; a script, a snapshot or a tree is not (see `main.rs`), so the goldens
-//! never depend on the network; nor is a page in a browser, which has no directory to cache in.
-//! Offline, `LiveTiles` stays empty and the map draws the bundled zooms 0 to 2 larger.
+//! A window and a page in a browser are online; a script, a snapshot or a tree is not (see
+//! `main.rs`), so the goldens never depend on the network. Offline, `LiveTiles` stays empty and
+//! the map draws the bundled zooms 0 to 2 larger.
+
+#[cfg(not(target_family = "wasm"))]
+mod desktop;
+#[cfg(target_family = "wasm")]
+mod web;
 
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet, VecDeque};
-use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
 use std::rc::Rc;
-use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 
 use web_time::{Duration, Instant};
 use weft::{Picture, Proxy, Runtime};
 use weft_kit::{MapView, TileId};
 
 use crate::App;
+#[cfg(not(target_family = "wasm"))]
+use desktop::Fetcher;
+#[cfg(target_family = "wasm")]
+use web::Fetcher;
 
 /// The deepest zoom tile.openstreetmap.org serves.
 pub const MAX_ZOOM: u8 = 19;
-/// Fetches at once: the OSM tile usage policy allows two connections.
-const WORKERS: usize = 2;
-/// The most tiles that wait for a worker. The newest are kept: they are the ones in view, and
+/// The most tiles that wait to be fetched. The newest are kept: they are the ones in view, and
 /// a map shows far fewer tiles than this at once.
 const QUEUE_CAP: usize = 64;
-const USER_AGENT: &str = "weft-kit-gallery/0.1 (+https://github.com/d41sys/weft)";
 /// The wait before a tile that failed is asked for again, doubled at each failure up to
 /// `MOST_BACKOFF`.
 const FIRST_BACKOFF: Duration = Duration::from_secs(5);
 const MOST_BACKOFF: Duration = Duration::from_secs(300);
-
-/// Tiles waiting for a worker; the newest is taken first, as it is the likeliest in view.
-type Queue = Arc<(Mutex<VecDeque<TileId>>, Condvar)>;
-
-/// What fetching needs: the queue the workers take from and the cache they fill.
-struct Online {
-    queue: Queue,
-    cache: Arc<Path>,
-}
 
 /// A tile that failed: how many times, and when it may be asked for again.
 struct Failure {
@@ -52,7 +46,7 @@ struct Failure {
 /// nothing until `go_online`.
 #[derive(Default)]
 pub struct LiveTiles {
-    online: Option<Online>,
+    fetcher: Option<Fetcher>,
     pictures: Rc<RefCell<HashMap<TileId, Picture>>>,
     /// Queued or being fetched: a tile is fetched once at a time.
     pending: HashSet<TileId>,
@@ -63,7 +57,7 @@ pub struct LiveTiles {
 
 impl LiveTiles {
     pub fn online(&self) -> bool {
-        self.online.is_some()
+        self.fetcher.is_some()
     }
 
     /// The tiles fetched so far, for `TileMap::tiles`.
@@ -77,7 +71,7 @@ impl LiveTiles {
     /// back to `view`, which asks for it again if it is still in sight.
     pub fn need(&mut self, ids: Vec<TileId>, view: &mut MapView, now: Instant) {
         let LiveTiles {
-            online: Some(online),
+            fetcher: Some(fetcher),
             pictures,
             pending,
             failed,
@@ -87,45 +81,37 @@ impl LiveTiles {
             return;
         };
         let mut queued = false;
-        {
-            let mut queue = lock(&online.queue.0);
-            for id in ids {
-                if pending.contains(&id)
-                    || pictures.borrow().contains_key(&id)
-                    || failed.get(&id).is_some_and(|f| f.retry_at > now)
-                {
-                    continue;
-                }
-                let path = cache_path(&online.cache, id);
-                if path.is_file() {
-                    pictures.borrow_mut().insert(id, Picture::from_file(path));
-                    continue;
-                }
-                pending.insert(id);
-                queued = true;
-                if let Some(stale) = push_capped(&mut queue, id, QUEUE_CAP) {
-                    pending.remove(&stale);
-                    view.forget(stale);
-                }
+        for id in ids {
+            if pending.contains(&id)
+                || pictures.borrow().contains_key(&id)
+                || failed.get(&id).is_some_and(|f| f.retry_at > now)
+            {
+                continue;
+            }
+            if let Some(picture) = fetcher.cached(id) {
+                pictures.borrow_mut().insert(id, picture);
+                continue;
+            }
+            pending.insert(id);
+            queued = true;
+            if let Some(stale) = fetcher.push(id) {
+                pending.remove(&stale);
+                view.forget(stale);
             }
         }
         if queued {
-            online.queue.1.notify_all();
+            fetcher.wake();
         }
     }
 
-    /// A worker was done with `id` at `now`: the tile is in the cache, or it failed and waits,
-    /// twice as long as the time before, up to `MOST_BACKOFF`.
-    fn finished(&mut self, id: TileId, ok: bool, now: Instant) {
+    /// The fetching of `id` ended at `now`: here is its picture, or it failed and waits, twice as
+    /// long as the time before, up to `MOST_BACKOFF`.
+    fn finished(&mut self, id: TileId, picture: Option<Picture>, now: Instant) {
         self.pending.remove(&id);
-        if ok {
+        if let Some(picture) = picture {
             self.waiting.retain(|&w| w != id);
             self.failed.remove(&id);
-            if let Some(online) = &self.online {
-                self.pictures
-                    .borrow_mut()
-                    .insert(id, Picture::from_file(cache_path(&online.cache, id)));
-            }
+            self.pictures.borrow_mut().insert(id, picture);
             return;
         }
         let times = self.failed.get(&id).map_or(1, |f| f.times + 1);
@@ -178,109 +164,40 @@ fn push_capped(queue: &mut VecDeque<TileId>, id: TileId, cap: usize) -> Option<T
     }
 }
 
-/// Starts the workers and lets the map zoom as deep as OSM draws. With no cache directory for
-/// the person (no home), the map stays on the bundled tiles.
+/// Starts the fetching and lets the map zoom as deep as OSM draws. Where nothing can be fetched
+/// (a desktop with no cache directory for the person) the map stays on the bundled tiles.
 pub fn go_online(rt: &mut Runtime<App>) {
-    let Some(cache) = cache_dir() else {
+    let Some(fetcher) = Fetcher::start(&rt.proxy()) else {
         return;
     };
-    let cache: Arc<Path> = Arc::from(cache);
-    let queue: Queue = Arc::default();
-    for worker in 0..WORKERS {
-        let queue = Arc::clone(&queue);
-        let cache = Arc::clone(&cache);
-        let proxy = rt.proxy();
-        std::thread::spawn(move || work(worker, &queue, &cache, &proxy));
-    }
     rt.update(move |s, _| {
         let m = &mut s.modules_blocks.modules_a;
-        m.map_live.online = Some(Online { queue, cache });
+        m.map_live.fetcher = Some(fetcher);
         m.map_view.max_zoom = f32::from(MAX_ZOOM);
     });
 }
 
-fn work(worker: usize, queue: &Queue, cache: &Path, proxy: &Proxy<App>) {
-    let (tiles, ready) = &**queue;
-    loop {
-        let id = {
-            let mut tiles = lock(tiles);
-            loop {
-                if let Some(id) = tiles.pop_back() {
-                    break id;
-                }
-                tiles = ready.wait(tiles).unwrap_or_else(PoisonError::into_inner);
-            }
-        };
-        let ok = fetch(worker, cache, id);
-        proxy.send(move |s: &mut App, _| {
-            s.modules_blocks
-                .modules_a
-                .map_live
-                .finished(id, ok, Instant::now());
-        });
-    }
+/// Hands the app what came of fetching `id`: its picture, made on the app's thread, or `None`.
+fn hand_over<T: Send + 'static>(
+    proxy: &Proxy<App>,
+    id: TileId,
+    got: Option<T>,
+    picture: fn(T) -> Picture,
+) {
+    proxy.send(move |s: &mut App, _| {
+        s.modules_blocks
+            .modules_a
+            .map_live
+            .finished(id, got.map(picture), Instant::now());
+    });
 }
 
-/// Fetches `id` into the cache. It is written to a file of this process and worker first and
-/// renamed into place, so a half-written tile is never read, by this gallery or another.
-fn fetch(worker: usize, cache: &Path, id: TileId) -> bool {
-    let path = cache_path(cache, id);
-    if path.is_file() {
-        return true;
-    }
-    if path
-        .parent()
-        .is_none_or(|dir| std::fs::create_dir_all(dir).is_err())
-    {
-        return false;
-    }
-    let part = path.with_extension(format!("png.{}-{worker}.part", std::process::id()));
-    let fetched = Command::new("curl")
-        .args(["-sf", "--max-time", "10", "-A", USER_AGENT])
-        .arg(format!(
-            "https://tile.openstreetmap.org/{}/{}/{}.png",
-            id.z, id.x, id.y
-        ))
-        .arg("-o")
-        .arg(&part)
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status()
-        .is_ok_and(|status| status.success());
-    if fetched && std::fs::rename(&part, &path).is_ok() {
-        return true;
-    }
-    let _ = std::fs::remove_file(&part);
-    false
-}
-
-/// The person's own cache directory for tiles: `~/Library/Caches` on macOS, `%LOCALAPPDATA%`
-/// on Windows, else `$XDG_CACHE_HOME` or `~/.cache`; then `weft-kit-gallery/tiles`.
-fn cache_dir() -> Option<PathBuf> {
-    let var = |name: &str| {
-        std::env::var_os(name)
-            .map(PathBuf::from)
-            .filter(|p| p.is_absolute())
-    };
-    let base = match std::env::consts::OS {
-        "macos" => var("HOME").map(|home| home.join("Library").join("Caches")),
-        "windows" => var("LOCALAPPDATA"),
-        _ => var("XDG_CACHE_HOME").or_else(|| var("HOME").map(|home| home.join(".cache"))),
-    };
-    Some(base?.join("weft-kit-gallery").join("tiles"))
-}
-
-/// Where tile `id` is kept: `<cache>/z/x/y.png`.
-fn cache_path(cache: &Path, id: TileId) -> PathBuf {
-    cache
-        .join(id.z.to_string())
-        .join(id.x.to_string())
-        .join(format!("{}.png", id.y))
-}
-
-fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
-    m.lock().unwrap_or_else(PoisonError::into_inner)
+/// The address of tile `id`.
+fn address(id: TileId) -> String {
+    format!(
+        "https://tile.openstreetmap.org/{}/{}/{}.png",
+        id.z, id.x, id.y
+    )
 }
 
 #[cfg(test)]
@@ -291,13 +208,10 @@ mod tests {
     const A: TileId = TileId { z: 5, x: 16, y: 10 };
     const B: TileId = TileId { z: 5, x: 17, y: 10 };
 
-    /// Online, with no workers and a cache that holds nothing.
+    /// Online, with nothing that fetches and a cache that holds nothing.
     fn online() -> LiveTiles {
         LiveTiles {
-            online: Some(Online {
-                queue: Arc::default(),
-                cache: Arc::from(std::env::temp_dir().join("weft-kit-gallery-no-such-cache")),
-            }),
+            fetcher: Some(Fetcher::idle()),
             ..LiveTiles::default()
         }
     }
@@ -306,15 +220,15 @@ mod tests {
         MapView::new(GeoPoint::new(48.86, 2.35), 5.0)
     }
 
-    /// What waits for a worker, oldest first.
+    /// What waits to be fetched, oldest first.
     fn queued(tiles: &LiveTiles) -> Vec<TileId> {
-        let online = tiles.online.as_ref().unwrap();
-        lock(&online.queue.0).iter().copied().collect()
+        let queue = tiles.fetcher.as_ref().unwrap().queue();
+        queue.iter().copied().collect()
     }
 
     /// What a worker would do: take the newest tile off the queue.
     fn take(tiles: &LiveTiles) -> Option<TileId> {
-        lock(&tiles.online.as_ref().unwrap().queue.0).pop_back()
+        tiles.fetcher.as_ref().unwrap().queue().pop_back()
     }
 
     fn secs(s: u64) -> Duration {
@@ -327,7 +241,7 @@ mod tests {
         tiles.need(vec![A], &mut view, t0);
         assert_eq!(queued(&tiles), [A]);
         assert_eq!(take(&tiles), Some(A));
-        tiles.finished(A, false, t0);
+        tiles.finished(A, None, t0);
         assert_eq!(tiles.retry_in(t0), Some(5.0));
         tiles.need(vec![A], &mut view, t0 + secs(4));
         assert!(queued(&tiles).is_empty(), "asked again 4 s into a 5 s wait");
@@ -340,7 +254,7 @@ mod tests {
         let (mut tiles, t0) = (online(), Instant::now());
         let mut waits = Vec::new();
         for _ in 0..8 {
-            tiles.finished(A, false, t0);
+            tiles.finished(A, None, t0);
             waits.push(tiles.failed[&A].retry_at - t0);
         }
         let expected = [5, 10, 20, 40, 80, 160, 300, 300].map(secs);
@@ -350,15 +264,15 @@ mod tests {
     #[test]
     fn a_fetch_that_succeeds_ends_the_wait() {
         let (mut tiles, mut view, t0) = (online(), view(), Instant::now());
-        tiles.finished(A, false, t0);
-        tiles.finished(A, false, t0);
-        tiles.finished(A, true, t0 + secs(11));
+        tiles.finished(A, None, t0);
+        tiles.finished(A, None, t0);
+        tiles.finished(A, Some(Picture::from_file("a.png")), t0 + secs(11));
         assert_eq!(tiles.retry_in(t0 + secs(11)), None);
         assert!(tiles.pictures.borrow().contains_key(&A));
         // It is shown, so it is never fetched again; failing later starts from 5 s.
         tiles.need(vec![A], &mut view, t0 + secs(12));
         assert!(queued(&tiles).is_empty());
-        tiles.finished(A, false, t0 + secs(20));
+        tiles.finished(A, None, t0 + secs(20));
         assert_eq!(tiles.retry_in(t0 + secs(20)), Some(5.0));
     }
 
@@ -366,9 +280,9 @@ mod tests {
     fn the_retry_timer_wakes_at_the_first_wait_to_end() {
         let (mut tiles, mut view, t0) = (online(), view(), Instant::now());
         assert_eq!(tiles.retry_in(t0), None);
-        tiles.finished(A, false, t0); // due at 5 s
-        tiles.finished(B, false, t0 - secs(1));
-        tiles.finished(B, false, t0 + secs(2)); // due at 12 s
+        tiles.finished(A, None, t0); // due at 5 s
+        tiles.finished(B, None, t0 - secs(1));
+        tiles.finished(B, None, t0 + secs(2)); // due at 12 s
         assert_eq!(tiles.retry_in(t0 + secs(1)), Some(4.0));
         tiles.release_due(&mut view, t0 + secs(5));
         assert_eq!(tiles.retry_in(t0 + secs(5)), Some(7.0));
@@ -385,7 +299,7 @@ mod tests {
         rt.frame();
         assert!(!has_timer(&mut rt));
         let t0 = Instant::now();
-        rt.update(|s, _| s.modules_blocks.modules_a.map_live.finished(A, false, t0));
+        rt.update(|s, _| s.modules_blocks.modules_a.map_live.finished(A, None, t0));
         assert!(has_timer(&mut rt));
         rt.update(|s, _| {
             let m = &mut s.modules_blocks.modules_a;

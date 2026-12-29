@@ -21,6 +21,7 @@ pub(crate) mod media;
 mod text;
 
 use std::rc::Rc;
+use std::time::Duration;
 
 use wasm_bindgen::JsCast;
 use web_sys::{ClipboardEvent, Event, HtmlCanvasElement, KeyboardEvent, MouseEvent};
@@ -119,7 +120,7 @@ pub(crate) async fn fetch_fonts(canvas: &HtmlCanvasElement) -> Vec<Vec<u8>> {
         .unwrap_or_default()
         .split_whitespace()
     {
-        match fetch(url).await {
+        match fetch(url, None).await {
             Ok(bytes) => fonts.push(bytes),
             Err(e) => warn(&format!("weft: cannot fetch the font {url}: {e}")),
         }
@@ -127,13 +128,36 @@ pub(crate) async fn fetch_fonts(canvas: &HtmlCanvasElement) -> Vec<Vec<u8>> {
     fonts
 }
 
-async fn fetch(url: &str) -> Result<Vec<u8>, String> {
+/// Fetches `url` with the browser's own `fetch`, and hands `done` the bytes, or why there are none:
+/// the network, an answer that is not a success, a server that does not let this page read it, or
+/// more than `limit` gone by. The browser's cache answers as the server allows it to, and the
+/// request names the page (`Referer`).
+///
+/// `done` runs on the page's one thread, in a later turn of its loop: what it brings reaches the
+/// app's state through a `Proxy`. There is no such function off the web, where a thread of the app
+/// can wait for a client of its choice.
+pub fn page_fetch(
+    url: &str,
+    limit: Duration,
+    done: impl FnOnce(Result<Vec<u8>, String>) + 'static,
+) {
+    let url = url.to_string();
+    wasm_bindgen_futures::spawn_local(async move { done(fetch(&url, Some(limit)).await) });
+}
+
+async fn fetch(url: &str, limit: Option<Duration>) -> Result<Vec<u8>, String> {
     let describe = |e: wasm_bindgen::JsValue| format!("{e:?}");
-    let response = wasm_bindgen_futures::JsFuture::from(window().fetch_with_str(url))
-        .await
-        .map_err(describe)?
-        .dyn_into::<web_sys::Response>()
-        .map_err(|_| "not a response")?;
+    let init = web_sys::RequestInit::new();
+    if let Some(limit) = limit {
+        let ms = u32::try_from(limit.as_millis()).unwrap_or(u32::MAX);
+        init.set_signal(Some(&web_sys::AbortSignal::timeout_with_u32(ms)));
+    }
+    let response =
+        wasm_bindgen_futures::JsFuture::from(window().fetch_with_str_and_init(url, &init))
+            .await
+            .map_err(describe)?
+            .dyn_into::<web_sys::Response>()
+            .map_err(|_| "not a response")?;
     if !response.ok() {
         return Err(format!("{} {}", response.status(), response.status_text()));
     }

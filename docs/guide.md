@@ -239,6 +239,7 @@ Every element declares its accessibility semantics once: `.role(..)`, `.label(..
 - **Credentials:** `Act::credential_set`, `credential_get`, and `credential_delete` access the OS keychain/credential store off the main thread (`Runtime::on_credential`), wrapping values in zeroizing `Secret`s.
 - **App lifecycle:** `Runtime::set_app_id`, `single_instance`, `claim_scheme`, `on_open` (`OpenTarget::{Url, File}`), `on_close_request`, `on_quit` (`QuitReason`), `on_power` (sleep/wake), `Act::set_launch_at_login`, `set_dock_menu`, and `Menu::windows()`.
 - **Page address (web):** `page_address()` reads the name after the `#` of the page's address (`None` off the web), `Act::show_address(name)` writes it when the app shows another screen, and `Runtime::on_address(|state, act, name| ..)` hears the browser's Back and Forward, a link and an address typed. The browser keeps the history, so on a page let `on_back` and `on_forward` call `Act::travel(-1)` and `Act::travel(1)`.
+- **Fetching (web):** `page_fetch(url, limit, done)` gets the bytes of an address with the browser's own `fetch`; hand them to the state through a `Proxy`. It is there on the web alone: elsewhere a thread of the app can wait for a client of its choice.
 - **Window chrome:** `WindowOptions::material(Material::{Sidebar, Content, Popover})` and `El::material`, `full_size_content()` + `Cx::titlebar_inset()` + `El::titlebar()`, `centered()`, `min_size` / `max_size`, `aspect`, `remember(name)`, `Act::minimise` / `toggle_zoom` / `set_full_screen` / `center`, and `Runtime::on_window_state`.
 
 ---

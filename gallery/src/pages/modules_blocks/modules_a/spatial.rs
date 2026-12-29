@@ -58,7 +58,7 @@ pub fn map(s: &App, cx: &Cx) -> El<App> {
         .example(
             Example::new(
                 "map-pins",
-                "OpenStreetMap tiles",
+                "OpenStreetMap tiles, fetched on demand",
                 col()
                     .w_full()
                     .gap(t.spacing.s2)
@@ -93,7 +93,7 @@ pub fn map(s: &App, cx: &Cx) -> El<App> {
                     .children(retry),
             )
             .description(
-                "Zooms 0 to 2 of the world ship with the gallery. The desktop app fetches deeper tiles from tile.openstreetmap.org as the map asks for them; in a browser the bundled ones are drawn larger.",
+                "Zooms 0 to 2 of the world ship with the gallery. Deeper tiles are fetched from tile.openstreetmap.org as the map asks for them, and the bundled ones are drawn larger until they come.",
             )
             .code(
                 r#"// BundledTiles::new([("0-0-0.png", include_bytes!("osm/0-0-0.png")), …])
@@ -103,9 +103,8 @@ TileMap::new("map", "World map", &s.view, |s: &mut App| &mut s.view)
     .size(660.0, 380.0)
     .max_tile_zoom(19)
     .tiles(move |id| bundled.get(id).or_else(|| fetched(id)))
-    // What the map would show and has not got: read from the cache on disk, or queued (the
-    // newest 64) for two workers that fetch it (curl) and send it back through the runtime's
-    // Proxy. A tile pushed out of the queue is forgotten, so the map asks again if it shows.
+    // What the map would show and has not got: queued (the newest 64), fetched (curl on two
+    // workers, or the browser's fetch) and sent back through the runtime's Proxy. A tile pushed out of the queue is forgotten, so the map asks again if it shows.
     .on_need(|s: &mut App, _, ids| s.live.need(ids, &mut s.view, Instant::now()))
     .pins([GeoPin::new("paris", "Paris", 48.86, 2.35).metric("12 ms"), …])
     .cluster(48.0)
@@ -117,11 +116,11 @@ TileMap::new("map", "World map", &s.view, |s: &mut App| &mut s.view)
     .zoom_controls("Zoom in", "Zoom out")
     .build(cx)
 
-// On a worker, when a fetch is done:
-proxy.send(move |s: &mut App, _| s.live.finished(id, ok));"#,
+// When a fetch is done, on whatever thread it ran:
+proxy.send(move |s: &mut App, _| s.live.finished(id, bytes.map(Picture::from_bytes)));"#,
             )
             .note("The kit fetches nothing: the app hands it a picture per tile, and hears on_need for the ones it lacks. While one is on its way, the nearest coarser tile is drawn larger in its place.")
-            .note("The desktop app fetches two tiles at a time, as the OSM tile usage policy asks, and keeps them in the person's cache directory (weft-kit-gallery/tiles under ~/Library/Caches, %LOCALAPPDATA%, or $XDG_CACHE_HOME or ~/.cache). A fetch that fails (offline, no curl, an HTTP error) leaves the coarser tile and is tried again after 5 s, then 10 s, up to 5 min.")
+            .note("On a desktop two workers fetch the tiles with curl into the person's cache directory (weft-kit-gallery/tiles under ~/Library/Caches, %LOCALAPPDATA%, or $XDG_CACHE_HOME or ~/.cache); a browser fetches six at a time and keeps them in its own cache. A fetch that fails leaves the coarser tile and is tried again after 5 s, then 10 s, up to 5 min.")
             .note("Scripts and snapshots stay on the bundled tiles, so their pictures never depend on the network; WEFT_GALLERY_OFFLINE=1 keeps a window offline too.")
             .note("Drag pans, and a drag let go while moving carries on and slows. The buttons, + / - and a bubble zoom in a glide; Cmd or Ctrl with the wheel zooms about the pointer.")
             .note("Coarser tiles stay visible until the new tiles fade in. Press outside a pin's popup or use Escape to close it.")
