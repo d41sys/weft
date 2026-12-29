@@ -1,6 +1,7 @@
-# The one gate on a Mac. The macOS job of CI runs `make check`; green here means green there.
+# The one gate on a Mac. The `check` job of CI runs `make check`; green here means green there.
+# The `web` job runs `make web`, which is apart from it as it needs more tools.
 # The toolchain is pinned in rust-toolchain.toml.
-.PHONY: check fmt lint security test portable smoke
+.PHONY: check fmt lint security test portable smoke web
 
 # With it set every snapshot is written instead of compared, so the gate would prove nothing.
 ifeq ($(or $(filter check,$(MAKECMDGOALS)),$(if $(MAKECMDGOALS),,check))$(WEFT_UPDATE_SNAPSHOTS),check1)
@@ -35,3 +36,11 @@ portable:
 
 smoke:
 	cargo run -p weft-core --example hello --locked -- --script core/scripts/hello.weft
+
+# The gallery in a browser: clippy for its target, a build, and every page opened in headless
+# Chrome with nothing in the console. Besides what scripts/build-web.sh needs it takes Node and
+# Chrome. The debug build says where a panic is, and stops at an overflow.
+web:
+	cargo clippy -p weft-gallery -p weft-platform --target wasm32-unknown-unknown --locked -- -D warnings
+	scripts/build-web.sh debug
+	node scripts/check-web.mjs "$${CARGO_TARGET_DIR:-target}/web/gallery"

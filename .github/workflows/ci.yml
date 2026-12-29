@@ -21,3 +21,23 @@ jobs:
         with:
           name: gallery-macos
           path: dist/*.zip
+  web:
+    # Not Linux, whose runners have no GPU: Chrome's software one takes half an hour for the pages.
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      # For the toolchain rust-toolchain.toml names.
+      - run: rustup target add wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          # A pull request reads the cache of main and leaves none of its own.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      # The tool has to be of the version of the crate.
+      - id: bindgen
+        run: awk '/^name = "wasm-bindgen"$/ { getline; gsub(/[^0-9.]/, "", $3); print "version=" $3; exit }' Cargo.lock >> "$GITHUB_OUTPUT"
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@${{ steps.bindgen.outputs.version }}
+      # Node and Chrome are on the runner.
+      - run: make web

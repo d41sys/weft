@@ -13,7 +13,7 @@ A mistake made twice becomes a type, a lint or a test, not another line in this 
 
 ## `make check`
 
-It is the gate the macOS job of CI runs. Narrower targets while iterating:
+It is the gate the `check` job of CI runs. Narrower targets while iterating:
 
 | Target | Covers |
 |---|---|
@@ -24,7 +24,9 @@ It is the gate the macOS job of CI runs. Narrower targets while iterating:
 | `make portable` | the scripts on the portable text engine, against the trees in `portable/` (`WEFT_UPDATE_SNAPSHOTS=1 make portable` writes them again) |
 | `make smoke` | the `hello` example runs its script |
 
-A new gate goes in the `Makefile`, never only in `.github/workflows/ci.yml`. CI runs on macOS only: a change under `platform/` or `text/` for Linux, Windows, the web, iOS or Android is checked by nothing, here or there, so build it for that target yourself and say so in the pull request.
+`make web` is the gate of the web job of CI and not a part of `make check`: clippy for wasm, a debug build, and every page of the gallery opened in headless Chrome with nothing in the console. Run it for a change to the web's code or to a shader; it needs the tools `scripts/build-web.sh` names, Node and Chrome.
+
+A new gate goes in the `Makefile`, never only in `.github/workflows/ci.yml`. CI runs both on macOS only: a change under `platform/` or `text/` for Linux, Windows, iOS or Android is checked by nothing, here or there, so build it for that target yourself and say so in the pull request.
 
 ## Layout
 

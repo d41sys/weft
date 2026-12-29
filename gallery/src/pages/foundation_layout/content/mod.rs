@@ -104,8 +104,11 @@ impl Default for ContentState {
             checked: ["kit".to_string(), "core".to_string()].into(),
             media_open: false,
             media_zoom: ZoomPanModel::new(),
-            clip: Video::from_file(concat!(env!("CARGO_MANIFEST_DIR"), "/assets/sample.mp4"))
-                .looping(true),
+            clip: Video::from_bytes(
+                include_bytes!("../../../../assets/sample.mp4").to_vec(),
+                "mp4",
+            )
+            .looping(true),
             player: MediaModel::new(),
             bar: MediaModel::new(),
             player_note: "Nothing pressed yet".into(),
