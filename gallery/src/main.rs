@@ -14,7 +14,7 @@
 //! weft's own (`Args`). In a browser `#<id>` after the page's address does the same, and the
 //! browser's Back and Forward go from page to page.
 //!
-//! In a window the Map page fetches OpenStreetMap tiles past the bundled zooms 0 to 2, into
+//! In a desktop window the Map page fetches OpenStreetMap tiles past the bundled zooms 0 to 2, into
 //! `weft-kit-gallery/tiles` in the person's cache directory (`~/Library/Caches` on macOS,
 //! `%LOCALAPPDATA%` on Windows, else `$XDG_CACHE_HOME` or `~/.cache`). A script, a snapshot
 //! or a tree run stays off the network, so its pictures never depend on it.

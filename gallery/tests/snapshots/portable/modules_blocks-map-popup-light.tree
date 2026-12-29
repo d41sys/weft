@@ -181,8 +181,8 @@ generic @0,0,1100,900
        text @384.46,142,87.85,16 t="weft_kit::TileMap"
      generic #map-pins @280,184,800,820
       generic @301,205,758,60
-       heading @301,205,758,22 t="OpenStreetMap tiles, fetched on demand"
-       text @301,229,758,36 t="Zooms 0 to 2 of the world ship with the gallery. In a window it fetches deeper tiles from tile.openstreetmap.org as the map asks for them, and draws the bundled ones larger until they come."
+       heading @301,205,758,22 t="OpenStreetMap tiles"
+       text @301,229,758,36 t="Zooms 0 to 2 of the world ship with the gallery. The desktop app fetches deeper tiles from tile.openstreetmap.org as the map asks for them; in a browser the bundled ones are drawn larger."
       generic @301,277,758,406
        generic @301,277,758,406
         generic @301,277,660,380
@@ -213,7 +213,7 @@ generic @0,0,1100,900
         text @316.31,695,742.69,36 t="The kit fetches nothing: the app hands it a picture per tile, and hears on_need for the ones it lacks. While one is on its way, the nearest coarser tile is drawn larger in its place."
        generic @301,735,758,54
         text @301,735,7.31,54 t="•"
-        text @316.31,735,742.69,54 t="The gallery fetches two tiles at a time, as the OSM tile usage policy asks, and keeps them in the person's cache directory (weft-kit-gallery/tiles under ~/Library/Caches, %LOCALAPPDATA%, or $XDG_CACHE_HOME or ~/.cache). A fetch that fails (offline, no curl, an HTTP error) leaves the coarser tile and is tried again after 5 s, then 10 s, up to 5 min."
+        text @316.31,735,742.69,54 t="The desktop app fetches two tiles at a time, as the OSM tile usage policy asks, and keeps them in the person's cache directory (weft-kit-gallery/tiles under ~/Library/Caches, %LOCALAPPDATA%, or $XDG_CACHE_HOME or ~/.cache). A fetch that fails (offline, no curl, an HTTP error) leaves the coarser tile and is tried again after 5 s, then 10 s, up to 5 min."
        generic @301,793,758,36
         text @301,793,7.31,36 t="•"
         text @316.31,793,742.69,36 t="Scripts and snapshots stay on the bundled tiles, so their pictures never depend on the network; WEFT_GALLERY_OFFLINE=1 keeps a window offline too."
