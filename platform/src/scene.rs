@@ -813,6 +813,8 @@ struct Win {
     /// When the last frame was drawn while the scene was animating; `None` while it is not,
     /// so the first frame of a movement has no time behind it.
     last_tick: Option<Instant>,
+    /// When the last frame started.
+    drawn_at: Option<Instant>,
     /// The input the next frame shows.
     arrival: Arrival,
     /// The scene is animating only for a blink: when it is to be drawn next.
@@ -1372,11 +1374,17 @@ impl Win {
         self.frame_at = None;
         self.released = false;
         let mut waited = Duration::ZERO;
+        let mut unfinished = false;
+        let before = self.drawn_at.replace(now);
         let (animating, settling, delay) = {
             let mut scene = self.scene.borrow_mut();
             let time_gpu = scene.wants_gpu_timing();
+            let moving = scene.is_animating() || self.clock.steered(now);
+            let new_glyphs = self.clock.new_glyphs(before, now).filter(|_| moving);
             let (list, fonts) = scene.frame();
-            if let Some(mut report) = self.surf.draw(fonts, list, time_gpu) {
+            if let Some(mut report) = self.surf.draw(fonts, list, time_gpu, new_glyphs) {
+                unfinished = self.surf.renderer.last_stats().unfinished;
+                self.clock.drew(unfinished);
                 report.input_ms = self
                     .arrival
                     .take()
@@ -1430,6 +1438,9 @@ impl Win {
         }
         if let Some(link) = &mut self.link {
             link.run(by_link);
+        }
+        if unfinished && !by_link && self.frame_at.is_none() {
+            self.surf.window.request_redraw();
         }
         self.sync_pacing();
         self.sync_ime(false);
@@ -1934,6 +1945,7 @@ impl Host {
             cursor: Cursor::Default,
             reduced,
             last_tick: None,
+            drawn_at: None,
             arrival: Arrival::default(),
             wake_at: None,
             frame_at: None,

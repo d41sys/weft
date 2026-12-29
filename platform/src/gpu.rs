@@ -532,13 +532,17 @@ impl Surf {
     }
 
     /// Draws `list` and presents it. `None` when no frame could be acquired (occluded, or the
-    /// surface was stale and is reconfigured; a redraw is requested then).
+    /// surface was stale and is reconfigured; a redraw is requested then). With `new_glyphs`, the
+    /// time it may take for glyphs never drawn before, it may be left unfinished
+    /// (`weft_gfx::FrameStats::unfinished`).
     pub fn draw(
         &mut self,
         fonts: &mut FontSystem,
         list: &DisplayList,
         time_gpu: bool,
+        new_glyphs: Option<Duration>,
     ) -> Option<DrawReport> {
+        self.renderer.limit_new_glyphs(new_glyphs);
         if let Some(timer) = &mut self.timer {
             timer.poll(&self.device, &self.queue);
         }

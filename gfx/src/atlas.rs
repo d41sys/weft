@@ -1,8 +1,10 @@
 //! Glyph atlas (shelf-packed pages: R8 coverage, R8 SDF, and RGBA8 colour) and the image texture cache.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
+use std::hash::BuildHasher;
 
-use weft_text::{FontSystem, GlyphRasterKey};
+use web_time::{Duration, Instant};
+use weft_text::{FontKey, FontSystem, GlyphBitmap, GlyphRasterKey};
 
 use crate::ImageData;
 use crate::gpu::{Gpu, StagingPool};
@@ -256,9 +258,18 @@ pub(crate) struct Atlas {
     /// `None` = the glyph has no bitmap (space) or does not fit a page.
     map: HashMap<GlyphRasterKey, Option<GlyphEntry>>,
     /// Scale-independent SDF glyphs keyed by `(font, glyph_id)` for large/zoomed text.
-    sdf_map: HashMap<(weft_text::FontKey, u16), Option<GlyphEntry>>,
+    sdf_map: HashMap<(FontKey, u16), Option<GlyphEntry>>,
     /// Reusable CPU scratch buffer for zero-padded `(w + 2) × (h + 2)` gutter uploads.
     scratch: Vec<u8>,
+    /// Every glyph rasterized so far, by the hash of the family of its font: a family has faces
+    /// of its own for other weights and, in some fonts, sizes.
+    seen: HashSet<(u64, u16)>,
+    /// How long this frame may rasterize glyphs not seen before, and how long it has; it leaves
+    /// out the rest of them. `None` = it takes the time it needs.
+    limit: Option<Duration>,
+    spent: Duration,
+    /// A glyph was left out since `take_left_out` was last asked.
+    left_out: bool,
 }
 
 impl Atlas {
@@ -268,7 +279,47 @@ impl Atlas {
             map: HashMap::new(),
             sdf_map: HashMap::new(),
             scratch: Vec::new(),
+            seen: HashSet::new(),
+            limit: None,
+            spent: Duration::ZERO,
+            left_out: false,
         }
+    }
+
+    /// Begins a frame, which leaves out new glyphs once it has rasterized some for `limit`.
+    pub fn begin(&mut self, limit: Option<Duration>) {
+        self.limit = limit;
+        self.spent = Duration::ZERO;
+    }
+
+    /// Whether a glyph was left out since this was last asked.
+    pub fn take_left_out(&mut self) -> bool {
+        std::mem::take(&mut self.left_out)
+    }
+
+    /// Whether a glyph waits for a later frame. One that was seen never does: it is most likely
+    /// on the screen now, at another size or weight, and would blink.
+    fn leaves_out(&mut self, fonts: &FontSystem, font: FontKey, id: u16) -> bool {
+        let out = self.limit.is_some_and(|limit| self.spent > limit)
+            && !self.seen.contains(&self.glyph(fonts, font, id));
+        self.left_out |= out;
+        out
+    }
+
+    /// The glyph as `seen` has it.
+    fn glyph(&self, fonts: &FontSystem, font: FontKey, id: u16) -> (u64, u16) {
+        (self.seen.hasher().hash_one(fonts.font_family(font)), id)
+    }
+
+    fn rasterize(&mut self, fonts: &mut FontSystem, key: GlyphRasterKey) -> Option<GlyphBitmap> {
+        let glyph = self.glyph(fonts, key.font, key.id);
+        let new = self.seen.insert(glyph);
+        let started = (new && self.limit.is_some()).then(Instant::now);
+        let bmp = fonts.rasterize(key);
+        if let Some(started) = started {
+            self.spent += started.elapsed();
+        }
+        bmp
     }
 
     /// How many pages are held, and their bytes.
@@ -397,7 +448,8 @@ impl Atlas {
         );
     }
 
-    /// The atlas entry for a glyph, rasterizing and staging it on a miss.
+    /// The atlas entry for a glyph, rasterizing and staging it on a miss. `None` when there is
+    /// nothing to draw, or when it is left out (see `take_left_out`).
     pub fn get(
         &mut self,
         device: &wgpu::Device,
@@ -413,7 +465,10 @@ impl Atlas {
             }
             return *e;
         }
-        let Some(bmp) = fonts.rasterize(key) else {
+        if self.leaves_out(fonts, key.font, key.id) {
+            return None;
+        }
+        let Some(bmp) = self.rasterize(fonts, key) else {
             self.map.insert(key, None);
             return None;
         };
@@ -459,7 +514,7 @@ impl Atlas {
         gpu: &Gpu,
         staging: &mut StagingPool,
         fonts: &mut FontSystem,
-        key: (weft_text::FontKey, u16),
+        key: (FontKey, u16),
         frame: u64,
     ) -> Option<GlyphEntry> {
         let (font, id) = key;
@@ -469,13 +524,16 @@ impl Atlas {
             }
             return *e;
         }
+        if self.leaves_out(fonts, font, id) {
+            return None;
+        }
         let raster_key = GlyphRasterKey {
             font,
             id,
             size_64: (SDF_REF_PX * 64.0) as u32,
             subpixel: 0,
         };
-        let Some(bmp) = fonts.rasterize(raster_key) else {
+        let Some(bmp) = self.rasterize(fonts, raster_key) else {
             self.sdf_map.insert(key, None);
             return None;
         };
