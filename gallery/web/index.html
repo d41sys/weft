@@ -20,6 +20,7 @@
   <script type="module">
     import init from "./weft-gallery.js";
     init().catch((e) => {
+      console.error(e);
       const p = document.createElement("p");
       p.textContent = "weft could not start: " + e;
       p.style.cssText = "position:fixed;left:16px;top:16px;font:16px system-ui,sans-serif;color:#b00020";

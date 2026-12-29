@@ -1,7 +1,7 @@
 //! [`CountdownFx`]: days, hours, minutes and seconds to a moment, on wheels.
 
 use std::rc::Rc;
-use std::time::SystemTime;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use weft::motion::Motion;
 use weft::{Act, Align, Color, Cx, El, Family, Key, Role, col, el, row, text};
@@ -38,10 +38,12 @@ impl CountdownModel {
 
     /// The time left until `target`, read from the system clock now (none when it is past).
     pub fn until(target: SystemTime) -> CountdownModel {
-        let left = target
-            .duration_since(SystemTime::now())
-            .map_or(0.0, |d| d.as_secs_f64());
-        CountdownModel::new(left)
+        // Both as the time since 1970: in a browser `web_time` has the clock, in a type of its own.
+        let now = web_time::SystemTime::now()
+            .duration_since(web_time::UNIX_EPOCH)
+            .unwrap_or(Duration::ZERO);
+        let target = target.duration_since(UNIX_EPOCH).unwrap_or(Duration::ZERO);
+        CountdownModel::new(target.saturating_sub(now).as_secs_f64())
     }
 
     /// Seconds left, with their fraction.
@@ -320,7 +322,14 @@ mod tests {
     fn bad_and_past_times_are_zero() {
         assert!(CountdownModel::new(-4.0).is_done());
         assert!(CountdownModel::new(f64::NAN).is_done());
-        let past = SystemTime::UNIX_EPOCH;
-        assert!(CountdownModel::until(past).is_done());
+        assert!(CountdownModel::until(UNIX_EPOCH).is_done());
+        let before_1970 = UNIX_EPOCH - Duration::from_secs(60);
+        assert!(CountdownModel::until(before_1970).is_done());
+    }
+
+    #[test]
+    fn a_time_to_come_has_the_seconds_until_it_left() {
+        let left = CountdownModel::until(SystemTime::now() + Duration::from_secs(3600)).remaining();
+        assert!((3540.0..=3600.0).contains(&left), "{left}");
     }
 }

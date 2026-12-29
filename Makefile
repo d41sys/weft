@@ -39,8 +39,9 @@ smoke:
 
 # The gallery in a browser: clippy for its target, a build, and every page opened in headless
 # Chrome with nothing in the console. Besides what scripts/build-web.sh needs it takes Node and
-# Chrome. The debug build says where a panic is, and stops at an overflow.
+# Chrome. The debug build says where a panic is, and stops at an overflow. Clippy has settings of
+# its own here: what panics in a browser alone is refused.
 web:
-	cargo clippy -p weft-gallery -p weft-platform --target wasm32-unknown-unknown --locked -- -D warnings
+	CLIPPY_CONF_DIR="$(CURDIR)/gallery/web" cargo clippy -p weft-gallery -p weft-platform --target wasm32-unknown-unknown --locked -- -D warnings
 	scripts/build-web.sh debug
 	node scripts/check-web.mjs "$${CARGO_TARGET_DIR:-target}/web/gallery"

@@ -58,7 +58,7 @@ pub fn map(s: &App, cx: &Cx) -> El<App> {
         .example(
             Example::new(
                 "map-pins",
-                "OpenStreetMap tiles, fetched on demand",
+                "OpenStreetMap tiles",
                 col()
                     .w_full()
                     .gap(t.spacing.s2)
@@ -93,7 +93,7 @@ pub fn map(s: &App, cx: &Cx) -> El<App> {
                     .children(retry),
             )
             .description(
-                "Zooms 0 to 2 of the world ship with the gallery. In a window it fetches deeper tiles from tile.openstreetmap.org as the map asks for them, and draws the bundled ones larger until they come.",
+                "Zooms 0 to 2 of the world ship with the gallery. The desktop app fetches deeper tiles from tile.openstreetmap.org as the map asks for them; in a browser the bundled ones are drawn larger.",
             )
             .code(
                 r#"// BundledTiles::new([("0-0-0.png", include_bytes!("osm/0-0-0.png")), …])
@@ -121,7 +121,7 @@ TileMap::new("map", "World map", &s.view, |s: &mut App| &mut s.view)
 proxy.send(move |s: &mut App, _| s.live.finished(id, ok));"#,
             )
             .note("The kit fetches nothing: the app hands it a picture per tile, and hears on_need for the ones it lacks. While one is on its way, the nearest coarser tile is drawn larger in its place.")
-            .note("The gallery fetches two tiles at a time, as the OSM tile usage policy asks, and keeps them in the person's cache directory (weft-kit-gallery/tiles under ~/Library/Caches, %LOCALAPPDATA%, or $XDG_CACHE_HOME or ~/.cache). A fetch that fails (offline, no curl, an HTTP error) leaves the coarser tile and is tried again after 5 s, then 10 s, up to 5 min.")
+            .note("The desktop app fetches two tiles at a time, as the OSM tile usage policy asks, and keeps them in the person's cache directory (weft-kit-gallery/tiles under ~/Library/Caches, %LOCALAPPDATA%, or $XDG_CACHE_HOME or ~/.cache). A fetch that fails (offline, no curl, an HTTP error) leaves the coarser tile and is tried again after 5 s, then 10 s, up to 5 min.")
             .note("Scripts and snapshots stay on the bundled tiles, so their pictures never depend on the network; WEFT_GALLERY_OFFLINE=1 keeps a window offline too.")
             .note("Drag pans, and a drag let go while moving carries on and slows. The buttons, + / - and a bubble zoom in a glide; Cmd or Ctrl with the wheel zooms about the pointer.")
             .note("Coarser tiles stay visible until the new tiles fade in. Press outside a pin's popup or use Escape to close it.")
