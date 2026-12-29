@@ -14,9 +14,9 @@
 use std::collections::VecDeque;
 use std::fmt;
 use std::io::Write;
-use std::time::{Duration, Instant};
 
 use serde_json::Value;
+use web_time::{Duration, Instant};
 use weft_platform::DrawReport;
 
 use crate::shaping::Stats;

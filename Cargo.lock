@@ -3842,6 +3842,7 @@ dependencies = [
  "taffy",
  "unicode-normalization",
  "unicode-segmentation",
+ "web-time",
  "weft-anim",
  "weft-base",
  "weft-catalog",
@@ -3901,6 +3902,7 @@ version = "0.1.0"
 dependencies = [
  "accesskit",
  "serde_json",
+ "web-time",
  "weft-core",
  "weft-gfx",
  "weft-md",

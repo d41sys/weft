@@ -1,7 +1,7 @@
 //! Pictures in the runtime: sending what the views show to be decoded, taking what is decoded,
 //! and telling the layout and the views that asked.
 
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 use super::RuntimeCore;
 use crate::image::{Picture, PictureKey, PictureState};

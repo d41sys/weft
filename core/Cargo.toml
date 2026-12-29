@@ -24,6 +24,7 @@ weft-text.workspace = true
 weft-edit.workspace = true
 weft-gfx.workspace = true
 weft-platform = { version = "0.1.0", path = "../platform", default-features = false }
+web-time.workspace = true
 gif.workspace = true
 image-webp.workspace = true
 png.workspace = true

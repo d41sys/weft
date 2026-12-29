@@ -3838,7 +3838,7 @@ impl RuntimeCore {
             return;
         }
         let tracing = self.trace.is_some();
-        let mark = || tracing.then(std::time::Instant::now);
+        let mark = || tracing.then(web_time::Instant::now);
         let RuntimeCore {
             nodes,
             fonts,

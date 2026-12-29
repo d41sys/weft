@@ -1,0 +1,6 @@
+# The settings of clippy for the web (`make web`). The standard clocks compile for a browser and
+# panic there when they are read.
+disallowed-methods = [
+  { path = "std::time::Instant::now", reason = "it panics in a browser: use `web_time::Instant`" },
+  { path = "std::time::SystemTime::now", reason = "it panics in a browser: use `web_time::SystemTime`" },
+]
