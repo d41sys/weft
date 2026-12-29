@@ -88,7 +88,7 @@ web-sys = { workspace = true, features = [
     "CompositionEvent", "InputEvent", "ClipboardEvent", "DataTransfer", "DataTransferItemList",
     "DataTransferItem", "DragEvent", "File", "FileList", "Blob", "BlobPropertyBag",
     "MediaQueryList", "MediaQueryListEvent", "CssStyleDeclaration", "Navigator", "Location", "History",
-    "FocusEvent", "FocusOptions", "Clipboard", "ClipboardItem", "Response", "console",
+    "FocusEvent", "FocusOptions", "Clipboard", "ClipboardItem", "AbortSignal", "RequestInit", "Response", "console",
     "KeyboardEventInit", "Text", "WheelEvent", "MouseEvent",
     "Notification", "NotificationOptions", "NotificationPermission",
     "HtmlMediaElement", "HtmlVideoElement", "HtmlAudioElement", "MediaError", "Url",

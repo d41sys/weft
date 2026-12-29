@@ -152,6 +152,8 @@ mod windows;
 
 pub use appid::{app_id, set_app_id};
 pub use count::{CountingAlloc, HeapUse, ProcessMemory, heap_use, process_memory};
+#[cfg(target_family = "wasm")]
+pub use web::page_fetch;
 
 /// The device and queue offscreen pictures are drawn with, shared by the whole process (see
 /// `render_image`): for code that keeps a `weft_gfx::Renderer` across frames. `Err` when there is

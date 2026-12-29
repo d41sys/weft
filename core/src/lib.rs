@@ -229,6 +229,8 @@ pub use weft_gfx::{GpuMesh, MeshView, Shader, ShaderError, Vertex};
 pub use weft_platform::OffscreenRenderer;
 pub use weft_platform::address::page_address;
 pub use weft_platform::metal;
+#[cfg(target_family = "wasm")]
+pub use weft_platform::page_fetch;
 pub use weft_platform::{
     Anchor, CLIPBOARD_LIMIT, ClipboardImage, ClipboardItem, HotKeyEvent, ImageFormat, Insets,
     Lifetime, Pacing, PreeditClause, SystemSettings, Vsync, WheelDelta, WindowId, WindowLevel,
