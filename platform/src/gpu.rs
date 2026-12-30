@@ -68,8 +68,13 @@ impl Gpu {
 }
 
 fn device_description(adapter: &wgpu::Adapter) -> wgpu::DeviceDescriptor<'static> {
+    let mut wanted = wgpu::Features::TIMESTAMP_QUERY;
+    // Elsewhere such a buffer is in memory the GPU is slow to read.
+    if adapter.get_info().device_type == wgpu::DeviceType::IntegratedGpu {
+        wanted |= wgpu::Features::MAPPABLE_PRIMARY_BUFFERS;
+    }
     wgpu::DeviceDescriptor {
-        required_features: adapter.features() & wgpu::Features::TIMESTAMP_QUERY,
+        required_features: adapter.features() & wanted,
         required_limits: wgpu::Limits::downlevel_webgl2_defaults()
             .using_resolution(adapter.limits())
             .using_alignment(adapter.limits()),
@@ -283,6 +288,17 @@ fn make_ready(renderer: &Renderer, device: &wgpu::Device, window: &Arc<Window>) 
     });
 }
 
+/// The pictures the window of `surface` shows its frames with; they are of one format.
+#[cfg(target_os = "macos")]
+fn pool_of(
+    surface: &wgpu::Surface<'static>,
+    format: wgpu::TextureFormat,
+) -> Option<crate::pool::Pool> {
+    (format == wgpu::TextureFormat::Bgra8Unorm)
+        .then(|| crate::pool::Pool::new(surface))
+        .flatten()
+}
+
 /// A window's Metal surface and the renderer that draws into it.
 pub struct Surf {
     /// Hardware timestamps of the frames it draws, where the device has them.
@@ -292,6 +308,9 @@ pub struct Surf {
     unseen: bool,
     pub window: Arc<Window>,
     surface: wgpu::Surface<'static>,
+    /// The pictures the frames are shown with, in place of the surface's.
+    #[cfg(target_os = "macos")]
+    pool: Option<crate::pool::Pool>,
     config: wgpu::SurfaceConfiguration,
     device: wgpu::Device,
     queue: wgpu::Queue,
@@ -345,6 +364,8 @@ impl Surf {
         let renderer = Renderer::new(&gpu.device, &gpu.queue, format);
         make_ready(&renderer, &gpu.device, &window);
         Ok(Surf {
+            #[cfg(target_os = "macos")]
+            pool: pool_of(&surface, format),
             window,
             surface,
             config,
@@ -399,6 +420,11 @@ impl Surf {
     /// Lets `frames` frames wait to be shown behind the one on screen
     /// (`frames::frame_latency`). True when that changed.
     pub fn set_frame_latency(&mut self, frames: u32) -> bool {
+        #[cfg(target_os = "macos")]
+        if self.pool.is_some() {
+            // No frame waits for a drawable.
+            return false;
+        }
         if self.config.desired_maximum_frame_latency == frames {
             return false;
         }
@@ -410,6 +436,28 @@ impl Surf {
     /// Whether a present waits for the display's next refresh, which then paces the frames.
     pub fn waits_at_present(&self) -> bool {
         waits_at_present(self.config.present_mode)
+    }
+
+    /// Whether the next frame would be drawn at once although the display has not shown the last:
+    /// who asks for frames in step with the display has to wait for it. The first frame of a
+    /// new size waits for nothing.
+    pub fn runs_ahead(&self) -> bool {
+        #[cfg(target_os = "macos")]
+        {
+            self.waits_at_present() && self.pool.as_ref().is_some_and(|p| p.is_of(self.kind()))
+        }
+        #[cfg(not(target_os = "macos"))]
+        false
+    }
+
+    /// The pictures the window's frames are.
+    #[cfg(target_os = "macos")]
+    fn kind(&self) -> crate::pool::Kind {
+        crate::pool::Kind {
+            size: (self.config.width, self.config.height),
+            p3: self.config.color_space == wgpu::SurfaceColorSpace::DisplayP3,
+            opaque: self.config.alpha_mode == wgpu::CompositeAlphaMode::Opaque,
+        }
     }
 
     /// Makes the surface, the renderer and what they hold again with the device `gpu` made
@@ -450,6 +498,10 @@ impl Surf {
             self.config.color_space = wgpu::SurfaceColorSpace::Auto;
         }
         surface.configure(&gpu.device, &self.config);
+        #[cfg(target_os = "macos")]
+        {
+            self.pool = pool_of(&surface, self.config.format);
+        }
         self.timer = None;
         self.surface = surface;
         self.device = gpu.device.clone();
@@ -468,6 +520,10 @@ impl Surf {
     /// that is hidden or minimised (see `Renderer::release`).
     pub fn release(&mut self) {
         self.renderer.release();
+        #[cfg(target_os = "macos")]
+        if let Some(pool) = &mut self.pool {
+            pool.trim();
+        }
         // Or the next frame would take it all again before it asked for a drawable.
         self.unseen = true;
     }
@@ -509,6 +565,10 @@ impl Surf {
     /// `Renderer::trim_idle`): for a window that has drawn nothing for a while.
     pub fn trim_idle(&mut self) {
         self.renderer.trim_idle();
+        #[cfg(target_os = "macos")]
+        if let Some(pool) = &mut self.pool {
+            pool.trim();
+        }
     }
 
     /// Reconfigures for a new physical size. False when nothing changed.
@@ -549,6 +609,8 @@ impl Surf {
         if time_gpu && self.timer.is_none() {
             self.timer = FrameTimer::new(&self.device, &self.queue);
         }
+        #[cfg(target_os = "macos")]
+        let kind = self.kind();
         let timer = self.timer.as_mut().filter(|_| time_gpu);
         let Surf {
             surface,
@@ -560,6 +622,46 @@ impl Surf {
         } = self;
         let started = Instant::now();
         let mut waited = Duration::ZERO;
+        #[cfg(target_os = "macos")]
+        if let Some(pool) = &mut self.pool {
+            // The system says when it is seen again.
+            if self.unseen && !crate::panel::is_seen(&self.window) {
+                return None;
+            }
+            self.unseen = false;
+            let asked = Instant::now();
+            let frame = loop {
+                match pool.take(device, kind) {
+                    Ok(Some(frame)) => break frame,
+                    Ok(None) if asked.elapsed() > Duration::from_secs(1) => {
+                        self.window.request_redraw();
+                        return None;
+                    }
+                    Err(crate::pool::NoPicture) => {
+                        // From now on the surface's own are drawn into.
+                        self.pool = None;
+                        self.window.request_redraw();
+                        return None;
+                    }
+                    Ok(None) => std::thread::sleep(Duration::from_micros(300)),
+                }
+            };
+            waited = asked.elapsed();
+            let view = frame.view();
+            let (width, height) = kind.size;
+            let target = Target::Here(view);
+            let gpu_timing = renderer
+                .render_with_timing(device, queue, fonts, list, target, width, height, timer)
+                .1;
+            pool.show(queue, frame, self.window.scale_factor());
+            return Some(DrawReport {
+                ms: started.elapsed().as_secs_f32() * 1e3,
+                wait_ms: waited.as_secs_f32() * 1e3,
+                gpu: self.renderer.usage(),
+                gpu_timing,
+                input_ms: None,
+            });
+        }
         let mut got = None;
         let mut take = || {
             let asked = Instant::now();

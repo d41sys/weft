@@ -827,6 +827,9 @@ struct Win {
     queue: FrameQueue,
     /// Calls for the frames of motion the display paces, in step with the screen's refresh.
     link: Option<crate::frames::DisplayLink>,
+    /// A frame is to be drawn when the link next calls, and the link called for one now.
+    owed: bool,
+    called: bool,
     /// How the scene asked frames to be paced, as the window was last given it.
     pacing: Pacing,
     /// The settings the scene was last told.
@@ -1343,16 +1346,38 @@ impl Win {
         self.sync_pacing();
     }
 
-    fn redraw(&mut self) {
+    /// Whether the frame asked for has to wait for the display's next refresh, which then calls
+    /// for it: input comes more often than that, and a frame nobody sees costs what any does.
+    fn is_early(&mut self, now: Instant) -> bool {
+        let called = std::mem::take(&mut self.called);
+        let due = |at: Option<Instant>| at.is_some_and(|at| at <= now);
+        if called || due(self.frame_at) || due(self.wake_at) || !self.pacing.paced {
+            return false;
+        }
+        let near = self.clock.refresh() * 3 / 4;
+        let early = self.drawn_at.is_some_and(|at| now - at < near) && self.surf.runs_ahead();
+        let Some(link) = self.link.as_mut().filter(|_| early) else {
+            return false;
+        };
+        link.run(true);
+        self.owed = true;
+        true
+    }
+
+    /// Draws the scene. False when that was put off.
+    fn redraw(&mut self) -> bool {
         // A phone's app that is in the background draws nothing: its GPU work is refused.
         #[cfg(mobile)]
         {
             if self.suspended {
-                return;
+                return false;
             }
             self.tick_touch();
         }
         let now = Instant::now();
+        if self.is_early(now) {
+            return false;
+        }
         // Text from an input method restarts a blink like any input: time before it does not
         // count towards the next.
         let typed = self.view.and_then(input::take_activity);
@@ -1413,7 +1438,8 @@ impl Win {
                     if settling {
                         self.clock.steer(later);
                     }
-                    let in_step = self.surf.waits_at_present();
+                    let in_step = self.surf.waits_at_present()
+                        && (self.link.is_some() || !self.surf.runs_ahead());
                     let due = self.clock.next_frame(now, later, in_step);
                     each_refresh = in_step && due <= later;
                     if each_refresh {
@@ -1436,8 +1462,11 @@ impl Win {
         if !each_refresh {
             self.queue.pause(!animating || delay.is_some());
         }
-        if let Some(link) = &mut self.link {
-            link.run(by_link);
+        // It is stopped at its next call when no frame is owed by then: input that goes on asks
+        // for one before each.
+        self.owed = by_link;
+        if by_link && let Some(link) = &mut self.link {
+            link.run(true);
         }
         if unfinished && !by_link && self.frame_at.is_none() {
             self.surf.window.request_redraw();
@@ -1448,6 +1477,7 @@ impl Win {
         self.sync_wake();
         self.sync_chrome();
         self.sync_moving();
+        true
     }
 
     /// A finger did something: the scene hears what a mouse would have done (see `touch`).
@@ -1582,7 +1612,9 @@ impl Win {
                 self.last_tick = None;
             }
             // While the display link calls for frames, its next tick draws this.
-            if !self.link.as_ref().is_some_and(|l| l.running()) {
+            if self.link.as_ref().is_some_and(|l| l.running()) {
+                self.owed = true;
+            } else {
                 self.surf.window.request_redraw();
             }
         }
@@ -1957,6 +1989,8 @@ impl Host {
                     drop(proxy.send_event(HostEvent::Frame(id)));
                 })
             },
+            owed: false,
+            called: false,
             pacing: Pacing::default(),
             system: SystemSettings::default(),
             locales: Vec::new(),
@@ -2484,8 +2518,8 @@ impl Host {
         let Some(win) = self.wins.get_mut(&winit_id) else {
             return;
         };
-        win.redraw();
-        if win.id == WindowId::MAIN
+        if win.redraw()
+            && win.id == WindowId::MAIN
             && let Some(drive) = &mut self.drive
         {
             drive.frame_drawn();
@@ -2543,11 +2577,14 @@ impl ApplicationHandler<HostEvent> for Host {
             }
             HostEvent::Frame(id) => {
                 if let Some(win) = self.ids.get(&id).and_then(|w| self.wins.get_mut(w))
-                    && let Some(link) = &win.link
+                    && let Some(link) = &mut win.link
                 {
                     link.taken();
-                    if link.running() {
+                    if win.owed {
+                        win.called = true;
                         win.surf.window.request_redraw();
+                    } else {
+                        link.run(false);
                     }
                 }
             }
