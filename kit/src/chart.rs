@@ -3,11 +3,12 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Color, Cursor, Cx, El, Family, Key, Path, Point, Role, col, el, row, text};
+use weft::{Act, Color, Cx, El, Key, Path, Point, Role};
 
+use crate::bars::{Bar, BarEntrance, Bars, Fit, Group, Trace, lying_row};
 use crate::chart_parts::{ChartBase, chart_builders};
 use crate::choice::Tone;
-use crate::look::{Handler, gentle, quick, tone_color};
+use crate::look::{Handler, scaled, tone_color};
 
 /// Replaces every interior vertex of `pts` with a quadratic-Bézier rounded corner
 /// (`corner_px` logical px either side, clamped to 48% of the adjacent segment lengths),
@@ -109,6 +110,7 @@ fn append_rounded_curve(p: &mut Path, pts: &[Point], corner_px: f32) {
     }
     p.line_to(pts[pts.len() - 1]);
 }
+
 /// One bar entry in a [`BarChart`].
 #[derive(Clone, Debug, PartialEq)]
 pub struct BarPoint {
@@ -118,16 +120,30 @@ pub struct BarPoint {
     pub value: f64,
     /// Optional explicit color override (defaults to chart tone).
     pub color: Option<Color>,
+    /// The value is not settled yet, so the bar is hatched.
+    pub estimated: bool,
 }
 
 impl BarPoint {
-    /// Creates a bar point with `label` and `value`.
+    /// Creates a bar point with `label` and `value` (0 for one that is not a finite number).
     pub fn new(label: impl Into<String>, value: f64) -> BarPoint {
         BarPoint {
             label: label.into(),
-            value: value.max(0.0),
+            value: if value.is_finite() {
+                value.max(0.0)
+            } else {
+                0.0
+            },
             color: None,
+            estimated: false,
         }
+    }
+
+    /// Hatches the bar: its value is not settled yet (the month still under way, a forecast).
+    /// The label is where the app says so in words.
+    pub fn estimated(mut self, on: bool) -> Self {
+        self.estimated = on;
+        self
     }
 
     /// Overrides the bar's fill color.
@@ -137,18 +153,26 @@ impl BarPoint {
     }
 }
 
-/// Interactive vertical bar chart with hairline gridlines, category labels, hover highlighting,
-/// click selection, and spring-animated bars. It takes the shared chart parts: a header, the
-/// loading, error and empty states, and the data theme's palette, fill, grid and value format.
+/// Interactive bar chart with hairline gridlines, category labels, hover highlighting, click
+/// selection, and bars that grow in and move to a new value. They stand, or lie with
+/// [`BarChart::horizontal`]. With [`BarChart::trace`] one bar at a time is read off the value
+/// axis. With [`BarChart::on_select`] each bar is a button, and the arrow keys walk them. It takes
+/// the shared chart parts: a header, the loading, error and empty states, and the data theme's
+/// palette, fill, grid and value format.
+///
+/// Keys: `{key}:col{i}` per category, `{key}:b{i}` on its bar, `{key}:trace` on the line.
 pub struct BarChart<S = ()> {
     key: Key,
     label: String,
     points: Vec<BarPoint>,
     height: Option<f32>,
     tone: Option<Tone>,
-    show_values: bool,
+    show_values: Option<bool>,
     max_value: Option<f64>,
     unit: String,
+    horizontal: bool,
+    entrance: BarEntrance,
+    trace: Option<String>,
     active: Option<usize>,
     on_hover: Option<Handler<S, Option<usize>>>,
     on_select: Option<Handler<S, usize>>,
@@ -168,9 +192,12 @@ impl<S: 'static> BarChart<S> {
             points: points.into_iter().collect(),
             height: None,
             tone: None,
-            show_values: true,
+            show_values: None,
             max_value: None,
             unit: String::new(),
+            horizontal: false,
+            entrance: BarEntrance::default(),
+            trace: None,
             active: None,
             on_hover: None,
             on_select: None,
@@ -180,7 +207,8 @@ impl<S: 'static> BarChart<S> {
 
     chart_builders!();
 
-    /// Sets the plot area height in logical px (minimum `80.0`); the data theme's otherwise.
+    /// Sets the plot area height in logical px (minimum `80.0`); the data theme's otherwise, or
+    /// as high as its rows when the bars lie.
     pub fn height(mut self, px: f32) -> Self {
         self.height = Some(px.max(80.0));
         self
@@ -192,9 +220,31 @@ impl<S: 'static> BarChart<S> {
         self
     }
 
-    /// Shows or hides numeric labels above each bar.
+    /// Shows or hides the value at the tip of each bar (shown, unless one bar is read with
+    /// [`BarChart::trace`]).
     pub fn show_values(mut self, on: bool) -> Self {
-        self.show_values = on;
+        self.show_values = Some(on);
+        self
+    }
+
+    /// Lays the bars down, a category to a row with its name at the start: for names that are
+    /// long, or a list in order of size.
+    pub fn horizontal(mut self, on: bool) -> Self {
+        self.horizontal = on;
+        self
+    }
+
+    /// Sets the order in which the bars grow in when the chart comes into view.
+    pub fn entrance(mut self, entrance: BarEntrance) -> Self {
+        self.entrance = entrance;
+        self
+    }
+
+    /// Reads one bar at a time, the active one or the largest: its figure is written big over
+    /// the plot under `caption`, the others step back, and a line runs from its tip to its value
+    /// at the axis. Bars that lie have no line, as each already ends in its own row.
+    pub fn trace(mut self, caption: impl Into<String>) -> Self {
+        self.trace = Some(caption.into());
         self
     }
 
@@ -232,164 +282,90 @@ impl<S: 'static> BarChart<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let theme = self.base.theme();
-        let plot_h = self.height.unwrap_or(theme.height);
+        let plot_h = self.height.unwrap_or(if self.horizontal {
+            scaled(t, lying_row(1)) * self.points.len().max(3) as f32
+        } else {
+            theme.height
+        });
         let key = self.key;
         let no_data = self.points.is_empty();
         let points = self.points;
         let tone = self.tone;
-        let show_values = self.show_values;
         let max_value = self.max_value;
         let unit = self.unit;
-        let active = self.active;
-        let on_hover = self.on_hover;
-        let on_select = self.on_select;
+        let active = self.active.filter(|&i| i < points.len());
+        let trace = self.trace;
+        let show_values = self.show_values.unwrap_or(trace.is_none());
+        let (lying, entrance) = (self.horizontal, self.entrance);
+        let (on_hover, on_select) = (self.on_hover, self.on_select);
         let body_key = key.as_str().to_string();
+        let role = if on_select.is_some() {
+            Role::Group
+        } else {
+            Role::Image
+        };
         self.base
-            .frame(
-                cx,
-                key,
-                self.label,
-                Role::Image,
-                no_data,
-                plot_h,
-                move || {
-                    let c = &t.colors;
-                    let default_fill =
-                        tone.map_or_else(|| theme.series_color(t, 0, 1), |tn| tone_color(t, tn));
-                    let interactive = on_hover.is_some() || on_select.is_some();
-                    let max_v = max_value
-                        .unwrap_or_else(|| points.iter().map(|p| p.value).fold(0.0_f64, f64::max))
-                        .max(1e-6);
-
-                    let mut grid = col().w_full().h(plot_h).absolute().left(0.0).top(0.0);
-                    if theme.grid.horizontal() {
-                        for i in 0..4 {
-                            let y = (i as f32 / 3.0) * (plot_h - 1.0);
-                            grid = grid.child(
-                                el().absolute()
-                                    .left(0.0)
-                                    .right(0.0)
-                                    .top(y)
-                                    .h(1.0)
-                                    .fill(theme.grid_color(t)),
-                            );
-                        }
-                    }
-
-                    let mut bars = row()
-                        .w_full()
-                        .h(plot_h)
-                        .align(Align::End)
-                        .gap(t.spacing.s3)
-                        .pad_xy(t.spacing.s2, 0.0);
-                    let mut labels = row().w_full().gap(t.spacing.s3).pad_xy(t.spacing.s2, 0.0);
-                    let hover_bg = if t.scheme.is_dark() {
-                        Color::rgba8(200, 204, 212, 22)
-                    } else {
-                        Color::rgba8(148, 152, 164, 34)
-                    };
-
-                    for (i, pt) in points.into_iter().enumerate() {
-                        let frac = (pt.value / max_v).clamp(0.0, 1.0) as f32;
-                        let bar_h =
-                            (frac * (plot_h - 24.0)).max(if pt.value > 0.0 { 3.0 } else { 0.0 });
-                        let fill = theme.fill_of(t, pt.color.unwrap_or(default_fill));
-                        let is_active = active == Some(i);
-
-                        let mut slot = col()
-                            .key(format!("{body_key}:col{i}"))
-                            .grow(1.0)
-                            .h(plot_h)
-                            .pad_xy(4.0, 0.0)
-                            .radius(t.radii.small)
-                            .fill(if is_active {
-                                hover_bg
-                            } else {
-                                Color::TRANSPARENT
-                            })
-                            .hover_fill(hover_bg)
-                            .animate(quick(t))
-                            .align(Align::Center)
-                            .gap(4.0);
-                        if interactive {
-                            slot = slot.cursor(Cursor::Pointer);
-                        }
-                        if let Some(ref on_h) = on_hover {
-                            let f = Rc::clone(on_h);
-                            slot = slot.on_hover_with(move |s, a, over| {
-                                if over {
-                                    f(s, a, Some(i));
-                                }
-                            });
-                        }
-                        if let Some(ref on_sel) = on_select {
-                            let f = Rc::clone(on_sel);
-                            slot = slot.on_press_with(move |s, a| f(s, a, i));
-                        }
-                        slot = slot.child(el().grow(1.0));
-                        if show_values {
-                            let txt = format!("{}{unit}", theme.format_value(cx, pt.value));
-                            slot = slot.child(
-                                text(txt)
-                                    .family(Family::Mono)
-                                    .font_size(theme.tick_size(t))
-                                    .weight(if is_active {
-                                        t.text.weight.semibold
-                                    } else {
-                                        t.text.weight.medium
-                                    })
-                                    .color(if is_active {
-                                        c.text_strong
-                                    } else {
-                                        theme.tick_color(t)
-                                    }),
-                            );
-                        }
-                        let bar = el()
-                            .key(format!("{body_key}:b{i}"))
-                            .w_full()
-                            .max_w(44.0)
-                            .h(bar_h)
-                            .radius(t.radii.small)
-                            .animate(gentle(t));
-                        slot = slot.child(fill.on(bar, 0.0));
-                        bars = bars.child(slot);
-
-                        labels = labels.child(
-                            row().grow(1.0).center().child(
-                                text(pt.label)
-                                    .font_size(theme.tick_size(t))
-                                    .weight(if is_active {
-                                        t.text.weight.semibold
-                                    } else {
-                                        t.text.weight.regular
-                                    })
-                                    .color(if is_active {
-                                        c.text_strong
-                                    } else {
-                                        theme.tick_color(t)
-                                    }),
-                            ),
-                        );
-                    }
-
-                    let mut plot_wrap = el().w_full().h(plot_h).child(grid).child(bars);
-                    if let Some(on_h) = on_hover {
-                        plot_wrap = plot_wrap.on_hover_with(move |s, a, over| {
-                            if !over {
-                                on_h(s, a, None);
-                            }
-                        });
-                    }
-                    col()
-                        .w_full()
-                        .gap(t.spacing.s2)
-                        .child(plot_wrap)
-                        .child(labels)
-                },
-            )
+            .frame(cx, key, self.label, role, no_data, plot_h, move || {
+                let default_fill =
+                    tone.map_or_else(|| theme.series_color(t, 0, 1), |tn| tone_color(t, tn));
+                let max_v = max_value
+                    .unwrap_or_else(|| points.iter().map(|p| p.value).fold(0.0_f64, f64::max))
+                    .max(1e-6);
+                let write = |v: f64| format!("{}{unit}", theme.format_value(cx, v));
+                let trace = trace.map(|caption| Trace {
+                    caption,
+                    at: active.unwrap_or_else(|| largest(&points)),
+                    words: points.iter().map(|p| write(p.value)).collect(),
+                });
+                let groups = points
+                    .into_iter()
+                    .enumerate()
+                    .map(|(i, pt)| Group {
+                        key: format!("{body_key}:col{i}"),
+                        words: show_values.then(|| write(pt.value)),
+                        said: write(pt.value),
+                        label: pt.label,
+                        bars: vec![Bar {
+                            key: format!("{body_key}:b{i}"),
+                            pieces: vec![(pt.color.unwrap_or(default_fill), pt.value)],
+                            share: (pt.value / max_v).clamp(0.0, 1.0) as f32,
+                        }],
+                        estimated: pt.estimated,
+                    })
+                    .collect();
+                Bars {
+                    key: body_key,
+                    groups,
+                    height: plot_h,
+                    fit: Fit {
+                        gap: t.spacing.s3,
+                        inset: t.spacing.s2,
+                        pad: 4.0,
+                        thick: 44.0,
+                        head: 24.0,
+                    },
+                    lying,
+                    entrance,
+                    active,
+                    trace,
+                    on_hover,
+                    on_select,
+                }
+                .build(cx, &theme)
+            })
             .w_full()
     }
+}
+
+/// The first of the largest of `points`.
+fn largest(points: &[BarPoint]) -> usize {
+    let mut at = 0;
+    for (i, p) in points.iter().enumerate() {
+        if p.value > points[at].value {
+            at = i;
+        }
+    }
+    at
 }
 
 #[cfg(test)]

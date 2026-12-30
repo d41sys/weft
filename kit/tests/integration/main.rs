@@ -10,6 +10,7 @@ mod actions;
 mod agent_chat;
 mod ai_mascot;
 mod arrow;
+mod bars;
 mod board;
 mod button_finite_scale;
 mod button_stacked;

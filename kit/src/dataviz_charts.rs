@@ -9,12 +9,12 @@ use weft::{
     TextAlign, col, el, path, row, text,
 };
 
+use crate::bars::{Bar, BarEntrance, BarLayout, Bars, Fit, Group, lying_row};
 use crate::chart_parts::{ChartBase, LegendEntry, chart_builders};
 use crate::choice::Tone;
 use crate::data_theme::run_outward;
 use crate::look::{
-    Handler, Press, Pressing, gentle, hover, hover_selected, pressable, quick, selected_fill,
-    tone_color, tone_ink,
+    Handler, hover, hover_selected, quick, scaled, selected_fill, tone_color, tone_ink,
 };
 
 // ---------------------------------------------------------------------------
@@ -791,25 +791,38 @@ impl<S: 'static> CandlestickChart<S> {
 }
 
 // ---------------------------------------------------------------------------
-// 4. StackedBarChart (Multi-series stacked columns + legend + hover breakdown)
+// 4. StackedBarChart (Multi-series stacked, grouped or 100% bars + legend + hover breakdown)
 // ---------------------------------------------------------------------------
 
-/// One category column in a [`StackedBarChart`].
+/// The bars of one category in a [`StackedBarChart`].
 #[derive(Clone, Debug, PartialEq)]
 pub struct StackedBar {
     /// X-axis category label (e.g. `"Q1"`, `"Jan"`).
     pub label: String,
     /// Values aligned with the chart's series list.
     pub values: Vec<f64>,
+    /// The values are not settled yet, so the bars are hatched.
+    pub estimated: bool,
 }
 
 impl StackedBar {
-    /// Creates a stacked column with `label` and per-series `values`.
+    /// Creates a stacked column with `label` and per-series `values` (0 for one that is not a
+    /// finite number).
     pub fn new(label: impl Into<String>, values: impl IntoIterator<Item = f64>) -> StackedBar {
         StackedBar {
             label: label.into(),
-            values: values.into_iter().map(|v| v.max(0.0)).collect(),
+            values: values
+                .into_iter()
+                .map(|v| if v.is_finite() { v.max(0.0) } else { 0.0 })
+                .collect(),
+            estimated: false,
         }
+    }
+
+    /// Hatches the bars: their values are not settled yet.
+    pub fn estimated(mut self, on: bool) -> Self {
+        self.estimated = on;
+        self
     }
 
     /// Sum of all segments in this column.
@@ -837,14 +850,21 @@ impl StackedSeries {
     }
 }
 
-/// Multi-series stacked column chart with legend, proportional stacked bars,
-/// and interactive hover or click selection.
+/// Bars of several series with a legend and interactive hover or click selection. The series are
+/// stacked, side by side or shares of the whole ([`BarLayout`]); the bars stand, or lie with
+/// [`StackedBarChart::horizontal`]. With [`StackedBarChart::on_select`] each category is a
+/// button, and the arrow keys walk them.
+///
+/// Keys: `{key}:legend`, `{key}:sb{i}` per category, `{key}:sb{i}:b{j}` on its bars.
 pub struct StackedBarChart<S> {
     key: Key,
     label: String,
     series: Vec<StackedSeries>,
     bars: Vec<StackedBar>,
-    height: f32,
+    height: Option<f32>,
+    layout: BarLayout,
+    horizontal: bool,
+    entrance: BarEntrance,
     active: Option<usize>,
     show_legend: bool,
     show_totals: bool,
@@ -866,7 +886,10 @@ impl<S: 'static> StackedBarChart<S> {
             label: label.into(),
             series: series.into_iter().collect(),
             bars: bars.into_iter().collect(),
-            height: 140.0,
+            height: None,
+            layout: BarLayout::default(),
+            horizontal: false,
+            entrance: BarEntrance::default(),
             active: None,
             show_legend: true,
             show_totals: true,
@@ -878,9 +901,28 @@ impl<S: 'static> StackedBarChart<S> {
 
     chart_builders!();
 
-    /// Sets the plot height in logical px (default `140.0`).
+    /// Sets the plot height in logical px (at least `80.0`; `140.0` by default, or as high as its
+    /// rows when the bars lie).
     pub fn height(mut self, px: f32) -> Self {
-        self.height = px.clamp(80.0, 260.0);
+        self.height = Some(px.max(80.0));
+        self
+    }
+
+    /// Stacks the series (the default), puts them side by side, or draws each as its share.
+    pub fn layout(mut self, layout: BarLayout) -> Self {
+        self.layout = layout;
+        self
+    }
+
+    /// Lays the bars down, a category to a row with its name at the start.
+    pub fn horizontal(mut self, on: bool) -> Self {
+        self.horizontal = on;
+        self
+    }
+
+    /// Sets the order in which the bars grow in when the chart comes into view.
+    pub fn entrance(mut self, entrance: BarEntrance) -> Self {
+        self.entrance = entrance;
         self
     }
 
@@ -896,7 +938,8 @@ impl<S: 'static> StackedBarChart<S> {
         self
     }
 
-    /// Shows or hides numeric total readouts above each stacked column (default `true`).
+    /// Shows or hides the total at the tip of each bar (default `true`). Bars side by side have
+    /// none: no bar is as long as their total.
     pub fn show_totals(mut self, show: bool) -> Self {
         self.show_totals = show;
         self
@@ -917,14 +960,23 @@ impl<S: 'static> StackedBarChart<S> {
     /// Builds the stacked bar chart element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let c = &t.colors;
-        let plot_h = self.height;
         let theme = self.base.theme();
         let no_data = self.bars.is_empty();
         let active_idx = self.active.filter(|&i| i < self.bars.len());
         let shown: Vec<bool> = (0..self.series.len())
             .map(|i| !self.base.is_hidden(i))
             .collect();
+        let grouped = self.layout == BarLayout::Grouped;
+        let side = if grouped {
+            shown.iter().filter(|on| **on).count()
+        } else {
+            1
+        };
+        let plot_h = self.height.unwrap_or(if self.horizontal {
+            scaled(t, lying_row(side)) * self.bars.len().max(3) as f32
+        } else {
+            140.0
+        });
         let shown_total = |b: &StackedBar| -> f64 {
             b.values
                 .iter()
@@ -933,10 +985,19 @@ impl<S: 'static> StackedBarChart<S> {
                 .map(|(v, _)| *v)
                 .sum()
         };
-        let max_total = self
+        // What the longest bar holds: the largest total, or the largest value of bars side by
+        // side.
+        let longest = self
             .bars
             .iter()
-            .map(shown_total)
+            .map(|b| {
+                if grouped {
+                    let on = b.values.iter().zip(&shown).filter(|(_, on)| **on);
+                    on.map(|(v, _)| *v).fold(0.0, f64::max)
+                } else {
+                    shown_total(b)
+                }
+            })
             .fold(0.0_f64, f64::max)
             .max(1e-6);
         let colors: Vec<Color> = self.series.iter().map(|s| tone_color(t, s.tone)).collect();
@@ -944,12 +1005,15 @@ impl<S: 'static> StackedBarChart<S> {
         let mut entries = Vec::with_capacity(self.series.len());
         for (si, ser) in self.series.iter().enumerate() {
             let mut entry = LegendEntry::new(ser.name.clone(), colors[si]);
-            if let Some(v) = active_idx
-                .and_then(|ci| self.bars.get(ci))
-                .and_then(|b| b.values.get(si))
+            if let Some(b) = active_idx.and_then(|ci| self.bars.get(ci))
+                && let Some(v) = b.values.get(si)
                 && shown[si]
             {
-                entry = entry.value(theme.format_value(cx, *v));
+                entry = entry.value(if self.layout == BarLayout::Share {
+                    cx.percent(v / shown_total(b).max(1e-6), 0)
+                } else {
+                    theme.format_value(cx, *v)
+                });
             }
             entries.push(entry);
         }
@@ -959,137 +1023,84 @@ impl<S: 'static> StackedBarChart<S> {
                 .build(cx)
         });
 
-        let mut grid = col().w_full().h(plot_h).absolute().left(0.0).top(0.0);
-        for i in 0..4 {
-            if !theme.grid.horizontal() {
-                break;
-            }
-            let y = (i as f32 / 3.0) * (plot_h - 1.0);
-            grid = grid.child(
-                el().absolute()
-                    .left(0.0)
-                    .right(0.0)
-                    .top(y)
-                    .h(1.0)
-                    .fill(theme.grid_color(t)),
-            );
-        }
-
-        let mut cols = row().w_full().h(plot_h).align(Align::End).gap(10.0);
-        let mut x_labels = row().w_full().gap(10.0);
-        for (ci, bar) in self.bars.iter().enumerate() {
-            let is_hi = active_idx == Some(ci);
-            let tot = shown_total(bar);
-            let total_h = ((tot / max_total) as f32 * (plot_h - 22.0)).max(2.0);
-
-            let mut stack_box = col()
-                .w_full()
-                .max_w(36.0)
-                .h(total_h)
-                .radius(t.radii.small)
-                .clip()
-                .gap(1.0)
-                .animate(gentle(t));
-            // Top-to-bottom stack (reverse series so index 0 sits at the base)
-            for si in (0..self.series.len()).rev() {
-                let v = bar.values.get(si).copied().unwrap_or(0.0);
-                if v > 0.0 && shown[si] {
-                    let frac = (v / tot.max(1e-6)) as f32;
-                    let fill = theme.fill_of(t, colors[si]);
-                    let seg = el().w_full().h(0.0).grow(frac);
-                    stack_box = stack_box.child(fill.on(seg, 0.0));
-                }
-            }
-
-            let mut slot = col()
-                .key(format!("{}:sb{ci}", self.key))
-                .grow(1.0)
-                .h(plot_h)
-                .align(Align::Center)
-                .gap(4.0)
-                .child(el().grow(1.0));
-            if self.show_totals {
-                slot = slot.child(
-                    text(theme.format_value(cx, tot))
-                        .family(Family::Mono)
-                        .font_size(t.text.xs.size)
-                        .weight(if is_hi {
-                            t.text.weight.semibold
-                        } else {
-                            t.text.weight.regular
+        let words = self.show_totals && !grouped;
+        let groups = self
+            .bars
+            .iter()
+            .enumerate()
+            .map(|(ci, b)| {
+                let total = shown_total(b);
+                let key = format!("{}:sb{ci}", self.key);
+                let pieces = b.values.iter().zip(&shown).zip(&colors).enumerate();
+                let pieces = pieces.filter(|(_, ((_, on), _))| **on);
+                let bars = if grouped {
+                    pieces
+                        .map(|(si, ((v, _), color))| Bar {
+                            key: format!("{key}:b{si}"),
+                            pieces: vec![(*color, *v)],
+                            share: (v / longest) as f32,
                         })
-                        .color(if is_hi { c.text_strong } else { c.text_muted }),
-                );
-            }
-            slot = slot.child(stack_box);
-            if let Some(ref on_h) = self.on_hover {
-                let f = Rc::clone(on_h);
-                slot = slot
-                    .cursor(Cursor::Pointer)
-                    .on_hover_with(move |s, a, over| {
-                        if over {
-                            f(s, a, Some(ci));
-                        }
-                    });
-            }
-            if let Some(cb) = self.on_select.clone() {
-                slot = pressable(
-                    t,
-                    slot.role(Role::Button)
-                        .label(bar.label.clone())
-                        .selected(is_hi)
-                        .radius(t.radii.medium)
-                        .fill(if is_hi { hover(t) } else { Color::TRANSPARENT })
-                        .hover_fill(hover(t))
-                        .press(t, Press::Standard),
-                    false,
-                )
-                .on_press_with(move |s, a| cb(s, a, ci));
-            }
-            cols = cols.child(slot);
-
-            x_labels = x_labels.child(
-                row().grow(1.0).center().child(
-                    text(bar.label.clone())
-                        .font_size(t.text.xs.size)
-                        .weight(if is_hi {
-                            t.text.weight.semibold
-                        } else {
-                            t.text.weight.regular
-                        })
-                        .color(if is_hi { c.text_strong } else { c.text_muted }),
-                ),
-            );
-        }
-
-        let mut plot_wrap = el().w_full().h(plot_h).child(grid).child(cols);
-        if let Some(on_h) = self.on_hover {
-            plot_wrap = plot_wrap.on_hover_with(move |s, a, over| {
-                if !over {
-                    on_h(s, a, None);
+                        .collect()
+                } else {
+                    vec![Bar {
+                        key: format!("{key}:b0"),
+                        pieces: pieces
+                            .filter(|(_, ((v, _), _))| **v > 0.0)
+                            .map(|(_, ((v, _), color))| (*color, *v))
+                            .collect(),
+                        share: match self.layout {
+                            BarLayout::Share if total > 0.0 => 1.0,
+                            _ => (total / longest) as f32,
+                        },
+                    }]
+                };
+                Group {
+                    key,
+                    label: b.label.clone(),
+                    words: words.then(|| theme.format_value(cx, total)),
+                    said: (self.series.iter().zip(&b.values).zip(&shown))
+                        .filter(|(_, on)| **on)
+                        .map(|((s, v), _)| format!("{}: {}", s.name, theme.format_value(cx, *v)))
+                        .collect::<Vec<_>>()
+                        .join(", "),
+                    bars,
+                    estimated: b.estimated,
                 }
-            });
-        }
-
-        self.base.frame(
-            cx,
-            self.key,
-            self.label,
-            if self.on_select.is_some() {
-                Role::Group
-            } else {
-                Role::Image
+            })
+            .collect();
+        let role = if self.on_select.is_some() {
+            Role::Group
+        } else {
+            Role::Image
+        };
+        let plot = Bars {
+            key: self.key.as_str().to_string(),
+            groups,
+            height: plot_h,
+            fit: Fit {
+                gap: 10.0,
+                inset: 0.0,
+                pad: 0.0,
+                thick: 36.0,
+                head: 22.0,
             },
-            no_data,
-            plot_h,
-            move || {
+            lying: self.horizontal,
+            entrance: self.entrance,
+            active: active_idx,
+            trace: None,
+            on_hover: self.on_hover,
+            on_select: self.on_select,
+        }
+        .build(cx, &theme);
+
+        self.base
+            .frame(cx, self.key, self.label, role, no_data, plot_h, move || {
                 let mut body = col().w_full().gap(8.0);
                 if let Some(legend) = legend {
                     body = body.child(legend);
                 }
-                body.child(plot_wrap).child(x_labels)
-            },
-        )
+                body.child(plot)
+            })
     }
 }
 

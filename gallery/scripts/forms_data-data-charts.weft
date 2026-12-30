@@ -1,4 +1,4 @@
-# Data, charts: bars, lines, pies, radars, funnels, candles, stacks, diverging bars, treemaps,
+# Data, charts: bars, lines, pies, radars, funnels, candles, stacks, rings, diverging bars, treemaps,
 # heatmaps, contribution calendars, Gantt charts and the week schedule.
 #
 #   cargo run -p weft-gallery -- --script gallery/scripts/forms_data-data-charts.weft
@@ -33,6 +33,27 @@ press bar-chart-basic:code:header
 settle
 expect-missing bar-chart-basic:code:block
 snapshot forms_data-bar-chart-light
+
+# The traced bar chart reads the bar under the pointer, and the lying one is walked by the keys.
+scroll content-scroll 460
+settle
+hover bar-chart-traced:col4
+settle
+expect bar-chart-traced:reading text = "May"
+snapshot forms_data-bar-chart-traced-light
+dark on
+settle
+snapshot forms_data-bar-chart-traced-dark
+dark off
+settle
+focus bar-chart-lying:col1
+settle
+key ArrowDown
+settle
+expect bar-chart-lying:col2 focused = true
+move -10 -10
+scroll content-scroll -2000
+settle
 
 # LineChart: the curve changes, a legend entry hides its series, a point selects.
 press nav:/charts/line-chart
@@ -193,6 +214,41 @@ press stacked-bar-chart-pick:sb3
 settle
 expect stacked-bar-chart-note text = "Selected column 3"
 snapshot forms_data-stacked-bar-chart-light
+
+# The same bars side by side, lying down and as shares of a whole.
+scroll content-scroll 400
+settle
+press stacked-bar-chart-direction:1
+settle
+snapshot forms_data-stacked-bar-chart-grouped-light
+press stacked-bar-chart-layout:2
+settle
+snapshot forms_data-stacked-bar-chart-share-light
+press stacked-bar-chart-direction:0
+settle
+press stacked-bar-chart-layout:1
+settle
+scroll content-scroll -2000
+settle
+
+press nav:/charts/radial-bars
+settle
+expect page-radial-bars w > 600
+hover radial-bars-demo:legend:2
+settle
+expect radial-bars-note text = "Ring 2"
+snapshot forms_data-radial-bars-light
+dark on
+settle
+snapshot forms_data-radial-bars-dark
+dark off
+settle
+press radial-bars-demo:legend:0
+settle
+expect-missing radial-bars-demo:ring:0
+press radial-bars-demo:legend:0
+settle
+expect radial-bars-demo:ring:0 w > 0
 
 press nav:/charts/diverging-bars
 settle

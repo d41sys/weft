@@ -13,7 +13,7 @@ use crate::choice::Tone;
 use crate::date_picker::{CalendarLabels, CalendarMonth, DateValue};
 use crate::date_range::DateRange;
 use crate::date_range::DateRangeModel;
-use crate::heatmap::{heat_cell, heat_level, heat_scale};
+use crate::heatmap::{heat_cell, heat_scale, shade_of};
 use crate::look::{
     Handler, Press, Pressing, Travel, hover, pressable, quick, scaled, selected_fill,
     selection_mark, solid_danger_fill, switch_in, tone_color,
@@ -589,16 +589,18 @@ impl DateTile {
 /// What a day of a [`YearInDays`] says, from the day and its count.
 type DayWords = Rc<dyn Fn(DateValue, u32) -> String>;
 
-/// The days of one year as a grid, a column to a week, each shaded in five steps by its count
-/// against the busiest day, with the months over it.
+/// The days of one year, or of a [`span`](Self::span) such as the last twelve months, as a grid,
+/// a column to a week, each shaded in five steps by its count against the busiest day, with the
+/// months over it.
 ///
 /// With [`on_change`](Self::on_change) it is one stop of the Tab key: Up and Down move a day,
-/// Left and Right a week, Home and End to the first and last day of the year, and a press
+/// Left and Right a week, Home and End to the first and last day shown, and a press
 /// chooses a day.
 pub struct YearInDays<S> {
     key: Key,
     label: String,
-    year: i32,
+    days: DateRange,
+    thresholds: Option<[u32; 4]>,
     labels: CalendarLabels,
     counts: HashMap<DateValue, u32>,
     first_weekday: u8,
@@ -618,10 +620,12 @@ impl<S: 'static> YearInDays<S> {
         year: i32,
         labels: &CalendarLabels,
     ) -> YearInDays<S> {
+        let year = year.clamp(1, 9999);
         YearInDays {
             key: key.into(),
             label: label.into(),
-            year: year.clamp(1, 9999),
+            days: DateRange::new(DateValue::new(year, 1, 1), DateValue::new(year, 12, 31)),
+            thresholds: None,
             labels: labels.clone(),
             counts: HashMap::new(),
             first_weekday: 1,
@@ -637,6 +641,20 @@ impl<S: 'static> YearInDays<S> {
     /// The count of each day that has one.
     pub fn counts(mut self, counts: impl IntoIterator<Item = (DateValue, u32)>) -> Self {
         self.counts = counts.into_iter().collect();
+        self
+    }
+
+    /// Shows these days in place of the whole year, and as many weeks as they take: the last
+    /// twelve months, a quarter.
+    pub fn span(mut self, days: DateRange) -> Self {
+        self.days = days;
+        self
+    }
+
+    /// The least count of each of the four shades, in place of quarters of the busiest day: the
+    /// same count then has the same shade in every year. A count under the first is empty.
+    pub fn thresholds(mut self, least: [u32; 4]) -> Self {
+        self.thresholds = Some(least);
         self
     }
 
@@ -692,15 +710,14 @@ impl<S: 'static> YearInDays<S> {
         // words beside them.
         let (cell, gap) = (scaled(t, 10.0), scaled(t, 3.0));
         let pitch = cell + gap;
-        let jan = DateValue::new(self.year, 1, 1);
-        let dec = DateValue::new(self.year, 12, 31);
-        let origin = week_start_of(jan, self.first_weekday);
-        let span = DateRange::new(origin, dec).len_days() as i32;
+        let (first, last) = (self.days.start, self.days.end);
+        let origin = week_start_of(first, self.first_weekday);
+        let span = DateRange::new(origin, last).len_days() as i32;
         let weeks = (span + 6) / 7;
         let max = self
             .counts
             .iter()
-            .filter(|(d, _)| d.year == self.year)
+            .filter(|(d, _)| self.days.contains(**d))
             .map(|(_, &n)| n)
             .max()
             .unwrap_or(0);
@@ -713,16 +730,18 @@ impl<S: 'static> YearInDays<S> {
         };
 
         let mut grid = row().gap(gap).align(Align::Start);
-        let mut months = el().h(scaled(t, 16.0)).w(weeks as f32 * pitch);
+        let mut months = el().h(scaled(t, 16.0)).w(weeks as f32 * pitch - gap);
         for w in 0..weeks {
             let mut column = col().gap(gap).shrink(0.0);
             for i in 0..7 {
                 let day = origin.add_days(w * 7 + i);
-                if day.year != self.year {
+                if !self.days.contains(day) {
                     column = column.child(el().size(cell, cell));
                     continue;
                 }
-                if day.day == 1 {
+                // The month under way on the first day is named too, when the next one's name
+                // leaves it room.
+                if day.day == 1 || (day == first && day.day < 15) {
                     let name: String = self.labels.month(day.month).chars().take(3).collect();
                     months = months.child(
                         text(name)
@@ -735,7 +754,7 @@ impl<S: 'static> YearInDays<S> {
                     );
                 }
                 let n = self.counts.get(&day).copied().unwrap_or(0);
-                let lvl = heat_level(f64::from(n), f64::from(max));
+                let lvl = shade_of(n, max, self.thresholds.as_ref());
                 let words = say(day);
                 let mut square = heat_cell::<S>(t, base, lvl, false)
                     .key(format!("{key}:day:{}", day.to_iso()))
@@ -779,36 +798,42 @@ impl<S: 'static> YearInDays<S> {
             }
             side = side.child(slot);
         }
+        // As wide as the grid (and the scale at least), so the scale ends where the grid does.
+        let grid_w = weeks as f32 * pitch - gap;
+        let mut plot = col()
+            .w(0.0)
+            .grow(1.0)
+            .max_w(grid_w.max(scaled(t, 160.0)))
+            .gap(t.spacing.s2)
+            .child(
+                col()
+                    .w_full()
+                    .scroll_x()
+                    .hide_bar_x()
+                    .child(col().gap(4.0).shrink(0.0).child(months).child(grid)),
+            );
+        if let Some((less, more)) = &self.scale {
+            plot = plot.child(heat_scale(cx, base, less, more));
+        }
         let body = row()
             .w_full()
             .gap(t.spacing.s2)
             .align(Align::Start)
             .child(side)
-            .child(
-                col()
-                    .w(0.0)
-                    .grow(1.0)
-                    .scroll_x()
-                    .hide_bar_x()
-                    .child(col().gap(4.0).shrink(0.0).child(months).child(grid)),
-            );
+            .child(plot);
 
         let cursor = self
             .selected
-            .filter(|d| d.year == self.year)
-            .or(self.today.filter(|d| d.year == self.year))
-            .unwrap_or(jan);
+            .filter(|d| self.days.contains(*d))
+            .or(self.today.filter(|d| self.days.contains(*d)))
+            .unwrap_or(first);
         let mut root = col()
             .key(self.key)
             .role(Role::Group)
             .label(self.label)
             .value_text(say(cursor))
             .w_full()
-            .gap(t.spacing.s2)
             .child(body);
-        if let Some((less, more)) = &self.scale {
-            root = root.child(heat_scale(cx, base, less, more));
-        }
         if let Some(f) = self.on_change {
             let selected = self.selected;
             // The frame of the one stop stands off the words and the scale.
@@ -821,13 +846,13 @@ impl<S: 'static> YearInDays<S> {
                         "ArrowDown" => cursor.add_days(1),
                         "ArrowLeft" => cursor.add_days(-7 * ahead),
                         "ArrowRight" => cursor.add_days(7 * ahead),
-                        "Home" => jan,
-                        "End" => dec,
+                        "Home" => first,
+                        "End" => last,
                         "Enter" | "Space" | " " => cursor,
                         _ => return false,
                     };
                     // The first key on a grid with no day chosen chooses where it stands.
-                    let to = if selected.is_none() { cursor } else { to }.clamp(jan, dec);
+                    let to = if selected.is_none() { cursor } else { to }.clamp(first, last);
                     a.scroll_into_view(format!("{key}:day:{}", to.to_iso()));
                     f(s, a, to);
                     true

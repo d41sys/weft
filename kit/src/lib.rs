@@ -54,6 +54,7 @@ mod app_patterns;
 mod arrow;
 mod avatar;
 mod background;
+mod bars;
 mod block_quote;
 mod board;
 mod book;
@@ -193,6 +194,7 @@ mod popup_look;
 mod pr_review;
 mod progress;
 mod prompt_grid;
+mod radial_bars;
 mod radio_cards;
 mod range_slider;
 mod result_view;
@@ -312,6 +314,7 @@ pub use background::{
     Background, BackgroundVariant, DotsLayer, GradientLayer, GrainLayer, GridLayer, HexLayer,
     LinesLayer, PlusLayer, RingsLayer, dot_centres,
 };
+pub use bars::{BarEntrance, BarLayout};
 pub use block_quote::{BlockQuote, QuoteAlign, QuoteStyle};
 pub use board::{
     Board, BoardItem, BoardModel, BoardPort, BoardTool, BoardWire, CanvasBox, JoinRule, PortFlow,
@@ -610,6 +613,7 @@ pub use pr_review::{
 };
 pub use progress::{ProgressBar, ProgressCircle, Skeleton, Spinner, SpinnerVariant};
 pub use prompt_grid::{PromptCard, PromptGrid};
+pub use radial_bars::{RadialBars, RadialItem};
 pub use radio_cards::{RadioCard, RadioCards};
 pub use range_slider::{RangeHandle, RangeSlider, RangeSliderEvent, RangeSliderModel};
 pub use result_view::{ResultKind, ResultView};
@@ -1057,6 +1061,7 @@ pub mod controls {
 
 /// Layer 3b — Data visualization, charts, tables, trees, diffs, logs, and telemetry views.
 pub mod dataviz {
+    pub use crate::bars::{BarEntrance, BarLayout};
     pub use crate::breakdown_list::{
         BreakdownItem, BreakdownLine, BreakdownList, BreakdownScale, breakdown_lines,
     };
@@ -1111,6 +1116,7 @@ pub mod dataviz {
         StreamSeries, SunburstChart, SunburstNode, ViolinPlot, bins_of, density, five_numbers,
         quantile,
     };
+    pub use crate::radial_bars::{RadialBars, RadialItem};
     pub use crate::slope_waterfall::{
         BridgeWaterfall, SlopeChart, SlopeItem, WaterfallBar, WaterfallKind, WaterfallStep,
         compute_bridge_steps, slope_bounds,

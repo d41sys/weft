@@ -482,7 +482,7 @@ fn point_at(center: Point, r: f32, frac: f32) -> Point {
 
 /// The slice a key's move reaches from `from`, over the slices that show (a non-empty span); the
 /// ends are joined.
-fn step_slice(spans: &[(f32, f32)], from: Option<usize>, mv: Move) -> Option<usize> {
+pub(crate) fn step_slice(spans: &[(f32, f32)], from: Option<usize>, mv: Move) -> Option<usize> {
     let shown: Vec<usize> = (0..spans.len())
         .filter(|&i| spans[i].1 > spans[i].0)
         .collect();
