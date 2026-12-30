@@ -23,7 +23,11 @@
 //! key a cmd
 //! type ab c           # the rest of the line, a key for each character
 //! move 120 80         # the pointer goes to a point
+//! down 120 80         # the primary button goes down, and stays down
+//! drag 140 90         # the pointer goes to a point with the button held
+//! up 140 90           # the button goes up
 //! wheel 120 80 -40    # a trackpad scrolls by that many px, with the pointer at a point
+//! wheel 120 80 9 cmd  # the same with Cmd held, which zooms
 //! wait 500            # nothing for that many milliseconds; what moves goes on
 //! ```
 //!
@@ -65,6 +69,7 @@ const KEY_DOWN: usize = 10;
 const MOUSE_DOWN: usize = 1;
 const MOUSE_UP: usize = 2;
 const MOUSE_MOVED: usize = 5;
+const MOUSE_DRAGGED: usize = 6;
 
 /// Keys with a character, on a US keyboard: the key, the key with Shift, and its code.
 const ANSI: &[(char, char, u16)] = &[
@@ -150,8 +155,10 @@ pub(crate) enum Step {
     Down(f64, f64),
     Up(f64, f64),
     Move(f64, f64),
-    /// Where, and how far down the content goes.
-    Wheel(f64, f64, f64),
+    /// A move with the button held.
+    Drag(f64, f64),
+    /// Where, how far down the content goes, and whether Cmd is held.
+    Wheel(f64, f64, f64, bool),
     Wait(Duration),
 }
 
@@ -233,15 +240,24 @@ pub(crate) fn parse(source: &str) -> Result<Vec<Step>, String> {
         }
         let mut words = trimmed.split_whitespace();
         match words.next() {
-            Some(verb @ ("click" | "move" | "wheel" | "wait")) => {
+            Some(verb @ ("click" | "down" | "drag" | "up" | "move" | "wheel" | "wait")) => {
+                let mut cmd = false;
                 let numbers = words
+                    .filter(|w| {
+                        let held = verb == "wheel" && *w == "cmd";
+                        cmd |= held;
+                        !held
+                    })
                     .map(|w| w.parse::<f64>().ok().filter(|v| v.is_finite()))
                     .collect::<Option<Vec<f64>>>()
                     .unwrap_or_default();
                 match (verb, &numbers[..]) {
                     ("click", &[x, y]) => steps.extend([Step::Down(x, y), Step::Up(x, y)]),
+                    ("down", &[x, y]) => steps.push(Step::Down(x, y)),
+                    ("drag", &[x, y]) => steps.push(Step::Drag(x, y)),
+                    ("up", &[x, y]) => steps.push(Step::Up(x, y)),
                     ("move", &[x, y]) => steps.push(Step::Move(x, y)),
-                    ("wheel", &[x, y, dy]) => steps.push(Step::Wheel(x, y, dy)),
+                    ("wheel", &[x, y, dy]) => steps.push(Step::Wheel(x, y, dy, cmd)),
                     ("wait", &[ms]) if ms >= 0.0 => {
                         steps.push(Step::Wait(Duration::from_secs_f64(ms / 1e3)));
                     }
@@ -393,11 +409,12 @@ fn send(window: &Window, step: &Step, number: isize) -> Result<(), String> {
             }
         }
         Step::Wait(_) => return Ok(()),
-        Step::Wheel(x, y, dy) => return wheel(view, *x, *y, *dy),
-        Step::Down(x, y) | Step::Up(x, y) | Step::Move(x, y) => {
+        Step::Wheel(x, y, dy, cmd) => return wheel(view, *x, *y, *dy, *cmd),
+        Step::Down(x, y) | Step::Up(x, y) | Step::Move(x, y) | Step::Drag(x, y) => {
             let kind = match step {
                 Step::Down(..) => MOUSE_DOWN,
                 Step::Up(..) => MOUSE_UP,
+                Step::Drag(..) => MOUSE_DRAGGED,
                 _ => MOUSE_MOVED,
             };
             // SAFETY: the view is flipped, so its points are the scene's; the window's are
@@ -418,7 +435,7 @@ fn send(window: &Window, step: &Step, number: isize) -> Result<(), String> {
                     context: None::<&AnyObject>,
                     eventNumber: number,
                     clickCount: 1isize,
-                    pressure: if kind == MOUSE_DOWN { 1.0f32 } else { 0.0f32 }
+                    pressure: if matches!(step, Step::Down(..) | Step::Drag(..)) { 1.0f32 } else { 0.0f32 }
                 ]
             }
         }
@@ -429,12 +446,16 @@ fn send(window: &Window, step: &Step, number: isize) -> Result<(), String> {
     Ok(())
 }
 
-/// Hands `view` the wheel event of a trackpad: the content goes up by `-dy` px under a point.
-fn wheel(view: &AnyObject, x: f64, y: f64, dy: f64) -> Result<(), String> {
-    use objc2_core_graphics::{CGEvent, CGScrollEventUnit};
+/// Hands `view` the wheel event of a trackpad: the content goes up by `-dy` px under a point,
+/// or is zoomed there when `cmd` is held.
+fn wheel(view: &AnyObject, x: f64, y: f64, dy: f64, cmd: bool) -> Result<(), String> {
+    use objc2_core_graphics::{CGEvent, CGEventFlags, CGScrollEventUnit};
 
     let cg = CGEvent::new_scroll_wheel_event2(None, CGScrollEventUnit::Pixel, 1, dy as i32, 0, 0)
         .ok_or("the system made no wheel event")?;
+    // Else the keys a person happens to hold would be in it.
+    let flags = if cmd { COMMAND as u64 } else { 0 };
+    CGEvent::set_flags(Some(&cg), CGEventFlags(flags));
     // SAFETY: getters and conversions of a live view and of the screens, on the main thread. The
     // event has no window, so it says where it is on the screen, from the bottom; the window
     // library reads that as a place in the window, so it is given one.
@@ -522,11 +543,29 @@ mod tests {
 
     #[test]
     fn moves_wheels_and_waits() {
-        let steps = parse("move 1 2\nwheel 3 4 -40\nwait 250\n").unwrap();
+        let steps = parse("move 1 2\nwheel 3 4 -40\nwheel 3 4 9 cmd\nwait 250\n").unwrap();
         let wait = Step::Wait(Duration::from_millis(250));
         assert_eq!(
             steps,
-            [Step::Move(1.0, 2.0), Step::Wheel(3.0, 4.0, -40.0), wait]
+            [
+                Step::Move(1.0, 2.0),
+                Step::Wheel(3.0, 4.0, -40.0, false),
+                Step::Wheel(3.0, 4.0, 9.0, true),
+                wait
+            ]
+        );
+        assert!(parse("move 1 2 cmd").is_err());
+    }
+
+    #[test]
+    fn a_drag_is_a_press_that_moves() {
+        assert_eq!(
+            parse("down 1 2\ndrag 3 4\nup 3 4\n").unwrap(),
+            [
+                Step::Down(1.0, 2.0),
+                Step::Drag(3.0, 4.0),
+                Step::Up(3.0, 4.0)
+            ]
         );
     }
 
