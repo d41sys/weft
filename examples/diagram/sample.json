@@ -1,0 +1,21 @@
+{
+  "nodes": [
+    { "id": "grid", "kind": "grid", "x": 148, "y": 40, "w": 63, "h": 63, "label": "Grid" },
+    { "id": "mv", "kind": "bus", "x": 60, "y": 150, "w": 240, "h": 6, "label": "MV bus" },
+    { "id": "tx", "kind": "transformer", "x": 156, "y": 200, "w": 48, "h": 89, "label": "Transformer" },
+    { "id": "lv", "kind": "bus", "x": 60, "y": 336, "w": 240, "h": 6, "label": "LV bus" },
+    { "id": "tap-1", "kind": "tap", "x": 100, "y": 384, "w": 16, "h": 16, "label": "" },
+    { "id": "tap-2", "kind": "tap", "x": 244, "y": 384, "w": 16, "h": 16, "label": "" },
+    { "id": "b1", "kind": "building", "x": 68, "y": 440, "w": 80, "h": 124, "label": "Office", "badges": ["PV", "BESS"] },
+    { "id": "b2", "kind": "building", "x": 212, "y": 440, "w": 80, "h": 96, "label": "School", "badges": ["HP"] }
+  ],
+  "edges": [
+    { "id": "e1", "source": "grid", "sourceHandle": "elec-out", "target": "mv", "targetHandle": "top-center" },
+    { "id": "e2", "source": "mv", "sourceHandle": "bottom-center", "target": "tx", "targetHandle": "top" },
+    { "id": "e3", "source": "tx", "sourceHandle": "bottom", "target": "lv", "targetHandle": "top-center" },
+    { "id": "e4", "source": "lv", "sourceHandle": "bottom-left", "target": "tap-1", "targetHandle": "top" },
+    { "id": "e5", "source": "lv", "sourceHandle": "bottom-right", "target": "tap-2", "targetHandle": "top" },
+    { "id": "e6", "source": "tap-1", "sourceHandle": "bottom", "target": "b1", "targetHandle": "top" },
+    { "id": "e7", "source": "tap-2", "sourceHandle": "bottom", "target": "b2", "targetHandle": "top", "label": "40 m", "cable": "underground" }
+  ]
+}
