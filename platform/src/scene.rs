@@ -1128,6 +1128,14 @@ impl Win {
         self.surf.window.request_redraw();
     }
 
+    /// Puts the window's buttons back where the options ask for them, after a change that makes
+    /// the system lay the title bar out again. In full screen they are the system's to place.
+    fn keep_buttons(&self) {
+        if self.surf.window.fullscreen().is_none() {
+            chrome_sys::place_buttons(&self.surf.window, &self.options);
+        }
+    }
+
     /// Gives the window the appearance the scene chose for it (or the system's again), and tells
     /// the scene which it is, since its frame and controls are drawn by the system in that
     /// appearance.
@@ -1140,6 +1148,7 @@ impl Win {
         self.surf
             .window
             .set_theme(want.map(|d| if d { Theme::Dark } else { Theme::Light }));
+        self.keep_buttons();
         let now = window_dark(&self.surf.window);
         self.dark = now;
         self.scene.borrow_mut().set_dark(now);
@@ -2096,11 +2105,13 @@ impl Host {
                     WindowCommand::Title(id, title) => {
                         if let Some(win) = self.win_of(id) {
                             win.surf.window.set_title(&title);
+                            win.keep_buttons();
                         }
                     }
                     WindowCommand::RepresentedFile(id, path, edited) => {
                         if let Some(win) = self.win_of(id) {
                             panel::represented_file(&win.surf.window, path.as_deref(), edited);
+                            win.keep_buttons();
                         }
                     }
                     WindowCommand::AppIcon(icon) => {
@@ -2768,6 +2779,7 @@ impl ApplicationHandler<HostEvent> for Host {
             #[cfg(not(target_family = "wasm"))]
             WindowEvent::Focused(focused) => self.focus_changed(el, id, focused),
             WindowEvent::ThemeChanged(theme) => {
+                win.keep_buttons();
                 win.sync_reduced_motion();
                 win.sync_system();
                 win.dark = dark(theme);

@@ -50,7 +50,8 @@ fn needs_transparent_surface(
 
 /// Moves the window's three buttons so that the first is at `at` (logical px from the window's
 /// top left) when the options ask for it, and gives the title bar the height that leaves. Done
-/// again whenever the system lays the title bar out (a resize, leaving full screen).
+/// again whenever the system lays the title bar out (a resize, leaving full screen, a change of
+/// appearance, title or file).
 pub(crate) fn place_buttons(window: &Window, options: &WindowOptions) {
     if let Some(pos) = valid_traffic_lights(options.traffic_lights) {
         imp::place_buttons(window, pos);
