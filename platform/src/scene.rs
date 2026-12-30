@@ -893,6 +893,12 @@ struct Win {
     native_aspect: bool,
     /// What the scene was last told of the window.
     info: Option<WindowInfo>,
+    /// When the system was last asked what the window is, and which display it is on; `None`
+    /// when an event of the window may have changed either since.
+    info_at: Option<Instant>,
+    display_at: Option<Instant>,
+    /// The refresh of that display.
+    millihertz: Option<u32>,
 }
 
 /// The main window: what `run_scene` was given. Kept for the whole run, so that the window can be
@@ -1185,16 +1191,24 @@ impl Win {
             self.clock.set_max(pacing.max_fps);
             self.clock.set_paced(pacing.paced);
         }
-        let millihertz = crate::frames::display_millihertz(&self.surf.window);
-        self.clock.set_refresh(millihertz);
+        // A display that is given another refresh sends no event: it is asked again at times.
+        const DISPLAY_LASTS: Duration = Duration::from_secs(1);
+        if self
+            .display_at
+            .is_none_or(|at| at.elapsed() >= DISPLAY_LASTS)
+        {
+            self.display_at = Some(Instant::now());
+            self.millihertz = crate::frames::display_millihertz(&self.surf.window);
+            self.clock.set_refresh(self.millihertz);
+            if let Some(link) = &mut self.link {
+                link.follow(&self.surf.window);
+            }
+        }
         if self.surf.set_frame_latency(crate::frames::frame_latency(
-            millihertz,
+            self.millihertz,
             self.queue.wants_two(),
         )) {
             self.surf.renderer.invalidate();
-        }
-        if let Some(link) = &mut self.link {
-            link.follow(&self.surf.window);
         }
     }
 
@@ -1255,7 +1269,11 @@ impl Win {
                 self.surf.window.request_redraw();
             }
         }
-        self.sync_info();
+        // Asking takes longer than many a frame, and what changes comes with an event.
+        const INFO_LASTS: Duration = Duration::from_millis(100);
+        if self.info_at.is_none_or(|at| at.elapsed() >= INFO_LASTS) {
+            self.sync_info();
+        }
     }
 
     /// What the window is now, as the system says.
@@ -1295,6 +1313,7 @@ impl Win {
 
     /// Tells the scene what the window is, when that changed.
     fn sync_info(&mut self) {
+        self.info_at = Some(Instant::now());
         let info = self.info();
         if self.info.as_ref() != Some(&info) {
             self.info = Some(info.clone());
@@ -2032,6 +2051,9 @@ impl Host {
             limits: Limits::default(),
             native_aspect: false,
             info: None,
+            info_at: None,
+            display_at: None,
+            millihertz: None,
         };
         win.scene
             .borrow_mut()
@@ -2376,6 +2398,7 @@ impl Host {
             self.key = None;
         }
         win.focused = focused;
+        win.info_at = None;
         win.scene.borrow_mut().focus_changed(focused);
         win.after_input();
         self.apply_windows(el);
@@ -2772,6 +2795,15 @@ impl ApplicationHandler<HostEvent> for Host {
             return;
         };
         win.tool.process_event(&win.surf.window, &event);
+        if matches!(
+            event,
+            WindowEvent::Resized(_)
+                | WindowEvent::Moved(_)
+                | WindowEvent::ScaleFactorChanged { .. }
+                | WindowEvent::Occluded(_)
+        ) {
+            (win.info_at, win.display_at) = (None, None);
+        }
         if !matches!(event, WindowEvent::RedrawRequested) {
             win.catch_up();
         }

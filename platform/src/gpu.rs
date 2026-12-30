@@ -643,7 +643,7 @@ impl Surf {
                         self.window.request_redraw();
                         return None;
                     }
-                    Ok(None) => std::thread::sleep(Duration::from_micros(300)),
+                    Ok(None) => pool.wait(device),
                 }
             };
             waited = asked.elapsed();
@@ -653,7 +653,8 @@ impl Surf {
             let gpu_timing = renderer
                 .render_with_timing(device, queue, fonts, list, target, width, height, timer)
                 .1;
-            pool.show(queue, frame, self.window.scale_factor());
+            let scale = self.window.scale_factor();
+            pool.show(queue, renderer.submitted(), frame, scale);
             return Some(DrawReport {
                 ms: started.elapsed().as_secs_f32() * 1e3,
                 wait_ms: waited.as_secs_f32() * 1e3,

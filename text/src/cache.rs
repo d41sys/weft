@@ -182,7 +182,7 @@ struct Entry {
 
 #[derive(Default)]
 pub(crate) struct LayoutCache {
-    buckets: HashMap<u64, Vec<Entry>>,
+    buckets: HashMap<u64, Vec<Entry>, RandomState>,
     len: usize,
     bytes: usize,
     tick: u64,
@@ -306,7 +306,7 @@ struct ShapeEntry<T> {
 /// Tier-1 bounded LRU cache of width-independent shaped paragraphs so rewrapping at a new
 /// width (Taffy measure passes or window resizes) skips font resolution and shaping.
 pub(crate) struct ShapeCache<T> {
-    buckets: HashMap<u64, Vec<ShapeEntry<T>>>,
+    buckets: HashMap<u64, Vec<ShapeEntry<T>>, RandomState>,
     len: usize,
     bytes: usize,
     tick: u64,
@@ -317,7 +317,7 @@ pub(crate) struct ShapeCache<T> {
 impl<T> Default for ShapeCache<T> {
     fn default() -> Self {
         ShapeCache {
-            buckets: HashMap::new(),
+            buckets: HashMap::default(),
             len: 0,
             bytes: 0,
             tick: 0,

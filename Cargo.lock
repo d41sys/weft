@@ -3836,6 +3836,7 @@ version = "0.1.0"
 dependencies = [
  "accesskit",
  "dioxus-devtools",
+ "foldhash 0.2.0",
  "gif",
  "image-webp",
  "png",

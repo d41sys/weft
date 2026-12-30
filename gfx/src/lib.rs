@@ -538,6 +538,8 @@ pub struct Renderer {
     /// Pool texture holding the last frame, with the size it was made for.
     retained: Option<(usize, u32, u32)>,
     prev: Option<DisplayList>,
+    /// The last work the queue was given for a frame.
+    submitted: Option<wgpu::SubmissionIndex>,
     /// Pictures of the layers of `prev`.
     kept: Kept,
     stats: FrameStats,
@@ -578,6 +580,7 @@ impl Renderer {
             bg0: None,
             retained: None,
             prev: None,
+            submitted: None,
             kept: Kept::default(),
             stats: FrameStats::default(),
             layers: Vec::new(),
@@ -758,7 +761,7 @@ impl Renderer {
                     draw_calls += 1;
                     blitted = true;
                 }
-                queue.submit(Some(encoder.finish()));
+                self.submitted = Some(queue.submit(Some(encoder.finish())));
                 bound = Some(bound.map_or(d, |b| IRect {
                     x0: b.x0.min(d.x0),
                     y0: b.y0.min(d.y0),
@@ -797,7 +800,7 @@ impl Renderer {
             });
             self.blit(device, &mut encoder, view, timer, start.is_some());
             draw_calls += 1;
-            queue.submit(Some(encoder.finish()));
+            self.submitted = Some(queue.submit(Some(encoder.finish())));
         }
         let unfinished = !self.unfinished.is_empty();
         if dmg.is_some() {
@@ -992,6 +995,11 @@ impl Renderer {
         self.retained = None;
         self.prev = None;
         self.layers.clear();
+    }
+
+    /// The work of the last frame, to wait for with `wgpu::Device::poll`.
+    pub fn submitted(&self) -> Option<&wgpu::SubmissionIndex> {
+        self.submitted.as_ref()
     }
 
     /// What the renderer holds on the GPU now.

@@ -29,7 +29,7 @@ impl RuntimeCore {
     /// Lifts the overlays out of the tree the view made to the end of its root, in the order
     /// they were written, and adds the tooltip the pointer has waited for.
     pub(super) fn add_overlays(&mut self, root: &mut RawEl) {
-        if root.memo.is_some() || root.props.text.is_some() {
+        if root.stand.is_some() || root.props.text.is_some() {
             return;
         }
         let open = |k: &Key| self.is_sub_open(k);
@@ -205,7 +205,10 @@ impl RuntimeCore {
     /// rows: an overlay written in a row of a list that is not built any more is gone with it,
     /// and gets its `on_dismiss` so the app learns that it closed.
     pub(super) fn sync_layers(&mut self, after_rows: bool) {
-        let live: Vec<usize> = (0..self.nodes.len())
+        let live: Vec<usize> = self
+            .lively
+            .iter()
+            .copied()
             .filter(|&i| self.nodes[i].props.takes_input() && !self.is_leaving(i))
             .collect();
         let ids: Vec<NodeId> = live.iter().map(|&i| self.nodes[i].id).collect();

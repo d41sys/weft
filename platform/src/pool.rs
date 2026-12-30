@@ -6,9 +6,11 @@
 //! The window server takes whatever picture is on the layer when it composites; one is drawn
 //! into again when neither it nor the GPU has a use for it.
 
+use std::collections::VecDeque;
 use std::ptr::NonNull;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
+use std::time::Duration;
 
 use block2::RcBlock;
 use objc2::rc::Retained;
@@ -47,6 +49,8 @@ struct Picture {
     taken: AtomicBool,
     /// It is still to be put on the layer, which may come after the end of that work.
     queued: AtomicBool,
+    /// It is the one on the layer.
+    shown: AtomicBool,
 }
 
 // SAFETY: an `IOSurface` is counted and asked whether it is in use from any thread; its pixels
@@ -71,6 +75,8 @@ unsafe impl Send for Front {}
 pub(crate) struct Pool {
     front: Arc<Mutex<Front>>,
     pictures: Vec<Arc<Picture>>,
+    /// The work of the frames drawn into them that was not waited for, the oldest first.
+    drawing: VecDeque<wgpu::SubmissionIndex>,
     frames: u64,
 }
 
@@ -132,6 +138,7 @@ impl Pool {
                 scale: 0.0,
             })),
             pictures: Vec::new(),
+            drawing: VecDeque::new(),
             frames: 0,
         })
     }
@@ -143,10 +150,7 @@ impl Pool {
 
     /// Gives back the pictures that are not on screen.
     pub fn trim(&mut self) {
-        let front = self.front.lock().unwrap_or_else(PoisonError::into_inner);
-        let shown = front.picture.as_ref();
-        self.pictures
-            .retain(|p| shown.is_some_and(|f| Arc::ptr_eq(f, p)));
+        self.pictures.retain(|p| p.shown.load(Ordering::Acquire));
     }
 
     /// A picture to draw a frame into, which is to be given to `show`; `None` while there is a
@@ -155,15 +159,14 @@ impl Pool {
         self.pictures.retain(|p| p.kind == kind);
         // Hears what the GPU is done with.
         let _ = device.poll(wgpu::PollType::Poll);
-        let free = {
-            let front = self.front.lock().unwrap_or_else(PoisonError::into_inner);
-            self.pictures.iter().find(|p| {
-                !p.taken.load(Ordering::Acquire)
-                    && !p.queued.load(Ordering::Acquire)
-                    && front.picture.as_ref().is_none_or(|f| !Arc::ptr_eq(f, p))
-                    && !p.surface.is_in_use()
-            })
-        };
+        // `queued` before `shown`: a picture is the one shown before it is no more to be put on
+        // the layer. The lock of the layer is not asked for, which is held for a transaction.
+        let free = self.pictures.iter().find(|p| {
+            !p.taken.load(Ordering::Acquire)
+                && !p.queued.load(Ordering::Acquire)
+                && !p.shown.load(Ordering::Acquire)
+                && !p.surface.is_in_use()
+        });
         let picture = match free {
             Some(p) => Arc::clone(p),
             None if self.pictures.len() < COUNT => {
@@ -181,9 +184,33 @@ impl Pool {
         }))
     }
 
-    /// Shows `frame`, whose drawing `queue` was given, when the GPU has it: the window server
+    /// Waits for a picture there may be a use for no more: until the GPU has drawn the oldest
+    /// frame it has, or a moment where the window server alone holds them.
+    pub fn wait(&mut self, device: &wgpu::Device) {
+        const MOMENT: Duration = Duration::from_micros(300);
+        const LONGEST: Duration = Duration::from_millis(100);
+        let Some(oldest) = self.drawing.pop_front() else {
+            return std::thread::sleep(MOMENT);
+        };
+        let _ = device.poll(wgpu::PollType::Wait {
+            submission_index: Some(oldest),
+            timeout: Some(LONGEST),
+        });
+    }
+
+    /// Shows `frame`, whose drawing `queue` was given as `work`, when the GPU has it: the window server
     /// waits for work the GPU has, and not for what is to come.
-    pub fn show(&self, queue: &wgpu::Queue, frame: Frame, scale: f64) {
+    pub fn show(
+        &mut self,
+        queue: &wgpu::Queue,
+        work: Option<&wgpu::SubmissionIndex>,
+        frame: Frame,
+        scale: f64,
+    ) {
+        if self.drawing.len() == COUNT {
+            self.drawing.pop_front();
+        }
+        self.drawing.extend(work.cloned());
         // SAFETY: the queue is only given a further buffer, after those it has.
         let Some(hal) = (unsafe { queue.as_hal::<Metal>() }) else {
             return;
@@ -199,7 +226,6 @@ impl Pool {
         let scheduled = RcBlock::new(move |_: NonNull<ProtocolObject<dyn MTLCommandBuffer>>| {
             let mut front = front.lock().unwrap_or_else(PoisonError::into_inner);
             front.put(&picture, number, scale);
-            // While the lock is held: who takes a picture sees it as the one in front, or free.
             picture.queued.store(false, Ordering::Release);
         });
         // SAFETY: the buffer is not committed yet, and Metal keeps the block, which owns all it
@@ -242,7 +268,11 @@ impl Front {
         }
         CATransaction::commit();
         CATransaction::flush();
-        self.picture = Some(Arc::clone(picture));
+        // The one before is given back when the window server has the new one.
+        picture.shown.store(true, Ordering::Release);
+        if let Some(before) = self.picture.replace(Arc::clone(picture)) {
+            before.shown.store(false, Ordering::Release);
+        }
         self.frame = frame;
     }
 }
@@ -341,5 +371,6 @@ fn make(device: &wgpu::Device, kind: Kind) -> Option<Picture> {
         kind,
         taken: AtomicBool::new(false),
         queued: AtomicBool::new(false),
+        shown: AtomicBool::new(false),
     })
 }

@@ -17,6 +17,7 @@ hot-reload = ["dep:dioxus-devtools"]
 
 [dependencies]
 accesskit.workspace = true
+foldhash.workspace = true
 weft-base.workspace = true
 weft-catalog.workspace = true
 weft-anim.workspace = true
