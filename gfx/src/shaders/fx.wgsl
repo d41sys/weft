@@ -21,7 +21,7 @@ struct FO {
 @vertex fn vs_fx(in: FI) -> FO {
     let c = corner_of(in.vi);
     var o: FO;
-    o.pos = to_ndc(in.quad.xy + c * in.quad.zw);
+    o.pos = to_ndc(in.quad.xy + c * in.quad.zw, vec2<f32>(0.0));
     o.a = in.a;
     o.b = in.b;
     return o;

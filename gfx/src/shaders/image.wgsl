@@ -1,5 +1,5 @@
 // Images scaled into a rounded rect. Instance: rect, radii, params (opacity), tint (straight
-// sRGB), mt (clip set, mode). Mode bit 0: only the image's opacity is used and the pixels take
+// sRGB), mt (clip set, mode, at). Mode bit 0: only the image's opacity is used and the pixels take
 // the tint; bit 1: each pixel takes the image pixel under it, with no filtering.
 
 @group(1) @binding(0) var img: texture_2d<f32>;
@@ -27,7 +27,7 @@ struct IO {
     let c = corner_of(in.vi);
     let p = in.rect.xy - vec2<f32>(1.0) + c * (in.rect.zw + vec2<f32>(2.0));
     var o: IO;
-    o.pos = to_ndc(p);
+    o.pos = to_ndc(p, at_of(in.mt.z));
     o.rect = in.rect;
     o.radii = in.radii;
     o.params = in.params;
@@ -37,7 +37,7 @@ struct IO {
 }
 
 @fragment fn fs_image(in: IO) -> @location(0) vec4<f32> {
-    let p = here(in.pos);
+    let p = here(in.pos, at_of(in.mt.z));
     let hs = in.rect.zw * 0.5;
     let cov = cov_of(sd_rrect(p - (in.rect.xy + hs), hs, in.radii));
     var c: vec4<f32>;

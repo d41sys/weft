@@ -1,4 +1,5 @@
-//! A frame that is given little time for new glyphs, and those after it that add the rest.
+//! Frames that follow one another: one given little time for new glyphs and those that add the
+//! rest, and layers drawn from the pictures of the frame before.
 
 #![forbid(unsafe_code)]
 #![cfg(not(target_family = "wasm"))]
@@ -213,4 +214,64 @@ fn a_glyph_that_was_drawn_is_never_left_out() {
     assert!(!rig.draw(&list(vec![bold])).unfinished, "in bold");
     let new = rig.text((8.0, 8.0), "abcdefghijk", 16.0);
     assert!(rig.draw(&list(vec![new])).unfinished);
+}
+
+/// Cards that move, fade, change, come and go are what a renderer draws that never saw them.
+#[test]
+fn layers_drawn_from_kept_pictures_are_as_drawn_anew() {
+    let (Some(mut on), Some(mut anew)) = (rig(), rig()) else {
+        return;
+    };
+    let words: Vec<Cmd> = (0..12)
+        .map(|i| on.text((4.0, 4.0), &format!("card {i}"), 11.0))
+        .collect();
+    let frame = |t: usize| {
+        let mut cmds = Vec::new();
+        for (i, word) in words.iter().enumerate() {
+            // One goes, another comes; one changes colour each frame.
+            if (i == 2 && t > 3) || (i == 7 && t < 5) {
+                continue;
+            }
+            let red = if i == 4 { t as f32 * 0.1 } else { 0.2 };
+            // One is cut to less and less of what is in it.
+            let high = if i == 9 { 30.0 - t as f32 * 2.0 } else { 30.0 };
+            let at = (i % 4 * 62) as f32 + t as f32 * 1.3 - 6.0;
+            cmds.push(Cmd::PushLayer(Layer {
+                id: i as u64,
+                bounds: Rect::new(0.0, 0.0, 56.0, high),
+                radii: Radii::ZERO,
+                opacity: 0.4 + 0.05 * ((i + t) % 12) as f32,
+                transform: Projective::translate(at, (i / 4 * 38) as f32 + t as f32 * 0.6),
+                blend: BlendMode::Normal,
+                filters: Vec::new(),
+                effect: None,
+                backdrop: Vec::new(),
+            }));
+            cmds.push(Cmd::Rect {
+                rect: Rect::new(0.0, 0.0, 56.0, 30.0),
+                radii: Radii::all(6.0),
+                paint: Paint::Solid(Color::new(red, 0.6, 0.8, 1.0)),
+            });
+            cmds.extend([word.clone(), Cmd::PopLayer]);
+        }
+        list(cmds)
+    };
+    let mut drawn = Vec::new();
+    for t in 0..12 {
+        let now = frame(t);
+        drawn.push(on.draw(&now).glyphs);
+        anew.renderer = Renderer::new(&anew.device, &anew.queue, anew.target.format());
+        // The texts were laid out with the fonts of the first.
+        std::mem::swap(&mut on.fonts, &mut anew.fonts);
+        anew.draw(&now);
+        std::mem::swap(&mut on.fonts, &mut anew.fonts);
+        let off = on
+            .pixels()
+            .iter()
+            .zip(&anew.pixels())
+            .map(|(a, b)| a.abs_diff(*b))
+            .max();
+        assert!(off <= Some(1), "frame {t}: a channel is {off:?} off");
+    }
+    assert!(drawn[11] * 4 < drawn[0], "glyphs of each frame: {drawn:?}");
 }
