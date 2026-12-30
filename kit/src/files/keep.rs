@@ -13,8 +13,8 @@ use crate::button::{ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::look::{
-    Action, Inset, Press, Pressing, collapse_exit, held, hover, mark_enter, pressable, quick,
-    scaled, slip_spring, tone_color,
+    Action, Inset, Press, Pressing, collapse_exit, held, hover, hover_surface, mark_enter,
+    pressable, quick, scaled, slip_spring, tone_color,
 };
 use crate::values::MiddleTruncate;
 
@@ -122,6 +122,14 @@ impl<S: 'static> AttachmentList<S> {
         let tile = scaled(t, 116.0);
         let preview = 84.0;
         let inset = Inset::of(t);
+        const REMOVE: ButtonSize = ButtonSize::XSmall;
+        // The button lies over the end of a row, as far from that edge as from the row's top.
+        let remove_gap = t.spacing.s2 - 1.0;
+        let row_end = if self.on_remove.is_some() {
+            remove_gap + REMOVE.resolved_height(t) + t.spacing.s2
+        } else {
+            t.spacing.s2
+        };
         let mut list = if tiles { wrap_row() } else { col().w_full() };
         list = list
             .key(self.key)
@@ -141,7 +149,7 @@ impl<S: 'static> AttachmentList<S> {
                     .shrink(0.0)
                     .max_lines(1)
             });
-            let mut face = if tiles {
+            let face = if tiles {
                 let art = match &item.picture {
                     Some(p) => image(p)
                         .fit(weft::ImageFit::Cover)
@@ -167,33 +175,51 @@ impl<S: 'static> AttachmentList<S> {
                     .min_w(0.0)
                     .align(Align::Center)
                     .gap(t.spacing.s2)
-                    // With the card's inset, the room a row has round its leaf and words.
-                    .pad_xy(t.spacing.s2 + 1.0 - inset.gap, 6.0 - inset.gap)
+                    .pad_xy(t.spacing.s2, 5.0)
+                    .pad_end(row_end)
                     .child(thumb(cx, &item.name, item.picture.as_ref(), 28.0))
                     .child(row().grow(1.0).min_w(0.0).child(name.grow(1.0)))
                     .children(detail)
             };
-            face = face.radius(inset.radius);
+            // What lights up is the whole card, never a box in it, and it stays lit while the
+            // pointer is on the button over it.
+            let frame = |e: El<S>| card_frame(t, CardStyle::Panel, e);
+            let (mut card, mut face) = if tiles {
+                // The line is the face's, which sinks as one under a press.
+                let face = frame(col().w(tile)).pad(inset.pad(1.0)).child(face);
+                let card = el().w(tile).fill(c.raised).radius(t.radii.medium);
+                (card, face.fill(Color::TRANSPARENT))
+            } else {
+                let inner = Inset::at(t.radii.medium, 1.0).radius;
+                (frame(row().w_full()), face.w_full().radius(inner))
+            };
             if let Some(f) = self.on_open.clone() {
                 let of = item.id.clone();
+                card = card.hover_fill(hover_surface(t, c.raised));
                 face = face
                     .key(format!("{id}:open"))
                     .role(Role::Button)
                     .label(item.name.clone())
                     .value_text(item.detail.clone())
-                    .animate(crate::look::quick(t))
-                    .hover_fill(hover(t))
                     .pressed_fill(held(t))
+                    .animate(quick(t))
                     .on_press_with(move |s, a| f(s, a, of.clone()));
-                // A tile sinks as a card does; a row only highlights.
                 if tiles {
                     face = face.press(t, Press::Card);
                 }
                 face = pressable(t, face, false);
             }
-            let remove = self.on_remove.clone().map(|f| {
+            card = card
+                .key(id.clone())
+                .role(Role::ListItem)
+                .label(item.name.clone())
+                .enter(mark_enter())
+                .exit(collapse_exit(t))
+                .animate(quick(t))
+                .child(face);
+            if let Some(f) = self.on_remove.clone() {
                 let of = item.id.clone();
-                IconButton::new(
+                let button = IconButton::new(
                     format!("{id}:remove"),
                     format!("{}: {}", self.labels.remove, item.name),
                     Builtin::Close,
@@ -203,41 +229,23 @@ impl<S: 'static> AttachmentList<S> {
                 } else {
                     ButtonVariant::Ghost
                 })
-                .size(ButtonSize::XSmall)
+                .size(REMOVE)
                 .on_press(move |s, a| f(s, a, of.clone()))
-                .build(cx)
-            });
-            let mut card = card_frame(t, CardStyle::Panel, if tiles { col() } else { row() })
-                .key(id)
-                .role(Role::ListItem)
-                .label(item.name.clone())
-                .enter(mark_enter())
-                .exit(collapse_exit(t))
-                .animate(quick(t));
-            card = if tiles {
-                // The line round the card is part of the gap.
-                card.w(tile)
-                    .pad_edges(weft::Edges::all(inset.gap - 1.0))
-                    .hover_group()
-                    .child(face)
-                    .children(remove.map(|b| {
-                        el().absolute()
-                            .top(inset.gap + 2.0)
-                            .end(inset.gap + 2.0)
-                            .show_on_hover()
-                            .animate(quick(t))
-                            .child(b)
-                    }))
-            } else {
-                card.w_full()
-                    .align(Align::Center)
-                    .gap(t.spacing.s1)
-                    .pad(inset.pad(1.0))
-                    // The room above and below the button, the card's line included.
-                    .pad_end(t.spacing.s2 - 1.0)
-                    .child(face)
-                    .children(remove)
-            };
+                .build(cx);
+                // A group of its own, so its light is not the card's.
+                let over = row().absolute().hover_group().child(button);
+                card = card.child(if tiles {
+                    over.top(inset.gap + 2.0)
+                        .end(inset.gap + 2.0)
+                        .show_on_hover()
+                        .animate(quick(t))
+                } else {
+                    over.top(0.0)
+                        .bottom(0.0)
+                        .end(remove_gap)
+                        .align(Align::Center)
+                });
+            }
             list = list.child(card);
         }
         list

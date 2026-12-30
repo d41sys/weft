@@ -182,7 +182,7 @@ generic @0,0,1100,900 hov
      generic #schematic-process @280,184,800,725 hov
       generic @301,205,758,42
        heading @301,205,758,22 t="Process"
-       text @301,229,758,18 t="Drag a part: it moves by whole cells and its lines follow. Shift and a press add a part to the choice."
+       text @301,229,758,18 t="Drag a part: its lines follow, and let go it settles in whole cells. Shift and a press add a part to the choice."
       generic @301,259,758,467 hov
        generic @301,259,758,467 hov
         group #schematic-main @301,259,661,441 lb="Cooling loop" hov
@@ -206,8 +206,8 @@ generic @0,0,1100,900 hov
             generic @509.5,476.5,52.82,16
              text @511.5,476.5,48.82,16 t="1450 rpm"
             generic #schematic-main:ring:hx @668.5,346.5,126,86
-            button #schematic-main:part:hx @671.5,349.5,120,80 lb="Exchanger" ck hov tab
-             text @703.56,381.5,55.89,16 t="Exchanger" hov
+            button #schematic-main:part:hx @671.5,349.5,120,80 lb="Exchanger" ck tab
+             text @703.56,381.5,55.89,16 t="Exchanger"
              generic #schematic-main:port:3 @668,386,7,7
              generic #schematic-main:port:4 @728,426,7,7
             generic @736.5,436.5,67.93,16

@@ -568,7 +568,7 @@ pub use multi_select::{
 };
 pub use nav::{Nav, NavDensity, NavGroup, NavItem, NavModel, NavVariant, select_nav_href};
 pub use nav_icon::NavIcon;
-pub use node_graph::{GraphEdge, GraphNode, NodeGraph};
+pub use node_graph::{GraphEdge, GraphNode, NodeGraph, NodeGraphModel};
 pub use notebook::{CellKind, CellOutput, Notebook, NotebookCell, NotebookLabels, NotebookModel};
 pub use notes::{Note, NoteBlock, NoteStepStatus};
 pub use number_input::{NumberEvent, NumberInput, NumberModel, snap_and_clamp};
@@ -1218,7 +1218,7 @@ pub mod modules {
         OrbitNode, PopoverForm, PopoverFormOption, PopoverFormState, StackCardItem, ToolbarSection,
         card_stack_offset, orbit_node_position,
     };
-    pub use crate::node_graph::{GraphEdge, GraphNode, NodeGraph};
+    pub use crate::node_graph::{GraphEdge, GraphNode, NodeGraph, NodeGraphModel};
     pub use crate::notebook::{
         CellKind, CellOutput, Notebook, NotebookCell, NotebookLabels, NotebookModel,
     };

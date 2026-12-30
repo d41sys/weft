@@ -214,83 +214,88 @@ generic @0,0,1100,900
        generic @301,239,758,341
         generic @301,239,380,311
          group #card-ready @301,239,380,54 lb="Quarterly review with appendices, final (3).pdf"
-          button #card-ready:face @305,243,331,46 lb="Quarterly review with appendices, final (3).pdf" tab
+          button #card-ready:face @302,240,378,52 lb="Quarterly review with appendices, final (3).pdf" tab
            generic @314,248,36,36
             generic @317.5,248,29,36
              image @317.5,248,29,36 deco trim_end=1 trim_start=0
              image @317.5,248,29,36 deco trim_end=1 trim_start=0
              generic @317.5,268,26,11
-           generic @362,250,265,32
-            text #card-ready:name @362,250,265,16 lb="Quarterly review with appendices, final (3).pdf" tip="Quarterly review with appendices, final (3).pdf"
-             text @362,250,265,16 t="Quarterly review with appendices, final ("
+           generic @362,250,266,32
+            text #card-ready:name @362,250,266,16 lb="Quarterly review with appendices, final (3).pdf" tip="Quarterly review with appendices, final (3).pdf"
+             text @362,250,266,16 t="Quarterly review with appendices, final ("
               text @582.92,250,37.25,16 t="3).pdf"
-            generic @362,268,265,14
+            generic @362,268,266,14
              text #card-ready:meta @362,268,37.21,14 t="2.4 MB"
-          button #card-ready:remove @640,252,28,28 lb="Remove: Quarterly review with appendices, final (3).pdf" tab
-           image @647,259,14,14 deco
+          generic @640,240,28,52
+           button #card-ready:remove @640,252,28,28 lb="Remove: Quarterly review with appendices, final (3).pdf" tab
+            image @647,259,14,14 deco
          group #card-up @301,301,380,63 lb="Walkthrough.mp4"
-          generic #card-up:face @305,305,331,55
+          generic #card-up:face @302,302,378,61
            generic @314,314.5,36,36
             generic @317.5,314.5,29,36
              image @317.5,314.5,29,36 deco trim_end=1 trim_start=0
              image @317.5,314.5,29,36 deco trim_end=1 trim_start=0
              generic @317.5,334.5,26,11
-           generic @362,310,265,45
-            text #card-up:name @362,310,265,16 lb="Walkthrough.mp4" tip="Walkthrough.mp4"
+           generic @362,310,266,45
+            text #card-up:name @362,310,266,16 lb="Walkthrough.mp4" tip="Walkthrough.mp4"
              text @362,310,108.98,16 t="Walkthro"
               text @416.15,310,54.84,16 t="ugh.mp4"
-            generic @362,328,265,14
+            generic @362,328,266,14
              text #card-up:meta @362,328,127.1,14 t="2.4 MB · Uploading 62%"
-            generic @362,344,265,11
-             progressbar #card-up:bar @362,347,265,8 lb="Walkthrough.mp4"
-              generic #card-up:bar:fill @362,347,164.3,8
-              generic @526.3,347,100.7,8
-          button #card-up:remove @640,318.5,28,28 lb="Remove: Walkthrough.mp4" tab
-           image @647,325.5,14,14 deco
+            generic @362,344,266,11
+             progressbar #card-up:bar @362,347,266,8 lb="Walkthrough.mp4"
+              generic #card-up:bar:fill @362,347,164.92,8
+              generic @526.92,347,101.08,8
+          generic @640,302,28,61
+           button #card-up:remove @640,318.5,28,28 lb="Remove: Walkthrough.mp4" tab
+            image @647,325.5,14,14 deco
          group #card-done @301,372,380,54 lb="notes.md"
-          generic #card-done:face @305,376,331,46
+          generic #card-done:face @302,373,378,52
            generic @314,381,36,36
             generic @317.5,381,29,36
              image @317.5,381,29,36 deco trim_end=1 trim_start=0
              image @317.5,381,29,36 deco trim_end=1 trim_start=0
              generic @317.5,401,26,11
-           generic @362,383,265,32
-            text #card-done:name @362,383,265,16 lb="notes.md" tip="notes.md"
+           generic @362,383,266,32
+            text #card-done:name @362,383,266,16 lb="notes.md" tip="notes.md"
              text @362,383,57.14,16 t="note"
               text @389.18,383,29.95,16 t="s.md"
-            generic @362,401,265,14
+            generic @362,401,266,14
              image #card-done:check @362,401.5,13,13 deco trim_end=1 trim_start=0
              text #card-done:meta @379,401,96.92,14 t="2.4 MB · Uploaded"
-          button #card-done:remove @640,385,28,28 lb="Remove: notes.md" tab
-           image @647,392,14,14 deco
+          generic @640,373,28,52
+           button #card-done:remove @640,385,28,28 lb="Remove: notes.md" tab
+            image @647,392,14,14 deco
          group #card-failed @301,434,380,54 lb="Site export.zip"
-          generic #card-failed:face @305,438,299,46
+          generic #card-failed:face @302,435,378,52
            generic @314,443,36,36
             generic @317.5,443,29,36
              image @317.5,443,29,36 deco trim_end=1 trim_start=0
              image @317.5,443,29,36 deco trim_end=1 trim_start=0
              generic @317.5,463,26,11
-           generic @362,445,233,32
-            text #card-failed:name @362,445,233,16 lb="Site export.zip" tip="Site export.zip"
+           generic @362,445,234,32
+            text #card-failed:name @362,445,234,16 lb="Site export.zip" tip="Site export.zip"
              text @362,445,88.37,16 t="Site exp"
               text @411.19,445,39.18,16 t="ort.zip"
-            generic @362,463,233,14
+            generic @362,463,234,14
              text #card-failed:meta @362,463,174.61,14 t="2.4 MB · The connection dropped"
-          button #card-failed:retry @608,447,28,28 lb="Try again: Site export.zip" tab
-           image @615,454,14,14 deco
-          button #card-failed:remove @640,447,28,28 lb="Remove: Site export.zip" tab
-           image @647,454,14,14 deco
+          generic @608,435,60,52
+           button #card-failed:retry @608,447,28,28 lb="Try again: Site export.zip" tab
+            image @615,454,14,14 deco
+           button #card-failed:remove @640,447,28,28 lb="Remove: Site export.zip" tab
+            image @647,454,14,14 deco
          group #card-picture @301,496,380,54 lb="Harbour.jpg"
-          generic #card-picture:face @305,500,331,46
+          generic #card-picture:face @302,497,378,52
            image @314,505,36,36
-           generic @362,507,265,32
-            text #card-picture:name @362,507,265,16 lb="Harbour.jpg" tip="Harbour.jpg"
+           generic @362,507,266,32
+            text #card-picture:name @362,507,266,16 lb="Harbour.jpg" tip="Harbour.jpg"
              text @362,507,72.41,16 t="Harbou"
               text @407.5,507,26.91,16 t="r.jpg"
-            generic @362,525,265,14
+            generic @362,525,266,14
              text #card-picture:meta @362,525,85.2,14 t="2.4 MB · Waiting"
-          button #card-picture:remove @640,509,28,28 lb="Remove: Harbour.jpg" tab
-           image @647,516,14,14 deco
+          generic @640,497,28,52
+           button #card-picture:remove @640,509,28,28 lb="Remove: Harbour.jpg" tab
+            image @647,516,14,14 deco
         text #file-card-note @301,562,758,18 t="Opened"
       generic #states:code @301,592,758,36
        button #states:code:header @301,592,758,36 lb="Code" tab

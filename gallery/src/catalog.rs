@@ -3682,7 +3682,7 @@ pub static ENTRIES: &[Entry] = &[
         "node-graph",
         "NodeGraph",
         Group::Editors,
-        "Nodes with sockets, the wires between them, and a selection.",
+        "Nodes with sockets to move about, and wires to pull between them.",
         "nodes edges",
         &["NodeGraph"],
     ),
