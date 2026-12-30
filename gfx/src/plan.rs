@@ -1527,14 +1527,24 @@ impl<'a> Planner<'a> {
         let mut run = std::mem::take(&mut self.s.text);
         let mut open: Option<(Pipe, usize)> = None;
         let mut bounds = IRect::default();
+        // The colour of the run the glyphs are in, as the shaders take it.
+        let mut ink: Option<(u16, Option<[f32; 4]>)> = None;
         for g in &layout.glyphs {
             if g.y < top || g.y > bottom {
                 continue;
             }
-            let color = colors[(g.run as usize).min(colors.len() - 1)];
-            if color.a <= 0.0 {
+            let color = match ink {
+                Some((run, color)) if run == g.run => color,
+                _ => {
+                    let c = &colors[(g.run as usize).min(colors.len() - 1)];
+                    let color = (c.a > 0.0).then(|| self.col4(c));
+                    ink = Some((g.run, color));
+                    color
+                }
+            };
+            let Some(color) = color else {
                 continue;
-            }
+            };
             let phys_px = g.size * s;
             // Large or strongly zoomed monochrome glyphs use scale-independent GPU SDF entries so
             // edges remain sharp at any scale without re-rasterizing or churning the atlas.
@@ -1564,7 +1574,7 @@ impl<'a> Planner<'a> {
                 }
                 let inst = GlyphInst {
                     pos: [gx, gy, gw, gh],
-                    color: self.col4(&color),
+                    color,
                     meta: [e.x, e.y, clip, (e.w << 16) | (e.h & 0xffff)],
                 };
                 // Those before it in the text are under it.
@@ -1615,7 +1625,7 @@ impl<'a> Planner<'a> {
                     part.w() as f32,
                     part.h() as f32,
                 ],
-                color: self.col4(&color),
+                color,
                 meta: [
                     e.x + (part.x0 - x) as u32,
                     e.y + (part.y0 - y) as u32,

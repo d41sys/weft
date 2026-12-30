@@ -224,6 +224,10 @@ pub struct RuntimeCore {
     /// Made again with the nodes, which decides them: what moves on a node is made for what the
     /// view says of it.
     lively: Vec<usize>,
+    /// The nodes that show a picture or a video, in tree order.
+    pictured: Vec<usize>,
+    /// `relight` marked nodes since `unlight` last took all the marks off.
+    lit_up: bool,
     /// The id of each node.
     ids: Vec<NodeId>,
     /// How often the nodes, or where they are, were changed.
@@ -788,6 +792,8 @@ impl RuntimeCore {
             nodes: Vec::new(),
             stateful: Vec::new(),
             lively: Vec::new(),
+            pictured: Vec::new(),
+            lit_up: false,
             nudged: Vec::new(),
             ids: Vec::new(),
             placed: 0,
@@ -2496,6 +2502,7 @@ impl RuntimeCore {
         self.nodes = nodes;
         self.stateful.clear();
         self.lively.clear();
+        self.pictured.clear();
         self.nudged.clear();
         self.ids.clear();
         self.placed += 1;
@@ -2506,6 +2513,9 @@ impl RuntimeCore {
             }
             if lively(n) {
                 self.lively.push(i);
+            }
+            if n.props.image.is_some() || n.props.video.is_some() {
+                self.pictured.push(i);
             }
             if n.nudge != 0.0 {
                 self.nudged.push(i);

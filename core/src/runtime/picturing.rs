@@ -22,8 +22,9 @@ impl RuntimeCore {
         let window = (self.size.0.max(self.size.1) * self.scale).ceil() as u32;
         let scale = self.scale;
         let shown: Vec<(&Picture, u32)> = self
-            .nodes
+            .pictured
             .iter()
+            .map(|&i| &self.nodes[i])
             .filter(|n| !n.leaving)
             .filter_map(|n| {
                 let spec = n.props.image.as_deref()?;
@@ -54,7 +55,10 @@ impl RuntimeCore {
         let mut wants: std::collections::HashMap<PictureKey, (f32, f32)> =
             std::collections::HashMap::new();
         let mut shown_keys = std::collections::HashSet::new();
-        for n in self.nodes.iter().filter(|n| !n.leaving) {
+        for n in self.pictured.iter().map(|&i| &self.nodes[i]) {
+            if n.leaving {
+                continue;
+            }
             let Some(spec) = n.props.image.as_deref() else {
                 continue;
             };
@@ -122,7 +126,8 @@ impl RuntimeCore {
     /// Gives each node the pixels and the frame its picture is at.
     fn refresh_pictures(&mut self) {
         let mut dirty = Vec::new();
-        for (i, n) in self.nodes.iter_mut().enumerate() {
+        for &i in &self.pictured {
+            let n = &mut self.nodes[i];
             let next = n
                 .props
                 .image

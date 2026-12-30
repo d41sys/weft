@@ -4,8 +4,7 @@
 //! long as it does, and a frame updates the ones whose style, children or text changed, makes
 //! those for the nodes that are new, and drops those of the nodes that are gone.
 
-use std::collections::HashMap;
-
+use foldhash::{HashMap, HashMapExt as _};
 use taffy::TaffyTree;
 use taffy::style as tf;
 

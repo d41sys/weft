@@ -2,7 +2,9 @@
 //! once they are laid out. Nothing here visits every row: a frame looks at the rows built, and
 //! asks the sums in `list::Heights` for the rest.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
+
+use foldhash::{HashMap, HashMapExt as _};
 
 use super::RuntimeCore;
 use super::scrolling::ReqKind;
@@ -642,7 +644,7 @@ impl RuntimeCore {
                         Some(theme) => cx.with_theme(theme, |cx| (spec.row)(&*self.state, cx, idx)),
                         None => (spec.row)(&*self.state, &cx, idx),
                     };
-                    el.props.key = Some(key.clone());
+                    el.set_key(key.clone());
                     // The row is built again: what it asked before is replaced by what it asks
                     // now.
                     self.row_asks
@@ -817,6 +819,13 @@ impl RuntimeCore {
                 {
                     self.list = None;
                 }
+                // It ends elsewhere now than the column it is in was found to.
+                if let Some(sc) = self.nodes[li]
+                    .parent
+                    .and_then(|si| self.nodes[si].scroll.as_deref_mut())
+                {
+                    sc.column = None;
+                }
                 return false;
             }
             self.layout_stale = true;
@@ -827,8 +836,8 @@ impl RuntimeCore {
 
     /// Notes the length each list is about to be laid out with.
     pub(super) fn stamp_lists(&mut self) {
-        for n in &mut self.nodes {
-            if let Some(st) = n.list.as_deref_mut() {
+        for &i in &self.stateful {
+            if let Some(st) = self.nodes[i].list.as_deref_mut() {
                 st.laid_total = st.heights.total();
             }
         }
@@ -982,7 +991,7 @@ mod tests {
             |_, _, _| el().h(40.0),
         )
         .into_raw();
-        raw.props.list.expect("a list spec")
+        raw.props.list.clone().expect("a list spec")
     }
 
     #[test]
