@@ -2844,7 +2844,9 @@ impl RuntimeCore {
                 self.targets_stale = true;
                 invalidated.push(i);
             }
-            if let Some(sc) = n.scroll.as_deref_mut() {
+            if let Some(sc) = n.scroll.as_deref_mut()
+                && !self.theme.scrollbar.on_scroll_only
+            {
                 // The bars show while the pointer is over the view, and fade after it left.
                 sc.wake();
                 self.bars_fading = true;

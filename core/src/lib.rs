@@ -191,8 +191,8 @@ pub use nav::Nav;
 pub use overlay::overlay;
 pub use place::{Cross, Placed, Placement, Side, centered, place};
 pub use popup::{
-    MenuAt, MenuItem, PopupKind, PopupLook, PopupRow, SelectOption, SelectState, context_menu,
-    menu, menu_with, options_with, select, select_with,
+    MenuAt, MenuItem, PopupKind, PopupLook, PopupRow, SELECT_MAX_H, SelectOption, SelectState,
+    context_menu, menu, menu_with, options_with, select, select_with,
 };
 pub use proxy::Proxy;
 pub use rich::{Family, LinkHover, Span, inline_box, inline_image, rich, span};

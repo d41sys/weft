@@ -143,7 +143,9 @@ impl RuntimeCore {
             sc.glide = None;
             self.centres.clear();
         }
-        sc.wake();
+        if !self.theme.scrollbar.on_scroll_only || sc.grab.is_some() {
+            sc.wake();
+        }
         if stick {
             sc.stuck = sc.max_y - sc.y <= STICK_SLOP;
         }
@@ -203,6 +205,10 @@ impl RuntimeCore {
                 return false;
             }
             self.glide_to(i, x, y);
+            if let Some(sc) = self.nodes[i].scroll.as_deref_mut() {
+                sc.wake();
+                self.bars_fading = true;
+            }
             return true;
         }
         let step_axis = |cur: f64, ov: f64, delta: f64, max: f64, dim: f64, can: bool| {
@@ -242,12 +248,12 @@ impl RuntimeCore {
         let has_ov = new_ov_x != 0.0 || new_ov_y != 0.0;
         let has_snap = (props.snap_x_tenths > 0 && moved_x) || (props.snap_y_tenths > 0 && moved_y);
         if let Some(sc) = self.nodes[i].scroll.as_deref_mut() {
+            sc.wake();
             if ov_changed || has_ov {
                 sc.overscroll = (new_ov_x, new_ov_y);
                 sc.overscroll_vel = (0.0, 0.0);
                 sc.overscroll_hold = if has_ov { OVERSCROLL_HOLD_SECS } else { 0.0 };
                 sc.glide = None;
-                sc.wake();
                 self.bars_fading = true;
             }
             if has_snap && !has_ov {
@@ -1303,6 +1309,35 @@ mod tests {
         rt.set_reduced_motion(true);
         assert!(rt.key_down(&down));
         assert!((rt.core.nodes[si].scroll.as_deref().unwrap().y - 80.0).abs() < 0.01);
+    }
+
+    #[test]
+    fn bars_that_come_on_scroll_only_stay_away_until_the_wheel() {
+        let shown = |rt: &Runtime<()>| {
+            let si = rt.core.find_key("s").unwrap();
+            let tb = &rt.theme().scrollbar;
+            rt.core.nodes[si].scroll.as_deref().unwrap().alpha(tb) > 0.0
+        };
+        let mut rt = scroll_runtime();
+        let rect = rt.core.on_screen(rt.core.find_key("s").unwrap());
+        rt.pointer_move(rect.x + 50.0, rect.y + 50.0);
+        assert!(
+            shown(&rt),
+            "the pointer brings them unless the theme says not"
+        );
+
+        let mut rt = scroll_runtime();
+        let mut theme = rt.theme().clone();
+        theme.scrollbar.on_scroll_only = true;
+        rt.set_theme(theme);
+        rt.frame();
+        let si = rt.core.find_key("s").unwrap();
+        rt.pointer_move(rect.x + 50.0, rect.y + 50.0);
+        assert!(!shown(&rt), "the pointer alone");
+        assert!(rt.core.set_offset(si, 0.0, 30.0));
+        assert!(!shown(&rt), "the app moved the view");
+        assert!(rt.wheel(rect.x + 50.0, rect.y + 50.0, 0.0, -20.0));
+        assert!(shown(&rt), "a person scrolled");
     }
 
     #[test]

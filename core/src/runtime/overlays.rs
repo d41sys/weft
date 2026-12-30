@@ -7,7 +7,7 @@ use taffy::style::{self as tf, AvailableSpace};
 use weft_base::{Rect, Size};
 
 use super::easing::Part;
-use super::{RowLimit, RuntimeCore, build, collect, row_limits, solve};
+use super::{ReqKind, RowLimit, RuntimeCore, build, collect, row_limits, solve};
 use crate::el::{Handler, Key, RawEl};
 use crate::keep::{Node, NodeId};
 use crate::overlay::{self, Anchor, OverlayAt};
@@ -312,6 +312,10 @@ impl RuntimeCore {
             .filter(|&n| {
                 self.within(n, overlay) && self.nodes[n].props.focusable && !self.is_disabled(n)
             });
+        if let Some(n) = wanted {
+            // It may be far down a list that scrolls.
+            self.request_scroll(ReqKind::IntoNode(self.nodes[n].id));
+        }
         let target = wanted.or_else(|| self.focus_order_from(overlay).first().copied());
         self.set_focus(target.map(|n| self.nodes[n].id), self.keyboard);
     }
