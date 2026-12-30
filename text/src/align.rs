@@ -89,31 +89,41 @@ pub(crate) fn align_lines(
         .filter(|m| m.is_finite())
         .unwrap_or(widest);
     for line in lines {
-        let align = match (opts.align, line.rtl) {
-            (TextAlign::Start, false) | (TextAlign::End, true) | (TextAlign::Justify, false) => {
-                TextAlign::Left
-            }
-            (TextAlign::Start, true) | (TextAlign::End, false) | (TextAlign::Justify, true) => {
-                TextAlign::Right
-            }
-            (a, _) => a,
-        };
-        let free = if line.width.is_finite() {
-            let diff = (container - line.width).max(0.0);
-            if diff.is_finite() { diff } else { 0.0 }
-        } else {
-            0.0
-        };
-        let x = match align {
-            TextAlign::Right => free,
-            TextAlign::Center => free * 0.5,
-            _ => 0.0,
-        };
-        line.x = x;
-        if x != 0.0 {
-            for g in &mut glyphs[line.glyphs.clone()] {
-                g.x += x;
-            }
+        align_line(line, glyphs, container, opts.align);
+    }
+}
+
+/// Places a line that is at the left in a container of this width.
+pub(crate) fn align_line(
+    line: &mut LineInfo,
+    glyphs: &mut [GlyphPos],
+    container: f32,
+    align: TextAlign,
+) {
+    let align = match (align, line.rtl) {
+        (TextAlign::Start, false) | (TextAlign::End, true) | (TextAlign::Justify, false) => {
+            TextAlign::Left
+        }
+        (TextAlign::Start, true) | (TextAlign::End, false) | (TextAlign::Justify, true) => {
+            TextAlign::Right
+        }
+        (a, _) => a,
+    };
+    let free = if line.width.is_finite() {
+        let diff = (container - line.width).max(0.0);
+        if diff.is_finite() { diff } else { 0.0 }
+    } else {
+        0.0
+    };
+    let x = match align {
+        TextAlign::Right => free,
+        TextAlign::Center => free * 0.5,
+        _ => 0.0,
+    };
+    line.x = x;
+    if x != 0.0 {
+        for g in &mut glyphs[line.glyphs.clone()] {
+            g.x += x;
         }
     }
 }

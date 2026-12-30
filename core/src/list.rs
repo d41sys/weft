@@ -38,6 +38,9 @@ pub(crate) const ROW_BUDGET: usize = 48;
 
 /// Rows built in the first batch of a frame, before the cost of a row is known.
 const FIRST_BATCH: usize = 2;
+/// The most rows in the first batch when it is known from an earlier frame: each batch is a
+/// layout, and these may cost more than those did.
+const KNOWN_BATCH: usize = 8;
 
 /// What a frame has spent building rows that came into view, in texts shaped.
 #[derive(Clone, Copy, Debug)]
@@ -48,6 +51,8 @@ pub(crate) struct RowBudget {
     pub mark: u64,
     /// Rows built so far in the frame that were not built before.
     pub built: usize,
+    /// The texts a row took in the last frame that built any.
+    each: Option<usize>,
 }
 
 impl RowBudget {
@@ -56,28 +61,40 @@ impl RowBudget {
             texts: texts.max(1),
             mark: 0,
             built: 0,
+            each: None,
         }
+    }
+
+    /// The texts a row took so far in this frame, when it built any.
+    fn each(&self, shaped: u64) -> Option<usize> {
+        let spent = self.spent(shaped);
+        (self.built > 0).then(|| spent.div_ceil(self.built).max(1))
+    }
+
+    fn spent(&self, shaped: u64) -> usize {
+        usize::try_from(shaped.saturating_sub(self.mark)).unwrap_or(usize::MAX)
     }
 
     /// A frame begins, with `shaped` texts shaped so far.
     pub fn begin(&mut self, shaped: u64) {
+        self.each = self.each(shaped).or(self.each);
         self.mark = shaped;
         self.built = 0;
     }
 
     /// How many more rows to build now. The first batch of a frame is a few rows, whatever the
-    /// budget; after it the rows still affordable at what they cost so far (never more than
-    /// twice the rows built, so rows that were cheap by luck do not bring a frame a lot more).
+    /// budget, or up to `KNOWN_BATCH` when they are affordable at what a row cost before. After it
+    /// the rows still affordable at what they cost so far (never more than twice the rows built,
+    /// so rows that were cheap by luck do not bring a frame a lot more).
     pub fn allowance(&self, shaped: u64) -> usize {
         if self.texts == usize::MAX {
             return usize::MAX;
         }
-        if self.built == 0 {
-            return FIRST_BATCH;
-        }
-        let spent = usize::try_from(shaped.saturating_sub(self.mark)).unwrap_or(usize::MAX);
-        let each = spent.div_ceil(self.built).max(1);
-        (self.texts.saturating_sub(spent) / each).min(self.built * 2)
+        let Some(each) = self.each(shaped) else {
+            let known = self.each.map_or(FIRST_BATCH, |each| self.texts / each);
+            return known.clamp(FIRST_BATCH, KNOWN_BATCH);
+        };
+        (self.texts.saturating_sub(self.spent(shaped)) / each).min(self.built * 2)
     }
 }
 
