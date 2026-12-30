@@ -375,6 +375,23 @@ impl TextLayout {
         nav::offset_at(self, line, x)
     }
 
+    /// The layout as it is at `width` with `align`, when this one is of a single line that no
+    /// width broke and `width` surely has room for it: the same line, moved. Otherwise `None`.
+    pub fn moved_to(&self, width: f32, align: TextAlign) -> Option<TextLayout> {
+        /// Nearer than this to the width, the engine decides what fits.
+        const NEAR: f32 = 0.05;
+        let [line] = self.lines.as_slice() else {
+            return None;
+        };
+        let placed = line.x != 0.0 || align == TextAlign::Justify;
+        if placed || self.truncated || !width.is_finite() || width < self.size.w + NEAR {
+            return None;
+        }
+        let mut moved = self.clone();
+        align::align_line(&mut moved.lines[0], &mut moved.glyphs, width, align);
+        Some(moved)
+    }
+
     /// Baseline of the first line (for `align-items: baseline`); 0 when empty.
     pub fn first_baseline(&self) -> f32 {
         self.lines.first().map(|l| l.baseline).unwrap_or(0.0)

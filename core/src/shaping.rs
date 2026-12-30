@@ -74,12 +74,18 @@ fn same_lines(at: f32, layout: &TextLayout, width: f32) -> bool {
     !layout.truncated && width >= layout.size.w && width <= most
 }
 
+/// What a line may be cut at though it fits, `\n` aside: Core Text takes the first six for the end
+/// of a line only when it is given a width, and leaves the space of the last out of that width.
+const CUTS: [char; 7] = [
+    '\r', '\u{b}', '\u{c}', '\u{85}', '\u{2028}', '\u{2029}', '\u{a0}',
+];
+
 /// Whether `text` has surely no place to break: a word of ASCII letters and digits, or a number
-/// with its sign, points and per cent. Its narrowest layout is the one it has on a line.
+/// with its sign, points and per cent, or a time. Its narrowest layout is the one it has on a line.
 fn is_one_word(text: &str) -> bool {
     let word = text.strip_prefix(['+', '-', '$', '#']).unwrap_or(text);
     let word = word.strip_suffix('%').unwrap_or(word);
-    let middle = |b: &u8| b.is_ascii_alphanumeric() || matches!(b, b'.' | b',');
+    let middle = |b: &u8| b.is_ascii_alphanumeric() || matches!(b, b'.' | b',' | b':');
     word.as_bytes()
         .first()
         .is_some_and(u8::is_ascii_alphanumeric)
@@ -128,9 +134,8 @@ impl TextCache {
         {
             return Arc::clone(l);
         }
-        if free
-            && let Some(natural) = &self.natural
-            && max_width.is_none_or(|w| natural.size.w <= w)
+        if let Some(natural) = &self.natural
+            && max_width.is_none_or(|w| free && natural.size.w <= w)
         {
             return Arc::clone(natural);
         }
@@ -147,7 +152,13 @@ impl TextCache {
         {
             return Arc::clone(&self.wrapped[i].1);
         }
-        let l = self.shape(fonts, stats, spec, &spec.options(Some(width)));
+        // A text that may be cut at a width it fits in is shaped at it.
+        let moves = !free && !spec.text.contains(CUTS);
+        let natural = self.natural.as_deref().filter(|_| moves);
+        let l = match natural.and_then(|l| l.moved_to(width, spec.para.align)) {
+            Some(moved) => Arc::new(moved),
+            None => self.shape(fonts, stats, spec, &spec.options(Some(width))),
+        };
         // One line that no newline cut and nothing shortened is the text as it is, whatever
         // wider width it gets.
         if free && l.lines.len() <= 1 && !l.truncated && !spec.text.contains('\n') {
@@ -230,6 +241,53 @@ mod tests {
         assert_eq!(drawn.lines, measured.lines);
     }
 
+    /// Text at the middle or the end of its width is moved, not shaped again, and is where
+    /// shaping puts it.
+    #[test]
+    fn a_line_that_fits_is_moved_to_where_shaping_puts_it() {
+        use weft_base::TextAlign::{Center, End, Justify, Right, Start};
+        let mut fonts = FontSystem::new();
+        for text in [
+            "17:37",
+            "two words",
+            "\u{5e9}\u{5dc}\u{5d5}\u{5dd} 12",
+            "a\nb",
+            "",
+            "a\u{2028}b",
+            "a\u{85}b",
+            "a\rb",
+            "a\u{a0}",
+        ] {
+            for align in [Start, Center, End, Right, Justify] {
+                if align == Start && text.contains(CUTS) {
+                    // At the left the layout of one line is kept for every width it fits.
+                    continue;
+                }
+                let mut props = crate::el::text::<()>(text).raw.props;
+                props.para.align = align;
+                let spec = Spec::of(&props, weft_text::Direction::Auto, Default::default());
+                let mut stats = Stats::default();
+                let mut cache = TextCache::default();
+                let whole = cache.layout(&mut fonts, &mut stats, &spec, None).size.w;
+                for width in [
+                    whole + 30.0,
+                    whole + 30.01,
+                    whole + 1.0,
+                    whole + 0.02,
+                    whole,
+                    whole * 0.6,
+                ] {
+                    let kept = cache.layout(&mut fonts, &mut stats, &spec, Some(width));
+                    let mut new = TextCache::default();
+                    let shaped = new.layout(&mut fonts, &mut stats, &spec, Some(width));
+                    let same = (&kept.lines, &kept.glyphs, kept.size);
+                    let want = (&shaped.lines, &shaped.glyphs, shaped.size);
+                    assert_eq!(same, want, "{text:?} {align:?} at {width}");
+                }
+            }
+        }
+    }
+
     #[test]
     fn one_word_is_never_broken() {
         let mut fonts = FontSystem::new();
@@ -241,6 +299,8 @@ mod tests {
             "#a1b2",
             "v1.2.3",
             "a,b.c",
+            "17:37",
+            "1:02:03.5",
             "x1",
         ] {
             assert!(is_one_word(text), "{text}");
