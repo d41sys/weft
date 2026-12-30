@@ -12,11 +12,13 @@ use weft_base::{Direction, Size, TextAlign, TextWrap};
 use super::cf;
 use super::fonts::Fonts;
 use super::words::{Line, PROBES, Words};
-use crate::cache::{self, ShapeCache};
+use crate::cache::ShapeCache;
 use crate::{FontKey, GlyphPos, LayoutOptions, LineInfo, TextLayout, TextRun, TextStyle};
 
 /// Slack (px) before a line counts as wider than its container.
 const EPS: f64 = 0.01;
+/// Nearer than this to the width, CoreText decides what fits a line (`Shaper::cut_at`).
+const NEAR: f64 = 0.05;
 
 /// A style run as a UTF-16 range of the attributed string.
 struct Span {
@@ -142,6 +144,13 @@ impl Flow {
             return Some(0.0);
         }
         self.stop(pos).map(|s| self.drawn.at[s.glyph])
+    }
+
+    /// How wide the line of the text from `pos` on that ends at `end` has to be to end later.
+    fn grows(&self, pos: usize, end: usize) -> Option<f64> {
+        let next = self.stops.partition_point(|s| s.at <= end);
+        let reach = self.stops.get(next).map_or(self.reach, |s| s.reach);
+        Some(reach - self.offset(pos)?)
     }
 
     /// The glyphs of the text in `range` of a line that ends at `he`, and how wide they are.
@@ -450,6 +459,7 @@ pub(crate) fn layout(
     fonts: &mut Fonts,
     words: &mut Words,
     cache: &mut ShapeCache<Prepared>,
+    key: u64,
     text: &str,
     runs: &[TextRun],
     opts: &LayoutOptions,
@@ -457,7 +467,6 @@ pub(crate) fn layout(
     /// A text this short that CoreText was not asked for is put together from its words again
     /// as soon as it is found.
     const SHORT: usize = 64;
-    let key = cache::hash_shape_key(text, runs, opts.direction);
     if let Some(prep) = cache.get(key, text, runs, opts.direction) {
         return lay_out(fonts, words, prep, text, runs, opts);
     }
@@ -512,7 +521,7 @@ impl<'a> Shaper<'a> {
             .max_width
             .filter(|w| w.is_finite())
             .map(|w| f64::from(w.max(0.0)));
-        let (pieces, truncated) = self.build_pieces(opts, mw);
+        let (pieces, truncated, fits) = self.build_pieces(opts, mw);
 
         let mut lines: Vec<LineInfo> = Vec::with_capacity(pieces.len());
         let cut = |p: &Piece| match &p.drawing {
@@ -573,6 +582,8 @@ impl<'a> Shaper<'a> {
 
         TextLayout {
             size: Size::new(widest, y),
+            em: crate::em_of(&glyphs),
+            fits,
             lines,
             glyphs,
             text_len: text.len(),
@@ -813,8 +824,6 @@ impl<'a> Shaper<'a> {
         width: f64,
         wrap: TextWrap,
     ) -> Option<usize> {
-        /// Nearer than this to the width, CoreText decides what fits.
-        const NEAR: f64 = 0.05;
         if wrap == TextWrap::Anywhere {
             return None;
         }
@@ -898,13 +907,19 @@ impl<'a> Shaper<'a> {
         unsafe { CTLine::with_attributed_string(&self.token_string(start, end)) }
     }
 
-    fn build_pieces(&mut self, opts: &LayoutOptions, mw: Option<f64>) -> (Vec<Piece<'a>>, bool) {
+    /// The lines, whether some of the text is not in them, and `TextLayout::fits`.
+    fn build_pieces(
+        &mut self,
+        opts: &LayoutOptions,
+        mw: Option<f64>,
+    ) -> (Vec<Piece<'a>>, bool, f32) {
         let hard = &self.prep.hard;
         let limit = opts.max_lines.map(|m| m.max(1) as usize);
         let wrap_at = mw.filter(|_| opts.wrap != TextWrap::None);
         let wrapping = wrap_at.is_some();
         let mut pieces: Vec<Piece> = Vec::with_capacity(hard.len());
         let mut truncated = false;
+        let mut fits = f64::INFINITY;
 
         'outer: for (hi, &(hs, he)) in hard.iter().enumerate() {
             let flow = self.flow(hi);
@@ -935,6 +950,16 @@ impl<'a> Shaper<'a> {
                     };
                 }
                 let last_in_hard = end >= he;
+                if !last_in_hard {
+                    let grows = match drawing {
+                        // Broken inside a word, a line takes more of the next one sooner.
+                        Drawing::Cut(flow, _) if opts.wrap != TextWrap::Anywhere => {
+                            flow.grows(pos, end)
+                        }
+                        _ => None,
+                    };
+                    fits = fits.min(grows.map_or(0.0, |w| w - NEAR));
+                }
                 let more = !last_in_hard || hi + 1 < hard.len();
                 let mut piece = Piece {
                     drawing,
@@ -986,7 +1011,7 @@ impl<'a> Shaper<'a> {
                 pos = end;
             }
         }
-        (pieces, truncated)
+        (pieces, truncated, fits as f32)
     }
 
     /// The line of `piece` as CoreText has it.
@@ -1294,7 +1319,9 @@ mod tests {
                                 ..LayoutOptions::default()
                             };
                             let a = lay_out(&mut fonts, &mut words, &kept, text, &runs, &opts);
-                            let b = lay_out(&mut fonts, &mut words, &asked, text, &runs, &opts);
+                            let mut b = lay_out(&mut fonts, &mut words, &asked, text, &runs, &opts);
+                            // Known of cut lines only.
+                            b.fits = a.fits;
                             let lines = |l: &TextLayout| -> Vec<_> {
                                 l.lines.iter().map(|l| (l.range.clone(), l.width)).collect()
                             };

@@ -1534,7 +1534,7 @@ impl RuntimeCore {
         for n in &mut self.nodes {
             n.text = None;
             n.cache.clear();
-            n.paint = None;
+            n.redraw();
             n.relayout = true;
         }
         self.layout_stale = true;
@@ -4674,7 +4674,7 @@ fn place(
     n.border = border;
     n.padding = padding;
     n.text = text;
-    n.paint = None;
+    n.redraw();
     let parent_of_i = n.parent;
     if let Some(p) = parent_of_i {
         keep::invalidate_paint(nodes, p);
@@ -4794,6 +4794,7 @@ fn translate_subtree(nodes: &mut [Node], root: usize, dx: f32, dy: f32) {
             m.rect.x += dx;
             m.rect.y += dy;
         }
+        n.bands = None;
         if let Some(cache) = n.paint.as_deref_mut() {
             if cache.has_layer {
                 n.paint = None;

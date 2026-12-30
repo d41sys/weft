@@ -358,6 +358,19 @@ pub(crate) fn ns_window(window: &Window) -> Option<objc2::rc::Retained<objc2::ru
     imp::ns_window(window)
 }
 
+/// Whether some of `window` is on a screen with nothing over it.
+#[cfg(target_os = "macos")]
+pub(crate) fn is_seen(window: &Window) -> bool {
+    /// `NSWindowOcclusionStateVisible`.
+    const VISIBLE: usize = 1 << 1;
+    ns_window(window).is_some_and(|w| {
+        // SAFETY: `occlusionState` is a plain getter of a window, answering an `NSUInteger`; on
+        // the main thread, where the window is drawn.
+        let state: usize = unsafe { objc2::msg_send![&*w, occlusionState] };
+        state & VISIBLE != 0
+    })
+}
+
 /// Puts `window` in the middle of the main screen.
 pub(crate) fn center(window: &Window) {
     imp::center(window);

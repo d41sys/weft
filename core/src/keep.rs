@@ -60,18 +60,45 @@ impl PaintCache {
     }
 }
 
+/// How many children one band of `Bands` is of.
+pub(crate) const BAND: usize = 32;
+
+/// Where the many children of a node that is drawn anew each time draw (a scroll view with all of
+/// its rows in the tree): what a band of them out of sight is left out by, with none of them
+/// looked at. They are cleared with the paint of the node, which anything that changes in it
+/// clears.
+pub(crate) struct Bands {
+    /// For each `BAND` children in their order the box round all they draw, in the space of the
+    /// node's children when it was at `off`. `None` when it is not known, or one of them is drawn
+    /// anew each time or over the others.
+    pub bounds: Vec<Option<Rect>>,
+    /// How many children there were: one that is taken out moves those after it to other bands.
+    pub count: usize,
+    pub off: (f64, f64),
+    pub env_hash: u64,
+    pub disabled: bool,
+}
+
 /// Clears the cached paint of node `i` and all of its ancestors up to the root.
 pub(crate) fn invalidate_paint(nodes: &mut [Node], mut i: usize) {
     loop {
         if i >= nodes.len() {
             break;
         }
-        nodes[i].paint = None;
+        nodes[i].redraw();
         match nodes[i].parent {
             Some(p) => i = p,
             None => break,
         }
     }
+}
+
+/// Clears what is kept of node `i`, whose children are carried somewhere else, and of all it is
+/// in. What its children draw is as it was.
+pub(crate) fn invalidate_shifted(nodes: &mut [Node], i: usize) {
+    let bands = nodes[i].bands.take();
+    invalidate_paint(nodes, i);
+    nodes[i].bands = bands;
 }
 
 /// A node of the kept tree. The tree is made anew when the view has run, of the nodes it had and
@@ -200,6 +227,10 @@ pub(crate) struct NodeState {
     pub unseen: bool,
     /// Cached display commands for this subtree when static and unchanged.
     pub paint: Option<Box<PaintCache>>,
+    /// How often its paint was kept since what was kept was last drawn.
+    pub unused: std::cell::Cell<u8>,
+    /// Where its children draw, when they are many.
+    pub bands: Option<Box<Bands>>,
     /// The element's path as last shaped for its box (`vector::command`).
     pub shaped: crate::vector::ShapedCell,
 }
@@ -255,8 +286,24 @@ impl Node {
             timer: std::cell::Cell::new(None),
             unseen: false,
             paint: None,
+            unused: std::cell::Cell::new(0),
+            bands: None,
             shaped: Default::default(),
         }))
+    }
+
+    /// Whether to keep what the node just drew. What was kept some times and never drawn again
+    /// is of a node that changes with every frame: it is kept now and then, for when it stops.
+    pub(crate) fn worth_keeping(&self) -> bool {
+        let unused = self.unused.get().wrapping_add(1);
+        self.unused.set(unused);
+        unused <= 3 || unused.is_multiple_of(8)
+    }
+
+    /// Something about the node changed, or in it: nothing kept of what it draws holds.
+    pub(crate) fn redraw(&mut self) {
+        self.paint = None;
+        self.bands = None;
     }
 }
 
@@ -391,14 +438,11 @@ impl NodeState {
 /// The children as they are when that is the order they are in.
 pub(crate) fn stack(nodes: &[Node], i: usize) -> Cow<'_, [usize]> {
     let kids = &nodes[i].children;
-    if kids
-        .iter()
-        .all(|&c| nodes[c].props.z_index == 0 && nodes[c].nudge <= 0.0)
-    {
+    if !kids.iter().any(|&c| is_stacked(&nodes[c])) {
         return Cow::Borrowed(kids);
     }
     let mut order = kids.clone();
-    order.sort_by_key(|&c| over(&nodes[c]));
+    sort_stack(nodes, &mut order);
     Cow::Owned(order)
 }
 
@@ -409,15 +453,21 @@ fn over(n: &Node) -> (bool, i32) {
 
 /// Appends node `i`'s children in paint order into `out` without allocating a fresh `Vec` per node.
 pub(crate) fn push_stack(nodes: &[Node], i: usize, out: &mut Vec<usize>) {
-    let kids = &nodes[i].children;
     let start = out.len();
-    out.extend_from_slice(kids);
-    if kids
-        .iter()
-        .any(|&c| nodes[c].props.z_index != 0 || nodes[c].nudge > 0.0)
-    {
-        out[start..].sort_by_key(|&c| over(&nodes[c]));
+    out.extend_from_slice(&nodes[i].children);
+    if out[start..].iter().any(|&c| is_stacked(&nodes[c])) {
+        sort_stack(nodes, &mut out[start..]);
     }
+}
+
+/// Whether a node is drawn over or under its siblings, and not in its order among them.
+pub(crate) fn is_stacked(n: &Node) -> bool {
+    n.props.z_index != 0 || n.nudge > 0.0
+}
+
+/// Puts the siblings `kids` in the order they are drawn in.
+pub(crate) fn sort_stack(nodes: &[Node], kids: &mut [usize]) {
+    kids.sort_by_key(|&c| over(&nodes[c]));
 }
 
 /// Whether two sets of props place their element the same way and shape its text the same way.
@@ -678,7 +728,7 @@ impl Recon<'_> {
                 let kids_dirty = self.reconcile_children(at, old_children, children, true);
                 let dirty = own_dirty || kids_dirty;
                 if dirty {
-                    self.out[at].paint = None;
+                    self.out[at].redraw();
                 }
                 (at, dirty)
             }
@@ -717,13 +767,13 @@ impl Recon<'_> {
                 let at = self.keep(parent, old_i.expect("a kept node was found"));
                 if self.out[at].props.theme != props.theme {
                     self.out[at].props.theme = props.theme;
-                    self.out[at].paint = None;
+                    self.out[at].redraw();
                     return Settled::Done(at, true);
                 }
                 if self.out[at].leaving {
                     self.out[at].leaving = false;
                     self.out[at].relayout = true;
-                    self.out[at].paint = None;
+                    self.out[at].redraw();
                     self.changed = true;
                     return Settled::Done(at, true);
                 }
@@ -760,7 +810,7 @@ impl Recon<'_> {
                 }
                 let dirty = layout_diff || !paint_eq(&n.props, &props);
                 if dirty {
-                    n.paint = None;
+                    n.redraw();
                 }
                 n.leaving = false;
                 n.shaken |= n.props.shake != props.shake;
@@ -936,7 +986,7 @@ impl Recon<'_> {
                 let gone = self.keep(Some(at), oi);
                 if !leaving[j] {
                     self.out[gone].leaving = true;
-                    self.out[gone].paint = None;
+                    self.out[gone].redraw();
                     self.changed = true;
                     kids_dirty = true;
                 }
@@ -974,7 +1024,7 @@ impl Recon<'_> {
             any
         };
         if dirty {
-            self.out[at].paint = None;
+            self.out[at].redraw();
         }
         (at, dirty)
     }

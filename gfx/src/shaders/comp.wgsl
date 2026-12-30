@@ -6,8 +6,9 @@
 //   of the copy of the destination, or (bit2) of the picture in a texture it shares with others:
 //     w = Gx qx + Gy qy + W, target px = ((A qx + C qy + E) / w, (B qx + D qy + F) / w)
 //   cm = matrix columns (straight RGBA), off = matrix offset
-//   mt = (clip set, flags: bit0 colour matrix | bit1 edge aa | bit2 shared texture |
-//         bits 8..15 blend id,
+//   mt = (clip set | at.x << 20,
+//         flags: bit0 colour matrix | bit1 edge aa | bit2 shared texture | bits 8..15 blend id |
+//         at.y << 16,
 //         packed tex w|h<<16, packed region w|h<<16)
 
 @group(1) @binding(0) var src: texture_2d<f32>;
@@ -40,6 +41,10 @@ struct CO {
     @location(8) @interpolate(flat) mt: vec4<u32>,
 };
 
+fn comp_at(mt: vec4<u32>) -> vec2<f32> {
+    return vec2<f32>(f32(mt.x >> 20u), f32(mt.y >> 16u));
+}
+
 @vertex fn vs_comp(in: CI) -> CO {
     let c = corner_of(in.vi);
     let tex_dim = vec2<f32>(f32(in.mt.z & 0xffffu), f32(in.mt.z >> 16u));
@@ -52,7 +57,7 @@ struct CO {
     let w = in.m1.z * q.x + in.m1.w * q.y + in.tex.x;
     let size = max(gu.size, vec2<f32>(1.0));
     var o: CO;
-    let px = vec2<f32>(x, y) + gu.at * w;
+    let px = vec2<f32>(x, y) + comp_at(in.mt) * w;
     o.pos = vec4<f32>(px.x / size.x * 2.0 - w, w - px.y / size.y * 2.0, 0.0, w);
     o.q = q;
     o.region = region;
@@ -85,7 +90,7 @@ fn shade(in: CO) -> vec4<f32> {
         cov = clamp(in.q.x + 0.5, 0.0, 1.0) * clamp(in.region.x - in.q.x + 0.5, 0.0, 1.0)
             * clamp(in.q.y + 0.5, 0.0, 1.0) * clamp(in.region.y - in.q.y + 0.5, 0.0, 1.0);
     }
-    return c * (cov * in.tex.z * clip_cov(here(in.pos), in.mt.x));
+    return c * (cov * in.tex.z * clip_cov(here(in.pos, comp_at(in.mt)), in.mt.x & 0xfffffu));
 }
 
 @fragment fn fs_comp(in: CO) -> @location(0) vec4<f32> {
@@ -109,7 +114,7 @@ fn blend_fn(mode: u32, cb: vec3<f32>, cs: vec3<f32>) -> vec3<f32> {
 // destination gives Cr = (1 - ab) Cs + ab B(Cb, Cs) with alpha sa + ab (1 - sa).
 @fragment fn fs_adv(in: CO) -> @location(0) vec4<f32> {
     let s = shade(in);
-    let d = textureLoad(dstc, vec2<i32>(here(in.pos)) - vec2<i32>(bitcast<i32>(in.mt.z), bitcast<i32>(in.mt.w)), 0);
+    let d = textureLoad(dstc, vec2<i32>(here(in.pos, comp_at(in.mt))) - vec2<i32>(bitcast<i32>(in.mt.z), bitcast<i32>(in.mt.w)), 0);
     let sa = s.a;
     let ba = d.a;
     let cs = select(vec3<f32>(0.0), s.rgb / sa, sa > 0.0);

@@ -504,6 +504,8 @@ mod tests {
         };
         TextLayout {
             size: Size::new(width, 20.0),
+            em: 16.0,
+            fits: 0.0,
             lines: vec![line],
             glyphs,
             text_len,
@@ -643,6 +645,8 @@ mod tests {
         #[allow(clippy::reversed_empty_ranges)]
         let layout = TextLayout {
             size: Size::new(100.0, 80.0),
+            em: 16.0,
+            fits: 0.0,
             lines: vec![
                 LineInfo {
                     range: 0..2,
@@ -734,6 +738,8 @@ mod tests {
         // Selecting only a hard break after an RTL cluster must not expand into the cluster.
         let two_lines = TextLayout {
             size: Size::new(40.0, 40.0),
+            em: 16.0,
+            fits: 0.0,
             lines: vec![
                 LineInfo {
                     range: 0..4,

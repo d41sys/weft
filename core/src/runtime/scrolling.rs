@@ -115,7 +115,7 @@ impl RuntimeCore {
         }
         if n.shift != (x, y) {
             n.shift = (x, y);
-            crate::keep::invalidate_paint(&mut self.nodes, i);
+            crate::keep::invalidate_shifted(&mut self.nodes, i);
         }
     }
 

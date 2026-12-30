@@ -13,10 +13,12 @@
 #![forbid(unsafe_code)]
 
 mod atlas;
+mod batch;
 mod damage;
 mod drawn;
 mod filters;
 mod gpu;
+mod kept;
 mod masks;
 mod path;
 mod plan;
@@ -40,7 +42,8 @@ pub use crate::path::{Cap, Dash, FillRule, Join, Path, Seg, Stroke, Trim};
 pub use crate::timing::{FrameTimer, GpuTiming};
 
 use crate::atlas::{Atlas, Images};
-use crate::gpu::{DataTex, Gpu, GrowBuf, PASS_BYTES, Pool, StagingPool};
+use crate::gpu::{DataTex, Gpu, PASS_BYTES, Pool, StagingPool, StreamBuf};
+use crate::kept::Kept;
 use crate::masks::Masks;
 use crate::plan::{Bind, IRect, Planner, Scratch, Step};
 
@@ -526,15 +529,17 @@ pub struct Renderer {
     pool: Pool,
     staging: StagingPool,
     scratch: Scratch,
-    inst_buf: GrowBuf,
+    inst_buf: StreamBuf,
     clip_tex: DataTex,
     stop_tex: DataTex,
-    pass_buf: GrowBuf,
+    pass_buf: StreamBuf,
     pass_bytes: Vec<u8>,
     bg0: Option<wgpu::BindGroup>,
     /// Pool texture holding the last frame, with the size it was made for.
     retained: Option<(usize, u32, u32)>,
     prev: Option<DisplayList>,
+    /// Pictures of the layers of `prev`.
+    kept: Kept,
     stats: FrameStats,
     layers: Vec<(u64, Rect, bool)>,
     frame: u64,
@@ -565,14 +570,15 @@ impl Renderer {
             pool: Pool::new(),
             staging: StagingPool::new(),
             scratch: Scratch::new(),
-            inst_buf: GrowBuf::new(device, "weft instances", wgpu::BufferUsages::VERTEX),
+            inst_buf: StreamBuf::new(device, "weft instances", wgpu::BufferUsages::VERTEX, false),
             clip_tex: DataTex::new(device, "weft clips"),
             stop_tex: DataTex::new(device, "weft stops"),
-            pass_buf: GrowBuf::new(device, "weft passes", wgpu::BufferUsages::UNIFORM),
+            pass_buf: StreamBuf::new(device, "weft passes", wgpu::BufferUsages::UNIFORM, true),
             pass_bytes: Vec::new(),
             bg0: None,
             retained: None,
             prev: None,
+            kept: Kept::default(),
             stats: FrameStats::default(),
             layers: Vec::new(),
             frame: 0,
@@ -717,6 +723,11 @@ impl Renderer {
             let s = safe_inv_scale(list.scale);
             let mut bound: Option<IRect> = None;
             let last = rects.len().saturating_sub(1);
+            // Each rectangle has layers of its own: they are kept where there is one.
+            let keep = last == 0;
+            if !keep || self.prev.is_none() {
+                self.kept.clear(&mut self.pool, self.frame);
+            }
             // Each rectangle has a pass of its own, submitted before the next is planned: what a
             // plan uploads (the instances, the clips) is in the queue ahead of its own commands
             // only, and the next plan overwrites it. The final rectangle shares its command
@@ -736,6 +747,7 @@ impl Renderer {
                     height,
                     d,
                     *full,
+                    keep,
                     &mut encoder,
                     &mut start,
                 );
@@ -851,6 +863,7 @@ impl Renderer {
             h,
             full,
             true,
+            false,
             &mut encoder,
             &mut None,
         );
@@ -957,6 +970,7 @@ impl Renderer {
     /// frame stays, so the next frame redraws only what changed; what is needed again is made
     /// again then. A window that has drawn nothing for a while calls this.
     pub fn trim_idle(&mut self) {
+        self.kept.clear(&mut self.pool, self.frame);
         self.pool.trim_idle();
         self.staging.trim_cpu();
         self.scratch.release();
@@ -971,6 +985,7 @@ impl Renderer {
         self.images = Images::new();
         self.masks = Masks::new();
         self.pool = Pool::new();
+        self.kept = Kept::default();
         self.staging.trim_cpu();
         self.scratch.release();
         self.bg0 = None;
@@ -1091,6 +1106,7 @@ impl Renderer {
         h: u32,
         damage: IRect,
         full: bool,
+        keep: bool,
         encoder: &mut wgpu::CommandEncoder,
         start: &mut Option<&wgpu::QuerySet>,
     ) -> u32 {
@@ -1115,7 +1131,13 @@ impl Renderer {
             if self.apart {
                 planner.share = false;
             }
-            planner.run(root, w, h, damage, full);
+            if keep {
+                planner.keep(self.prev.as_ref(), std::mem::take(&mut self.kept));
+            }
+            let kept = planner.run(root, w, h, damage, full);
+            if keep {
+                self.kept = kept;
+            }
             self.unfinished.append(&mut planner.unfinished);
         }
         self.encode(device, queue, encoder, start)
@@ -1133,29 +1155,26 @@ impl Renderer {
         let stride = self.gpu.uniform_stride as usize;
         self.pass_bytes.clear();
         for step in &self.scratch.steps {
-            if let Step::Pass { target, draws, .. } = step {
+            if let Step::Pass { target, .. } = step {
                 let t = self.pool.get(*target);
-                // The size, whether the picture shaders convert to Display P3, and where in the
-                // target to draw: a slot for the pass, and one more for each new place in it.
+                // The size, and whether the picture shaders convert to Display P3.
                 let wide = f32::from(self.space == OutputSpace::DisplayP3);
-                let mut slot = |(x, y): (u32, u32)| {
-                    let start = self.pass_bytes.len();
-                    self.pass_bytes.resize(start + stride, 0);
-                    let u = [t.w as f32, t.h as f32, wide, 0.0, x as f32, y as f32];
-                    self.pass_bytes[start..start + size_of_val(&u)]
-                        .copy_from_slice(bytemuck::cast_slice(&u));
-                };
-                let mut at = draws.first().map_or((0, 0), |d| d.at);
-                slot(at);
-                for d in draws {
-                    if d.at != at {
-                        at = d.at;
-                        slot(at);
-                    }
-                }
+                let start = self.pass_bytes.len();
+                self.pass_bytes.resize(start + stride, 0);
+                let u = [t.w as f32, t.h as f32, wide, 0.0];
+                self.pass_bytes[start..start + size_of_val(&u)]
+                    .copy_from_slice(bytemuck::cast_slice(&u));
             }
         }
-        self.inst_buf.upload(device, queue, &self.scratch.bytes);
+        let instances = || {
+            let draws = self.scratch.steps.iter().filter_map(|step| match step {
+                Step::Pass { draws, .. } => Some(draws),
+                _ => None,
+            });
+            draws.flatten().map(|d| &d.data[..])
+        };
+        let bytes = instances().map(|d| d.len() as u64).sum();
+        self.inst_buf.upload(device, queue, bytes, instances());
         let mut rebuilt = self.bg0.is_none();
         rebuilt |= self
             .clip_tex
@@ -1163,7 +1182,9 @@ impl Renderer {
         rebuilt |= self
             .stop_tex
             .upload(device, queue, bytemuck::cast_slice(&self.scratch.stops));
-        rebuilt |= self.pass_buf.upload(device, queue, &self.pass_bytes);
+        let bytes = self.pass_bytes.len() as u64;
+        let passes = std::iter::once(&self.pass_bytes[..]);
+        rebuilt |= self.pass_buf.upload(device, queue, bytes, passes);
         if rebuilt {
             self.bg0 = Some(device.create_bind_group(&wgpu::BindGroupDescriptor {
                 label: Some("weft pass"),
@@ -1172,7 +1193,7 @@ impl Renderer {
                     wgpu::BindGroupEntry {
                         binding: 0,
                         resource: wgpu::BindingResource::Buffer(wgpu::BufferBinding {
-                            buffer: &self.pass_buf.buf,
+                            buffer: self.pass_buf.buf(),
                             offset: 0,
                             size: NonZeroU64::new(PASS_BYTES),
                         }),
@@ -1192,6 +1213,7 @@ impl Renderer {
 
         let mut calls = 0;
         let mut slot = 0u32;
+        let mut start_at = 0u64;
         for step in &self.scratch.steps {
             match step {
                 Step::Copy {
@@ -1275,28 +1297,28 @@ impl Renderer {
                     });
                     pass.set_bind_group(0, bg0, &[slot * stride as u32]);
                     slot += 1;
-                    let mut at = draws.first().map_or((0, 0), |d| d.at);
-                    let (mut cur_pipe, mut cur_sc, mut cur_bind) = (None, None, None);
+                    let t = self.pool.get(*target);
+                    let whole = IRect {
+                        x0: 0,
+                        y0: 0,
+                        x1: t.w as i32,
+                        y1: t.h as i32,
+                    };
+                    // As a pass starts.
+                    let mut cur_sc = whole;
+                    let (mut cur_pipe, mut cur_bind) = (None, None);
                     for d in draws {
-                        if d.at != at {
-                            at = d.at;
-                            pass.set_bind_group(0, bg0, &[slot * stride as u32]);
-                            slot += 1;
-                            cur_sc = None;
-                        }
+                        let from = start_at;
+                        start_at += d.data.len() as u64;
                         if cur_pipe != Some(d.pipe) {
                             pass.set_pipeline(self.gpu.pipe(device, d.pipe));
                             cur_pipe = Some(d.pipe);
                             cur_bind = None;
                         }
-                        if cur_sc != Some(d.scissor) {
-                            pass.set_scissor_rect(
-                                d.scissor.x0 as u32 + at.0,
-                                d.scissor.y0 as u32 + at.1,
-                                d.scissor.w(),
-                                d.scissor.h(),
-                            );
-                            cur_sc = Some(d.scissor);
+                        let sc = d.scissor.unwrap_or(whole);
+                        if cur_sc != sc {
+                            pass.set_scissor_rect(sc.x0 as u32, sc.y0 as u32, sc.w(), sc.h());
+                            cur_sc = sc;
                         }
                         if d.bind != Bind::None && cur_bind != Some(d.bind) {
                             let bg = match d.bind {
@@ -1311,9 +1333,7 @@ impl Renderer {
                             pass.set_bind_group(1, bg, &[]);
                             cur_bind = Some(d.bind);
                         }
-                        let start = d.start as u64;
-                        let end = start + u64::from(d.count) * d.pipe.stride() as u64;
-                        pass.set_vertex_buffer(0, self.inst_buf.buf.slice(start..end));
+                        pass.set_vertex_buffer(0, self.inst_buf.buf().slice(from..start_at));
                         pass.draw(0..4, 0..d.count);
                         calls += 1;
                     }
@@ -1366,9 +1386,9 @@ impl Renderer {
 pub enum Target<'a> {
     /// Known before anything is drawn.
     Here(wgpu::TextureView),
-    /// Asked for once the drawing is submitted, unless the frame is timed. The next picture of a window may only be free
-    /// some milliseconds into the refresh, which left the GPU too little of it when the drawing
-    /// waited too. `None` when there is none: the frame is kept, and the next one draws only
+    /// Asked for once the drawing is submitted, unless the frame is timed. The next picture of a
+    /// window may only be free some milliseconds into the refresh, which left the GPU too little
+    /// of it when the drawing waited too. `None` when there is none: the frame is kept, and the next one draws only
     /// what changed since.
     Late(&'a mut dyn FnMut() -> Option<wgpu::TextureView>),
 }

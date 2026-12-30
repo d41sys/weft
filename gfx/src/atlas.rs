@@ -3,6 +3,8 @@
 use std::collections::{HashMap, HashSet};
 use std::hash::BuildHasher;
 
+use foldhash::fast::RandomState;
+
 use web_time::{Duration, Instant};
 use weft_text::{FontKey, FontSystem, GlyphBitmap, GlyphRasterKey};
 
@@ -256,9 +258,9 @@ fn sdf_dimensions(w: u32, h: u32, pad: u32, data_len: usize) -> Option<(u32, u32
 pub(crate) struct Atlas {
     pub pages: Vec<Page>,
     /// `None` = the glyph has no bitmap (space) or does not fit a page.
-    map: HashMap<GlyphRasterKey, Option<GlyphEntry>>,
+    map: HashMap<GlyphRasterKey, Option<GlyphEntry>, RandomState>,
     /// Scale-independent SDF glyphs keyed by `(font, glyph_id)` for large/zoomed text.
-    sdf_map: HashMap<(FontKey, u16), Option<GlyphEntry>>,
+    sdf_map: HashMap<(FontKey, u16), Option<GlyphEntry>, RandomState>,
     /// Reusable CPU scratch buffer for zero-padded `(w + 2) × (h + 2)` gutter uploads.
     scratch: Vec<u8>,
     /// Every glyph rasterized so far, by the hash of the family of its font: a family has faces
@@ -276,8 +278,8 @@ impl Atlas {
     pub fn new() -> Atlas {
         Atlas {
             pages: Vec::new(),
-            map: HashMap::new(),
-            sdf_map: HashMap::new(),
+            map: HashMap::default(),
+            sdf_map: HashMap::default(),
             scratch: Vec::new(),
             seen: HashSet::new(),
             limit: None,

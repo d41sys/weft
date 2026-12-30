@@ -12,7 +12,20 @@ pub(crate) trait Backend: Send {
     fn register_font(&mut self, data: Vec<u8>) -> Result<Vec<String>, String>;
 
     /// Shapes and breaks a paragraph. The caller caches.
-    fn layout(&mut self, text: &str, runs: &[TextRun], opts: &LayoutOptions) -> TextLayout;
+    /// `key` is the `cache::hash_shape_key` of the text.
+    fn lay_out(
+        &mut self,
+        key: u64,
+        text: &str,
+        runs: &[TextRun],
+        opts: &LayoutOptions,
+    ) -> TextLayout;
+
+    #[cfg(test)]
+    fn layout(&mut self, text: &str, runs: &[TextRun], opts: &LayoutOptions) -> TextLayout {
+        let key = crate::cache::hash_shape_key(text, runs, opts.direction);
+        self.lay_out(key, text, runs, opts)
+    }
 
     fn metrics(&mut self, style: &TextStyle) -> FontMetrics;
 
