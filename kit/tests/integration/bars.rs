@@ -202,9 +202,13 @@ fn the_line_runs_from_the_bar_under_the_pointer_and_from_the_largest_without_one
     // Reading another bar moves nothing else.
     let now = rect(&mut rt, "t");
     assert!(close(plot.h, now.h) && close(rect(&mut rt, "t:col0").x, slot.x));
-    // The value at the axis is clear of the first bar.
+    // The bars are as far from the value at the axis as from the other end of the plot.
     let value = rect(&mut rt, "t:trace:value");
-    assert!(value.x + value.w <= rect(&mut rt, "t:b0").x);
+    let (first, last) = (rect(&mut rt, "t:col0"), rect(&mut rt, "t:col2"));
+    let line = rect(&mut rt, "t:trace");
+    let before = first.x - (value.x + value.w);
+    let after = line.x + line.w - (last.x + last.w);
+    assert!(before > 0.0 && close(before, after), "{before} {after}");
     rt.pointer_leave();
     rt.advance(2.0);
     assert_eq!(rt.state().over, None);

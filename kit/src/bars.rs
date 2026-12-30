@@ -172,9 +172,7 @@ impl<S: 'static> Bars<S> {
             }
         };
         // The values are written at the start of the plot when they are read there.
-        let gutter = trace.map_or(0.0, |tr| {
-            widest(cx, theme, &tr.words) + 2.0 * BADGE_PAD + fit.gap * 0.5
-        });
+        let gutter = trace.map_or(0.0, |tr| widest(cx, theme, &tr.words) + 2.0 * BADGE_PAD);
         let hatch = self.hatch(fit.thick, h);
 
         let mut bars = row()
@@ -256,7 +254,7 @@ impl<S: 'static> Bars<S> {
                 theme,
                 &self.key,
                 h - long(b.share),
-                gutter - fit.gap * 0.5,
+                gutter,
                 words,
             ));
         }

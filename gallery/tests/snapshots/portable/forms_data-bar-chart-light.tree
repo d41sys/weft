@@ -384,84 +384,84 @@ generic @0,0,1100,900
            generic @314,924.67,732,1
            generic @314,991,732,1
            generic @314,792,732,200
-            generic #bar-chart-traced:col0 @369,792,44.75,200
-             generic @391.38,792,0,79.43
-             generic #bar-chart-traced:b0 @373,875.43,36.75,116.57
-              generic @373,875.43,36.75,116.57
-            generic #bar-chart-traced:col1 @425.75,792,44.75,200
-             generic @448.13,792,0,91.62
-             generic #bar-chart-traced:b1 @429.75,887.62,36.75,104.38
-              generic @429.75,887.62,36.75,104.38
-            generic #bar-chart-traced:col2 @482.5,792,44.75,200
-             generic @504.88,792,0,56.76
-             generic #bar-chart-traced:b2 @486.5,852.76,36.75,139.24
-              generic @486.5,852.76,36.75,139.24
-            generic #bar-chart-traced:col3 @539.25,792,44.75,200
-             generic @561.63,792,0,64.57
-             generic #bar-chart-traced:b3 @543.25,860.57,36.75,131.43
-              generic @543.25,860.57,36.75,131.43
-            generic #bar-chart-traced:col4 @596,792,44.75,200
-             generic @618.38,792,0,43.24
-             generic #bar-chart-traced:b4 @600,839.24,36.75,152.76
-              generic @600,839.24,36.75,152.76
-            generic #bar-chart-traced:col5 @652.75,792,44.75,200
-             generic @675.13,792,0,50.48
-             generic #bar-chart-traced:b5 @656.75,846.48,36.75,145.52
-              generic @656.75,846.48,36.75,145.52
-            generic #bar-chart-traced:col6 @709.5,792,44.75,200
-             generic @731.88,792,0,71.24
-             generic #bar-chart-traced:b6 @713.5,867.24,36.75,124.76
-              generic @713.5,867.24,36.75,124.76
-            generic #bar-chart-traced:col7 @766.25,792,44.75,200
-             generic @788.63,792,0,20
-             generic #bar-chart-traced:b7 @770.25,816,36.75,176
-              generic @770.25,816,36.75,176
-            generic #bar-chart-traced:col8 @823,792,44.75,200
-             generic @845.38,792,0,30.1
-             generic #bar-chart-traced:b8 @827,826.1,36.75,165.9
-              generic @827,826.1,36.75,165.9
-            generic #bar-chart-traced:col9 @879.75,792,44.75,200
-             generic @902.13,792,0,36.38
-             generic #bar-chart-traced:b9 @883.75,832.38,36.75,159.62
-              generic @883.75,832.38,36.75,159.62
-            generic #bar-chart-traced:col10 @936.5,792,44.75,200
-             generic @958.88,792,0,25.9
-             generic #bar-chart-traced:b10 @940.5,821.91,36.75,170.1
-              generic @940.5,821.91,36.75,170.1
-            generic #bar-chart-traced:col11 @993.25,792,44.75,200
-             generic @1015.63,792,0,61.52
-             generic #bar-chart-traced:b11 @997.25,857.52,36.75,134.48
-              generic @997.25,857.52,36.75,134.48
+            generic #bar-chart-traced:col0 @363,792,45.25,200
+             generic @385.63,792,0,79.43
+             generic #bar-chart-traced:b0 @367,875.43,37.25,116.57
+              generic @367,875.43,37.25,116.57
+            generic #bar-chart-traced:col1 @420.25,792,45.25,200
+             generic @442.88,792,0,91.62
+             generic #bar-chart-traced:b1 @424.25,887.62,37.25,104.38
+              generic @424.25,887.62,37.25,104.38
+            generic #bar-chart-traced:col2 @477.5,792,45.25,200
+             generic @500.13,792,0,56.76
+             generic #bar-chart-traced:b2 @481.5,852.76,37.25,139.24
+              generic @481.5,852.76,37.25,139.24
+            generic #bar-chart-traced:col3 @534.75,792,45.25,200
+             generic @557.38,792,0,64.57
+             generic #bar-chart-traced:b3 @538.75,860.57,37.25,131.43
+              generic @538.75,860.57,37.25,131.43
+            generic #bar-chart-traced:col4 @592,792,45.25,200
+             generic @614.63,792,0,43.24
+             generic #bar-chart-traced:b4 @596,839.24,37.25,152.76
+              generic @596,839.24,37.25,152.76
+            generic #bar-chart-traced:col5 @649.25,792,45.25,200
+             generic @671.88,792,0,50.48
+             generic #bar-chart-traced:b5 @653.25,846.48,37.25,145.52
+              generic @653.25,846.48,37.25,145.52
+            generic #bar-chart-traced:col6 @706.5,792,45.25,200
+             generic @729.13,792,0,71.24
+             generic #bar-chart-traced:b6 @710.5,867.24,37.25,124.76
+              generic @710.5,867.24,37.25,124.76
+            generic #bar-chart-traced:col7 @763.75,792,45.25,200
+             generic @786.38,792,0,20
+             generic #bar-chart-traced:b7 @767.75,816,37.25,176
+              generic @767.75,816,37.25,176
+            generic #bar-chart-traced:col8 @821,792,45.25,200
+             generic @843.63,792,0,30.1
+             generic #bar-chart-traced:b8 @825,826.1,37.25,165.9
+              generic @825,826.1,37.25,165.9
+            generic #bar-chart-traced:col9 @878.25,792,45.25,200
+             generic @900.88,792,0,36.38
+             generic #bar-chart-traced:b9 @882.25,832.38,37.25,159.62
+              generic @882.25,832.38,37.25,159.62
+            generic #bar-chart-traced:col10 @935.5,792,45.25,200
+             generic @958.13,792,0,25.9
+             generic #bar-chart-traced:b10 @939.5,821.91,37.25,170.1
+              generic @939.5,821.91,37.25,170.1
+            generic #bar-chart-traced:col11 @992.75,792,45.25,200
+             generic @1015.38,792,0,61.52
+             generic #bar-chart-traced:b11 @996.75,857.52,37.25,134.48
+              generic @996.75,857.52,37.25,134.48
            generic #bar-chart-traced:trace @314,806,732,20
             generic #bar-chart-traced:trace:value @314,806,41,20
              text @320.4,809,28.2,14 t="$924"
             image @355,815.5,686,1 deco trim_end=1 trim_start=0
             generic @1041,813.5,5,5
           generic @314,1000,732,14
-           generic @369,1000,44.75,14
-            text @381.9,1000,18.95,14 t="Jan"
-           generic @425.75,1000,44.75,14
-            text @438.52,1000,19.21,14 t="Feb"
-           generic @482.5,1000,44.75,14
-            text @494.75,1000,20.25,14 t="Mar"
-           generic @539.25,1000,44.75,14
-            text @552.39,1000,18.47,14 t="Apr"
-           generic @596,1000,44.75,14
-            text @607.31,1000,22.13,14 t="May"
-           generic @652.75,1000,44.75,14
-            text @665.48,1000,19.28,14 t="Jun"
-           generic @709.5,1000,44.75,14
-            text @724.15,1000,15.45,14 t="Jul"
-           generic @766.25,1000,44.75,14
-            text @778.21,1000,20.84,14 t="Aug"
-           generic @823,1000,44.75,14
-            text @835.27,1000,20.21,14 t="Sep"
-           generic @879.75,1000,44.75,14
-            text @892.98,1000,18.29,14 t="Oct"
-           generic @936.5,1000,44.75,14
-            text @948.45,1000,20.85,14 t="Nov"
-           generic @993.25,1000,44.75,14
-            text @1005.31,1000,20.64,14 t="Dec"
+           generic @363,1000,45.25,14
+            text @376.15,1000,18.95,14 t="Jan"
+           generic @420.25,1000,45.25,14
+            text @433.27,1000,19.21,14 t="Feb"
+           generic @477.5,1000,45.25,14
+            text @490,1000,20.25,14 t="Mar"
+           generic @534.75,1000,45.25,14
+            text @548.14,1000,18.47,14 t="Apr"
+           generic @592,1000,45.25,14
+            text @603.56,1000,22.13,14 t="May"
+           generic @649.25,1000,45.25,14
+            text @662.23,1000,19.28,14 t="Jun"
+           generic @706.5,1000,45.25,14
+            text @721.4,1000,15.45,14 t="Jul"
+           generic @763.75,1000,45.25,14
+            text @775.96,1000,20.84,14 t="Aug"
+           generic @821,1000,45.25,14
+            text @833.52,1000,20.21,14 t="Sep"
+           generic @878.25,1000,45.25,14
+            text @891.73,1000,18.29,14 t="Oct"
+           generic @935.5,1000,45.25,14
+            text @947.7,1000,20.85,14 t="Nov"
+           generic @992.75,1000,45.25,14
+            text @1005.06,1000,20.64,14 t="Dec"
       generic @301,1039,758,18
        generic @301,1039,758,18
         text @301,1039,7.31,18 t="•"
