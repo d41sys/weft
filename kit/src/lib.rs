@@ -314,8 +314,9 @@ pub use background::{
 };
 pub use block_quote::{BlockQuote, QuoteAlign, QuoteStyle};
 pub use board::{
-    Board, BoardItem, BoardModel, BoardTool, CanvasBox, ResizeHandle, SnapAxis, SnapGuide,
-    SnapGuides, TransformHandles, bounds_of, grid_step, items_in_rect, resize_box, snap_canvas_box,
+    Board, BoardItem, BoardModel, BoardPort, BoardTool, BoardWire, CanvasBox, JoinRule, PortFlow,
+    PortSide, ResizeHandle, SnapAxis, SnapGuide, SnapGuides, TransformHandles, WireEnd, WireLook,
+    bounds_of, distance_to_line, grid_step, items_in_rect, resize_box, route_wire, snap_canvas_box,
 };
 pub use book::{Book, BookModel, leaf_width};
 pub use brand_marks::{Brand, BrandMark, MarkInk};
@@ -1164,9 +1165,10 @@ pub mod modules {
         SpeedDialAction, TocHeading,
     };
     pub use crate::board::{
-        Board, BoardItem, BoardModel, BoardTool, CanvasBox, ResizeHandle, SnapAxis, SnapGuide,
-        SnapGuides, TransformHandles, bounds_of, grid_step, items_in_rect, resize_box,
-        snap_canvas_box,
+        Board, BoardItem, BoardModel, BoardPort, BoardTool, BoardWire, CanvasBox, JoinRule,
+        PortFlow, PortSide, ResizeHandle, SnapAxis, SnapGuide, SnapGuides, TransformHandles,
+        WireEnd, WireLook, bounds_of, distance_to_line, grid_step, items_in_rect, resize_box,
+        route_wire, snap_canvas_box,
     };
     pub use crate::calendar::{
         Calendar, CalendarEntry, CalendarModel, CalendarTime, CalendarView, SNAP_MINUTES,

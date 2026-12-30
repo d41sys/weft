@@ -13,6 +13,7 @@ members = [
     "kit",
     "weft",
     "cli",
+    "examples/diagram",
     "examples/hello",
     "gallery",
     "mobile",

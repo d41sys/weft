@@ -3858,6 +3858,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "weft-diagram"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "weft",
+ "weft-kit",
+]
+
+[[package]]
 name = "weft-edit"
 version = "0.1.0"
 dependencies = [
