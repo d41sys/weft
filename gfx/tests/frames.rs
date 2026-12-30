@@ -275,3 +275,94 @@ fn layers_drawn_from_kept_pictures_are_as_drawn_anew() {
     }
     assert!(drawn[11] * 4 < drawn[0], "glyphs of each frame: {drawn:?}");
 }
+
+/// Texts that move, change colour and are cut by what they are in are what a renderer draws that
+/// never saw them, letters of two baselines, of colours of their own and large ones among them.
+#[test]
+fn texts_drawn_again_are_as_drawn_anew() {
+    let Some(mut rig) = rig() else { return };
+    let red = Color::new(1.0, 0.0, 0.0, 1.0);
+    let of = |cmd: Cmd, colors: &[Color]| match cmd {
+        Cmd::Text { origin, layout, .. } => Cmd::Text {
+            origin,
+            layout,
+            colors: Arc::from(colors),
+        },
+        cmd => cmd,
+    };
+    let words = "Two \u{1f600} runs of a text";
+    let runs = [(0..4, 15.0), (4..words.len(), 11.0)].map(|(range, size)| TextRun {
+        range,
+        style: TextStyle {
+            size,
+            ..TextStyle::default()
+        },
+    });
+    let title = "a line of small letters\n\nBIG";
+    let large = title.len() - 3;
+    let titled = [(0..large, 14.0), (large..title.len(), 100.0)].map(|(range, size)| TextRun {
+        range,
+        style: TextStyle {
+            size,
+            ..TextStyle::default()
+        },
+    });
+    let titled = Cmd::Text {
+        origin: Point::new(2.0, 70.0),
+        layout: rig.fonts.layout(title, &titled, &LayoutOptions::default()),
+        colors: Arc::from([Color::BLACK]),
+    };
+    let mixed = rig.fonts.layout(words, &runs, &LayoutOptions::default());
+    let texts = [
+        rig.text((4.25, 0.0), "over\nthree\nlines, e\u{301}", 13.0),
+        rig.text((90.6, 5.5), "A quick brown fox", 14.0),
+        rig.text((180.0, 2.0), "B", 100.0),
+        titled,
+        rig.text((2.0, 124.0), "ABCDEFGHIJKLMNOPQRST", 100.0),
+    ];
+    let frame = |t: usize| {
+        // Down, and then up at a stroke: what was out of view comes in.
+        let down = if t < 10 {
+            t as f32 * 7.3 - 20.0
+        } else {
+            f32::from(t as u8) * -9.0
+        };
+        let ink = if t.is_multiple_of(3) {
+            red
+        } else {
+            Color::BLACK
+        };
+        let hidden = if t % 4 == 1 { Color::TRANSPARENT } else { ink };
+        let mut cmds = vec![Cmd::PushClip {
+            rect: Rect::new(0.0, 4.0, 250.0, 100.0),
+            radii: Radii::ZERO,
+        }];
+        cmds.extend(texts.iter().cloned().map(|c| of(c, &[ink])));
+        cmds.push(Cmd::Text {
+            origin: Point::new(90.0, 40.0),
+            layout: Arc::clone(&mixed),
+            colors: Arc::from([hidden, red]),
+        });
+        for cmd in &mut cmds {
+            if let Cmd::Text { origin, .. } = cmd {
+                origin.y += down;
+            }
+        }
+        cmds.push(Cmd::PopClip);
+        list(cmds)
+    };
+    let mut again = Vec::new();
+    // Drawn twice before they are kept.
+    rig.draw(&frame(20));
+    rig.draw(&frame(4));
+    for t in 0..14 {
+        let stats = rig.draw(&frame(t));
+        again.push((stats.glyphs, rig.pixels()));
+    }
+    for (t, again) in again.iter().enumerate() {
+        rig.renderer.release();
+        let stats = rig.draw(&frame(t));
+        assert!(stats.glyphs == again.0, "frame {t}: as many glyphs");
+        assert!(rig.pixels() == again.1, "frame {t}: the same picture");
+    }
+}

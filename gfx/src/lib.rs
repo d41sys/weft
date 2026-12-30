@@ -21,6 +21,7 @@ mod gpu;
 mod kept;
 mod masks;
 mod path;
+mod placed;
 mod plan;
 pub mod raster;
 mod timing;
@@ -975,6 +976,7 @@ impl Renderer {
     pub fn trim_idle(&mut self) {
         self.kept.clear(&mut self.pool, self.frame);
         self.pool.trim_idle();
+        self.atlas.placed.clear();
         self.staging.trim_cpu();
         self.scratch.release();
     }
