@@ -129,7 +129,7 @@ pub(crate) fn dropdown_menu<S: 'static>(
     menu_at(cx, key, MenuAt::Under(anchor.into()), items, close)
 }
 
-fn menu_at<S: 'static>(
+pub(crate) fn menu_at<S: 'static>(
     cx: &Cx,
     key: &str,
     at: MenuAt,
