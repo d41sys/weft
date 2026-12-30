@@ -2149,6 +2149,7 @@ dependencies = [
  "block2 0.6.2",
  "objc2 0.6.5",
  "objc2-foundation 0.3.2",
+ "objc2-io-surface",
 ]
 
 [[package]]
@@ -3883,6 +3884,7 @@ name = "weft-gfx"
 version = "0.1.0"
 dependencies = [
  "bytemuck",
+ "foldhash 0.2.0",
  "png",
  "web-time",
  "weft-base",
@@ -3951,7 +3953,9 @@ dependencies = [
  "objc2-core-video",
  "objc2-foundation 0.3.2",
  "objc2-image-io",
+ "objc2-io-surface",
  "objc2-metal 0.3.2",
+ "objc2-quartz-core 0.3.2",
  "objc2-ui-kit 0.3.2",
  "objc2-user-notifications 0.3.2",
  "open",

@@ -8,7 +8,7 @@ use weft_base::{Direction, TextAlign, TextWrap};
 
 use super::fonts::Fonts;
 use super::shape::{self, Bidi, Cluster, Glyph, Para, Span};
-use crate::cache::{ShapeCache, hash_shape_key};
+use crate::cache::ShapeCache;
 use crate::{FontKey, GlyphPos, LayoutOptions, LineInfo, TextLayout, TextRun, TextStyle};
 
 /// Slack (px) before a line counts as wider than its container.
@@ -297,11 +297,11 @@ struct Layouter<'a, 'b> {
 pub(crate) fn layout(
     fonts: &mut Fonts,
     cache: &mut ShapeCache<PreparedPortable>,
+    key: u64,
     text: &str,
     runs: &[TextRun],
     opts: &LayoutOptions,
 ) -> TextLayout {
-    let key = hash_shape_key(text, runs, opts.direction);
     if let Some(prep) = cache.get(key, text, runs, opts.direction) {
         return lay_out(fonts, prep, text, runs, opts);
     }
@@ -461,6 +461,8 @@ impl Layouter<'_, '_> {
 
         TextLayout {
             size: weft_base::Size::new(widest, y),
+            em: crate::em_of(&glyphs),
+            fits: 0.0,
             lines,
             glyphs,
             text_len: text.len(),

@@ -24,6 +24,10 @@ pub(crate) fn pieces(text: &str, opts: &LayoutOptions) -> Option<Vec<Range<usize
     {
         return None;
     }
+    // Most texts are a paragraph: counted first, which is quicker than to look at each.
+    if text.bytes().filter(|&b| b == b'\n').count() < LINES {
+        return None;
+    }
     let mut out = Vec::new();
     let mut start = 0;
     let ends = text.bytes().enumerate().filter(|&(_, b)| b == b'\n');
@@ -54,6 +58,8 @@ pub(crate) fn join(
         glyphs: Vec::with_capacity(text.len()),
         text_len: text.len(),
         truncated: false,
+        em: 0.0,
+        fits: f32::INFINITY,
     };
     let mut own: Vec<TextRun> = Vec::new();
     for piece in pieces {
@@ -87,6 +93,8 @@ pub(crate) fn join(
             }));
         out.size.w = out.size.w.max(part.size.w);
         out.size.h += part.size.h;
+        out.em = out.em.max(part.em);
+        out.fits = out.fits.min(part.fits);
     }
     out
 }

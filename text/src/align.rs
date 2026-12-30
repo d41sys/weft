@@ -53,19 +53,18 @@ pub(crate) fn paragraph_rtl(text: &str, start: usize, dir: Direction) -> bool {
 #[cfg(all(coretext, not(feature = "portable")))]
 /// Sets `rtl` on every line from the direction of the paragraph it is in.
 pub(crate) fn mark_directions(lines: &mut [LineInfo], text: &str, dir: Direction) {
+    // The last line's start, and the direction of its paragraph.
     let mut last: Option<(usize, bool)> = None;
     for line in lines {
-        let start = text[..line.range.start.min(text.len())]
-            .rfind('\n')
-            .map_or(0, |i| i + 1);
+        let at = line.range.start.min(text.len());
         line.rtl = match last {
-            Some((s, rtl)) if s == start => rtl,
+            Some((from, rtl)) if from <= at && !text[from..at].contains('\n') => rtl,
             _ => {
-                let rtl = paragraph_rtl(text, start, dir);
-                last = Some((start, rtl));
-                rtl
+                let start = text[..at].rfind('\n').map_or(0, |i| i + 1);
+                paragraph_rtl(text, start, dir)
             }
         };
+        last = Some((at, line.rtl));
     }
 }
 

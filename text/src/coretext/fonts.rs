@@ -6,11 +6,12 @@ use std::fmt::Write as _;
 use std::ptr;
 use std::sync::Arc;
 
+use foldhash::fast::RandomState;
 use objc2_core_foundation::*;
 use objc2_core_text::*;
 
 use super::cf::{self, Dict};
-use crate::{FontFeatures, FontKey, Setting, TextStyle};
+use crate::{FontFeatures, FontKey, FontMetrics, Setting, TextStyle};
 
 /// OpenType axis tags as the integers CoreText uses for variation identifiers.
 const AXIS_WGHT: i64 = 0x7767_6874;
@@ -147,7 +148,8 @@ struct ResolveKey {
 pub(crate) struct Fonts {
     faces: Vec<Face>,
     face_index: HashMap<String, u32>,
-    resolved: HashMap<ResolveKey, CFRetained<CTFont>>,
+    /// The font of a style, and its metrics, which each layout asks for.
+    resolved: HashMap<ResolveKey, (CFRetained<CTFont>, FontMetrics), RandomState>,
     registered: Vec<Registered>,
     /// Lower-cased family name to whether CoreText has it installed.
     installed: HashMap<String, bool>,
@@ -158,7 +160,7 @@ impl Fonts {
         Fonts {
             faces: Vec::new(),
             face_index: HashMap::new(),
-            resolved: HashMap::new(),
+            resolved: HashMap::default(),
             registered: Vec::new(),
             installed: HashMap::new(),
         }
@@ -167,6 +169,15 @@ impl Fonts {
     /// The CTFont for a style: the first available family, with the rest of the
     /// list as its cascade so per-character fallback follows CSS order.
     pub(crate) fn resolve(&mut self, style: &TextStyle) -> CFRetained<CTFont> {
+        self.entry(style).0.clone()
+    }
+
+    /// The metrics of the CTFont for a style.
+    pub(crate) fn metrics(&mut self, style: &TextStyle) -> FontMetrics {
+        self.entry(style).1
+    }
+
+    fn entry(&mut self, style: &TextStyle) -> &(CFRetained<CTFont>, FontMetrics) {
         let key = ResolveKey {
             families: style.families.clone(),
             size: style.size.to_bits(),
@@ -174,8 +185,8 @@ impl Fonts {
             italic: style.italic,
             features: style.features,
         };
-        if let Some(font) = self.resolved.get(&key) {
-            return font.clone();
+        if self.resolved.contains_key(&key) {
+            return &self.resolved[&key];
         }
         let size = if style.size.is_finite() && style.size > 0.0 {
             f64::from(style.size).clamp(MIN_FONT_SIZE, MAX_FONT_SIZE)
@@ -240,8 +251,19 @@ impl Fonts {
         if self.resolved.len() >= RESOLVED_CAP {
             self.resolved.clear();
         }
-        self.resolved.insert(key, font.clone());
-        font
+        // SAFETY: plain getters on a live CTFont.
+        let metrics = unsafe {
+            FontMetrics {
+                ascent: font.ascent() as f32,
+                descent: font.descent() as f32,
+                leading: font.leading() as f32,
+                x_height: font.x_height() as f32,
+                cap_height: font.cap_height() as f32,
+                underline_offset: -font.underline_position() as f32,
+                underline_thickness: font.underline_thickness() as f32,
+            }
+        };
+        self.resolved.entry(key).or_insert((font, metrics))
     }
 
     /// Resolves one CSS family name (generic or concrete) to a font, or `None`.
