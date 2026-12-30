@@ -135,7 +135,16 @@ else
 fi
 [ "$mode" = land ] || exit 0
 
-gh pr checks "$pr" --required --watch --fail-fast --interval 30 >/dev/null || die "#$pr: a required check failed or has not started (gh pr checks $pr)"
+# The wait can be an hour: the network may drop, and a check may not have started yet.
+tries=0
+until gh pr checks "$pr" --required --watch --fail-fast --interval 30 >/dev/null; do
+  red=$(gh pr checks "$pr" --required --json name,bucket \
+    -q '[.[] | select(.bucket == "fail" or .bucket == "cancel") | .name] | join(", ")' || true)
+  [ -z "$red" ] || die "#$pr: red in CI: $red"
+  tries=$((tries + 1))
+  [ "$tries" -lt 10 ] || die "#$pr: CI cannot be read (gh pr checks $pr)"
+  sleep "${LAND_RETRY_SECONDS:-30}"
+done
 gh pr merge "$pr" --merge --match-head-commit "$oid" || die "#$pr was not merged"
 echo "merged #$pr"
 tidy

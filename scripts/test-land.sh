@@ -9,7 +9,7 @@ trap 'rm -rf "$tmp"' EXIT
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
-export FAKE="$tmp/gh" PATH="$tmp/bin:$PATH"
+export LAND_RETRY_SECONDS=0 FAKE="$tmp/gh" PATH="$tmp/bin:$PATH"
 mkdir -p "$tmp/bin" "$FAKE"
 failed=0
 
@@ -19,7 +19,10 @@ case "$1 $2 $*" in
   "pr list "*"--state open"*) cat "$FAKE/open" ;;
   "pr list "*"--state merged"*) cat "$FAKE/merged" ;;
   "pr view "*) cat "$FAKE/view" ;;
-  "pr checks "*) [ ! -x "$FAKE/while-waiting" ] || "$FAKE/while-waiting"; exit "$(cat "$FAKE/checks")" ;;
+  "pr checks "*--json*) cat "$FAKE/red" ;;
+  "pr checks "*)
+    if [ -s "$FAKE/drops" ]; then sed -i.bak 1d "$FAKE/drops"; exit 1; fi
+    [ ! -x "$FAKE/while-waiting" ] || "$FAKE/while-waiting"; exit "$(cat "$FAKE/checks")" ;;
   "pr merge "*)
     want=$(sed 's/.*--match-head-commit \([0-9a-f]*\).*/\1/' <<<"$*")
     [ "$want" = "$(git ls-remote origin refs/pull/1/head | cut -f1)" ] || { echo "head changed" >&2; exit 1; }
@@ -49,7 +52,7 @@ fresh() {
   echo '[package]' >Cargo.toml
   git add -A && git commit -qm base && git push -q origin main
   git worktree add -q -b feat/a "$wt"
-  : >"$FAKE/open"; : >"$FAKE/merged"; echo 0 >"$FAKE/checks"
+  : >"$FAKE/open"; : >"$FAKE/merged"; : >"$FAKE/red"; echo 0 >"$FAKE/checks"
 }
 
 # Commits what is in the worktree and makes it the head of the pull request.
@@ -108,8 +111,11 @@ fresh; echo 'fn b() {}' >>"$wt/kit/src/button.rs"; push; base=$(git rev-parse or
 land 1; is "no yes from the owner" 3 "$code"; git fetch -q; is "not merged" "$base" "$(git rev-parse origin/main)"
 land 1 --owner-ok; is "owner said yes" 0 "$code"; is "owner: branch" no "$(there refs/heads/feat/a)"
 
-fresh; echo more >>"$wt/docs/a.md"; push; echo 1 >"$FAKE/checks"; base=$(git rev-parse origin/main)
-land 1; is "red CI" 1 "$code"; git fetch -q; is "red CI: not merged" "$base" "$(git rev-parse origin/main)"
+fresh; echo more >>"$wt/docs/a.md"; push; echo 1 >"$FAKE/checks"; echo web >"$FAKE/red"; base=$(git rev-parse origin/main)
+land 1; is "red CI" 1 "$code"; says "red CI" "red in CI: web"; git fetch -q; is "red CI: not merged" "$base" "$(git rev-parse origin/main)"
+
+fresh; echo more >>"$wt/docs/a.md"; push; printf '1\n2\n' >"$FAKE/drops"; land 1; is "the network drops twice" 0 "$code"
+fresh; echo more >>"$wt/docs/a.md"; push; echo 1 >"$FAKE/checks"; land 1; is "CI cannot be read" 1 "$code"; says "CI cannot be read" "cannot be read"
 
 # A push while CI runs was never looked at.
 fresh; echo more >>"$wt/docs/a.md"; push; base=$(git rev-parse origin/main)
