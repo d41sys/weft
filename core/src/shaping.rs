@@ -74,6 +74,12 @@ fn same_lines(at: f32, layout: &TextLayout, width: f32) -> bool {
     !layout.truncated && width >= layout.size.w && width <= most
 }
 
+/// What a line may be cut at though it fits, `\n` aside: Core Text takes the first six for the end
+/// of a line only when it is given a width, and leaves the space of the last out of that width.
+const CUTS: [char; 7] = [
+    '\r', '\u{b}', '\u{c}', '\u{85}', '\u{2028}', '\u{2029}', '\u{a0}',
+];
+
 /// Whether `text` has surely no place to break: a word of ASCII letters and digits, or a number
 /// with its sign, points and per cent, or a time. Its narrowest layout is the one it has on a line.
 fn is_one_word(text: &str) -> bool {
@@ -146,7 +152,9 @@ impl TextCache {
         {
             return Arc::clone(&self.wrapped[i].1);
         }
-        let natural = self.natural.as_deref().filter(|_| !free);
+        // A text that may be cut at a width it fits in is shaped at it.
+        let moves = !free && !spec.text.contains(CUTS);
+        let natural = self.natural.as_deref().filter(|_| moves);
         let l = match natural.and_then(|l| l.moved_to(width, spec.para.align)) {
             Some(moved) => Arc::new(moved),
             None => self.shape(fonts, stats, spec, &spec.options(Some(width))),
@@ -245,8 +253,16 @@ mod tests {
             "\u{5e9}\u{5dc}\u{5d5}\u{5dd} 12",
             "a\nb",
             "",
+            "a\u{2028}b",
+            "a\u{85}b",
+            "a\rb",
+            "a\u{a0}",
         ] {
             for align in [Start, Center, End, Right, Justify] {
+                if align == Start && text.contains(CUTS) {
+                    // At the left the layout of one line is kept for every width it fits.
+                    continue;
+                }
                 let mut props = crate::el::text::<()>(text).raw.props;
                 props.para.align = align;
                 let spec = Spec::of(&props, weft_text::Direction::Auto, Default::default());
@@ -256,6 +272,7 @@ mod tests {
                 for width in [
                     whole + 30.0,
                     whole + 30.01,
+                    whole + 1.0,
                     whole + 0.02,
                     whole,
                     whole * 0.6,

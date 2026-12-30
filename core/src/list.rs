@@ -751,6 +751,26 @@ impl ListState {
 mod tests {
     use super::*;
 
+    /// The first batch of a frame follows what a row cost in the last frame that built any, and
+    /// is never large.
+    #[test]
+    fn the_first_batch_follows_what_a_row_cost_before() {
+        let mut budget = RowBudget::new(48);
+        budget.begin(0);
+        assert_eq!(budget.allowance(0), FIRST_BATCH, "nothing is known");
+        budget.built = 2;
+        budget.begin(2);
+        assert_eq!(budget.allowance(2), KNOWN_BATCH, "a text for a row");
+        budget.begin(2);
+        assert_eq!(budget.allowance(2), KNOWN_BATCH, "a frame without rows");
+        budget.built = 2;
+        budget.begin(22);
+        assert_eq!(budget.allowance(22), 4, "ten texts for a row");
+        budget.built = 1;
+        budget.begin(122);
+        assert_eq!(budget.allowance(122), FIRST_BATCH, "a row over the budget");
+    }
+
     /// The slow way: every row visited.
     struct Naive {
         h: Vec<Option<f32>>,

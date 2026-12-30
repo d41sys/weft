@@ -894,17 +894,3 @@ fn the_rows_a_scroll_brings_in_are_laid_out_once() {
     }
     assert!(brought > 12, "{brought} rows");
 }
-
-/// What a row cost before a jump does not let the jump go far past the budget.
-#[test]
-fn a_jump_after_a_scroll_stays_near_the_budget() {
-    let mut rt = small_budget();
-    for _ in 0..4 {
-        rt.wheel(100.0, 100.0, 0.0, -120.0);
-        rt.frame();
-    }
-    let before = stats(&mut rt).texts_shaped;
-    assert!(rt.press_key("far"));
-    let shaped = stats(&mut rt).texts_shaped - before;
-    assert!((1..=2 * BUDGET as u64).contains(&shaped), "{shaped}");
-}
