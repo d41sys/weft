@@ -90,8 +90,6 @@ const MEANT: &[(&str, &str, Rule, &str)] = &[
         Jumps,
         "on a line of an error, which has a colour of its own",
     ),
-    ("attachment-list", "att-rows:item:", Jumps, CARDS),
-    ("attachment-list", "att-tiles:item:", Jumps, CARDS),
     (
         "calendar-schedule",
         "calendar-schedule-demo:slot:",

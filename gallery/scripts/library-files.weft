@@ -84,6 +84,18 @@ press att-rows:item:notes.md:remove
 settle
 expect attachment-list-note text = "Removed notes.md"
 snapshot library-attachment-list-light
+# The whole card is lit, and stays so with the pointer on its button.
+hover att-rows:item:Harbour.jpg:open
+tick 300
+hover att-rows:item:Harbour.jpg:remove
+tick 300
+snapshot library-attachment-list-row-hover
+hover att-tiles:item:Harbour.jpg:open
+tick 300
+hover att-tiles:item:Harbour.jpg:remove
+tick 300
+snapshot library-attachment-list-tile-hover
+move -10 -10
 
 press nav:/media/folder-card
 settle
