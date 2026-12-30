@@ -327,7 +327,7 @@ generic @0,0,1100,900
         text @335,833,712,16 t="Code"
        generic #theme-switcher-part:code:wrap @301,859,758,0
  listbox #theme-part-select:list @313,625,296,86 ovl side="bottom"
-  generic @317,629,288,78
+  generic @317,629,288,78 sc=0,0,0,0 end
    option #theme-part-select:list:0 @317,629,288,26 lb="Low" foc tab
     generic @325,634,16,16
      image @326,635,14,14 deco
