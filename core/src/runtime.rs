@@ -3570,7 +3570,6 @@ impl RuntimeCore {
                 self.sync_pictures();
                 self.stamp_lists();
                 self.layout();
-                self.fit_pictures();
                 self.layout_stale = false;
                 self.targets_stale = true;
                 self.list = None;
@@ -3580,6 +3579,9 @@ impl RuntimeCore {
             }
             if self.overlays_stale {
                 self.layout_overlays();
+                // A layout of the rest always comes by here too: only now has every picture its
+                // box, one in an overlay with it.
+                self.fit_pictures();
                 self.list = None;
                 self.targets_stale = true;
                 self.settle_stale = true;

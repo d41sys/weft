@@ -56,7 +56,7 @@ fn app(picture: Picture, size: Option<(f32, f32)>, fit: ImageFit) -> Runtime<App
     Runtime::new(App { picture, fit, size }, view, (300.0, 300.0), 1.0, false)
 }
 
-fn images(rt: &mut Runtime<App>) -> Vec<(weft_core::Rect, Arc<ImageData>)> {
+fn images<S>(rt: &mut Runtime<S>) -> Vec<(weft_core::Rect, Arc<ImageData>)> {
     rt.frame()
         .cmds
         .iter()
@@ -377,4 +377,49 @@ fn a_picture_the_view_stops_showing_is_kept_until_the_cache_is_full_and_decoded_
     rt.update(|s, _| s.shown = true);
     assert!(rt.wait_for_pictures(WAIT));
     assert!(matches!(rt.picture_state(&pic), PictureState::Ready { .. }));
+}
+
+/// A picture shown small, and large in an overlay once it is opened.
+struct Enlarged {
+    picture: Picture,
+    open: bool,
+}
+
+fn enlarged(s: &Enlarged, _cx: &Cx) -> El<Enlarged> {
+    col()
+        .child(image::<Enlarged>(&s.picture).key("small").size(16.0, 8.0))
+        .children(s.open.then(|| {
+            weft_core::overlay()
+                .key("large")
+                .child(image::<Enlarged>(&s.picture).size(256.0, 128.0))
+        }))
+}
+
+#[test]
+fn a_picture_enlarged_in_an_overlay_is_decoded_again_at_that_size() {
+    let picture = Picture::from_bytes(encode_png(&RgbaImage {
+        width: 256,
+        height: 128,
+        data: [90, 120, 60, 255].repeat(256 * 128),
+        space: Default::default(),
+    }));
+    let state = Enlarged {
+        picture,
+        open: false,
+    };
+    let mut rt = Runtime::new(state, enlarged, (300.0, 300.0), 1.0, false);
+    assert!(rt.wait_for_pictures(WAIT));
+    rt.advance(1000.0);
+    let widest = |rt: &mut Runtime<Enlarged>| {
+        let mut all = images(rt);
+        all.sort_by(|a, b| a.0.w.total_cmp(&b.0.w));
+        let (rect, image) = all.pop().expect("a picture is drawn");
+        (rect.w, image.width)
+    };
+    assert_eq!(widest(&mut rt), (16.0, 16), "small, it keeps few pixels");
+
+    rt.update(|s, _| s.open = true);
+    assert!(rt.wait_for_pictures(WAIT));
+    rt.advance(1000.0);
+    assert_eq!(widest(&mut rt), (256.0, 256), "enlarged, it has them all");
 }
