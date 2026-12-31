@@ -192,6 +192,12 @@ fn number(value: &str) -> Result<f32, String> {
         .ok_or_else(|| format!("`{value}` is not a number"))
 }
 
+fn yes_no(value: &str) -> Result<bool, String> {
+    value
+        .parse()
+        .map_err(|_| format!("`{value}` is not true or false"))
+}
+
 fn non_negative(value: &str) -> Result<f32, String> {
     let n = number(value)?;
     if n < 0.0 {
@@ -420,11 +426,8 @@ fn set(theme: &mut Theme, path: &str, value: &str) -> Result<(), String> {
         "scrollbar.min_thumb" => non_neg!(t.scrollbar.min_thumb),
         "scrollbar.hold" => non_neg!(t.scrollbar.hold),
         "scrollbar.fade" => non_neg!(t.scrollbar.fade),
-        "scrollbar.on_scroll_only" => {
-            t.scrollbar.on_scroll_only = value
-                .parse()
-                .map_err(|_| format!("`{value}` is not true or false"))?;
-        }
+        "scrollbar.on_scroll_only" => t.scrollbar.on_scroll_only = yes_no(value)?,
+        "motion.light_slides" => t.motion.light_slides = yes_no(value)?,
         "scrollbar.thumb" => col!(t.scrollbar.thumb),
         "scrollbar.thumb_active" => col!(t.scrollbar.thumb_active),
         "scrollbar.track" => col!(t.scrollbar.track),

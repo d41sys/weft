@@ -1,6 +1,7 @@
 // A character made of grains: many along its outline, few inside it.
 // 0 the shape, 1 what it is doing (0 idle, 1 listening, 2 thinking, 3 speaking, 4 error), 2 the
-// level, 3..7 the colour, 7 how open its eyes are, 8 and 9 where they look.
+// level, 3..7 the colour, 7 how open its eyes are (below 0
+// they are drawn over it, and turn), 8 and 9 where they look.
 
 fn scatter(cell: vec2f) -> vec4f {
     let c = vec2u(vec2i(cell));
@@ -122,7 +123,8 @@ fn grains(at: vec2f, side: f32, sheet: f32, doing: i32, level: f32, soft: f32) -
             many = 0.09 + (rim + 0.25 * exp(away / 0.12)) * (0.22 + 1.15 * lag * lag);
         }
         many *= mix(1.0, 0.35, smoothstep(0.16, 0.42, g.y));
-        let clear = oval(vec2f(abs(g.x - look.x), g.y - look.y) - eye(), vec2f(0.05, 0.065));
+        let clear = oval(vec2f(abs(g.x - look.x), g.y - look.y) - eye(),
+            select(vec2f(0.05, 0.065), vec2f(0.07, 0.08), value(7u) < 0.0));
         many *= smoothstep(0.0, 0.03, clear);
     } else if doing == 1 {
         // Rings that come in from what it hears.
@@ -158,7 +160,7 @@ fn paint(at: vec2f) -> vec4f {
         let open = 0.012 + 0.04 * (0.35 + 0.65 * level) * (0.5 + 0.5 * sin(time * 13.0) * sin(time * 5.0));
         face = min(face, oval(p - vec2f(0.0, eye().y + 0.12), vec2f(0.042, open)));
     }
-    if face * side < soft {
+    if value(7u) >= 0.0 && face * side < soft {
         return vec4f(color, value(6u) * (1.0 - smoothstep(-soft, soft, face * side)));
     }
 

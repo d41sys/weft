@@ -137,6 +137,11 @@ pub fn mascot_pose(state: MascotState, level: f32) -> MascotPose {
 /// Where the body's centre is, as a part of the side.
 const BODY: (f32, f32) = (0.5, 0.52);
 
+/// How far the eyes turn after the pointer at most, and how far the whole leans, as parts of the
+/// side.
+const GAZE: f32 = 0.075;
+const LEAN: f32 = 0.04;
+
 /// The eyes' centres, as parts of the side.
 const EYES: [(f32, f32); 2] = [(0.38, 0.45), (0.62, 0.45)];
 
@@ -192,6 +197,24 @@ fn eyes(pose: &MascotPose, side: f32, error: bool) -> Path {
     p
 }
 
+/// The eyes of a stippled character, where its shader has them (`eye` in `stipple.wgsl`).
+fn stipple_eyes(shape: StippleShape, side: f32) -> Path {
+    let (ex, ey) = match shape {
+        StippleShape::Cat => (0.135, 0.07),
+        StippleShape::Ghost => (0.11, -0.05),
+        StippleShape::Sprout => (0.11, 0.12),
+        StippleShape::Drop => (0.105, 0.12),
+    };
+    let mut p = Path::new();
+    for x in [-ex, ex] {
+        let at = Point::new(side * (0.5 + x), side * (0.5 + ey));
+        p.move_to(Point::new(at.x + side * 0.032, at.y));
+        p.arc(at, side * 0.032, side * 0.046, 0.0, TAU);
+        p.close();
+    }
+    p
+}
+
 /// The mouth in the box `area`: a curve, opened into an oval as `mouth_open` grows.
 fn mouth(pose: &MascotPose, area: Rect) -> Path {
     let (cx, y) = (area.x + area.w * 0.5, area.y + area.h * 0.5);
@@ -229,6 +252,7 @@ pub struct AiMascot {
     level: f32,
     size: f32,
     ambient: bool,
+    follows: bool,
     look: MascotLook,
     tone: Option<Tone>,
 }
@@ -244,6 +268,7 @@ impl AiMascot {
             level: 0.0,
             size: 64.0,
             ambient: false,
+            follows: false,
             look: MascotLook::Blob,
             tone: None,
         }
@@ -293,6 +318,13 @@ impl AiMascot {
         self
     }
 
+    /// Its eyes follow the pointer about the window, and it leans that way a little (`false` by
+    /// default). It moves only while the pointer does.
+    pub fn follows_pointer(mut self, on: bool) -> Self {
+        self.follows = on;
+        self
+    }
+
     /// Builds the mascot.
     pub fn build<S: 'static>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
@@ -335,6 +367,17 @@ impl AiMascot {
                 .left(area.x)
                 .top(area.y)
                 .size(area.w, area.h)
+        };
+
+        // What looks at the pointer, up to `reach` of the side across and a little less down.
+        let turns = |name: &str, reach: f32, e: El<S>| {
+            if !self.follows {
+                return e;
+            }
+            part(name, full)
+                .toward_pointer(side * reach, side * reach * 0.8)
+                .animate(gentle(t))
+                .child(e)
         };
 
         // The halo: breathes at rest, beats with the voice, pulses while it thinks.
@@ -450,33 +493,41 @@ impl AiMascot {
             _ => 0.0,
         };
         let stippled = matches!(self.look, MascotLook::Stipple(_));
+        // At rest its eyes are drawn over the grains, so that they can turn; at work the grains
+        // move them.
+        let own_eyes = self.follows && state == MascotState::Idle;
         let mut figure_body = match self.look {
-            MascotLook::Stipple(shape) => part("body", full).child(
-                shader(stipple_shader())
-                    .key(format!("{k}:grains"))
-                    .shader_values([
-                        shape as u8 as f32,
-                        state as u8 as f32,
-                        if level.is_finite() {
-                            level.clamp(0.0, 1.0)
-                        } else {
-                            0.0
-                        },
-                        tint.r,
-                        tint.g,
-                        tint.b,
-                        tint.a,
-                        pose.eyes_open,
-                        pose.gaze.0,
-                        pose.gaze.1,
-                    ])
-                    .shader_plays(!still && !cx.reduced_motion())
-                    .size(side, side),
-            ),
+            MascotLook::Stipple(shape) => part("body", full)
+                .children(own_eyes.then(|| {
+                    let eyes = path(stipple_eyes(shape, side)).path_fill(tint);
+                    turns("gaze", GAZE, layer(eyes, full))
+                }))
+                .child(
+                    shader(stipple_shader())
+                        .key(format!("{k}:grains"))
+                        .shader_values([
+                            shape as u8 as f32,
+                            state as u8 as f32,
+                            if level.is_finite() {
+                                level.clamp(0.0, 1.0)
+                            } else {
+                                0.0
+                            },
+                            tint.r,
+                            tint.g,
+                            tint.b,
+                            tint.a,
+                            if own_eyes { -1.0 } else { pose.eyes_open },
+                            pose.gaze.0,
+                            pose.gaze.1,
+                        ])
+                        .shader_plays(!still && !cx.reduced_motion())
+                        .size(side, side),
+                ),
             MascotLook::Blob => part("body", full)
                 .child(layer(path(body(&pose, side, turn)).path_fill(tint), full))
-                .child(look)
-                .child(lips),
+                .child(turns("gaze", GAZE, look))
+                .child(turns("speech", GAZE * 0.6, lips)),
             MascotLook::Orb => {
                 let center = Point::new(side * BODY.0, side * BODY.1);
                 let r = side * 0.38 * pose.swell.min(1.15);
@@ -491,9 +542,10 @@ impl AiMascot {
                         path(inner).path_fill(face.with_alpha(0.18 + 0.14 * level)),
                         full,
                     ))
-                    .child(layer(
-                        path(spec).path_fill(Color::WHITE.with_alpha(0.45)),
-                        full,
+                    .child(turns(
+                        "gaze",
+                        GAZE * 1.4,
+                        layer(path(spec).path_fill(Color::WHITE.with_alpha(0.45)), full),
                     ))
             }
             MascotLook::Bot => {
@@ -527,7 +579,7 @@ impl AiMascot {
                             .radius(visor_h * 0.45)
                             .fill(Color::BLACK.with_alpha(0.28)),
                     )
-                    .child(look)
+                    .child(turns("gaze", GAZE, look))
             }
             MascotLook::Ring => {
                 let center = Point::new(side * 0.5, side * 0.5);
@@ -544,9 +596,10 @@ impl AiMascot {
                             .path_stroke(tint.with_alpha(0.45), side * 0.04),
                         full,
                     ))
-                    .child(layer(
-                        path(Path::circle(center, r_core)).path_fill(tint),
-                        full,
+                    .child(turns(
+                        "gaze",
+                        GAZE,
+                        layer(path(Path::circle(center, r_core)).path_fill(tint), full),
                     ))
             }
         };
@@ -560,7 +613,7 @@ impl AiMascot {
             .enter(Transition::fade(gentle(t)).scale(0.9))
             .exit(Transition::fade(quick(t)).scale(1.06))
             .children((!stippled).then_some(halo))
-            .child(figure_body);
+            .child(turns("lean", LEAN, figure_body));
         if state == MascotState::Thinking && !stippled {
             for (i, (x, y, r, secs)) in [
                 (0.8, 0.2, 0.03, 0.7),
