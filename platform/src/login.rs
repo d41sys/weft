@@ -1,9 +1,8 @@
 //! Launch at login: whether the application starts when the person signs in.
 //!
 //! macOS keeps a launch agent for the user (`~/Library/LaunchAgents/<id>.plist`, run at load),
-//! Windows a value under `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run`, other
-//! desktops a desktop entry in `~/.config/autostart`. They name the program that is running now.
-//! A page has none.
+//! other desktops a desktop entry in `~/.config/autostart`. They name the program that is running
+//! now. A page has none.
 
 #[cfg(all(not(target_family = "wasm"), any(not(mobile), test)))]
 use std::path::Path;
@@ -73,20 +72,8 @@ pub(crate) fn autostart_entry(id: &str, exe: &Path) -> Result<String, String> {
     ))
 }
 
-/// Formats the Windows `Run` registry value for `exe`, refusing characters that would break out
-/// of the double-quoted command string or inject control bytes.
-#[cfg(any(target_os = "windows", all(test, not(target_family = "wasm"))))]
-pub(crate) fn windows_run_value(exe: &Path) -> Result<String, String> {
-    let raw = exe.display().to_string();
-    if raw.is_empty() || raw.contains(['"', '\r', '\n', '\0']) || raw.ends_with('\\') {
-        return Err(format!("{exe:?} cannot be placed in a Windows Run value"));
-    }
-    Ok(format!("\"{raw}\""))
-}
-
 /// Writes `text` to `path` (making its folder) when `enabled`, removes the file when not.
 #[cfg(not(any(target_family = "wasm", mobile)))]
-#[cfg_attr(target_os = "windows", allow(dead_code))]
 pub(crate) fn file_entry(path: &Path, text: &str, enabled: bool) -> Result<(), String> {
     if enabled {
         if let Some(dir) = path.parent() {
@@ -124,29 +111,6 @@ mod imp {
         super::check_id(id)?;
         let path = path(id).ok_or("no home folder")?;
         super::file_entry(&path, &super::launch_agent(id, exe), enabled)
-    }
-}
-
-#[cfg(target_os = "windows")]
-mod imp {
-    use std::path::Path;
-
-    use crate::registry;
-
-    const RUN: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
-
-    pub(super) fn get(id: &str) -> bool {
-        super::check_id(id).is_ok() && registry::get_string(RUN, id).is_some()
-    }
-
-    pub(super) fn set(id: &str, exe: &Path, enabled: bool) -> Result<(), String> {
-        super::check_id(id)?;
-        if enabled {
-            let value = super::windows_run_value(exe)?;
-            registry::set_string(RUN, id, &value)
-        } else {
-            registry::delete_value(RUN, id)
-        }
     }
 }
 
@@ -234,26 +198,6 @@ mod tests {
         assert!(autostart_entry("app\nExec=evil", Path::new("/opt/bin")).is_err());
         assert!(autostart_entry(".evil", Path::new("/opt/bin")).is_err());
         assert!(autostart_entry("..", Path::new("/opt/bin")).is_err());
-    }
-
-    #[test]
-    fn windows_run_value_rejects_quotes_and_control_chars() {
-        assert_eq!(
-            windows_run_value(Path::new("C:\\Program Files\\App\\app.exe")).unwrap(),
-            "\"C:\\Program Files\\App\\app.exe\""
-        );
-        for bad in [
-            "",
-            "C:\\app\" /c calc.exe",
-            "C:\\app\r\n.exe",
-            "C:\\app\0.exe",
-            "C:\\dir\\",
-        ] {
-            assert!(
-                windows_run_value(Path::new(bad)).is_err(),
-                "should reject {bad:?}"
-            );
-        }
     }
 
     #[test]

@@ -2,9 +2,8 @@
 //! are, the room they take, the shape a window keeps, and the translucent surfaces under the
 //! regions of a scene.
 //!
-//! Only macOS draws a title bar under the content; macOS (`NSVisualEffectView` /
-//! `NSGlassEffectView`) and Windows 11 (`DWMWA_SYSTEMBACKDROP_TYPE` Mica / Acrylic / Mica Alt)
-//! provide translucent window materials, while other platforms paint opaque fallbacks.
+//! Only macOS draws a title bar under the content and provides translucent window materials
+//! (`NSVisualEffectView` / `NSGlassEffectView`); other platforms paint opaque fallbacks.
 
 use weft_base::Rect;
 use winit::window::Window;
@@ -39,13 +38,8 @@ fn sanitize_material_rect(rect: Rect) -> Option<Rect> {
 
 /// Whether the window surface needs transparency for system materials to show through.
 /// Always `false` when materials are unsupported or Reduce Transparency is enabled.
-fn needs_transparent_surface(
-    materials: bool,
-    reduced: bool,
-    backdrop: bool,
-    has_regions: bool,
-) -> bool {
-    materials && !reduced && (backdrop || has_regions)
+fn needs_transparent_surface(materials: bool, reduced: bool, has_regions: bool) -> bool {
+    materials && !reduced && has_regions
 }
 
 /// Moves the window's three buttons so that the first is at `at` (logical px from the window's
@@ -283,7 +277,7 @@ mod imp {
                 .iter()
                 .any(|region| super::sanitize_material_rect(region.rect).is_some());
             let want_transparent =
-                super::needs_transparent_surface(supported, reduced, false, has_valid_regions);
+                super::needs_transparent_surface(supported, reduced, has_valid_regions);
             if !want_transparent && self.views.is_empty() && !self.transparent {
                 return false;
             }
@@ -411,142 +405,7 @@ mod imp {
     }
 }
 
-#[cfg(target_os = "windows")]
-mod imp {
-    use std::ffi::c_void;
-    use std::sync::OnceLock;
-
-    use windows_sys::Win32::Foundation::{FreeLibrary, HWND};
-    use windows_sys::Win32::System::LibraryLoader::{
-        GetProcAddress, LOAD_LIBRARY_SEARCH_SYSTEM32, LoadLibraryExA,
-    };
-    use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
-    use winit::window::Window;
-
-    use crate::chrome::{Inset, Material, MaterialRegion};
-    use crate::panel::WindowOptions;
-
-    /// `DWMWA_SYSTEMBACKDROP_TYPE` (Windows 11 22H2+).
-    const DWMWA_SYSTEMBACKDROP_TYPE: u32 = 38;
-    const DWMSBT_NONE: i32 = 1;
-    const DWMSBT_MAINWINDOW: i32 = 2;
-    const DWMSBT_TRANSIENTWINDOW: i32 = 3;
-    const DWMSBT_TABBEDWINDOW: i32 = 4;
-
-    type DwmSetWindowAttributeFn = unsafe extern "system" fn(HWND, u32, *const c_void, u32) -> i32;
-
-    fn dwm_set_window_attribute() -> Option<DwmSetWindowAttributeFn> {
-        static FN: OnceLock<Option<DwmSetWindowAttributeFn>> = OnceLock::new();
-        *FN.get_or_init(|| {
-            // SAFETY: Loading `dwmapi.dll` strictly from System32 (`LOAD_LIBRARY_SEARCH_SYSTEM32`)
-            // and resolving `DwmSetWindowAttribute` with its documented Win32 ABI
-            // (`HRESULT (HWND, DWORD, LPCVOID, DWORD)`). On failure, `FreeLibrary` releases the
-            // handle; on success, the module stays pinned for the process lifetime because the
-            // resolved pointer is cached in `FN`.
-            unsafe {
-                let module = LoadLibraryExA(
-                    c"dwmapi.dll".as_ptr().cast(),
-                    std::ptr::null_mut(),
-                    LOAD_LIBRARY_SEARCH_SYSTEM32,
-                );
-                if module.is_null() {
-                    return None;
-                }
-                let Some(proc) = GetProcAddress(module, c"DwmSetWindowAttribute".as_ptr().cast())
-                else {
-                    FreeLibrary(module);
-                    return None;
-                };
-                Some(std::mem::transmute::<
-                    unsafe extern "system" fn() -> isize,
-                    DwmSetWindowAttributeFn,
-                >(proc))
-            }
-        })
-    }
-
-    fn backdrop_code(material: Material) -> i32 {
-        match material {
-            Material::Content => DWMSBT_MAINWINDOW,
-            Material::Popover => DWMSBT_TRANSIENTWINDOW,
-            Material::Sidebar | Material::Glass => DWMSBT_TABBEDWINDOW,
-        }
-    }
-
-    pub(super) fn place_buttons(_: &Window, _: (f32, f32)) {}
-
-    pub(super) fn set_movable(_: &Window, _: bool) {}
-
-    pub(super) fn button_held() -> bool {
-        false
-    }
-
-    pub(super) fn inset(_: &Window, _: &WindowOptions) -> Inset {
-        Inset::default()
-    }
-
-    pub(super) fn set_aspect(_: &Window, _: Option<f32>) -> bool {
-        false
-    }
-
-    pub(super) fn materials_supported() -> bool {
-        dwm_set_window_attribute().is_some()
-    }
-
-    #[derive(Default)]
-    pub(super) struct Views {
-        applied: Option<i32>,
-    }
-
-    impl Views {
-        pub(super) fn apply(
-            &mut self,
-            window: &Window,
-            regions: &[MaterialRegion],
-            reduced: bool,
-        ) -> bool {
-            let Some(set_attr) = dwm_set_window_attribute() else {
-                return false;
-            };
-            let hwnd = match window.window_handle().ok().map(|h| h.as_raw()) {
-                Some(RawWindowHandle::Win32(h)) => h.hwnd.get() as HWND,
-                _ => return false,
-            };
-            let first_valid = regions
-                .iter()
-                .find(|region| super::sanitize_material_rect(region.rect).is_some());
-            let want = if reduced {
-                DWMSBT_NONE
-            } else if let Some(region) = first_valid {
-                backdrop_code(region.material)
-            } else {
-                DWMSBT_NONE
-            };
-            let backdrop = want != DWMSBT_NONE;
-            if self.applied == Some(want) {
-                return super::needs_transparent_surface(true, reduced, backdrop, false);
-            }
-            // SAFETY: `hwnd` is a valid live Win32 window handle from `winit`, and `&want`
-            // points to a 4-byte `i32` matching `DWMWA_SYSTEMBACKDROP_TYPE`.
-            let hr = unsafe {
-                set_attr(
-                    hwnd,
-                    DWMWA_SYSTEMBACKDROP_TYPE,
-                    std::ptr::from_ref(&want).cast(),
-                    std::mem::size_of::<i32>() as u32,
-                )
-            };
-            if hr >= 0 {
-                self.applied = Some(want);
-                super::needs_transparent_surface(true, reduced, backdrop, false)
-            } else {
-                false
-            }
-        }
-    }
-}
-
-#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+#[cfg(not(target_os = "macos"))]
 mod imp {
     use winit::window::Window;
 
@@ -586,7 +445,7 @@ mod imp {
             let has_regions = regions
                 .iter()
                 .any(|region| super::sanitize_material_rect(region.rect).is_some());
-            super::needs_transparent_surface(false, reduced, false, has_regions)
+            super::needs_transparent_surface(false, reduced, has_regions)
         }
     }
 }
@@ -653,12 +512,9 @@ mod tests {
 
     #[test]
     fn reduce_transparency_keeps_surface_opaque() {
-        assert!(!needs_transparent_surface(true, true, false, true));
-        assert!(!needs_transparent_surface(true, true, true, true));
-        assert!(!needs_transparent_surface(true, true, true, false));
-        assert!(!needs_transparent_surface(false, false, true, true));
-        assert!(!needs_transparent_surface(true, false, false, false));
-        assert!(needs_transparent_surface(true, false, false, true));
-        assert!(needs_transparent_surface(true, false, true, false));
+        assert!(!needs_transparent_surface(true, true, true));
+        assert!(!needs_transparent_surface(false, false, true));
+        assert!(!needs_transparent_surface(true, false, false));
+        assert!(needs_transparent_surface(true, false, true));
     }
 }

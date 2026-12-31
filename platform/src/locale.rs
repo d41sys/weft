@@ -9,7 +9,6 @@
 //! | | where | a change while the app runs |
 //! |---|---|---|
 //! | macOS, iOS | `NSLocale.preferredLanguages` | the locale notification |
-//! | Windows | the user's preferred UI languages | read again when a window gets the focus |
 //! | Linux | `LANGUAGE`, `LC_ALL`, `LC_MESSAGES`, `LANG` | none: the environment is fixed when the process starts |
 //! | Android | the configuration's locale list | read again when the window gets the focus back |
 //! | a page | `navigator.languages` | the `languagechange` event |
@@ -112,64 +111,6 @@ mod imp {
                     &block,
                 );
             std::mem::forget(token);
-        }
-    }
-}
-
-#[cfg(target_os = "windows")]
-mod imp {
-    use windows_sys::Win32::Globalization::{GetUserPreferredUILanguages, MUI_LANGUAGE_NAME};
-
-    use super::Changed;
-
-    pub(super) fn preferred() -> Vec<String> {
-        let (mut count, mut len) = (0u32, 0u32);
-        // SAFETY: the first call asks for the size of the buffer, which takes no buffer; the second
-        // fills one of that many `u16`s, and the count and size are written through live pointers.
-        unsafe {
-            if GetUserPreferredUILanguages(
-                MUI_LANGUAGE_NAME,
-                &mut count,
-                std::ptr::null_mut(),
-                &mut len,
-            ) == 0
-                || len == 0
-            {
-                return Vec::new();
-            }
-            let mut buffer = vec![0u16; len as usize];
-            if GetUserPreferredUILanguages(
-                MUI_LANGUAGE_NAME,
-                &mut count,
-                buffer.as_mut_ptr(),
-                &mut len,
-            ) == 0
-            {
-                return Vec::new();
-            }
-            multi_string(&buffer)
-        }
-    }
-
-    /// The strings of a buffer of strings that each end in a NUL and that ends in an empty one.
-    fn multi_string(buffer: &[u16]) -> Vec<String> {
-        buffer
-            .split(|&c| c == 0)
-            .take_while(|s| !s.is_empty())
-            .map(String::from_utf16_lossy)
-            .collect()
-    }
-
-    /// Windows has a broadcast when the user's locale changes, but the window system the toolkit
-    /// uses does not pass it on: the list is read again when a window gets the focus.
-    pub(super) fn watch(_: Changed) {}
-
-    #[cfg(test)]
-    mod tests {
-        #[test]
-        fn a_multi_string_is_cut_at_its_empty_one() {
-            let buffer: Vec<u16> = "vi-VN\0en-US\0\0".encode_utf16().collect();
-            assert_eq!(super::multi_string(&buffer), ["vi-VN", "en-US"]);
         }
     }
 }

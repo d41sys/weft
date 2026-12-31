@@ -2,7 +2,7 @@
 # English source, or another program takes the input method). The marked text is what the
 # person converted: it stays, as typed text, and is not lost with the composition.
 #
-# macOS sends unmarkText. On Windows and Linux the window library says the input method was
+# macOS sends unmarkText. On Linux the window library says the input method was
 # disabled, and the host does the same as unmarkText.
 size 320 200
 focus line

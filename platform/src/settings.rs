@@ -1,17 +1,16 @@
 //! What the person set in the system, beyond the colour scheme and the wish for less motion:
 //! larger text, more contrast, less transparency, the accent colour, a screen that shows more
-//! than sRGB, the time of a double click and the lines of a wheel notch.
+//! than sRGB and the time of a double click.
 //!
 //! `read` takes what the system says now; `watch` calls a function when it changes, so that a
 //! window follows a change made while it runs. Each system says what it has and the rest keeps
 //! its default (see the table in the README):
 //!
-//! | | text | contrast | transparency | accent | wide colour | double click | wheel |
-//! |---|---|---|---|---|---|---|---|
-//! | macOS | none | yes | yes | yes | yes | yes | none |
-//! | Windows | yes | yes | yes | yes | none | yes | yes |
-//! | Linux (portal) | yes | yes | none | yes | none | yes | none |
-//! | a page | root font size | yes | yes | yes | yes | none | none |
+//! | | text | contrast | transparency | accent | wide colour | double click |
+//! |---|---|---|---|---|---|---|
+//! | macOS | none | yes | yes | yes | yes | yes |
+//! | Linux (portal) | yes | yes | none | yes | none | yes |
+//! | a page | root font size | yes | yes | yes | yes | none |
 
 use std::sync::Arc;
 
@@ -32,8 +31,6 @@ pub struct SystemSettings {
     pub wide_color: bool,
     /// The most seconds between the presses of a double click, when the system says.
     pub double_click_seconds: Option<f32>,
-    /// How many lines one notch of a wheel moves, when the system says.
-    pub wheel_lines: Option<f32>,
 }
 
 impl Default for SystemSettings {
@@ -45,7 +42,6 @@ impl Default for SystemSettings {
             accent: None,
             wide_color: false,
             double_click_seconds: None,
-            wheel_lines: None,
         }
     }
 }
@@ -56,8 +52,8 @@ pub const TEXT_SCALE_RANGE: (f32, f32) = (0.5, 3.0);
 
 impl SystemSettings {
     /// The settings with every number held to what makes sense: a text scale outside
-    /// `TEXT_SCALE_RANGE` (or not a number) is the nearest end (or 1), a double click time or a
-    /// wheel that is not positive is not reported.
+    /// `TEXT_SCALE_RANGE` (or not a number) is the nearest end (or 1), a double click time that is
+    /// not positive is not reported.
     pub fn sanitised(mut self) -> SystemSettings {
         self.text_scale = if self.text_scale.is_finite() {
             self.text_scale
@@ -65,9 +61,9 @@ impl SystemSettings {
         } else {
             1.0
         };
-        let positive = |v: Option<f32>| v.filter(|v| v.is_finite() && *v > 0.0);
-        self.double_click_seconds = positive(self.double_click_seconds);
-        self.wheel_lines = positive(self.wheel_lines);
+        self.double_click_seconds = self
+            .double_click_seconds
+            .filter(|s| s.is_finite() && *s > 0.0);
         self
     }
 }
@@ -199,7 +195,6 @@ mod imp {
             double_click_seconds: super::seconds_from_millis(
                 NSEvent::doubleClickInterval() * 1000.0,
             ),
-            ..SystemSettings::default()
         }
     }
 
@@ -213,86 +208,6 @@ mod imp {
             move || again(),
         );
         crate::power::observe_default("NSSystemColorsDidChangeNotification", move || changed());
-    }
-}
-
-#[cfg(target_os = "windows")]
-mod imp {
-    use std::sync::Mutex;
-
-    use windows::Foundation::TypedEventHandler;
-    use windows::UI::ViewManagement::{AccessibilitySettings, UIColorType, UISettings};
-    use windows_sys::Win32::UI::Input::KeyboardAndMouse::GetDoubleClickTime;
-    use windows_sys::Win32::UI::WindowsAndMessaging::{
-        SPI_GETWHEELSCROLLLINES, SystemParametersInfoW,
-    };
-
-    use super::{Changed, SystemSettings};
-
-    /// The objects the notices come from, kept while the process runs.
-    static WATCHED: Mutex<Option<(UISettings, AccessibilitySettings)>> = Mutex::new(None);
-
-    pub(super) fn read() -> SystemSettings {
-        let mut s = SystemSettings::default();
-        if let Ok(ui) = UISettings::new() {
-            if let Ok(scale) = ui.TextScaleFactor() {
-                s.text_scale = scale as f32;
-            }
-            if let Ok(c) = ui.GetColorValue(UIColorType::Accent) {
-                s.accent = Some([c.R, c.G, c.B]);
-            }
-            if let Ok(effects) = ui.AdvancedEffectsEnabled() {
-                s.reduce_transparency = !effects;
-            }
-        }
-        if let Ok(a) = AccessibilitySettings::new()
-            && let Ok(high) = a.HighContrast()
-        {
-            s.more_contrast = high;
-        }
-        // SAFETY: a plain read of the system's double click time, and a call that writes one
-        // `u32` through the pointer, which is to a live one.
-        unsafe {
-            s.double_click_seconds = super::seconds_from_millis(f64::from(GetDoubleClickTime()));
-            let mut lines: u32 = 0;
-            if SystemParametersInfoW(
-                SPI_GETWHEELSCROLLLINES,
-                0,
-                (&mut lines as *mut u32).cast(),
-                0,
-            ) != 0
-            {
-                s.wheel_lines = Some(lines as f32).filter(|l| *l > 0.0);
-            }
-        }
-        s
-    }
-
-    pub(super) fn watch(changed: Changed) {
-        let (Ok(ui), Ok(access)) = (UISettings::new(), AccessibilitySettings::new()) else {
-            return;
-        };
-        let handler = |changed: &Changed| {
-            let changed = changed.clone();
-            TypedEventHandler::<UISettings, windows::core::IInspectable>::new(move |_, _| {
-                changed();
-                Ok(())
-            })
-        };
-        let _ = ui.ColorValuesChanged(&handler(&changed));
-        let _ = ui.TextScaleFactorChanged(&handler(&changed));
-        let _ = ui.AdvancedEffectsEnabledChanged(&handler(&changed));
-        let again = changed.clone();
-        let _ = access.HighContrastChanged(&TypedEventHandler::<
-            AccessibilitySettings,
-            windows::core::IInspectable,
-        >::new(move |_, _| {
-            again();
-            Ok(())
-        }));
-        if let Ok(mut held) = WATCHED.lock() {
-            *held = Some((ui, access));
-        }
     }
 }
 
@@ -482,13 +397,11 @@ mod tests {
         let s = SystemSettings {
             text_scale: 9.0,
             double_click_seconds: Some(0.0),
-            wheel_lines: Some(f32::NAN),
             ..SystemSettings::default()
         }
         .sanitised();
         assert_eq!(s.text_scale, TEXT_SCALE_RANGE.1);
         assert_eq!(s.double_click_seconds, None);
-        assert_eq!(s.wheel_lines, None);
         let nan = SystemSettings {
             text_scale: f32::NAN,
             ..SystemSettings::default()

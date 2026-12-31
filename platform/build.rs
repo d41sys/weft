@@ -15,7 +15,7 @@ fn main() {
     if mobile {
         println!("cargo:rustc-cfg=mobile");
     }
-    if !mobile && os != "macos" && os != "windows" && !family.contains("wasm") {
+    if !mobile && os != "macos" && !family.contains("wasm") {
         println!("cargo:rustc-cfg=desktop_unix");
     }
 }

@@ -2,7 +2,7 @@
 # accented letter. Nothing else is typed: no space, no second accent.
 #
 # Two hosts, two shapes. macOS marks the accent while the dead key is down and replaces it with
-# what comes next (`ime-marked`, `ime-insert`). Windows and Linux give no event for the dead
+# what comes next (`ime-marked`, `ime-insert`). Linux and a page give no event for the dead
 # key; the key after it arrives as the character it made (`key ´`, `key é`).
 size 400 300
 focus line

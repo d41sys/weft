@@ -533,7 +533,7 @@ impl Act {
     }
 
     /// Shows the file at `path` in the system's preview: Quick Look on macOS, Sushi on a Linux
-    /// desktop that has it. Does nothing where the system has none (Windows, a page).
+    /// desktop that has it. Does nothing where the system has none (a page).
     pub fn preview_file(&mut self, path: impl Into<PathBuf>) {
         self.requests
             .push(Request::FileAction(FileAction::Preview, path.into()));
@@ -938,10 +938,10 @@ impl Act {
     }
 
     /// Keeps `secret` in the system's credential store under `service` and `account` (the
-    /// keychain, the Credential Manager, the Secret Service), replacing what was there. The call
-    /// is made off the main thread, and the answer comes to `Runtime::on_credential` tagged with
-    /// `tag`; the store may ask the person first, and the answer says if it is locked or they
-    /// refused. The secret is wiped from memory when the call is done.
+    /// keychain, the Secret Service), replacing what was there. The call is made off the main
+    /// thread, and the answer comes to `Runtime::on_credential` tagged with `tag`; the store may
+    /// ask the person first, and the answer says if it is locked or they refused. The secret is
+    /// wiped from memory when the call is done.
     pub fn credential_set(
         &mut self,
         tag: impl Into<String>,

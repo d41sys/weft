@@ -115,8 +115,8 @@ fn fetch(worker: usize, cache: &Path, id: TileId) -> bool {
     false
 }
 
-/// The person's own cache directory for tiles: `~/Library/Caches` on macOS, `%LOCALAPPDATA%`
-/// on Windows, else `$XDG_CACHE_HOME` or `~/.cache`; then `weft-kit-gallery/tiles`.
+/// The person's own cache directory for tiles: `~/Library/Caches` on macOS, else
+/// `$XDG_CACHE_HOME` or `~/.cache`; then `weft-kit-gallery/tiles`.
 fn cache_dir() -> Option<PathBuf> {
     let var = |name: &str| {
         std::env::var_os(name)
@@ -125,7 +125,6 @@ fn cache_dir() -> Option<PathBuf> {
     };
     let base = match std::env::consts::OS {
         "macos" => var("HOME").map(|home| home.join("Library").join("Caches")),
-        "windows" => var("LOCALAPPDATA"),
         _ => var("XDG_CACHE_HOME").or_else(|| var("HOME").map(|home| home.join(".cache"))),
     };
     Some(base?.join("weft-kit-gallery").join("tiles"))

@@ -267,20 +267,7 @@ mod imp {
     }
 
     pub fn clipboard_change_count() -> Option<u64> {
-        #[cfg(target_os = "windows")]
-        {
-            #[link(name = "user32")]
-            unsafe extern "system" {
-                fn GetClipboardSequenceNumber() -> u32;
-            }
-            // SAFETY: reads the system's clipboard sequence number; zero means unavailable.
-            let n = unsafe { GetClipboardSequenceNumber() };
-            (n != 0).then_some(u64::from(n))
-        }
-        #[cfg(not(target_os = "windows"))]
-        {
-            None
-        }
+        None
     }
 
     pub fn clipboard_read_text() -> Option<String> {

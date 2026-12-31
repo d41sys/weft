@@ -79,8 +79,7 @@ impl OpenOptions {
     }
 
     /// Whether the panel uses the system's list of recent files (on unless `false` is said). Off,
-    /// what is chosen is not added to the list, and the panel opens in `start`, or the home
-    /// folder, and not on the list. Windows keeps a choice out of the list; macOS has no switch
+    /// the panel opens in `start`, or the home folder, and not on the list. macOS has no switch
     /// for the list in the panel's sidebar, so there it is the starting place that changes; the
     /// desktop portal of a Linux desktop and a page have no such list to turn off.
     pub fn recent(mut self, on: bool) -> OpenOptions {
@@ -296,8 +295,7 @@ pub fn open_folder(path: &Path) -> bool {
 }
 
 /// Shows the file at `path` in the system's preview (Quick Look on macOS; Sushi, where it is
-/// installed, on a Linux desktop). False where the system has none: Windows has no preview a
-/// program can ask for, and a page has no files.
+/// installed, on a Linux desktop). False where the system has none: a page has no files.
 pub fn preview_file(path: &Path) -> bool {
     imp::preview_file(path)
 }

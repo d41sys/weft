@@ -1,6 +1,6 @@
 //! The application's identifier: a reverse-domain name (`com.example.bate`) that names it to the
-//! system where a name is needed: the toasts of Windows, the lock of a single instance, the
-//! entry that starts it at login.
+//! system where a name is needed: the lock of a single instance, the entry that starts it at
+//! login.
 
 use std::sync::Mutex;
 

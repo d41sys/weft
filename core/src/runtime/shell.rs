@@ -250,8 +250,8 @@ impl RuntimeCore {
     // ---- How the application starts and stays ----
 
     /// The name the system knows the application by, such as `com.example.notes`: letters,
-    /// digits, `.`, `-` and `_`. The single instance, the entry that starts it at login, the
-    /// toasts of Windows and the notifications of the desktops of Linux are under it.
+    /// digits, `.`, `-` and `_`. The single instance, the entry that starts it at login and the
+    /// notifications of the desktops of Linux are under it.
     pub fn set_app_id(&mut self, id: impl Into<String>) {
         let id = id.into();
         weft_platform::set_app_id(id.clone());
@@ -267,10 +267,10 @@ impl RuntimeCore {
     }
 
     /// Makes the application the one the system opens links of `scheme` with (`notes:` for
-    /// `notes:new`): Windows writes the registry, other desktops a desktop entry, and macOS
-    /// needs the scheme in the application's `Info.plist`, which a program cannot add to itself
-    /// (`Err` says when the bundle's has not got it). A link of the scheme in the arguments of a
-    /// launch is a link for `on_open`, also when the system could not be told (`Err`).
+    /// `notes:new`): a Linux desktop gets a desktop entry, and macOS needs the scheme in the
+    /// application's `Info.plist`, which a program cannot add to itself (`Err` says when the
+    /// bundle's has not got it). A link of the scheme in the arguments of a launch is a link for
+    /// `on_open`, also when the system could not be told (`Err`).
     pub fn claim_scheme(&mut self, scheme: &str) -> Result<(), String> {
         self.claim_scheme_with(scheme, weft_platform::launch::claim_scheme)
     }

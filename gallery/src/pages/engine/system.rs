@@ -132,7 +132,7 @@ pub fn secrets(s: &App, cx: &Cx) -> View {
             )
             .child(caption(
                 t,
-                "The keychain, the Credential Manager or the Secret Service, called off the main \
+                "The system's own store, the keychain or the Secret Service, called off the main \
                  thread. The answer says if the store is locked or the person refused.",
             )),
     )

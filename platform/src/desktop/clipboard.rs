@@ -1,4 +1,4 @@
-//! The system clipboard (`arboard`): Windows' and X11's and Wayland's.
+//! The system clipboard (`arboard`): X11's and Wayland's.
 //!
 //! One copy puts one form on it, with at most a plain-text alternative: files, else a picture,
 //! else HTML with its text, else text. A paste reads every form that is there. RTF is neither

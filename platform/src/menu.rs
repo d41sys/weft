@@ -753,12 +753,9 @@ mod imp {
     }
 }
 
-#[cfg(target_os = "windows")]
-use crate::desktop::win_menu as imp;
-
 /// The system has no menu bar a program fills, or this program does not: the chords of the
 /// items are all there is of them.
-#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+#[cfg(not(target_os = "macos"))]
 mod imp {
     use super::{Chosen, MenuBar};
 
@@ -767,26 +764,9 @@ mod imp {
     pub(super) fn install(_: &MenuBar) {}
 }
 
-/// Gives `window` the menu bar, on the systems whose menu bar is a part of the window.
-pub(crate) fn attach(window: &winit::window::Window) {
-    #[cfg(target_os = "windows")]
-    imp::attach(window);
-    #[cfg(not(target_os = "windows"))]
-    let _ = window;
-}
-
-/// Takes the menu bar from `window`, which is closing.
-pub(crate) fn detach(window: &winit::window::Window) {
-    #[cfg(target_os = "windows")]
-    imp::detach(window);
-    #[cfg(not(target_os = "windows"))]
-    let _ = window;
-}
-
 // ---- Shortcuts the host handles ----
 //
-// Off macOS the menu does not take the chords of its items (a Windows menu would need the
-// accelerator tables of a message loop the window library owns), so the host matches the key
+// Off macOS there is no menu to take the chords of its items, so the host matches the key
 // presses itself. The items the system has a meaning for are the host's too: it answers them
 // with numbers of its own, above the ones a scene makes.
 
@@ -806,53 +786,6 @@ pub(crate) fn standard_id(item: Standard) -> u32 {
 pub(crate) fn standard_of(id: u32) -> Option<Standard> {
     let at = id.checked_sub(STANDARD_BASE)?;
     Standard::ALL.get(at as usize).copied()
-}
-
-/// Whether the host does the standard item: the ones about the application as macOS keeps it
-/// (Hide, Services, the whole-application About) mean nothing elsewhere.
-#[cfg(target_os = "windows")]
-pub(crate) fn host_does(item: Standard) -> bool {
-    !matches!(
-        item,
-        Standard::About
-            | Standard::Services
-            | Standard::Hide
-            | Standard::HideOthers
-            | Standard::ShowAll
-            | Standard::BringAllToFront
-    )
-}
-
-/// The chord as a person reads it on a menu: `Ctrl+Shift+K`.
-#[cfg(any(target_os = "windows", test))]
-pub(crate) fn chord_text(chord: &KeyEvent) -> String {
-    let mut out = String::new();
-    if chord.mods.cmd || chord.mods.ctrl {
-        out.push_str("Ctrl+");
-    }
-    if chord.mods.alt {
-        out.push_str("Alt+");
-    }
-    if chord.mods.shift {
-        out.push_str("Shift+");
-    }
-    if chord.key.chars().count() == 1 {
-        out.push_str(&chord.key.to_uppercase());
-    } else {
-        out.push_str(&chord.key);
-    }
-    out
-}
-
-/// What a menu shows for an item: its title and, after a tab (a menu of Windows sets what
-/// follows the tab at the right), its chord.
-#[cfg(target_os = "windows")]
-pub(crate) fn label(title: &str, chord: Option<&KeyEvent>) -> String {
-    let title = title.replace('&', "&&");
-    match chord {
-        Some(c) => format!("{title}\t{}", chord_text(c)),
-        None => title,
-    }
 }
 
 #[cfg(not(target_os = "macos"))]
@@ -1281,15 +1214,6 @@ mod tests {
             }
             assert_eq!(standard_of(7), None);
             assert_eq!(standard_of(u32::MAX), None);
-        }
-
-        #[test]
-        fn a_chord_reads_as_on_a_menu() {
-            assert_eq!(
-                chord_text(&KeyEvent::new("k").cmd().shift()),
-                "Ctrl+Shift+K"
-            );
-            assert_eq!(chord_text(&KeyEvent::new("F5").alt()), "Alt+F5");
         }
     }
 }

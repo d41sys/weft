@@ -1,5 +1,5 @@
-//! Secrets in the system's credential store: the keychain of macOS, the Credential Manager of
-//! Windows, the Secret Service (`org.freedesktop.secrets`) of other desktops.
+//! Secrets in the system's credential store: the keychain of macOS, the Secret Service
+//! (`org.freedesktop.secrets`) of other desktops.
 //!
 //! A secret is kept under a `service` (what it is for) and an `account` (whose it is). The three
 //! calls block, and the system may ask the person (a locked keychain, a prompt for access), so
@@ -174,7 +174,7 @@ pub fn delete(service: &str, account: &str, options: &Options) -> Result<(), Cre
 
 /// Converts raw secret bytes into a `Secret` without cloning the buffer, wiping the bytes before
 /// returning an error if they are not valid UTF-8.
-#[cfg(any(target_os = "macos", target_os = "windows", desktop_unix, test))]
+#[cfg(any(target_os = "macos", desktop_unix, test))]
 fn secret_from_bytes(bytes: Vec<u8>) -> Result<Secret, CredentialError> {
     match String::from_utf8(bytes) {
         Ok(text) => Ok(Secret::from(text)),
@@ -452,131 +452,6 @@ mod imp {
         match unsafe { SecItemDelete(find.0) } {
             0 => Ok(()),
             status => Err(error(status)),
-        }
-    }
-}
-
-// ---- Windows: the Credential Manager ----
-
-#[cfg(target_os = "windows")]
-mod imp {
-    use windows_sys::Win32::Security::Credentials::{
-        CRED_PERSIST_LOCAL_MACHINE, CRED_TYPE_GENERIC, CREDENTIALW, CredDeleteW, CredFree,
-        CredReadW, CredWriteW,
-    };
-
-    use super::{CredentialError, Options, Secret};
-
-    /// The longest secret a generic credential holds (`CRED_MAX_CREDENTIAL_BLOB_SIZE`).
-    const MAX_BLOB: usize = 5 * 512;
-
-    const ERROR_NOT_FOUND: u32 = 1168;
-    const ERROR_NO_SUCH_LOGON_SESSION: u32 = 1312;
-    const ERROR_CANCELLED: u32 = 1223;
-    const ERROR_ACCESS_DENIED: u32 = 5;
-
-    fn wide(text: &str) -> Vec<u16> {
-        text.encode_utf16().chain(std::iter::once(0)).collect()
-    }
-
-    fn target(service: &str, account: &str) -> Vec<u16> {
-        wide(&format!("{service}/{account}"))
-    }
-
-    fn error(code: u32) -> CredentialError {
-        match code {
-            ERROR_NOT_FOUND => CredentialError::NotFound,
-            ERROR_NO_SUCH_LOGON_SESSION => CredentialError::Locked,
-            ERROR_CANCELLED | ERROR_ACCESS_DENIED => CredentialError::Denied,
-            other => CredentialError::Failed(format!("Credential Manager error {other}")),
-        }
-    }
-
-    fn last_error() -> u32 {
-        std::io::Error::last_os_error().raw_os_error().unwrap_or(0) as u32
-    }
-
-    pub(super) fn set(
-        service: &str,
-        account: &str,
-        secret: &Secret,
-        _: &Options,
-    ) -> Result<(), CredentialError> {
-        let bytes = secret.expose().as_bytes();
-        if bytes.len() > MAX_BLOB {
-            return Err(CredentialError::Failed(format!(
-                "a secret may be {MAX_BLOB} bytes at most here"
-            )));
-        }
-        let mut name = target(service, account);
-        let mut user = wide(account);
-        // SAFETY: a zeroed `CREDENTIALW` is valid (null pointers, zeros); the strings and the
-        // blob live until the call returns, which copies them.
-        let ok = unsafe {
-            let mut credential: CREDENTIALW = std::mem::zeroed();
-            credential.Type = CRED_TYPE_GENERIC;
-            credential.TargetName = name.as_mut_ptr();
-            credential.UserName = user.as_mut_ptr();
-            credential.CredentialBlobSize = bytes.len() as u32;
-            credential.CredentialBlob = bytes.as_ptr().cast_mut();
-            credential.Persist = CRED_PERSIST_LOCAL_MACHINE;
-            CredWriteW(&credential, 0)
-        };
-        if ok != 0 {
-            Ok(())
-        } else {
-            Err(error(last_error()))
-        }
-    }
-
-    pub(super) fn get(
-        service: &str,
-        account: &str,
-        _: &Options,
-    ) -> Result<Secret, CredentialError> {
-        let name = target(service, account);
-        let mut found: *mut CREDENTIALW = std::ptr::null_mut();
-        // SAFETY: `found` is where the system puts a credential it allocated, which is freed
-        // below once its blob is copied out.
-        let owned = unsafe {
-            if CredReadW(name.as_ptr(), CRED_TYPE_GENERIC, 0, &mut found) == 0 {
-                return Err(error(last_error()));
-            }
-            if found.is_null() {
-                return Err(CredentialError::Failed(
-                    "Credential Manager returned no data".to_string(),
-                ));
-            }
-            let blob_ptr = (*found).CredentialBlob;
-            let len = (*found).CredentialBlobSize as usize;
-            let owned = if len == 0 {
-                Ok(Vec::new())
-            } else if blob_ptr.is_null() {
-                Err(CredentialError::Failed(
-                    "Credential Manager returned null blob pointer".to_string(),
-                ))
-            } else {
-                // SAFETY: `found` is a valid `CREDENTIALW` allocated by `CredReadW`, `len > 0`,
-                // and `blob_ptr` is non-null and points to `len` readable and writable bytes
-                // owned by `found` until `CredFree`.
-                let bytes = std::slice::from_raw_parts(blob_ptr, len).to_vec();
-                // The system's copy is zeroed before it is given back.
-                std::ptr::write_bytes(blob_ptr, 0, len);
-                Ok(bytes)
-            };
-            CredFree(found.cast());
-            owned?
-        };
-        super::secret_from_bytes(owned)
-    }
-
-    pub(super) fn delete(service: &str, account: &str, _: &Options) -> Result<(), CredentialError> {
-        let name = target(service, account);
-        // SAFETY: `name` ends in a zero.
-        if unsafe { CredDeleteW(name.as_ptr(), CRED_TYPE_GENERIC, 0) } != 0 {
-            Ok(())
-        } else {
-            Err(error(last_error()))
         }
     }
 }

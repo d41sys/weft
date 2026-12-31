@@ -4,11 +4,10 @@ the systems want, into gallery/assets/icon/:
 
   weft-1024.png   the picture, for the web and for anything that wants a PNG
   weft-256.png    for a Linux desktop entry
-  weft.ico        16, 32, 48 and 256 px, for Windows
   weft.icns       128 to 1024 px, for macOS
 
 It uses nothing outside the Python standard library, and draws each size itself rather than
-scaling one down, so the edges are as clean at 16 px as at 1024. Run it again only to change
+scaling one down, so the edges are as clean at 128 px as at 1024. Run it again only to change
 the drawing: the files are kept in the repository so a build needs no Python.
 """
 import math
@@ -84,20 +83,6 @@ def png(size):
     )
 
 
-def ico(images):
-    """Entries of PNG data, which Windows has read since Vista."""
-    head = struct.pack("<HHH", 0, 1, len(images))
-    offset = 6 + 16 * len(images)
-    entries, data = b"", b""
-    for size, bytes_ in images:
-        # A width of 0 means 256.
-        entries += struct.pack(
-            "<BBBBHHII", size % 256, size % 256, 0, 0, 1, 32, len(bytes_), offset + len(data)
-        )
-        data += bytes_
-    return head + entries + data
-
-
 def icns(images):
     """Blocks of PNG data: ic07 is 128 px, ic08 256, ic09 512, ic10 1024."""
     kinds = {128: b"ic07", 256: b"ic08", 512: b"ic09", 1024: b"ic10"}
@@ -110,11 +95,10 @@ def icns(images):
 def main():
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "gallery", "assets", "icon")
     os.makedirs(out, exist_ok=True)
-    sizes = {s: png(s) for s in (16, 32, 48, 128, 256, 512, 1024)}
+    sizes = {s: png(s) for s in (128, 256, 512, 1024)}
     files = {
         "weft-1024.png": sizes[1024],
         "weft-256.png": sizes[256],
-        "weft.ico": ico([(s, sizes[s]) for s in (16, 32, 48, 256)]),
         "weft.icns": icns([(s, sizes[s]) for s in (128, 256, 512, 1024)]),
     }
     for name, data in files.items():

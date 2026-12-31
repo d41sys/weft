@@ -1,6 +1,6 @@
 # weft
 
-A GPU-rendered Rust UI engine for macOS, Windows, Linux (X11 and Wayland), the web, Android, and iOS. Screens are Rust functions from application state to an element tree styled by theme tokens.
+A GPU-rendered Rust UI engine for macOS, Linux (X11 and Wayland), the web, Android, and iOS. Screens are Rust functions from application state to an element tree styled by theme tokens.
 
 <p align="center">
   <picture>
@@ -33,7 +33,7 @@ Dependencies point strictly downward from apps and the `weft` facade to `weft-ba
 | `weft-md` | Incremental Markdown renderer with syntax highlighting (49 languages), TeX math, tables, and Mermaid diagrams |
 | `weft-core` | Elements, flex and grid layout, runtime, input, focus, theme tokens, motion, accessibility, and script runner |
 | `weft-platform` | Windowing (`winit`), `wgpu` surfaces, offscreen pictures, IME, clipboard, file panels, drag and drop, and media |
-| `weft-gfx` | `wgpu` renderer (Metal, DX12, Vulkan, WebGPU, WebGL2): SDF shapes, shadows, gradients, glyph atlas, layers, blur, damage rects |
+| `weft-gfx` | `wgpu` renderer (Metal, Vulkan, WebGPU, WebGL2): SDF shapes, shadows, gradients, glyph atlas, layers, blur, damage rects |
 | `weft-text` | Shaping, bidi, line breaking, and glyph rasterisation (CoreText on macOS/iOS, portable Rust engine elsewhere) |
 | `weft-anim` / `weft-edit` / `weft-catalog` | Spring/easing motion, pure text editing model, and JSON message catalogs |
 | `weft-base` | Shared leaf value types (geometry, colour, transforms, filters) and debug-only dev env vars |
@@ -90,7 +90,7 @@ See [examples/hello/src/main.rs](examples/hello/src/main.rs) for a runnable spri
 | [docs/guide.md](docs/guide.md) | App developer guide: state, layout, styling, text fields, Markdown, `weft-kit`, overlays, a11y, RTL, and system APIs |
 | [docs/architecture.md](docs/architecture.md) | Crate graph, responsibilities, facade features, and GPU layer memory lifecycle |
 | [docs/tooling.md](docs/tooling.md) | Running galleries, `.weft` scripts, snapshots, `WEFT_*` dev vars, `--trace`, `--film`, live tokens, and release bundles |
-| [docs/platforms.md](docs/platforms.md) | Platform feature matrix (macOS, Windows, Linux, Web, Android, iOS) and screen-reader verification checklist |
+| [docs/platforms.md](docs/platforms.md) | Platform feature matrix (macOS, Linux, Web, Android, iOS) and screen-reader verification checklist |
 | [PORTING.md](PORTING.md) | Platform hazards, web hosting, and bring-up checklists |
 | [ROADMAP.md](ROADMAP.md) | Current phase and planned milestones |
 | [BENCHMARKS.md](BENCHMARKS.md) | Performance benchmarks and methodology |
@@ -99,7 +99,7 @@ See [examples/hello/src/main.rs](examples/hello/src/main.rs) for a runnable spri
 
 ## Status
 
-Early ([ROADMAP.md](ROADMAP.md), phase 0). macOS is the reference host; Android, iOS, and live Windows/Linux desktop sessions still have platform paths that have only been compiled and tested headlessly ([docs/platforms.md](docs/platforms.md#verification-status-notes)).
+Early ([ROADMAP.md](ROADMAP.md), phase 0). macOS is the reference host; Android, iOS, and live Linux desktop sessions still have platform paths that have only been compiled and tested headlessly ([docs/platforms.md](docs/platforms.md#verification-status-notes)).
 
 ## License
 

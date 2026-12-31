@@ -789,9 +789,6 @@ struct Win {
     /// Shared with the text input of the window view, which the system calls between the
     /// events of the loop.
     scene: SharedScene,
-    /// OLE must release its drop target before the surface gives back the window.
-    #[cfg(target_os = "windows")]
-    win_drop: crate::desktop::win_drop::Registration,
     surf: Surf,
     scale: f32,
     /// The adapter for assistive tools.
@@ -1884,11 +1881,6 @@ impl Host {
                 .with_title_hidden(bar != chrome::TitleBar::Standard)
                 .with_fullsize_content_view(bar.is_full_size())
         };
-        #[cfg(target_os = "windows")]
-        let attrs = {
-            use winit::platform::windows::WindowAttributesExtWindows;
-            attrs.with_drag_and_drop(false)
-        };
         #[cfg(target_family = "wasm")]
         let _ = size;
         #[cfg(target_family = "wasm")]
@@ -1966,9 +1958,6 @@ impl Host {
             scene.poll();
         }
         let view = input::install(&window, Rc::clone(scene));
-        if !options.borderless {
-            menu::attach(&window);
-        }
         if view.is_none() {
             eprintln!("weft: the window's view is not the one expected: no input methods");
         }
@@ -1980,19 +1969,9 @@ impl Host {
                 None
             }
         };
-        #[cfg(target_os = "windows")]
-        let win_drop = {
-            let proxy = self.proxy.clone();
-            crate::desktop::win_drop::Registration::new(&window, Rc::clone(scene), move || {
-                drop(proxy.send_event(HostEvent::Wake(id)));
-            })
-            .map_err(|e| format!("cannot register the window for drag and drop: {e}"))?
-        };
         let mut win = Win {
             id,
             scene: Rc::clone(scene),
-            #[cfg(target_os = "windows")]
-            win_drop,
             surf,
             scale,
             tool,
@@ -2105,22 +2084,17 @@ impl Host {
         }
         let Win {
             scene,
-            #[cfg(target_os = "windows")]
-            win_drop,
             surf,
             tool,
             view,
             ..
         } = win;
-        #[cfg(target_os = "windows")]
-        drop(win_drop);
         if let Some(view) = view {
             input::uninstall(view);
         }
         // Where the accessibility adapter has nothing to release (the web), this drops nothing.
         #[allow(clippy::drop_non_drop)]
         drop(tool);
-        menu::detach(&surf.window);
         surf.window.set_visible(false);
         drop(surf);
         scene.borrow_mut().closed();

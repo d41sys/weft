@@ -37,24 +37,6 @@ pub(crate) fn generic(lc: &str) -> Option<Generic> {
 /// The family bundled with this crate; the end of every list.
 pub(crate) const BUNDLED_FAMILY: &str = "Inter";
 
-#[cfg(target_os = "windows")]
-pub(crate) fn candidates(g: Generic) -> &'static [&'static str] {
-    match g {
-        Generic::System => &["Segoe UI Variable Text", "Segoe UI", "Tahoma", "Arial"],
-        Generic::Rounded => &[
-            "Segoe UI Variable Display",
-            "Segoe UI",
-            "Arial Rounded MT Bold",
-        ],
-        Generic::Serif => &["Cambria", "Georgia", "Times New Roman"],
-        Generic::Mono => &["Cascadia Mono", "Consolas", "Courier New"],
-        Generic::Cursive => &["Segoe Script", "Comic Sans MS"],
-        Generic::Fantasy => &["Impact", "Gabriola"],
-        Generic::Emoji => EMOJI,
-        Generic::Math => &["Cambria Math", "Segoe UI Symbol"],
-    }
-}
-
 #[cfg(target_os = "macos")]
 pub(crate) fn candidates(g: Generic) -> &'static [&'static str] {
     match g {
@@ -89,7 +71,7 @@ pub(crate) fn candidates(g: Generic) -> &'static [&'static str] {
     }
 }
 
-#[cfg(not(any(target_os = "windows", target_os = "macos", target_os = "android")))]
+#[cfg(not(any(target_os = "macos", target_os = "android")))]
 pub(crate) fn candidates(g: Generic) -> &'static [&'static str] {
     match g {
         Generic::System => &[
@@ -136,28 +118,6 @@ const EMOJI: &[&str] = &[
     "EmojiOne Color",
 ];
 
-/// Families tried, in this order, for a character the style's own families lack, before every
-/// installed face is searched.
-#[cfg(target_os = "windows")]
-pub(crate) const FALLBACKS: &[&str] = &[
-    "Segoe UI",
-    "Segoe UI Symbol",
-    "Microsoft YaHei UI",
-    "Microsoft JhengHei UI",
-    "Yu Gothic UI",
-    "Malgun Gothic",
-    "Nirmala UI",
-    "Leelawadee UI",
-    "Segoe UI Historic",
-    "Ebrima",
-    "Gadugi",
-    "Myanmar Text",
-    "Mongolian Baiti",
-    "Microsoft Himalaya",
-    "Arial Unicode MS",
-    "Cambria Math",
-];
-
 #[cfg(target_os = "macos")]
 pub(crate) const FALLBACKS: &[&str] = &[
     "Helvetica Neue",
@@ -188,7 +148,7 @@ pub(crate) const FALLBACKS: &[&str] = &[
     "Droid Sans Fallback",
 ];
 
-#[cfg(not(any(target_os = "windows", target_os = "macos", target_os = "android")))]
+#[cfg(not(any(target_os = "macos", target_os = "android")))]
 pub(crate) const FALLBACKS: &[&str] = &[
     "Noto Sans",
     "DejaVu Sans",

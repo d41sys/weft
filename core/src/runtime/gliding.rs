@@ -9,7 +9,7 @@ use super::RuntimeCore;
 use crate::el::{Key, Mods, WheelEvent};
 use crate::motion::MAX_STEP;
 use crate::scroll::{
-    BOUNCE_OMEGA, GLIDE_NEAR, Glide, LINE, NOTCH, WheelSettings, snap_offset, spring_step,
+    BOUNCE_OMEGA, GLIDE_NEAR, Glide, NOTCH, WheelSettings, snap_offset, spring_step,
 };
 use crate::trace::Why;
 
@@ -50,20 +50,11 @@ impl RuntimeCore {
         self.wheel_settings
     }
 
-    /// How far a notch of the wheel moves the content, in logical px: what the app set, else
-    /// what the system says (its lines to a notch), else 120.
+    /// How far a notch of the wheel moves the content, in logical px: what the app set, else 120.
     pub fn notch_px(&self) -> f32 {
         self.wheel_settings
             .notch
             .filter(|n| n.is_finite() && *n > 0.0)
-            .or_else(|| {
-                self.sys
-                    .settings
-                    .wheel_lines
-                    .filter(|lines| lines.is_finite() && *lines > 0.0)
-                    .map(|lines| lines * LINE as f32)
-                    .filter(|px| px.is_finite() && *px > 0.0)
-            })
             .unwrap_or(NOTCH)
     }
 
@@ -475,7 +466,7 @@ impl RuntimeCore {
 #[cfg(test)]
 mod tests {
     use crate::scroll::{NOTCH, WheelSettings};
-    use crate::{Cx, El, Runtime, SystemSettings, col, el};
+    use crate::{Cx, El, Runtime, col, el};
 
     fn glide_runtime() -> Runtime<()> {
         fn view(_: &(), _: &Cx) -> El<()> {
@@ -499,28 +490,6 @@ mod tests {
                 glide: true,
             });
             assert_eq!(rt.notch_px(), NOTCH, "bad notch {bad} must fall back");
-        }
-        rt.set_wheel(WheelSettings {
-            notch: None,
-            glide: true,
-        });
-        for bad_lines in [
-            f32::NAN,
-            f32::INFINITY,
-            f32::NEG_INFINITY,
-            0.0,
-            -3.0,
-            f32::MAX,
-        ] {
-            rt.set_system(SystemSettings {
-                wheel_lines: Some(bad_lines),
-                ..Default::default()
-            });
-            assert_eq!(
-                rt.notch_px(),
-                NOTCH,
-                "bad wheel_lines {bad_lines} must fall back"
-            );
         }
     }
 

@@ -106,7 +106,7 @@ impl RuntimeCore {
         self.state_changed();
     }
 
-    /// Whether F7 turns caret browsing on and off. It does on Windows and Linux, where programs
+    /// Whether F7 turns caret browsing on and off. It does on Linux and the web, where programs
     /// that browse with a caret use it for that; on macOS, where F7 is a media key, it does not
     /// unless asked.
     pub fn set_caret_browsing_key(&mut self, on: bool) {

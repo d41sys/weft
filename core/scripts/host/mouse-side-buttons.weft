@@ -1,6 +1,6 @@
 # The side buttons of a mouse, on every desktop system and a page. The host turns the window
-# library's `MouseButton::Back` and `Forward` (macOS buttons 3 and 4, Windows X buttons, X11 8 and 9,
-# Wayland BTN_SIDE and BTN_EXTRA, a page's buttons 3 and 4) into `Scene::back` and
+# library's `MouseButton::Back` and `Forward` (macOS buttons 3 and 4, X11 8 and 9, Wayland
+# BTN_SIDE and BTN_EXTRA, a page's buttons 3 and 4) into `Scene::back` and
 # `Scene::forward`. Back is taken by an open menu or dialog first, then by `on_back`; forward
 # goes where back left, and when there is nowhere to go the press is not taken.
 size 400 300
