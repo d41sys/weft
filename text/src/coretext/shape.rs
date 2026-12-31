@@ -974,6 +974,10 @@ impl<'a> Shaper<'a> {
 
                 if limit.is_some_and(|l| pieces.len() + 1 >= l) && more {
                     truncated = true;
+                    if last_in_hard {
+                        // The line may have room for the mark at a wider width.
+                        fits = 0.0;
+                    }
                     if opts.ellipsis {
                         let end_reserve = if opts.end_reserve.is_finite() {
                             opts.end_reserve.max(0.0)
@@ -987,6 +991,9 @@ impl<'a> Shaper<'a> {
                     break 'outer;
                 }
                 let over = mw.filter(|m| opts.ellipsis && piece.width > m + EPS);
+                if over.is_some() {
+                    fits = fits.min(piece.width - NEAR);
+                }
                 let short = over.filter(|_| (pos, end) == (hs, he));
                 if let Some((drawn, width)) = short.and_then(|m| self.shortened(flow?, m)) {
                     piece.width = width;

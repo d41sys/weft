@@ -318,7 +318,8 @@ pub struct TextLayout {
     /// lines goes with it.
     pub em: f32,
     /// Its lines are the same at any width that all of them fit in and that is no more than this:
-    /// the next word of none has room. Zero where that is not known.
+    /// the next word of none has room. A text that was cut is still cut at any width that is no
+    /// more than this. Zero where that is not known.
     pub fits: f32,
 }
 
@@ -703,6 +704,38 @@ mod shape_cache_tests {
         }
         if cfg!(target_os = "macos") && !cfg!(feature = "portable") {
             assert!(wider > 500, "{wider} widths");
+        }
+    }
+
+    /// At each width up to what `fits` says, a text that was cut is cut.
+    #[test]
+    fn a_text_is_cut_at_every_width_said_to_cut_it() {
+        let mut fonts = FontSystem::new();
+        let text = "Two words, /compact and well-known (e-mail/post it)";
+        let mut known = 0;
+        for wrap in [TextWrap::Word, TextWrap::None] {
+            for max_lines in [Some(1), Some(2), None] {
+                let mut at = |w: f32| {
+                    let opts = LayoutOptions {
+                        max_width: Some(w),
+                        wrap,
+                        max_lines,
+                        ellipsis: true,
+                        ..LayoutOptions::default()
+                    };
+                    fonts.layout(text, &[], &opts)
+                };
+                for w in 20..360 {
+                    let of = at(w as f32);
+                    if of.truncated && of.fits > w as f32 {
+                        assert!(at(of.fits).truncated, "{w} at {}", of.fits);
+                        known += 1;
+                    }
+                }
+            }
+        }
+        if cfg!(target_os = "macos") && !cfg!(feature = "portable") {
+            assert!(known > 500, "{known} widths");
         }
     }
 
