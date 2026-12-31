@@ -659,6 +659,51 @@ fn a_chosen_item_is_neither_bare_nor_filled_twice_as_the_light_comes_and_goes() 
 }
 
 #[test]
+fn the_light_takes_the_next_items_colour_no_sooner_than_it_leaves() {
+    const FAINT: Color = Color::new(0.0, 0.0, 0.0, 0.05);
+    // As a chosen row under the pointer is to a plain one.
+    const STRONG: Color = Color::new(0.0, 0.0, 0.0, 0.1);
+    fn view(_: &(), _: &Cx) -> El<()> {
+        let row = |key: &str, over: Color| {
+            el().key(key)
+                .size(100.0, 20.0)
+                .hover_fill(over)
+                .animate(weft_core::motion::Motion::ease(0.1))
+        };
+        col().child(row("a", FAINT)).child(row("b", STRONG))
+    }
+    // How dark the first row is.
+    let dark = |rt: &mut Runtime<()>| {
+        let mut sum = 0.0;
+        for c in &rt.frame().cmds {
+            if let Cmd::Rect {
+                rect,
+                paint: Paint::Solid(p),
+                ..
+            } = c
+            {
+                sum += (rect.bottom().min(20.0) - rect.y.max(0.0)).max(0.0) / 20.0 * p.a;
+            }
+        }
+        sum
+    };
+    let mut rt = Runtime::new((), view, (100.0, 40.0), 1.0, false);
+    rt.pointer_move(50.0, 10.0);
+    for _ in 0..60 {
+        rt.advance(1.0 / 60.0);
+        rt.frame();
+    }
+    assert!((dark(&mut rt) - FAINT.a).abs() < 1e-3);
+    rt.pointer_move(50.0, 30.0);
+    for frame in 0..60 {
+        rt.advance(1.0 / 60.0);
+        let now = dark(&mut rt);
+        assert!(now < FAINT.a + 0.001, "frame {frame}: {now}");
+    }
+    assert!(dark(&mut rt) < 1e-3);
+}
+
+#[test]
 fn a_fill_on_its_way_to_another_is_never_darker_than_both() {
     const FAINT: Color = Color::new(0.0, 0.0, 0.0, 0.1);
     const GREY: Color = Color::new(0.85, 0.85, 0.85, 1.0);
