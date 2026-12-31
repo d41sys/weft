@@ -68,11 +68,14 @@ kept() {
 }
 
 tidy() {
-  local merged open branch oid tree why main_tree
+  local here merged open branch oid tree why main_tree
   git fetch -q --prune origin
   open=$(gh pr list --state open --limit 500 --json headRefName -q '.[].headRefName')
+  here=$(git for-each-ref --format='%(refname)' refs/heads refs/remotes/origin | sed -E 's#^refs/(heads|remotes/origin)/##')
   merged=$(gh pr list --state merged --base main --limit 200 --json headRefName,isCrossRepository \
     -q '.[] | select(.isCrossRepository | not) | .headRefName' | sort -u)
+  # Only what is still here: asking git about every old name takes minutes on a busy Mac.
+  merged=$(grep -xF -- "$here" <<<"$merged" || true)
   main_tree=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
   # The worktree this was started from may be the one that goes.
   cd "$main_tree"
