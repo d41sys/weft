@@ -838,13 +838,18 @@ pub fn select<S: 'static, O: Into<SelectOption>>(
     select_with(cx, &PlainLook, trigger, options, state, on_open, on_choose)
 }
 
+/// The most height the options of an open [`select`] take, in px; more of them scroll.
+pub const SELECT_MAX_H: f32 = 300.0;
+
 /// A [`select`] whose button is the app's own and whose list is drawn by `look`. `trigger` is
 /// any element with a key, a label that says what is chosen and the keyboard focus; it is made
 /// the button of the list: it gets the role `Role::ComboBox`, the expanded state, and the press
 /// and the arrow keys that open the list. The list is keyed `<key>:list` and its options, with
-/// headings and separators counted, `<key>:list:<n>`.
+/// headings and separators counted, `<key>:list:<n>`. A list taller than [`SELECT_MAX_H`], or
+/// than the room beside the button, scrolls, and opens with the chosen option in view.
 ///
 /// Panics when `trigger` has no key.
+#[track_caller]
 pub fn select_with<S: 'static>(
     cx: &Cx,
     look: &dyn PopupLook<S>,
@@ -910,7 +915,8 @@ pub fn select_with<S: 'static>(
             on_choose(s, i);
         },
     );
-    let list = look.surface(cx, PopupKind::Select, list, col().children(rows));
+    let rows = col().max_h(SELECT_MAX_H).scroll_y().children(rows);
+    let list = look.surface(cx, PopupKind::Select, list, rows);
     trigger.controls(list_key).child(list)
 }
 
