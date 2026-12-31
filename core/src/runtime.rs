@@ -1843,6 +1843,7 @@ impl RuntimeCore {
         self.light_slides = true;
         self.follow(&path);
         self.light_slides &= self.targets_stale;
+        self.aim_toward();
         // Tells the elements under the pointer that asked (`on_pointer_move_with`) where it is.
         // A move to where it already was (a duplicate event) is not a move: keys the box took
         // since keep what they said.
@@ -1868,6 +1869,7 @@ impl RuntimeCore {
         self.pointer = None;
         self.pointer_told.clear();
         self.follow(&[]);
+        self.aim_toward();
         self.bar_hover(&[], Point::ZERO);
         self.settle_focus();
     }
@@ -3634,7 +3636,7 @@ impl RuntimeCore {
         Targets {
             pos: Point::new(n.rect.x - origin.x, n.rect.y - origin.y),
             size: n.rect.size(),
-            translate: p.translate,
+            translate: p.translate + self.drawn_toward(i),
             scale: paint::scale_target(n, disabled),
             rotate: p.rotate,
             rotate_x: p.rotate_x,
@@ -3653,6 +3655,34 @@ impl RuntimeCore {
                 .then(|| paint::text_color(n, self.theme_at(i).scheme.is_dark())),
             trim: p.path.as_deref().map_or((0.0, 1.0), |s| s.trim),
             path: p.path.as_deref().map(|s| (Arc::clone(&s.path), s.morph)),
+        }
+    }
+
+    /// How far node `i` is drawn towards the pointer (`El::toward_pointer`).
+    fn drawn_toward(&self, i: usize) -> Point {
+        /// The pointer this far off, in px, draws it half the way.
+        const HALF: f32 = 90.0;
+        let (Some(most), Some(p)) = (self.nodes[i].props.toward, self.pointer) else {
+            return Point::ZERO;
+        };
+        if self.reduced {
+            return Point::ZERO;
+        }
+        let r = self.on_screen_settled(i);
+        let (dx, dy) = (p.x - r.x - r.w / 2.0, p.y - r.y - r.h / 2.0);
+        let share = 1.0 / (dx.hypot(dy) + HALF);
+        Point::new(most.x * dx * share, most.y * dy * share)
+    }
+
+    /// The pointer moved: what is drawn towards it is aimed again.
+    fn aim_toward(&mut self) {
+        if self
+            .lively
+            .iter()
+            .any(|&i| self.nodes[i].props.toward.is_some())
+        {
+            self.targets_stale = true;
+            self.list = None;
         }
     }
 

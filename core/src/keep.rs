@@ -567,6 +567,7 @@ fn paint_eq(a: &Props, b: &Props) -> bool {
         && a.focus_ring == b.focus_ring
         && a.theme == b.theme
         && a.translate == b.translate
+        && a.toward == b.toward
         && a.scale == b.scale
         && a.rotate == b.rotate
         && a.rotate_x == b.rotate_x

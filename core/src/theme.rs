@@ -284,6 +284,9 @@ pub struct Motion {
     pub spring_snappy: SpringSpec,
     /// Overshoots and comes back.
     pub spring_bouncy: SpringSpec,
+    /// The light of a list (`El::hover_group`) slides from item to item. Without, it is on the
+    /// item the pointer comes to at once, and gone from the last one.
+    pub light_slides: bool,
 }
 
 /// Corner-radius preset with concentric inner/outer pairings.
@@ -624,7 +627,7 @@ blend_fields! {
     Weights { regular, medium, semibold, bold }
     Type { family_text, family_serif, family_mono, xs, sm, md, lg, xl, menu, select, tooltip, weight }
     SpringSpec { stiffness, damping }
-    Motion { fast, normal, slow, tooltip_delay, submenu_delay, spring_gentle, spring_snappy, spring_bouncy }
+    Motion { fast, normal, slow, tooltip_delay, submenu_delay, spring_gentle, spring_snappy, spring_bouncy, light_slides }
     Shadows { low, mid, high }
     Scrollbar {
         width, width_active, inset, min_thumb, thumb, thumb_active, track, hold, fade,
@@ -731,6 +734,7 @@ fn shared_motion() -> Motion {
         spring_gentle: spring(400.0, 40.0),
         spring_snappy: spring(320.0, 28.0),
         spring_bouncy: spring(260.0, 14.0),
+        light_slides: true,
     }
 }
 

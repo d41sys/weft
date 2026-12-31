@@ -157,6 +157,12 @@ impl RuntimeCore {
     /// whose own fill it took over or gave back, which change at once.
     pub(super) fn aim_lights(&mut self) -> Vec<usize> {
         let hand = std::mem::take(&mut self.light_slides) && !self.reduced;
+        if !self.theme.motion.light_slides {
+            // Nothing is on its way: every item of a group has the fill it is to have.
+            return (0..self.nodes.len())
+                .filter(|&i| self.nodes[i].grouped)
+                .collect();
+        }
         let mut swapped = Vec::new();
         let lights = |n: &Node| n.props.hover_group || (n.hovered && hands_on(n));
         if !self.glowing && !self.lively.iter().any(|&i| lights(&self.nodes[i])) {
