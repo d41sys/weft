@@ -11,7 +11,7 @@
 
 use std::ops::Range;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
+use std::sync::{Arc, LazyLock, Mutex, MutexGuard, OnceLock};
 
 use weft_base::{Point, Rect, Size, TextAlign, TextWrap};
 
@@ -201,8 +201,10 @@ pub struct TextStyle {
 
 impl Default for TextStyle {
     fn default() -> Self {
+        static SYSTEM: LazyLock<Arc<Vec<String>>> =
+            LazyLock::new(|| Arc::new(vec!["system-ui".to_string()]));
         TextStyle {
-            families: Arc::new(vec!["system-ui".to_string()]),
+            families: Arc::clone(&SYSTEM),
             size: 14.0,
             weight: 400,
             italic: false,

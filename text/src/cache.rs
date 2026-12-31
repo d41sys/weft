@@ -1,6 +1,6 @@
 //! Bounded layout cache keyed by (text, runs, options).
 
-use std::collections::HashMap;
+use std::collections::{HashMap, hash_map};
 use std::hash::{BuildHasher, Hash, Hasher};
 use std::sync::{Arc, LazyLock};
 
@@ -182,8 +182,8 @@ struct Entry {
 
 #[derive(Default)]
 pub(crate) struct LayoutCache {
-    buckets: HashMap<u64, Vec<Entry>, RandomState>,
-    len: usize,
+    /// By `hash_key`. Of two keys with one hash the later is kept.
+    entries: HashMap<u64, Entry, RandomState>,
     bytes: usize,
     tick: u64,
 }
@@ -222,10 +222,9 @@ impl LayoutCache {
         self.tick += 1;
         let tick = self.tick;
         let entry = self
-            .buckets
-            .get_mut(&hash)?
-            .iter_mut()
-            .find(|e| &*e.text == text && runs_eq(&e.runs, runs) && opts_eq(&e.opts, opts))?;
+            .entries
+            .get_mut(&hash)
+            .filter(|e| &*e.text == text && runs_eq(&e.runs, runs) && opts_eq(&e.opts, opts))?;
         entry.used = tick;
         Some(entry.layout.clone())
     }
@@ -238,16 +237,6 @@ impl LayoutCache {
         opts: &LayoutOptions,
         layout: Arc<TextLayout>,
     ) {
-        if let Some(bucket) = self.buckets.get_mut(&hash)
-            && let Some(entry) = bucket
-                .iter_mut()
-                .find(|e| &*e.text == text && runs_eq(&e.runs, runs) && opts_eq(&e.opts, opts))
-        {
-            self.tick += 1;
-            entry.layout = layout;
-            entry.used = self.tick;
-            return;
-        }
         let bytes = key_bytes(text, runs)
             + size_of_val(&*layout.glyphs)
             + size_of_val(&*layout.lines)
@@ -255,34 +244,41 @@ impl LayoutCache {
         self.make_room(bytes);
         self.tick += 1;
         self.bytes += bytes;
-        self.buckets.entry(hash).or_default().push(Entry {
+        let entry = Entry {
             bytes,
             text: text.into(),
             runs: runs.to_vec(),
             opts: opts.clone(),
             layout,
             used: self.tick,
-        });
-        self.len += 1;
+        };
+        if let Some(before) = self.entries.insert(hash, entry) {
+            self.bytes -= before.bytes;
+        }
     }
 
     fn make_room(&mut self, new: usize) {
-        let all = self.buckets.values().flatten().map(|e| (e.used, e.bytes));
-        let Some(cutoff) = cutoff(all, (self.len, CAPACITY), (self.bytes, BUDGET), new) else {
+        let all = self.entries.values().map(|e| (e.used, e.bytes));
+        let Some(cutoff) = cutoff(
+            all,
+            (self.entries.len(), CAPACITY),
+            (self.bytes, BUDGET),
+            new,
+        ) else {
             return;
         };
-        (self.len, self.bytes) = (0, 0);
-        self.buckets.retain(|_, entries| {
-            entries.retain(|e| e.used > cutoff);
-            self.len += entries.len();
-            self.bytes += entries.iter().map(|e| e.bytes).sum::<usize>();
-            !entries.is_empty()
+        self.entries.retain(|_, e| {
+            let stays = e.used > cutoff;
+            if !stays {
+                self.bytes -= e.bytes;
+            }
+            stays
         });
     }
 
     pub(crate) fn clear(&mut self) {
-        self.buckets.clear();
-        (self.len, self.bytes) = (0, 0);
+        self.entries.clear();
+        self.bytes = 0;
     }
 }
 
@@ -306,8 +302,8 @@ struct ShapeEntry<T> {
 /// Tier-1 bounded LRU cache of width-independent shaped paragraphs so rewrapping at a new
 /// width (Taffy measure passes or window resizes) skips font resolution and shaping.
 pub(crate) struct ShapeCache<T> {
-    buckets: HashMap<u64, Vec<ShapeEntry<T>>, RandomState>,
-    len: usize,
+    /// By `hash_shape_key`. Of two keys with one hash the later is kept.
+    entries: HashMap<u64, ShapeEntry<T>, RandomState>,
     bytes: usize,
     tick: u64,
     #[cfg(test)]
@@ -317,8 +313,7 @@ pub(crate) struct ShapeCache<T> {
 impl<T> Default for ShapeCache<T> {
     fn default() -> Self {
         ShapeCache {
-            buckets: HashMap::default(),
-            len: 0,
+            entries: HashMap::default(),
             bytes: 0,
             tick: 0,
             #[cfg(test)]
@@ -336,10 +331,10 @@ impl<T> ShapeCache<T> {
         runs: &[TextRun],
         direction: Direction,
     ) -> Option<&T> {
-        let bucket = self.buckets.get_mut(&key)?;
-        let entry = bucket
-            .iter_mut()
-            .find(|e| &*e.text == text && e.direction == direction && runs_eq(&e.runs, runs))?;
+        let entry = self
+            .entries
+            .get_mut(&key)
+            .filter(|e| &*e.text == text && e.direction == direction && runs_eq(&e.runs, runs))?;
         self.tick += 1;
         entry.used = self.tick;
         #[cfg(test)]
@@ -362,41 +357,46 @@ impl<T> ShapeCache<T> {
         self.make_room(bytes);
         self.bytes += bytes;
         self.tick += 1;
-        self.len += 1;
-        let bucket = self.buckets.entry(key).or_default();
-        bucket.push(ShapeEntry {
+        let entry = ShapeEntry {
             bytes,
             text: text.into(),
             runs: runs.to_vec(),
             direction,
             value,
             used: self.tick,
-        });
-        &bucket.last().expect("just pushed").value
+        };
+        let kept = match self.entries.entry(key) {
+            hash_map::Entry::Occupied(mut e) => {
+                self.bytes -= e.insert(entry).bytes;
+                e.into_mut()
+            }
+            hash_map::Entry::Vacant(e) => e.insert(entry),
+        };
+        &kept.value
     }
 
     fn make_room(&mut self, new: usize) {
-        let all = self.buckets.values().flatten().map(|e| (e.used, e.bytes));
+        let all = self.entries.values().map(|e| (e.used, e.bytes));
         let Some(cutoff) = cutoff(
             all,
-            (self.len, SHAPE_CAPACITY),
+            (self.entries.len(), SHAPE_CAPACITY),
             (self.bytes, SHAPE_BUDGET),
             new,
         ) else {
             return;
         };
-        (self.len, self.bytes) = (0, 0);
-        self.buckets.retain(|_, entries| {
-            entries.retain(|e| e.used > cutoff);
-            self.len += entries.len();
-            self.bytes += entries.iter().map(|e| e.bytes).sum::<usize>();
-            !entries.is_empty()
+        self.entries.retain(|_, e| {
+            let stays = e.used > cutoff;
+            if !stays {
+                self.bytes -= e.bytes;
+            }
+            stays
         });
     }
 
     pub(crate) fn clear(&mut self) {
-        self.buckets.clear();
-        (self.len, self.bytes) = (0, 0);
+        self.entries.clear();
+        self.bytes = 0;
     }
 
     #[cfg(test)]
@@ -499,9 +499,7 @@ mod tests {
         }
 
         // Only 1 entry for the NaN key + 1 healthy entry: zero duplication or eviction.
-        assert_eq!(cache.len, 2);
-        let nan_bucket = &cache.buckets[&hash_key("nan!", &nan_runs, &nan_opts)];
-        assert_eq!(nan_bucket.len(), 1);
+        assert_eq!(cache.entries.len(), 2);
         assert!(
             cache
                 .get(
@@ -605,7 +603,7 @@ mod tests {
         }
         assert!(layouts.bytes <= BUDGET, "{}", layouts.bytes);
         let kept = |e: &Entry| e.bytes;
-        let sum: usize = layouts.buckets.values().flatten().map(kept).sum();
+        let sum: usize = layouts.entries.values().map(kept).sum();
         assert_eq!(layouts.bytes, sum);
         // One that is over the budget alone is kept, by itself: it is what is drawn.
         assert!(
@@ -613,7 +611,7 @@ mod tests {
                 .get(hash_key(&text, &[], &opts), &text, &[], &opts)
                 .is_some()
         );
-        assert_eq!(shapes.len, 1);
+        assert_eq!(shapes.entries.len(), 1);
     }
 
     #[test]
@@ -667,7 +665,7 @@ mod tests {
         }
 
         assert_eq!(builds, 1);
-        assert_eq!(cache.len, 2);
+        assert_eq!(cache.entries.len(), 2);
         assert_eq!(cache.hits(), (CAPACITY - 1) as u64);
 
         // Healthy entry was never evicted.
