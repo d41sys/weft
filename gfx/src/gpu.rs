@@ -12,8 +12,6 @@ type Shared<T> = std::rc::Rc<T>;
 
 use bytemuck::{Pod, Zeroable};
 
-/// Internal frame format: premultiplied, sRGB-encoded 8-bit RGBA (blending happens in encoded space).
-pub(crate) const FMT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8Unorm;
 /// Rounded clips a single draw can test.
 pub(crate) const MAX_CLIPS: usize = 6;
 
@@ -174,6 +172,7 @@ fn blend(src: wgpu::BlendFactor, dst: wgpu::BlendFactor) -> wgpu::BlendState {
 }
 
 struct PipelineBank {
+    format: wgpu::TextureFormat,
     layout_prim: wgpu::PipelineLayout,
     layout_tex: wgpu::PipelineLayout,
     layout_adv: wgpu::PipelineLayout,
@@ -251,7 +250,7 @@ impl PipelineBank {
                     module,
                     entry_point: Some(fs),
                     targets: &[Some(wgpu::ColorTargetState {
-                        format: FMT,
+                        format: self.format,
                         blend: Some(state),
                         write_mask: wgpu::ColorWrites::ALL,
                     })],
@@ -433,7 +432,10 @@ pub(crate) struct Gpu {
     /// Group 1 for separable blend modes: source and a copy of the destination.
     pub bgl_adv: wgpu::BindGroupLayout,
     layout_blit: wgpu::PipelineLayout,
-    blit_format: wgpu::TextureFormat,
+    /// Internal frame format: premultiplied, sRGB-encoded, 8 bits a channel (blending happens in
+    /// encoded space), in the order of the target where that is one, so that it can be drawn into.
+    pub format: wgpu::TextureFormat,
+    pub blit_format: wgpu::TextureFormat,
     pub sampler: wgpu::Sampler,
     bank: Shared<PipelineBank>,
     blit: OnceLock<wgpu::RenderPipeline>,
@@ -545,7 +547,13 @@ impl Gpu {
             immediate_size: 0,
         });
 
+        let blit_format = format;
+        let format = match blit_format {
+            wgpu::TextureFormat::Bgra8Unorm => blit_format,
+            _ => wgpu::TextureFormat::Rgba8Unorm,
+        };
         let bank = Shared::new(PipelineBank {
+            format,
             layout_prim,
             layout_tex,
             layout_adv,
@@ -573,13 +581,14 @@ impl Gpu {
             bgl_tex,
             bgl_adv,
             layout_blit,
-            blit_format: format,
+            format,
+            blit_format,
             sampler,
             bank,
             blit: OnceLock::new(),
             uniform_stride: u64::from(limits.min_uniform_buffer_offset_alignment).max(PASS_BYTES),
             max_dim: limits.max_texture_dimension_2d,
-            renderer: Default::default(),
+            renderer: crate::RendererId(crate::drawn::Apart::new(format).into()),
         }
     }
 
@@ -792,7 +801,7 @@ impl Pool {
             mip_level_count: 1,
             sample_count: 1,
             dimension: wgpu::TextureDimension::D2,
-            format: FMT,
+            format: gpu.format,
             usage: wgpu::TextureUsages::RENDER_ATTACHMENT
                 | wgpu::TextureUsages::TEXTURE_BINDING
                 | wgpu::TextureUsages::COPY_SRC

@@ -130,7 +130,7 @@ pub enum BorderKind {
 
 /// Which renderer asks. Two devices cannot be told apart by `==`, which compares places within
 /// their own instances: the device a window gets after it lost one is equal to the lost one.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug)]
 pub struct RendererId(Arc<drawn::Apart>);
 
 /// A frame that already lives in memory the GPU can read, handed over by the system that decoded
@@ -418,7 +418,7 @@ pub struct FrameStats {
     pub glyphs: u32,
     /// Number of allocated glyph atlas pages.
     pub atlas_pages: u32,
-    /// The logical rect that holds everything redrawn this frame; `None` = nothing changed.
+    /// The logical rect that holds everything redrawn this frame; `None` = nothing was.
     pub damage: Option<Rect>,
     /// How many rectangles it was redrawn in: changes that are far apart are redrawn apart.
     pub damage_rects: u32,
@@ -519,9 +519,11 @@ pub fn encode_png(img: &RgbaImage) -> Vec<u8> {
 
 /// The GPU renderer. One per device; keeps the previous frame so it can redraw only what changed.
 ///
-/// Colours blend in sRGB-encoded space (as browsers do) on a retained `Rgba8Unorm` texture holding
-/// premultiplied pixels; the final blit converts for *Srgb targets. Layer `radii` clip only the
-/// backdrop copy; clip layer content with a `PushClip` when it should be rounded too.
+/// Colours blend in sRGB-encoded space (as browsers do) on a retained 8-bit texture holding
+/// premultiplied pixels; the final blit converts for *Srgb targets. Frames that change most of the
+/// window one after the other are drawn into a target of the same format itself, whole, without the
+/// blit. Layer `radii` clip only the backdrop copy; clip layer content with a `PushClip` when it
+/// should be rounded too.
 pub struct Renderer {
     gpu: Gpu,
     atlas: Atlas,
@@ -538,6 +540,10 @@ pub struct Renderer {
     bg0: Option<wgpu::BindGroup>,
     /// Pool texture holding the last frame, with the size it was made for.
     retained: Option<(usize, u32, u32)>,
+    /// The last frame was drawn into its target itself: the retained one is an older frame.
+    behind: bool,
+    /// The last frame changed most of the window, and nothing in it read the frame so far.
+    sweeping: bool,
     prev: Option<DisplayList>,
     /// The last work the queue was given for a frame.
     submitted: Option<wgpu::SubmissionIndex>,
@@ -580,6 +586,8 @@ impl Renderer {
             pass_bytes: Vec::new(),
             bg0: None,
             retained: None,
+            behind: false,
+            sweeping: false,
             prev: None,
             submitted: None,
             kept: Kept::default(),
@@ -714,7 +722,26 @@ impl Renderer {
             x1: width as i32,
             y1: height as i32,
         };
-        let dmg = self.plan_damage(list, recreated, viewport);
+        let mut dmg = self.plan_damage(list, recreated, viewport);
+        // In a scroll of the window all of it is drawn or copied either way, so it is drawn where
+        // it is shown. The first such frame is drawn as any other: a change on its own is mostly
+        // followed by small ones, which the retained frame serves.
+        let sweeps = dmg.as_ref().is_some_and(|(rects, _)| {
+            let area = |r: &IRect| u64::from(r.w()) * u64::from(r.h());
+            rects.iter().map(area).sum::<u64>() * 4 >= area(&viewport) * 3
+        });
+        let straight = match &target {
+            Target::Here(view)
+                if sweeps && self.sweeping && self.gpu.blit_format == self.gpu.format =>
+            {
+                Some(view.clone())
+            }
+            _ => None,
+        };
+        if straight.is_some() || self.behind {
+            dmg = Some((vec![viewport], true));
+        }
+        self.sweeping = sweeps;
         self.atlas.begin(self.new_glyphs.filter(|_| !recreated));
 
         let mut draw_calls = 0;
@@ -754,8 +781,11 @@ impl Renderer {
                     keep,
                     &mut encoder,
                     &mut start,
+                    straight.as_ref().map(|view| (view, timer)),
                 );
+                blitted = self.behind;
                 if idx == last
+                    && !self.behind
                     && let Target::Here(view) = &target
                 {
                     self.blit(device, &mut encoder, view, timer, start.is_some());
@@ -857,6 +887,7 @@ impl Renderer {
             x1: w as i32,
             y1: h as i32,
         };
+        let behind = self.behind;
         let draw_calls = self.draw_frame(
             device,
             queue,
@@ -870,7 +901,9 @@ impl Renderer {
             false,
             &mut encoder,
             &mut None,
+            None,
         );
+        self.behind = behind;
 
         let row = (w * 4).next_multiple_of(wgpu::COPY_BYTES_PER_ROW_ALIGNMENT);
         let readback_size = u64::from(row) * u64::from(h);
@@ -943,6 +976,9 @@ impl Renderer {
             }
         }
         buffer.unmap();
+        if self.gpu.format == wgpu::TextureFormat::Bgra8Unorm {
+            data.chunks_exact_mut(4).for_each(|px| px.swap(0, 2));
+        }
         self.stats = FrameStats {
             cmds: list.cmds.len() as u32,
             draw_calls,
@@ -1103,7 +1139,9 @@ impl Renderer {
         Some((px, whole))
     }
 
-    /// Plans `list` onto pool texture `root` and records the passes into `encoder`. Returns the draw call count.
+    /// Plans `list` onto pool texture `root` and records the passes into `encoder`. Returns the draw
+    /// call count. With a view `straight`, what would go to `root` goes there, and `root` is left
+    /// `behind`, unless something in the frame reads what is drawn so far.
     #[allow(clippy::too_many_arguments)]
     fn draw_frame(
         &mut self,
@@ -1119,6 +1157,7 @@ impl Renderer {
         keep: bool,
         encoder: &mut wgpu::CommandEncoder,
         start: &mut Option<&wgpu::QuerySet>,
+        straight: Option<(&wgpu::TextureView, Option<&FrameTimer>)>,
     ) -> u32 {
         self.scratch.reset();
         {
@@ -1150,28 +1189,43 @@ impl Renderer {
             }
             self.unfinished.append(&mut planner.unfinished);
         }
-        self.encode(device, queue, encoder, start)
+        let read = self.scratch.steps.iter().any(|step| match step {
+            Step::Copy { src, .. } | Step::Effect { src, .. } => *src == root,
+            Step::Pass { draws, .. } => draws.iter().any(|d| d.bind == Bind::Tex(root)),
+        });
+        self.sweeping &= !read;
+        let straight = straight.filter(|_| !read).map(|(view, timer)| Straight {
+            root,
+            view,
+            size: (w, h),
+            timer,
+        });
+        self.behind = straight.is_some();
+        self.encode(device, queue, encoder, start, straight)
     }
 
-    /// Uploads the staged data and records every planned step.
+    /// Uploads the staged data and records every planned step, those onto the frame into the
+    /// target of `straight`.
     fn encode(
         &mut self,
         device: &wgpu::Device,
         queue: &wgpu::Queue,
         encoder: &mut wgpu::CommandEncoder,
         start: &mut Option<&wgpu::QuerySet>,
+        straight: Option<Straight<'_>>,
     ) -> u32 {
+        let straight = straight.as_ref();
         self.staging.flush(device, queue, encoder);
         let stride = self.gpu.uniform_stride as usize;
         self.pass_bytes.clear();
         for step in &self.scratch.steps {
             if let Step::Pass { target, .. } = step {
-                let t = self.pool.get(*target);
+                let (_, (w, h)) = place(&self.pool, straight, *target);
                 // The size, and whether the picture shaders convert to Display P3.
                 let wide = f32::from(self.space == OutputSpace::DisplayP3);
                 let start = self.pass_bytes.len();
                 self.pass_bytes.resize(start + stride, 0);
-                let u = [t.w as f32, t.h as f32, wide, 0.0];
+                let u = [w as f32, h as f32, wide, 0.0];
                 self.pass_bytes[start..start + size_of_val(&u)]
                     .copy_from_slice(bytemuck::cast_slice(&u));
             }
@@ -1224,7 +1278,9 @@ impl Renderer {
         let mut calls = 0;
         let mut slot = 0u32;
         let mut start_at = 0u64;
-        for step in &self.scratch.steps {
+        let pass = |step: &Step| matches!(step, Step::Pass { .. });
+        let last = self.scratch.steps.iter().rposition(pass);
+        for (i, step) in self.scratch.steps.iter().enumerate() {
             match step {
                 Step::Copy {
                     src,
@@ -1283,10 +1339,14 @@ impl Renderer {
                         }),
                         None => wgpu::LoadOp::Load,
                     };
+                    let (view, (w, h)) = place(&self.pool, straight, *target);
+                    // The blit ends the sample of a frame that has one.
+                    let ends = straight.and_then(|s| s.timer).filter(|_| last == Some(i));
+                    let begins = start.take();
                     let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
                         label: Some("weft pass"),
                         color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-                            view: &self.pool.get(*target).view,
+                            view,
                             depth_slice: None,
                             resolve_target: None,
                             ops: wgpu::Operations {
@@ -1295,24 +1355,23 @@ impl Renderer {
                             },
                         })],
                         depth_stencil_attachment: None,
-                        timestamp_writes: start.take().map(|query_set| {
-                            wgpu::RenderPassTimestampWrites {
+                        timestamp_writes: begins.or(ends.map(|timer| &timer.queries)).map(
+                            |query_set| wgpu::RenderPassTimestampWrites {
                                 query_set,
-                                beginning_of_pass_write_index: Some(0),
-                                end_of_pass_write_index: None,
-                            }
-                        }),
+                                beginning_of_pass_write_index: begins.map(|_| 0),
+                                end_of_pass_write_index: ends.map(|_| 1),
+                            },
+                        ),
                         occlusion_query_set: None,
                         multiview_mask: None,
                     });
                     pass.set_bind_group(0, bg0, &[slot * stride as u32]);
                     slot += 1;
-                    let t = self.pool.get(*target);
                     let whole = IRect {
                         x0: 0,
                         y0: 0,
-                        x1: t.w as i32,
-                        y1: t.h as i32,
+                        x1: w as i32,
+                        y1: h as i32,
                     };
                     // As a pass starts.
                     let mut cur_sc = whole;
@@ -1346,6 +1405,9 @@ impl Renderer {
                         pass.set_vertex_buffer(0, self.inst_buf.buf().slice(from..start_at));
                         pass.draw(0..4, 0..d.count);
                         calls += 1;
+                    }
+                    if let Some(timer) = ends {
+                        timer.sampled_after(&pass);
                     }
                 }
             }
@@ -1388,6 +1450,31 @@ impl Renderer {
         pass.draw(0..3, 0..1);
         if let Some(timer) = timer {
             timer.sampled_after(&pass);
+        }
+    }
+}
+
+/// A frame that is drawn into its target itself.
+struct Straight<'a> {
+    /// The pool texture the plan has in the place of the target.
+    root: usize,
+    view: &'a wgpu::TextureView,
+    size: (u32, u32),
+    /// What the last pass ends the sample of.
+    timer: Option<&'a FrameTimer>,
+}
+
+/// What a pass onto pool texture `target` draws into, and its size in px.
+fn place<'a>(
+    pool: &'a Pool,
+    straight: Option<&'a Straight<'_>>,
+    target: usize,
+) -> (&'a wgpu::TextureView, (u32, u32)) {
+    match straight {
+        Some(s) if s.root == target => (s.view, s.size),
+        _ => {
+            let t = pool.get(target);
+            (&t.view, (t.w, t.h))
         }
     }
 }

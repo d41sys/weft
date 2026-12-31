@@ -34,6 +34,11 @@ struct Rig {
 
 /// A renderer on a device with the limits of the web, which windows ask for; none without a GPU.
 fn rig() -> Option<Rig> {
+    rig_for(wgpu::TextureFormat::Rgba8Unorm)
+}
+
+/// The same for a target of `format`.
+fn rig_for(format: wgpu::TextureFormat) -> Option<Rig> {
     let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
     let adapter = block_on(instance.request_adapter(&wgpu::RequestAdapterOptions::default()));
     let Ok(adapter) = adapter else {
@@ -49,7 +54,7 @@ fn rig() -> Option<Rig> {
         }),
     )
     .expect("a device");
-    let renderer = Renderer::new(&device, &queue, wgpu::TextureFormat::Rgba8Unorm);
+    let renderer = Renderer::new(&device, &queue, format);
     Some(Rig {
         device,
         queue,
@@ -378,7 +383,17 @@ fn squares(x: f32, effect: Option<LayerEffect>) -> DisplayList {
 
 #[test]
 fn an_effect_draws_a_layer_again_from_its_own_picture() {
-    let Some(mut rig) = rig() else { return };
+    // Its layer has the order of channels of the target.
+    for format in [
+        wgpu::TextureFormat::Rgba8Unorm,
+        wgpu::TextureFormat::Bgra8Unorm,
+    ] {
+        let Some(rig) = rig_for(format) else { return };
+        an_effect_draws_a_layer_again(rig);
+    }
+}
+
+fn an_effect_draws_a_layer_again(mut rig: Rig) {
     let mirror = Shader::effect(
         "fn paint(at: vec2f) -> vec4f {
              let c = content(vec2f(frame.size.x - at.x, at.y));
