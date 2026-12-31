@@ -247,8 +247,8 @@ generic @0,0,1100,900
         image #phone-countries:code:header:chevron @313,438,14,14 deco
         text @335,437,712,16 t="Code"
        generic #phone-countries:code:wrap @301,463,758,0
- listbox #phone:country:list @305,315,185.56,577 ovl side="bottom"
-  generic @309,319,177.56,588
+ listbox #phone:country:list @305,315,185.56,308 ovl side="bottom"
+  generic @309,319,177.56,300 sc=0,0,0,288
    option #phone:country:list:0 @309,319,177.56,28 lb="United States  +1" tab
     generic @319,325,16,16
     text @343,325,133.56,16 t="United States  +1"

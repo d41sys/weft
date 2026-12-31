@@ -397,6 +397,36 @@ fn a_select_with_groups_names_its_headings_and_marks_the_chosen_option() {
     assert_eq!(rt.state().region, Some(3));
 }
 
+#[test]
+fn a_long_select_scrolls_beside_its_button_with_the_chosen_option_in_view() {
+    fn view(_: &(), cx: &Cx) -> El<()> {
+        col().size(400.0, 500.0).child(el().h(260.0)).child(
+            (0..60)
+                .fold(Select::new("long", "Long"), |s, i| {
+                    s.option(format!("Option {i}"))
+                })
+                .selected(Some(40))
+                .open(true)
+                .build(cx),
+        )
+    }
+    let mut rt = Runtime::new((), view, (400.0, 500.0), 1.0, false);
+    rt.frame();
+    rt.advance(1.0);
+    let button = rt.rect_of("long").unwrap();
+    let list = rt.rect_of("long:list").unwrap();
+    assert!(
+        list.bottom() <= button.y || list.y >= button.bottom(),
+        "{list:?} lies over {button:?}"
+    );
+    assert!(list.h <= weft::SELECT_MAX_H + 20.0, "{list:?}");
+    let chosen = rt.rect_of("long:list:40").unwrap();
+    assert!(
+        chosen.y >= list.y && chosen.bottom() <= list.bottom(),
+        "{chosen:?} is out of {list:?}"
+    );
+}
+
 // ---- Page ----
 
 fn page_view(_: &Ui, cx: &Cx) -> El<Ui> {
