@@ -489,6 +489,66 @@ fn the_light_does_not_slide_to_an_item_of_another_kind_or_a_disabled_one() {
     assert_eq!(shown(&mut rt), [0.0; 0], "a disabled one has no light");
 }
 
+#[test]
+fn a_handle_between_two_items_lights_up_in_its_place_and_the_light_goes_past_it() {
+    // In a hover group (`true`) or in none.
+    fn view(group: &bool, _: &Cx) -> El<bool> {
+        let part = |key: &str, w: f32| {
+            el().key(key)
+                .size(w, 20.0)
+                .hover_fill(OVER)
+                .animate(weft_core::motion::Motion::ease(0.1))
+        };
+        let items = weft_core::row()
+            .child(part("a", 100.0))
+            .child(part("handle", 8.0).role(weft_core::Role::Splitter))
+            .child(part("b", 100.0));
+        col()
+            .size(300.0, 300.0)
+            .child(if *group { items.hover_group() } else { items })
+    }
+    let lit = |rt: &mut Runtime<bool>| -> Vec<(f32, f32)> {
+        let cmds = &rt.frame().cmds;
+        let blue = cmds.iter().filter_map(|c| match c {
+            Cmd::Rect {
+                rect,
+                paint: Paint::Solid(p),
+                ..
+            } if p.b > 0.9 && p.a > 0.0 => Some((rect.x, rect.w)),
+            _ => None,
+        });
+        blue.collect()
+    };
+    let (a, handle, b) = ((0.0, 100.0), (100.0, 8.0), (108.0, 100.0));
+    for group in [false, true] {
+        let mut rt = Runtime::new(group, view, (300.0, 300.0), 1.0, false);
+        // Slowly over it, both ways: each shows its fill in its own place.
+        for (from, to) in [(50.0, 104.0), (104.0, 150.0), (150.0, 104.0), (104.0, 50.0)] {
+            rt.pointer_move(from, 10.0);
+            settle(&mut rt);
+            rt.pointer_move(to, 10.0);
+            for _ in 0..20 {
+                rt.advance(1.0 / 60.0);
+                for at in lit(&mut rt) {
+                    assert!(
+                        [a, handle, b].contains(&at),
+                        "group {group}: a light at {at:?}"
+                    );
+                }
+            }
+        }
+        // Fast past it: the light slides from the one item to the other.
+        settle(&mut rt);
+        rt.pointer_move(150.0, 10.0);
+        rt.advance(0.05);
+        let on = lit(&mut rt);
+        assert!(
+            matches!(on[..], [(x, _)] if x > 0.0 && x < 108.0),
+            "group {group}: {on:?}"
+        );
+    }
+}
+
 const WASHED: Color = Color::new(1.0, 0.0, 0.0, 0.2);
 
 /// Items in no group: one over a box that clips with two more in it, `open` high.

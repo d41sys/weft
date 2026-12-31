@@ -214,10 +214,10 @@ fn faint(all: &[Look], i: usize) -> Option<String> {
 }
 
 /// Whether `i` is an item the light is to slide to. One with a solid fill (a button that stands
-/// out, a raised choice) is not: the fill is what it is.
+/// out, a raised choice) is not: the fill is what it is. Nor is a handle between two items.
 fn is_item(l: &Look) -> bool {
     let solid = l.fill.is_some_and(|c| c.a > 0.5) && !l.slides;
-    l.hover_fill.is_some() && !l.leaving && !l.disabled && !solid
+    l.hover_fill.is_some() && !l.handle && !l.leaving && !l.disabled && !solid
 }
 
 /// Whether the items `a` and `b` are side by side: of one height in a row, or of one width in a
