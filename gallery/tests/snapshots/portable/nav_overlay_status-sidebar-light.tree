@@ -204,30 +204,36 @@ generic @0,0,1100,900 hov
             button #sidebar-demo:toggle @309,267,24,24 lb="Collapse sidebar" tab
              image @314,272,14,14 deco
            generic @301,299,232,340 sc=0,0,0,0 end
-            button #sidebar-demo:section:pinned @309,307,216,22 lb="Pinned" tab
-             image #sidebar-demo:section:pinned:chevron @317,312,12,12 deco
-             text @335,311,182,14 t="Pinned"
-            generic #sidebar-demo:sec:pinned:wrap @309,333,216,0
-            button #sidebar-demo:section:projects @309,337,216,22 lb="Projects" tab
-             image #sidebar-demo:section:projects:chevron @317,342,12,12 deco
-             text @335,341,182,14 t="Projects"
-            generic #sidebar-demo:sec:projects:wrap @309,363,216,139
-             list #sidebar-demo:sec:projects:rows @309,363,216,139 lb="Projects"
-              listitem #sidebar-demo:row:atlas @309,363,216,45 lb="Atlas" tab
-               image @317,377.5,16,16 deco
-               generic @341,369,176,33
-                text @341,369,176,19 t="Atlas"
-                text @341,388,176,14 t="atlas.weft.dev"
-              listitem #sidebar-demo:row:beacon @309,410,216,45 lb="Beacon" tab
-               image @317,424.5,16,16 deco
-               generic @341,416,176,33
-                text @341,416,176,19 t="Beacon"
-                text @341,435,176,14 t="beacon.weft.dev"
-              listitem #sidebar-demo:row:cinder @309,457,216,45 lb="Cinder" tab
-               image @317,471.5,16,16 deco
-               generic @341,463,176,33
-                text @341,463,176,19 t="Cinder"
-                text @341,482,176,14 t="cinder.weft.dev"
+            generic @309,307,216,26
+             generic #sidebar-demo:sec:pinned:head @309,307,216,26
+              generic #sidebar-demo:sec:pinned:title @309,307,216,26
+               button #sidebar-demo:section:pinned @309,307,216,22 lb="Pinned" tab
+                image #sidebar-demo:section:pinned:chevron @317,312,12,12 deco
+                text @335,311,182,14 t="Pinned"
+             generic #sidebar-demo:sec:pinned:wrap @309,333,216,0
+            generic @309,337,216,165
+             generic #sidebar-demo:sec:projects:head @309,337,216,26
+              generic #sidebar-demo:sec:projects:title @309,337,216,26
+               button #sidebar-demo:section:projects @309,337,216,22 lb="Projects" tab
+                image #sidebar-demo:section:projects:chevron @317,342,12,12 deco
+                text @335,341,182,14 t="Projects"
+             generic #sidebar-demo:sec:projects:wrap @309,363,216,139
+              list #sidebar-demo:sec:projects:rows @309,363,216,139 lb="Projects"
+               listitem #sidebar-demo:row:atlas @309,363,216,45 lb="Atlas" tab
+                image @317,377.5,16,16 deco
+                generic @341,369,176,33
+                 text @341,369,176,19 t="Atlas"
+                 text @341,388,176,14 t="atlas.weft.dev"
+               listitem #sidebar-demo:row:beacon @309,410,216,45 lb="Beacon" tab
+                image @317,424.5,16,16 deco
+                generic @341,416,176,33
+                 text @341,416,176,19 t="Beacon"
+                 text @341,435,176,14 t="beacon.weft.dev"
+               listitem #sidebar-demo:row:cinder @309,457,216,45 lb="Cinder" tab
+                image @317,471.5,16,16 deco
+                generic @341,463,176,33
+                 text @341,463,176,19 t="Cinder"
+                 text @341,482,176,14 t="cinder.weft.dev"
          generic @545,259,514,380
           text @566,280,472,18 t="The project Cinder"
         text #sidebar-note @301,651,758,18 t="Opened cinder"

@@ -17,8 +17,8 @@ use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::divider::Divider;
 use crate::look::{
     Action, Handler, Press, Pressing, Travel, collapse_exit, control_border, eased_height,
-    expand_spring, gentle, hover_surface, pressable, quick, reveal_slip, selection_mark,
-    slip_spring, switch_in, tone_color, tone_ink, tone_tint,
+    expand_body, expand_spring, gentle, hover_surface, pressable, quick, reveal_slip,
+    selection_mark, slip_spring, switch_in, tone_color, tone_ink, tone_tint,
 };
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::tag::{Tag, TagSize};
@@ -106,8 +106,9 @@ impl<S: 'static> ExpandableToolbar<S> {
         let mut root = card_frame(
             t,
             CardStyle::Raised,
-            col().key(self.key).w_full().pad(t.spacing.s3).gap(10.0),
+            col().key(self.key).w_full().pad(t.spacing.s3),
         );
+        let mut open_panel = None;
 
         if let Some(open_idx) = self.open_index.filter(|&i| i < self.sections.len()) {
             let sec = &self.sections[open_idx];
@@ -168,8 +169,11 @@ impl<S: 'static> ExpandableToolbar<S> {
                 )
                 .child(chips);
 
-            root = root.child(panel);
+            // The gap to the bar comes with the panel.
+            open_panel = Some(col().w_full().child(panel).child(el().h(10.0)));
         }
+        let room = col().key(format!("{k}-panel")).w_full();
+        root = root.child(expand_body(room, open_panel, t));
 
         let mut track = SegmentTrack::new(format!("{k}-toolbar"), "Quick actions")
             .role(Role::Toolbar)

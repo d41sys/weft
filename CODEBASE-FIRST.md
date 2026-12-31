@@ -85,6 +85,14 @@ A test that pins a private value (one colour, one constant) is rewritten to asse
 
 A new component is held to them by having a page. When the test fails, fix the component. `MEANT` in that file is for what is right as it is: the element, the one rule it may break, and the reason; a line there that is no longer needed fails the test too. It sees the light theme at 1100 by 900 and the states a page shows; look at the rest yourself.
 
+`every_component_answers_a_hand_smoothly` (`gallery/src/feel.rs`) opens the same pages and popups, moves the pointer and presses what folds, and measures every frame:
+
+1. As the pointer goes from one item to the next, neither shows a fill on the way that it has neither before nor after.
+2. What is not under the pointer stays where it is.
+3. What folds open or shut takes its room little by little.
+
+It has a `MEANT` of its own. Its clock is its own too, so it says nothing of how long a frame takes to draw, and it does not look at pictures, gradients or words.
+
 ## When the gate is already red
 
 1. Prove the failure was there before your change: read the CI log of the same commit (`gh run list --commit <sha>`), or run a clean worktree. Without that evidence, treat it as yours.

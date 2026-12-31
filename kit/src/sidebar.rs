@@ -13,7 +13,10 @@ use crate::choice::Tone;
 use crate::disclosure::{Disclosure, DisclosureSize};
 use crate::divider::Divider;
 use crate::input_shell::{InputShell, InputSize};
-use crate::look::{eased_width, expand_body, held, hover, quick, selected_fill, tone_ink};
+use crate::look::{
+    collapse_exit, eased_height, eased_width, expand_body, held, hover, quick, reveal_slip,
+    selected_fill, tone_ink,
+};
 use crate::status_indicator::{StatusIndicator, StatusSize};
 use crate::tag::Tag;
 
@@ -279,6 +282,9 @@ impl<S: 'static> Sidebar<S> {
         let mut first = true;
         for section in &self.sections {
             let folded = !rail && self.model.is_folded(&section.id) && !section.title.is_empty();
+            // The heading, or the line that stands for it in the rail, with the gap to the rows:
+            // the one takes room as the other gives it up, while the pane goes to its width.
+            let mut head_el = None;
             if !section.title.is_empty() && !rail {
                 let mut head = Disclosure::new(
                     format!("{key}:section:{}", section.id),
@@ -290,11 +296,33 @@ impl<S: 'static> Sidebar<S> {
                     let id = section.id.clone();
                     head = head.on_press(move |s, _| get(s).toggle_section(&id));
                 }
-                body = body.child(head.build(cx));
+                head_el = Some(
+                    col()
+                        .key(format!("{key}:sec:{}:title", section.id))
+                        .w_full()
+                        .child(head.build(cx)),
+                );
             } else if rail && !first {
-                body = body.child(Divider::horizontal().build(cx));
+                head_el = Some(
+                    col()
+                        .key(format!("{key}:sec:{}:line", section.id))
+                        .w_full()
+                        .child(Divider::horizontal().build(cx)),
+                );
             }
             first = false;
+            let mut head_slot =
+                eased_height(col().key(format!("{key}:sec:{}:head", section.id)).w_full());
+            if let Some(head) = head_el {
+                head_slot = head_slot.child(
+                    head.pad_edges(weft::Edges {
+                        bottom: t.spacing.s1,
+                        ..Default::default()
+                    })
+                    .enter(reveal_slip(0.0))
+                    .exit(collapse_exit(t)),
+                );
+            }
             let sec_wrap = col().key(format!("{key}:sec:{}:wrap", section.id)).w_full();
             let mut sec_rows = None;
             if !folded {
@@ -334,7 +362,12 @@ impl<S: 'static> Sidebar<S> {
                 }
                 sec_rows = Some(rows);
             }
-            body = body.child(expand_body(sec_wrap, sec_rows, t));
+            body = body.child(
+                col()
+                    .w_full()
+                    .child(head_slot)
+                    .child(expand_body(sec_wrap, sec_rows, t)),
+            );
         }
         body = body.arrow_nav(Nav::Vertical).hover_group();
         if let (Some(get), Some(_), false) = (get, &self.on_rename, rail) {

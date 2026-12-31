@@ -663,8 +663,7 @@ impl<S: 'static> LockScreen<S> {
 
         let stacks = self.stack.is_some() && self.notices.len() > 1;
         let shut = stacks && !self.expanded;
-        let mut list = col()
-            .key(format!("{key}:notices"))
+        let mut list = eased_height(col().key(format!("{key}:notices")))
             .w_full()
             .gap(8.0)
             .pad_xy(12.0, 0.0);

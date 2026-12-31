@@ -686,7 +686,7 @@ pub(crate) struct Grow {
     /// follows its end), and what the content asks for is read from what is in the element.
     pub forced: bool,
     /// The width the height was last known for: another width is another wrap of the text, and
-    /// the height that follows from it is taken at once.
+    /// the height that follows from it is taken at once, unless the width eases too.
     pub width: f32,
 }
 
@@ -727,51 +727,50 @@ impl Grow {
     }
 }
 
-/// A colour that may be absent: four numbers and whether it is meant to be there. A colour
-/// that goes fades out, and one that comes fades in from nothing, in its own hue.
+/// A colour that may be absent. It is moved with its red, green and blue as strong as it covers
+/// (premultiplied), so that on the way from a faint black to a full grey no darker one shows
+/// than either. A colour that goes fades out, and one that comes fades in, in its own hue.
 #[derive(Clone, Debug)]
 struct ColorChan {
     c: [Chan; 4],
-    on: bool,
+    to: Option<Color>,
 }
 
 impl ColorChan {
     fn new(to: Option<Color>) -> ColorChan {
-        let c = to.unwrap_or(Color::TRANSPARENT);
         ColorChan {
-            c: [
-                Chan::new(c.r, EPS_UNIT),
-                Chan::new(c.g, EPS_UNIT),
-                Chan::new(c.b, EPS_UNIT),
-                Chan::new(c.a, EPS_UNIT),
-            ],
-            on: to.is_some(),
+            c: Self::parts(to).map(|v| Chan::new(v, EPS_UNIT)),
+            to,
         }
     }
 
+    fn parts(c: Option<Color>) -> [f32; 4] {
+        let c = c.unwrap_or(Color::TRANSPARENT);
+        [c.r * c.a, c.g * c.a, c.b * c.a, c.a]
+    }
+
     fn go(&mut self, to: Option<Color>, motion: Option<Motion>, reduced: bool) {
-        match to {
-            Some(c) => {
-                if !self.on && self.c[3].value <= EPS_UNIT {
-                    self.c[0].snap(c.r);
-                    self.c[1].snap(c.g);
-                    self.c[2].snap(c.b);
-                }
-                self.on = true;
-                for (ch, v) in self.c.iter_mut().zip([c.r, c.g, c.b, c.a]) {
-                    ch.go(v, motion, Class::Fade, reduced);
-                }
-            }
-            None => {
-                self.on = false;
-                self.c[3].go(0.0, motion, Class::Fade, reduced);
-            }
+        self.to = to;
+        for (ch, v) in self.c.iter_mut().zip(Self::parts(to)) {
+            ch.go(v, motion, Class::Fade, reduced);
         }
     }
 
     fn get(&self) -> Option<Color> {
-        let [r, g, b, a] = std::array::from_fn(|i| finite_or(self.c[i].value, 0.0).clamp(0.0, 1.0));
-        (self.on || a > 0.0).then_some(Color::new(r, g, b, a))
+        // There, it is the very colour asked for.
+        if self.c.iter().all(|c| !c.running() && c.value == c.target) {
+            return self.to;
+        }
+        let [r, g, b, a] = self.c.each_ref().map(|c| finite_or(c.value, 0.0));
+        let a = a.clamp(0.0, 1.0);
+        let full = |v: f32| {
+            if a > 0.0 {
+                (v / a).clamp(0.0, 1.0)
+            } else {
+                0.0
+            }
+        };
+        (self.to.is_some() || a > 0.0).then_some(Color::new(full(r), full(g), full(b), a))
     }
 }
 

@@ -307,3 +307,38 @@ fn a_window_made_narrower_while_a_width_eases_is_the_new_end() {
     assert!(!rt.is_animating());
     assert_eq!(rect(&mut rt, "box").w, 200.0);
 }
+
+/// A box that eases both its sizes, in a pane that eases its width, and one that eases its
+/// height beside it there.
+fn both(s: &Ui, _: &Cx) -> El<Ui> {
+    let inside = |key: &str, h: f32| {
+        col()
+            .key(key)
+            .ease_height(Motion::ease(0.3))
+            .child(el().w(20.0).h(h).shrink(0.0))
+    };
+    col()
+        .key("pane")
+        .w(s.w)
+        .ease_width(Motion::ease(0.3))
+        .child(inside("own", s.h).w(s.w).ease_width(Motion::ease(0.3)))
+        .child(inside("around", s.h).w_full())
+}
+
+#[test]
+fn a_height_goes_on_easing_while_the_width_does() {
+    let mut rt = runtime(both);
+    rt.update(|s, _| (s.w, s.h) = (120.0, 140.0));
+    rt.frame();
+    for _ in 0..8 {
+        rt.advance(FRAME);
+        rt.frame();
+        for key in ["own", "around"] {
+            let h = rect(&mut rt, key).h;
+            assert!(h > 40.0 && h < 140.0, "{key} is {h} high on its way");
+        }
+    }
+    assert!(rests(&mut rt));
+    assert_eq!(rect(&mut rt, "own").h, 140.0);
+    assert_eq!(rect(&mut rt, "around").h, 140.0);
+}
