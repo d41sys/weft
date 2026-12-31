@@ -129,9 +129,10 @@ impl TextCache {
             && let Some(width) = max_width
             && let Some((_, l)) = self.wrapped.iter().find(|(at, l)| {
                 let at = f32::from_bits(*at);
+                // A text that was cut may have room for the whole of it in the slack.
                 at <= width
                     && width <= at + crate::runtime::WRAP_SLACK
-                    && (l.truncated || same_lines(at, l, width))
+                    && (same_lines(at, l, width) || (l.truncated && width <= l.fits))
             })
         {
             return Arc::clone(l);
@@ -260,6 +261,33 @@ mod tests {
         let wider = cache.layout(&mut fonts, &mut stats, &spec, Some(120.0));
         assert!(wider.lines[0].width > drawn.lines[0].width);
         assert_eq!(stats.texts_shaped, 2);
+    }
+
+    /// A box that is too narrow for its text by less than the slack makes up for shows all of it.
+    #[test]
+    fn a_text_that_fits_with_the_slack_is_not_cut() {
+        let mut fonts = FontSystem::new();
+        let mut stats = Stats::default();
+        for (text, no_wrap) in [
+            ("/compact", true),
+            ("two words", true),
+            ("one line\nand one that is hidden", true),
+            ("one line\nand one that is hidden", false),
+        ] {
+            let mut props = crate::el::text::<()>(text).max_lines(1).raw.props;
+            props.para.no_wrap = no_wrap;
+            let spec = Spec::of(&props, weft_text::Direction::Ltr, Default::default());
+            let whole = TextCache::default()
+                .layout(&mut fonts, &mut stats, &spec, None)
+                .size
+                .w;
+            let mut cache = TextCache::default();
+            let measured = cache.layout(&mut fonts, &mut stats, &spec, Some(whole - 0.015));
+            assert!(measured.size.w < whole - 0.5, "{text} {no_wrap}");
+            let drawn = whole - 0.015 + crate::runtime::WRAP_SLACK;
+            let drawn = cache.layout(&mut fonts, &mut stats, &spec, Some(drawn));
+            assert!((drawn.size.w - whole).abs() < 1e-3, "{text} {no_wrap}");
+        }
     }
 
     /// Text at the middle or the end of its width is moved, not shaped again, and is where
