@@ -23,6 +23,7 @@ use crate::gpu::{
 use crate::kept::{Earlier, Kept, KeptLayer, KeptSheet, can_keep};
 use crate::masks::Masks;
 use crate::path::Path;
+use crate::placed::{Key, Placed, PlacedTexts, Stretch};
 use crate::raster::{self, PixelRect};
 use crate::{
     BorderKind, Cmd, DisplayList, FillRule, GradientStop, ImageData, Layer, Paint, PathFill,
@@ -247,6 +248,14 @@ pub(crate) enum Step {
 
 /// Buffers kept for the draws of the next frame.
 const SPARE: usize = 256;
+
+fn glyph_pipe(color: bool) -> Pipe {
+    if color {
+        Pipe::GlyphColor
+    } else {
+        Pipe::GlyphMask
+    }
+}
 
 /// Per-frame CPU staging, reused across frames.
 pub(crate) struct Scratch {
@@ -1503,7 +1512,7 @@ impl<'a> Planner<'a> {
         self.emit_prim(Pipe::Prim, Bind::None, inst);
     }
 
-    fn text(&mut self, origin: &Point, layout: &TextLayout, colors: &[Color]) {
+    fn text(&mut self, origin: &Point, layout: &Arc<TextLayout>, colors: &[Color]) {
         if colors.is_empty() || layout.glyphs.is_empty() {
             return;
         }
@@ -1517,6 +1526,19 @@ impl<'a> Planner<'a> {
             return;
         }
         let clip = self.clip_set();
+        let key =
+            PlacedTexts::suits(layout.glyphs.len()).then(|| Key::new(layout, origin.x, o.x, s));
+        if let Some(key) = &key
+            && let Some(placed) = self.atlas.placed.get(key, self.frame)
+        {
+            let at = |y: f32| ((origin.y + y - o.y) * s).round() as i32;
+            if self.text_again(&placed, at, colors, clip) {
+                return;
+            }
+        }
+        let mut place = key
+            .filter(|k| self.atlas.placed.takes(k, layout.glyphs.len()))
+            .map(|k| (k, Placed::default()));
         // A glyph out of view is not looked up. Judged by its own place, since the marks stacked on
         // a letter stand far out of the line, and with room for a font whose glyphs reach out of
         // their size.
@@ -1531,6 +1553,7 @@ impl<'a> Planner<'a> {
         let mut ink: Option<(u16, Option<[f32; 4]>)> = None;
         for g in &layout.glyphs {
             if g.y < top || g.y > bottom {
+                place = None;
                 continue;
             }
             let color = match ink {
@@ -1543,6 +1566,7 @@ impl<'a> Planner<'a> {
                 }
             };
             let Some(color) = color else {
+                place = None;
                 continue;
             };
             let phys_px = g.size * s;
@@ -1558,6 +1582,8 @@ impl<'a> Planner<'a> {
                     self.frame,
                 )
             {
+                // Placed on its own each time, in view or not.
+                place = None;
                 let ratio = phys_px / crate::atlas::SDF_REF_PX;
                 let gx = (origin.x + g.x - o.x) * s + e.left as f32 * ratio;
                 let gy = (origin.y + g.y - o.y) * s - e.top as f32 * ratio;
@@ -1615,6 +1641,30 @@ impl<'a> Planner<'a> {
             };
             // The part in view: its pixels are the bitmap's, one for one.
             let part = gr.intersect(&scissor);
+            let is_color = self.atlas.pages[e.page].is_color();
+            if part != gr {
+                place = None;
+            } else if let Some((_, place)) = &mut place {
+                let bounds = IRect {
+                    y0: -e.top,
+                    y1: e.h as i32 - e.top,
+                    ..gr
+                };
+                let glyph = GlyphInst {
+                    pos: [x as f32, -e.top as f32, e.w as f32, e.h as f32],
+                    color: [0.0; 4],
+                    meta: [e.x, e.y, 0, 0],
+                };
+                let stretch = Stretch {
+                    y: g.y,
+                    run: g.run,
+                    color: is_color,
+                    page: e.page,
+                    end: 0,
+                    bounds,
+                };
+                place.push(stretch, glyph);
+            }
             if part.is_empty() {
                 continue;
             }
@@ -1633,11 +1683,7 @@ impl<'a> Planner<'a> {
                     0,
                 ],
             };
-            let pipe = if self.atlas.pages[e.page].is_color() {
-                Pipe::GlyphColor
-            } else {
-                Pipe::GlyphMask
-            };
+            let pipe = glyph_pipe(is_color);
             if open != Some((pipe, e.page)) {
                 if let Some((pipe, page)) = open {
                     self.emit(pipe, Bind::Page(page), None, bounds, &mut run);
@@ -1654,6 +1700,68 @@ impl<'a> Planner<'a> {
         }
         run.clear();
         self.s.text = run;
+        if let Some((key, place)) = place
+            && !self.atlas.left_out()
+        {
+            self.atlas.placed.insert(key, layout, place, self.frame);
+        }
+    }
+
+    /// Draws a text as it was drawn before, each baseline where `at` puts it. False, and nothing
+    /// drawn, when some of it is out of view now.
+    fn text_again(
+        &mut self,
+        placed: &Placed,
+        at: impl Fn(f32) -> i32,
+        colors: &[Color],
+        clip: u32,
+    ) -> bool {
+        let scissor = self.frames.last().expect("frame stack").scissor;
+        let moved = |s: &Stretch| IRect {
+            y0: s.bounds.y0.saturating_add(at(s.y)),
+            y1: s.bounds.y1.saturating_add(at(s.y)),
+            ..s.bounds
+        };
+        let inside = |r: IRect| r.intersect(&scissor) == r;
+        if !placed.stretches.iter().all(|s| inside(moved(s))) {
+            return false;
+        }
+        let mut run = std::mem::take(&mut self.s.text);
+        let mut open: Option<(Pipe, usize)> = None;
+        let mut bounds = IRect::default();
+        let mut start = 0;
+        for s in &placed.stretches {
+            let glyphs = &placed.glyphs[start..s.end];
+            start = s.end;
+            self.atlas.pages[s.page].last_used = self.frame;
+            let c = &colors[(s.run as usize).min(colors.len() - 1)];
+            let Some(color) = (c.a > 0.0).then(|| self.col4(c)) else {
+                continue;
+            };
+            let pipe = glyph_pipe(s.color);
+            let area = moved(s);
+            if open != Some((pipe, s.page)) {
+                if let Some((pipe, page)) = open {
+                    self.emit(pipe, Bind::Page(page), None, bounds, &mut run);
+                    run.clear();
+                }
+                (open, bounds) = (Some((pipe, s.page)), area);
+            }
+            bounds = bounds.union(&area);
+            let down = at(s.y) as f32;
+            run.extend(glyphs.iter().map(|g| GlyphInst {
+                pos: [g.pos[0], g.pos[1] + down, g.pos[2], g.pos[3]],
+                color,
+                meta: [g.meta[0], g.meta[1], clip, 0],
+            }));
+            self.s.glyphs += glyphs.len() as u32;
+        }
+        if let Some((pipe, page)) = open {
+            self.emit(pipe, Bind::Page(page), None, bounds, &mut run);
+        }
+        run.clear();
+        self.s.text = run;
+        true
     }
 
     fn image(

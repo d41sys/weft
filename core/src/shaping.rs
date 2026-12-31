@@ -129,7 +129,9 @@ impl TextCache {
             && let Some(width) = max_width
             && let Some((_, l)) = self.wrapped.iter().find(|(at, l)| {
                 let at = f32::from_bits(*at);
-                at <= width && width <= at + crate::runtime::WRAP_SLACK && same_lines(at, l, width)
+                at <= width
+                    && width <= at + crate::runtime::WRAP_SLACK
+                    && (l.truncated || same_lines(at, l, width))
             })
         {
             return Arc::clone(l);
@@ -239,6 +241,25 @@ mod tests {
         assert_eq!(measured.lines.len(), 2);
         let drawn = at(Some(whole - 0.005 + crate::runtime::WRAP_SLACK));
         assert_eq!(drawn.lines, measured.lines);
+    }
+
+    /// A line cut short is made once, for the measuring and the drawing.
+    #[test]
+    fn a_shortened_line_is_drawn_as_it_was_measured() {
+        let mut fonts = FontSystem::new();
+        let mut stats = Stats::default();
+        let el = crate::el::text::<()>("more words than there is room for").max_lines(1);
+        let props = el.raw.props;
+        let spec = Spec::of(&props, weft_text::Direction::Ltr, Default::default());
+        let mut cache = TextCache::default();
+        let measured = cache.layout(&mut fonts, &mut stats, &spec, Some(100.0));
+        assert!(measured.truncated);
+        let slack = crate::runtime::WRAP_SLACK;
+        let drawn = cache.layout(&mut fonts, &mut stats, &spec, Some(100.0 + slack));
+        assert!(Arc::ptr_eq(&drawn, &measured));
+        let wider = cache.layout(&mut fonts, &mut stats, &spec, Some(120.0));
+        assert!(wider.lines[0].width > drawn.lines[0].width);
+        assert_eq!(stats.texts_shaped, 2);
     }
 
     /// Text at the middle or the end of its width is moved, not shaped again, and is where
