@@ -478,12 +478,7 @@ impl Surf {
     /// composite it so.
     pub fn set_transparent(&mut self, transparent: bool) -> bool {
         let mode = if transparent {
-            [
-                wgpu::CompositeAlphaMode::PreMultiplied,
-                wgpu::CompositeAlphaMode::Inherit,
-            ]
-            .into_iter()
-            .find(|m| self.alpha_modes.contains(m))
+            see_through(&self.alpha_modes)
         } else {
             [wgpu::CompositeAlphaMode::Opaque]
                 .into_iter()
@@ -619,12 +614,37 @@ impl Surf {
     }
 }
 
+/// The mode in which what is behind the window shows through a premultiplied frame. wgpu calls a
+/// Metal layer that is not opaque `PostMultiplied`, though Core Animation reads what is in it as
+/// premultiplied; elsewhere that mode is what it says, and would draw the frame too bright.
+fn see_through(modes: &[wgpu::CompositeAlphaMode]) -> Option<wgpu::CompositeAlphaMode> {
+    use wgpu::CompositeAlphaMode::{Inherit, PostMultiplied, PreMultiplied};
+    [PreMultiplied, Inherit]
+        .into_iter()
+        .chain(cfg!(target_os = "macos").then_some(PostMultiplied))
+        .find(|m| modes.contains(m))
+}
+
 #[cfg(all(test, not(target_family = "wasm")))]
 mod tests {
     use weft_base::{Color, Radii, Rect, Size};
     use weft_gfx::{Cmd, DisplayList, Paint};
 
     use super::*;
+
+    #[test]
+    fn a_metal_window_can_be_seen_through() {
+        use wgpu::CompositeAlphaMode::{Inherit, Opaque, PostMultiplied, PreMultiplied};
+        // What wgpu says of every Metal layer.
+        let metal = see_through(&[Opaque, PostMultiplied]);
+        assert_eq!(metal, cfg!(target_os = "macos").then_some(PostMultiplied));
+        assert_eq!(
+            see_through(&[Opaque, PostMultiplied, PreMultiplied]),
+            Some(PreMultiplied)
+        );
+        assert_eq!(see_through(&[Opaque, Inherit]), Some(Inherit));
+        assert_eq!(see_through(&[Opaque]), None);
+    }
 
     fn picture() -> DisplayList {
         DisplayList {
