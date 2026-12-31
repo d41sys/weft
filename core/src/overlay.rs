@@ -199,8 +199,9 @@ impl<S> El<S> {
         self
     }
 
-    /// The element (by key) the focus moves to when the overlay opens; the first element in
-    /// it that can take the focus when there is none, or this one is not there.
+    /// The element (by key) the focus moves to when the overlay opens, scrolled into view in what
+    /// it is in; the first element in the overlay that can take the focus when there is none, or
+    /// this one is not there.
     #[track_caller]
     pub fn initial_focus(mut self, key: impl Into<Key>) -> Self {
         self.spec().focus = Some(key.into());

@@ -355,6 +355,9 @@ pub struct Scrollbar {
     pub hold: f32,
     /// Seconds they then take to fade out.
     pub fade: f32,
+    /// The bars come only when a person scrolls with the wheel or drags a thumb: neither the
+    /// pointer coming over a view nor the app moving it shows them.
+    pub on_scroll_only: bool,
 }
 
 /// The look of running text with structure: Markdown, and anything else that stacks headings,
@@ -542,6 +545,12 @@ impl Blend for Color {
     }
 }
 
+impl Blend for bool {
+    fn blend(&self, to: &bool, t: f32) -> bool {
+        if t < 0.5 { *self } else { *to }
+    }
+}
+
 impl Blend for ControlShape {
     fn blend(&self, to: &ControlShape, t: f32) -> ControlShape {
         if t < 0.5 { *self } else { *to }
@@ -617,7 +626,10 @@ blend_fields! {
     SpringSpec { stiffness, damping }
     Motion { fast, normal, slow, tooltip_delay, submenu_delay, spring_gentle, spring_snappy, spring_bouncy }
     Shadows { low, mid, high }
-    Scrollbar { width, width_active, inset, min_thumb, thumb, thumb_active, track, hold, fade }
+    Scrollbar {
+        width, width_active, inset, min_thumb, thumb, thumb_active, track, hold, fade,
+        on_scroll_only,
+    }
     Prose {
         gap, gap_tight, indent, marker_w, h1, h2, h3, h4, h5, h6, heading_weight,
         heading_margin, heading_tracking, rule_margin, quote_bar, quote_pad_x, quote_pad_y, quote_bar_pad_y,
@@ -733,6 +745,7 @@ fn shared_scrollbar(thumb: Color, thumb_active: Color, track: Color) -> Scrollba
         track,
         hold: 0.9,
         fade: 0.25,
+        on_scroll_only: false,
     }
 }
 

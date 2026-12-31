@@ -247,7 +247,7 @@ generic @0,0,1100,900
         text @335,561,712,16 t="Code"
        generic #select-groups:code:wrap @301,587,758,0
  listbox #select-region:list @301,299,280,120 ovl side="bottom"
-  generic @305,303,272,112
+  generic @305,303,272,112 sc=0,0,0,0 end
    option #select-region:list:0 @305,303,272,28 lb="Europe" foc tab
     generic @315,309,16,16
     text @339,309,228,16 t="Europe"
