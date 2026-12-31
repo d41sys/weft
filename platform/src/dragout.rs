@@ -1,8 +1,7 @@
 //! Taking files out of the window to other programs: the system's drag, begun from the event that
 //! moved the pointer.
 //!
-//! macOS drags the files with an `NSDraggingSession` from the event being handled; Windows with
-//! the shell's data object for them and `SHDoDragDrop`, which runs until the drag ends. Pictures are
+//! macOS drags the files with an `NSDraggingSession` from the event being handled. Pictures are
 //! written to files first (`materialize`). A Linux desktop has no way to start a drag through the
 //! window library in use (it has no data offer for a drag from the window): `start` says false.
 //! A page's drag is the browser's, begun from the canvas's own event (`web::dragout`).
@@ -156,75 +155,9 @@ mod imp {
     }
 }
 
-#[cfg(target_os = "windows")]
-mod imp {
-    use std::os::windows::ffi::OsStrExt;
-
-    use windows::Win32::Foundation::HWND;
-    use windows::Win32::System::Com::IDataObject;
-    use windows::Win32::System::Ole::{DROPEFFECT_COPY, DROPEFFECT_LINK, IDropSource};
-    use windows::Win32::UI::Shell::Common::ITEMIDLIST;
-    use windows::Win32::UI::Shell::{ILCreateFromPathW, ILFree, SHCreateDataObject, SHDoDragDrop};
-    use windows::core::PCWSTR;
-    use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
-    use winit::window::Window;
-
-    use crate::drag::{DragOut, materialize};
-
-    /// Begins the shell's drag of `out`, which returns when it is over. False when the files
-    /// cannot be written or the shell has no data object for them.
-    pub(crate) fn start(window: &Window, out: &DragOut, _scale: f32) -> bool {
-        let Ok(paths) = materialize(&out.items) else {
-            return false;
-        };
-        let Ok(handle) = window.window_handle() else {
-            return false;
-        };
-        let RawWindowHandle::Win32(h) = handle.as_raw() else {
-            return false;
-        };
-        let hwnd = HWND(h.hwnd.get() as *mut core::ffi::c_void);
-        let mut ids: Vec<*mut ITEMIDLIST> = Vec::new();
-        for path in &paths {
-            let wide: Vec<u16> = path.as_os_str().encode_wide().chain(Some(0)).collect();
-            // SAFETY: `wide` is a zero-ended string that lives through the call.
-            let id = unsafe { ILCreateFromPathW(PCWSTR(wide.as_ptr())) };
-            if !id.is_null() {
-                ids.push(id);
-            }
-        }
-        let started = if ids.is_empty() {
-            false
-        } else {
-            let list: Vec<*const ITEMIDLIST> = ids.iter().map(|&p| p.cast_const()).collect();
-            // SAFETY: the item ids are ones the shell made, freed below after the drag; the drag
-            // is begun on the window's thread, which has initialised OLE for the window library's
-            // own drops.
-            unsafe {
-                match SHCreateDataObject::<_, IDataObject>(None, Some(&list), None::<&IDataObject>)
-                {
-                    Ok(data) => SHDoDragDrop(
-                        Some(hwnd),
-                        &data,
-                        None::<&IDropSource>,
-                        DROPEFFECT_COPY | DROPEFFECT_LINK,
-                    )
-                    .is_ok(),
-                    Err(_) => false,
-                }
-            }
-        };
-        for id in ids {
-            // SAFETY: made by `ILCreateFromPathW`, freed once.
-            unsafe { ILFree(Some(id.cast_const())) };
-        }
-        started
-    }
-}
-
 /// A Linux desktop: the window library has no way to offer data for a drag that starts in the
 /// window, so nothing is begun and the press does what it did.
-#[cfg(not(any(target_os = "macos", target_os = "windows", target_family = "wasm")))]
+#[cfg(not(any(target_os = "macos", target_family = "wasm")))]
 mod imp {
     use winit::window::Window;
 

@@ -163,8 +163,8 @@ pub(crate) fn spring_step(x: f64, v: f64, to: f64, omega: f64, dt: f64) -> (f64,
 /// How the wheel scrolls, for the whole window (`Runtime::set_wheel`).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct WheelSettings {
-    /// How far a notch of a wheel that has them moves the content, in logical px. `None` follows
-    /// the system where it says (Windows: its lines to a notch), else 120 px.
+    /// How far a notch of a wheel that has them moves the content, in logical px; 120 px when
+    /// `None`.
     pub notch: Option<f32>,
     /// A notch of the wheel does not jump: the view glides to where it lands, and the notches
     /// that follow add to where it is going. A trackpad, which is already smooth, is not

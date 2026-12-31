@@ -29,7 +29,7 @@ A `.weft` script is a line-oriented sequence of test steps (`press`, `key`, `typ
 - Prefix a script line with `coretext:` or `portable:` to run it only on that text engine.
 - `WEFT_UPDATE_SNAPSHOTS=1` updates expected snapshots instead of comparing against them.
 - `WEFT_NO_GPU=1` skips GPU rendering and checks element trees only.
-- `WEFT_FONTS=bundled` forces all text to use the font bundled in `weft-text`, producing deterministic layout across machines (used for `tests/snapshots/portable` and Linux/Windows CI).
+- `WEFT_FONTS=bundled` forces all text to use the font bundled in `weft-text`, producing deterministic layout across machines (used for `tests/snapshots/portable`).
 
 ### System settings in scripts
 
@@ -146,7 +146,6 @@ Release packaging scripts output deliverables to `dist/`:
 | Target | Script | Output | Signing and notes |
 |---|---|---|---|
 | macOS | `scripts/bundle-macos.sh` | `Weft Gallery.app` + `.zip` | Ad-hoc signed by default. Set `WEFT_SIGN_IDENTITY="Developer ID Application: Name (TEAMID)"` for hardened runtime signing and `WEFT_NOTARY_PROFILE=<keychain profile>` (configured with `xcrun notarytool store-credentials`) to notarize and staple. |
-| Windows | `scripts/bundle-windows.ps1` | `weft-gallery-<version>-windows-x64.zip` | Embeds icon and DPI/long-path manifest via `gallery/build.rs`. Set `WEFT_SIGN_PFX` and `WEFT_SIGN_PASSWORD` to sign with `signtool`. |
 | Linux | `scripts/bundle-linux.sh` | `.tar.gz` (+ AppImage if `appimagetool` is on `PATH`) | Includes `.desktop` entry (`dev.weft.gallery`), icon, and `install.sh`. |
 | Web | `scripts/bundle-web.sh` | Static site folder | Same prerequisites as `scripts/build-web.sh`. |
 

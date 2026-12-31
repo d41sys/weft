@@ -10,7 +10,7 @@ Reproducible native GPU and layout benchmark measurements for [`d41sys/weft`](ht
 | Machine | Apple M4 Pro (12 cores: 8P + 4E), 24 GB unified memory |
 | OS | macOS 27.2.1 (Build 26B131) |
 | Rust toolchain | `rustc 1.92.0 (ded5c06cf 2025-12-08)` |
-| Weft | `weft` facade + `weft-cli` (`--theme` live reload, build-before-restart `dev`), `RuntimeCore`, two-tier shape/rewrap text cache (`ShapeCache`), index-independent `PaintCache` + subtree translation, in-place virtualized list height patching, 128-byte f16-packed `PrimInst`, GPU SDF vector glyphs, native `objc2-metal` backend (`weft::metal::MetalRenderer`), `NSGlassEffectView` / Windows 11 Mica chrome, multi-caret + atomic inline pills, perceptual `(duration, bounce)` analytic springs, `#![forbid(unsafe_code)]` on all 10 non-host crates, `lto = "thin"`, `strip = "symbols"` |
+| Weft | `weft` facade + `weft-cli` (`--theme` live reload, build-before-restart `dev`), `RuntimeCore`, two-tier shape/rewrap text cache (`ShapeCache`), index-independent `PaintCache` + subtree translation, in-place virtualized list height patching, 128-byte f16-packed `PrimInst`, GPU SDF vector glyphs, native `objc2-metal` backend (`weft::metal::MetalRenderer`), `NSGlassEffectView` chrome, multi-caret + atomic inline pills, perceptual `(duration, bounce)` analytic springs, `#![forbid(unsafe_code)]` on all 10 non-host crates, `lto = "thin"`, `strip = "symbols"` |
 | Harness | [`scripts/bench-weft.sh`](scripts/bench-weft.sh) & [`gallery/examples/bench_chat.rs`](gallery/examples/bench_chat.rs) |
 
 ## Summary Metrics

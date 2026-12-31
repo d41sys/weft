@@ -357,7 +357,7 @@ fn a_view_that_cannot_move_gives_the_wheel_to_the_view_around_it() {
 }
 
 #[test]
-fn a_notch_is_as_far_as_the_app_or_else_the_system_says_and_a_trackpad_is_not_a_notch() {
+fn a_notch_is_as_far_as_the_app_says_and_a_trackpad_is_not_a_notch() {
     let mut rt = plain();
     let notch = |rt: &mut Runtime<Plain>| {
         let before = rt.scroll_offset("inner").unwrap().1;
@@ -365,13 +365,6 @@ fn a_notch_is_as_far_as_the_app_or_else_the_system_says_and_a_trackpad_is_not_a_
         rt.scroll_offset("inner").unwrap().1 - before
     };
     assert_eq!(notch(&mut rt), 120.0, "120 px when nothing says");
-    // The system says 5 lines of 40 px.
-    rt.set_system(weft_core::SystemSettings {
-        wheel_lines: Some(5.0),
-        ..Default::default()
-    });
-    assert_eq!(notch(&mut rt), 200.0);
-    // The app's own setting wins over the system's.
     rt.set_wheel(WheelSettings {
         notch: Some(50.0),
         glide: false,

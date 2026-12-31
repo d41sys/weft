@@ -1,6 +1,6 @@
 # A window is resized while something in it moves. A host sends a new size for every step of a
-# live resize (on Windows the window runs its own loop while the edge is held), and the layout
-# has to follow each one without the motion jumping to its end or starting over.
+# live resize, and the layout has to follow each one without the motion jumping to its end or
+# starting over.
 #
 size 400 300
 expect fill w = 360

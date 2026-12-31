@@ -53,6 +53,9 @@
 
 #![deny(clippy::undocumented_unsafe_blocks)]
 
+#[cfg(windows)]
+compile_error!("weft does not run on Windows");
+
 mod a11y;
 pub mod address;
 mod appid;
@@ -134,8 +137,6 @@ mod panel;
 #[cfg(target_os = "macos")]
 mod pool;
 pub mod power;
-#[cfg(target_os = "windows")]
-mod registry;
 mod scene;
 pub mod settings;
 // Plain Rust that only a phone's host uses (the link between a keyboard's document and the
@@ -167,7 +168,7 @@ pub fn shared_headless_device() -> Result<(&'static wgpu::Device, &'static wgpu:
 }
 
 /// Whether F7 turns caret browsing on and off here: it does where programs that browse with a
-/// caret use that key (Windows, Linux, the web), and not on macOS, where F7 is a media key.
+/// caret use that key (Linux, the web), and not on macOS, where F7 is a media key.
 pub const F7_CARET_BROWSING: bool = !cfg!(target_os = "macos");
 
 /// Whether the keys of lists, tables and trees follow Apple's habits here: macOS and iOS, and a

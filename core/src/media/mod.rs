@@ -3,10 +3,10 @@
 //!
 //! A [`Video`] is a handle made once and kept in the app's state, as a [`Picture`](crate::Picture)
 //! is; [`video`] makes the element for it. The first time a view shows it the
-//! runtime opens it with the system's decoder (AVFoundation on macOS, Media Foundation on
-//! Windows, the page's `<video>` on the web; Linux has none and the video is `Failed` with that
-//! said) and the element draws each frame as it arrives: on macOS the frame stays where the
-//! decoder wrote it and the GPU reads it from there. The app plays, pauses and seeks it through
+//! runtime opens it with the system's decoder (AVFoundation on macOS, the page's `<video>` on
+//! the web; Linux has none and the video is `Failed` with that said) and the element draws each
+//! frame as it arrives: on macOS the frame stays where the decoder wrote it and the GPU reads it
+//! from there. The app plays, pauses and seeks it through
 //! `Act` (`video_play`, `video_pause`, `video_seek`, `video_set_volume`, …) and reads where it is
 //! with [`Cx::video`](crate::Cx::video). A video that no view shows any longer is closed.
 //!

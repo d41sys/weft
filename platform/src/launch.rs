@@ -2,8 +2,8 @@
 //! chosen to open.
 //!
 //! On macOS the system hands them to the running application (and to one that is just starting,
-//! before its first window) through the application's delegate; on Windows and Linux they are
-//! the arguments of the launch (the first launch's own, and, with `instance`, the second's). The
+//! before its first window) through the application's delegate; on Linux they are the
+//! arguments of the launch (the first launch's own, and, with `instance`, the second's). The
 //! scene hears all of them as `OpenTarget`s through one function, `on_open`, and `targets_from_args`
 //! is how an argument list becomes them.
 
@@ -66,7 +66,7 @@ fn path_of_file_link(link: &str) -> Option<PathBuf> {
     }
     let path = &before_qf[slash..];
     // RFC 8089 `path-absolute` cannot start with `//` (which would represent a UNC/network path
-    // or malformed `file:////...`); `/\` also normalizes to a UNC path on Windows.
+    // or malformed `file:////...`); `/\` is another way to write one.
     if path.starts_with("//") || path.starts_with("/\\") {
         return None;
     }
@@ -222,24 +222,10 @@ pub(crate) fn escape_desktop_exec(raw: &str) -> String {
     out
 }
 
-/// Formats the Windows `shell\open\command` value for `exe`, refusing characters that would
-/// break out of the double-quoted command string or inject control bytes.
-#[cfg(any(target_os = "windows", test))]
-fn windows_scheme_command(exe: &std::path::Path) -> Result<String, String> {
-    let raw = exe.display().to_string();
-    if raw.is_empty() || raw.contains(['"', '\r', '\n', '\0']) || raw.ends_with('\\') {
-        return Err(format!(
-            "{exe:?} cannot be placed in a Windows scheme command"
-        ));
-    }
-    Ok(format!("\"{raw}\" \"%1\""))
-}
-
 /// Makes this application the one the system opens links of `scheme` with, where the program can
-/// say so itself: Windows (the current user's registry) and Linux (a desktop entry and
-/// `xdg-mime`). `exe` is what runs, `id` names the entry. On macOS a scheme is claimed in the
-/// bundle's `Info.plist` (`CFBundleURLTypes`): `Ok` when the running bundle's has it, else `Err`
-/// says so; a page has none.
+/// say so itself: Linux (a desktop entry and `xdg-mime`). `exe` is what runs, `id` names the
+/// entry. On macOS a scheme is claimed in the bundle's `Info.plist` (`CFBundleURLTypes`): `Ok`
+/// when the running bundle's has it, else `Err` says so; a page has none.
 pub fn claim_scheme(id: &str, scheme: &str, exe: &std::path::Path) -> Result<(), String> {
     crate::login::check_id(id)?;
     check_scheme(scheme)?;
@@ -506,21 +492,6 @@ mod imp {
                 "a link scheme is claimed in the bundle's Info.plist (CFBundleURLTypes, `{scheme}`)"
             ))
         }
-    }
-}
-
-#[cfg(target_os = "windows")]
-mod imp {
-    use crate::registry;
-
-    pub(super) fn install() {}
-
-    pub(super) fn claim_scheme(_: &str, scheme: &str, exe: &std::path::Path) -> Result<(), String> {
-        let command = super::windows_scheme_command(exe)?;
-        let root = format!("Software\\Classes\\{scheme}");
-        registry::set_string(&root, "", &format!("URL:{scheme}"))?;
-        registry::set_string(&root, "URL Protocol", "")?;
-        registry::set_string(&format!("{root}\\shell\\open\\command"), "", &command)
     }
 }
 
@@ -837,26 +808,5 @@ mod tests {
         assert!(claim_scheme("..", "bate", ok_exe).is_err());
         assert!(claim_scheme("app.one", "bad\\scheme", ok_exe).is_err());
         assert!(claim_scheme("app.one", "bate", std::path::Path::new("/opt/a\nb")).is_err());
-    }
-
-    #[test]
-    fn windows_scheme_command_rejects_quotes_and_control_chars() {
-        assert_eq!(
-            windows_scheme_command(std::path::Path::new("C:\\Program Files\\App\\app.exe"))
-                .unwrap(),
-            "\"C:\\Program Files\\App\\app.exe\" \"%1\""
-        );
-        for bad in [
-            "",
-            "C:\\app\" /c calc.exe",
-            "C:\\app\r\n.exe",
-            "C:\\app\0.exe",
-            "C:\\dir\\",
-        ] {
-            assert!(
-                windows_scheme_command(std::path::Path::new(bad)).is_err(),
-                "should reject {bad:?}"
-            );
-        }
     }
 }

@@ -1130,7 +1130,7 @@ pub fn accordion(s: &App, cx: &Cx) -> El<App> {
         .item(AccordionItem::text(
             "platforms",
             "Which platforms does it run on?",
-            "macOS, Windows and Linux, with the same pictures from a portable renderer in CI.",
+            "macOS, Linux and the web, with the same pictures from a portable renderer in CI.",
         ))
         .item(AccordionItem::text(
             "themes",
@@ -1199,7 +1199,7 @@ pub fn accordion(s: &App, cx: &Cx) -> El<App> {
                 .code(
                     r#"Accordion::new("faq", s.open.iter().cloned())
     .item(AccordionItem::text("install", "How do I add weft to a project?", "Add weft and weft-kit…"))
-    .item(AccordionItem::text("platforms", "Which platforms does it run on?", "macOS, Windows and Linux…"))
+    .item(AccordionItem::text("platforms", "Which platforms does it run on?", "macOS, Linux and the web…"))
     .on_toggle(|s: &mut App, _, id| toggle(&mut s.open, id))
     .build(cx)"#,
                 )

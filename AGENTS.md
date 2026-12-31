@@ -28,7 +28,7 @@ It is the gate the `check` job of CI runs. Narrower targets while iterating:
 
 `make web` is the gate of the web job of CI and not a part of `make check`: clippy for wasm, a debug build, and every page of the gallery opened in headless Chrome with nothing in the console. Run it for a change to the web's code or to a shader; it needs the tools `scripts/build-web.sh` names, Node and Chrome.
 
-A new gate goes in the `Makefile`, never only in `.github/workflows/ci.yml`. CI runs both on macOS only: a change under `platform/` or `text/` for Linux, Windows, iOS or Android is checked by nothing, here or there, so build it for that target yourself and say so in the pull request.
+A new gate goes in the `Makefile`, never only in `.github/workflows/ci.yml`. CI runs both on macOS only: a change under `platform/` or `text/` for Linux, iOS or Android is checked by nothing, here or there, so build it for that target yourself and say so in the pull request.
 
 ## Layout
 

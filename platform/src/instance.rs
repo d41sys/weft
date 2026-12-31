@@ -140,26 +140,8 @@ mod desktop {
         }
     }
 
-    fn replace_file(tmp: &Path, target: &Path) -> std::io::Result<()> {
-        match std::fs::rename(tmp, target) {
-            Ok(()) => Ok(()),
-            #[cfg(windows)]
-            Err(e)
-                if matches!(
-                    e.kind(),
-                    std::io::ErrorKind::AlreadyExists | std::io::ErrorKind::PermissionDenied
-                ) =>
-            {
-                let _ = std::fs::remove_file(target);
-                std::fs::rename(tmp, target)
-            }
-            Err(e) => Err(e),
-        }
-    }
-
     /// Makes the first copy. The lock is a file of its own, empty: where the other copies are told
-    /// to connect is written to `address`, since a system that locks by force (Windows) does not
-    /// let a second copy read the file it has locked.
+    /// to connect is written to `address`, which is replaced whole while the lock is held.
     fn first(lock: File, address: &Path) -> Result<Instance, String> {
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0))
             .map_err(|e| format!("cannot listen for a second launch: {e}"))?;
@@ -195,7 +177,7 @@ mod desktop {
             let _ = std::fs::remove_file(&tmp);
             return Err(format!("cannot write {}: {e}", address.display()));
         }
-        if let Err(e) = replace_file(&tmp, address) {
+        if let Err(e) = std::fs::rename(&tmp, address) {
             let _ = std::fs::remove_file(&tmp);
             return Err(format!("cannot publish {}: {e}", address.display()));
         }

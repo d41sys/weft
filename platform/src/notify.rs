@@ -9,10 +9,9 @@
 //! thread.
 //!
 //! macOS needs the program to run from an app bundle (a notification belongs to a bundle
-//! identifier): from a bare executable the answer is `Permission::Unsupported`. Windows shows a
-//! toast under the app's identifier (`set_app_id`); other desktops use the Notifications service
-//! of the session bus. A page shows a `Notification` of the browser, which has a click and no
-//! buttons.
+//! identifier): from a bare executable the answer is `Permission::Unsupported`. Other desktops
+//! use the Notifications service of the session bus. A page shows a `Notification` of the
+//! browser, which has a click and no buttons.
 
 use std::sync::{Arc, Mutex};
 
@@ -212,75 +211,6 @@ mod macos_action {
                 .strip_prefix(BUTTON_PREFIX)
                 .map(|id| Response::Button(id.to_string()))
         }
-    }
-}
-
-#[cfg(any(target_os = "windows", test))]
-mod windows_toast {
-    use super::Notification;
-
-    fn is_valid_xml_char(c: char) -> bool {
-        matches!(
-            c as u32,
-            0x09 | 0x0A | 0x0D | 0x20..=0xD7FF | 0xE000..=0xFFFD | 0x10000..=0x10FFFF
-        )
-    }
-
-    /// Escapes XML 1.0 special characters and strips characters forbidden by XML 1.0 §2.2 so
-    /// `XmlDocument::LoadXml` never rejects a toast with `XML_E_INVALID_CHAR`.
-    pub(super) fn escape(text: &str) -> String {
-        let mut out = String::with_capacity(text.len());
-        for c in text.chars() {
-            if !is_valid_xml_char(c) {
-                continue;
-            }
-            match c {
-                '&' => out.push_str("&amp;"),
-                '<' => out.push_str("&lt;"),
-                '>' => out.push_str("&gt;"),
-                '"' => out.push_str("&quot;"),
-                '\'' => out.push_str("&apos;"),
-                _ => out.push(c),
-            }
-        }
-        out
-    }
-
-    /// The toast's XML: the launch argument is the id and the payload; each button is an
-    /// action, and the field an input and the button that sends it.
-    pub(super) fn toast_xml(n: &Notification) -> String {
-        let mut xml = format!(
-            "<toast launch=\"click\" activationType=\"foreground\"><visual><binding template=\"ToastGeneric\"><text>{}</text><text>{}</text>",
-            escape(&n.title),
-            escape(&n.body)
-        );
-        if let Some(subtitle) = &n.subtitle {
-            xml.push_str(&format!("<text>{}</text>", escape(subtitle)));
-        }
-        xml.push_str("</binding></visual>");
-        if !n.buttons.is_empty() || n.reply.is_some() {
-            xml.push_str("<actions>");
-            if let Some(reply) = &n.reply {
-                xml.push_str(&format!(
-                    "<input id=\"reply\" type=\"text\" placeHolderContent=\"{}\"/><action content=\"{}\" arguments=\"reply\" activationType=\"foreground\" hint-inputId=\"reply\"/>",
-                    escape(&reply.placeholder),
-                    escape(&reply.button)
-                ));
-            }
-            for b in &n.buttons {
-                xml.push_str(&format!(
-                    "<action content=\"{}\" arguments=\"button:{}\" activationType=\"foreground\"/>",
-                    escape(&b.title),
-                    escape(&b.id)
-                ));
-            }
-            xml.push_str("</actions>");
-        }
-        if !n.sound {
-            xml.push_str("<audio silent=\"true\"/>");
-        }
-        xml.push_str("</toast>");
-        xml
     }
 }
 
@@ -692,122 +622,6 @@ mod imp {
     }
 }
 
-// ---- Windows: toasts ----
-
-#[cfg(target_os = "windows")]
-mod imp {
-    use windows::Data::Xml::Dom::XmlDocument;
-    use windows::Foundation::{IReference, TypedEventHandler};
-    use windows::UI::Notifications::{
-        NotificationSetting, ToastActivatedEventArgs, ToastDismissalReason,
-        ToastDismissedEventArgs, ToastNotification, ToastNotificationManager,
-    };
-    use windows::core::{HSTRING, IInspectable, Interface};
-
-    use super::{Done, Event, Notification, Permission, Response, dispatch, windows_toast};
-    use crate::appid::app_id;
-    use crate::registry;
-
-    /// The identifier the toasts are shown under, made known to the system with the name the
-    /// person sees, so that no shortcut in the Start menu is needed.
-    fn identity() -> Result<HSTRING, String> {
-        let id = app_id().ok_or("set the app's id (set_app_id) before showing notifications")?;
-        registry::set_string(
-            &format!("Software\\Classes\\AppUserModelId\\{id}"),
-            "DisplayName",
-            &id,
-        )?;
-        Ok(HSTRING::from(id))
-    }
-
-    pub(super) fn listen() {}
-
-    pub(super) fn permission(done: Done<Permission>) {
-        let answer = identity()
-            .and_then(|id| {
-                ToastNotificationManager::CreateToastNotifierWithId(&id).map_err(|e| e.to_string())
-            })
-            .and_then(|notifier| notifier.Setting().map_err(|e| e.to_string()));
-        done(match answer {
-            Ok(NotificationSetting::Enabled) => Permission::Granted,
-            Ok(_) => Permission::Denied,
-            Err(_) => Permission::Unsupported,
-        });
-    }
-
-    /// Windows has no question to ask: a program shows toasts unless the person turned them off
-    /// for it.
-    pub(super) fn request(done: Done<Permission>) {
-        permission(done);
-    }
-
-    pub(super) fn post(n: Notification, done: Done<Result<(), String>>) {
-        done(show(&n));
-    }
-
-    fn show(n: &Notification) -> Result<(), String> {
-        let id = identity()?;
-        let err = |e: windows::core::Error| e.to_string();
-        let doc = XmlDocument::new().map_err(err)?;
-        doc.LoadXml(&HSTRING::from(windows_toast::toast_xml(n)))
-            .map_err(err)?;
-        let toast = ToastNotification::CreateToastNotification(&doc).map_err(err)?;
-        toast.SetTag(&HSTRING::from(n.id.as_str())).map_err(err)?;
-        let (tag, payload) = (n.id.clone(), n.payload.clone());
-        toast
-            .Activated(&TypedEventHandler::new(
-                move |_, args: windows::core::Ref<'_, IInspectable>| {
-                    let Some(args) = args.as_ref() else {
-                        return Ok(());
-                    };
-                    let args: ToastActivatedEventArgs = args.cast()?;
-                    let what = args.Arguments()?.to_string();
-                    let response = if what == "reply" {
-                        let text = args
-                            .UserInput()
-                            .and_then(|input| input.Lookup(&HSTRING::from("reply")))
-                            .and_then(|v| v.cast::<IReference<HSTRING>>())
-                            .and_then(|v| v.Value())
-                            .map(|v| v.to_string())
-                            .unwrap_or_default();
-                        Response::Reply(text)
-                    } else if let Some(button) = what.strip_prefix("button:") {
-                        Response::Button(button.to_string())
-                    } else {
-                        Response::Click
-                    };
-                    dispatch(Event {
-                        id: tag.clone(),
-                        payload: payload.clone(),
-                        response,
-                    });
-                    Ok(())
-                },
-            ))
-            .map_err(err)?;
-        let (tag, payload) = (n.id.clone(), n.payload.clone());
-        toast
-            .Dismissed(&TypedEventHandler::new(
-                move |_, args: windows::core::Ref<'_, ToastDismissedEventArgs>| {
-                    if let Some(args) = args.as_ref()
-                        && args.Reason()? == ToastDismissalReason::UserCanceled
-                    {
-                        dispatch(Event {
-                            id: tag.clone(),
-                            payload: payload.clone(),
-                            response: Response::Dismiss,
-                        });
-                    }
-                    Ok(())
-                },
-            ))
-            .map_err(err)?;
-        ToastNotificationManager::CreateToastNotifierWithId(&id)
-            .and_then(|notifier| notifier.Show(&toast))
-            .map_err(err)
-    }
-}
-
 // ---- Other desktops: the Notifications service of the session bus ----
 
 #[cfg(desktop_unix)]
@@ -1142,30 +956,6 @@ mod tests {
         );
         // Unprefixed unknown action is ignored.
         assert_eq!(macos_action::decode_action("unknown", None), None);
-    }
-
-    #[test]
-    fn windows_toast_escape_handles_apos_and_strips_illegal_xml_chars() {
-        let raw = "A & B <tag> \"q\" 'a'\t\n\r\x00\x01\x08\x0b\x0c\x1f\u{FFFE}\u{FFFF}ok🦀";
-        let escaped = windows_toast::escape(raw);
-        assert_eq!(
-            escaped,
-            "A &amp; B &lt;tag&gt; &quot;q&quot; &apos;a&apos;\t\n\rok🦀"
-        );
-
-        let n = Notification::new("id", "It's <1>\x00", "a & b\x0b")
-            .subtitle("sub's\x1f")
-            .button("b'1", "Don't\x08")
-            .reply("Send'", "Type 'here'\x0c");
-        let xml = windows_toast::toast_xml(&n);
-        assert!(xml.contains("<text>It&apos;s &lt;1&gt;</text>"));
-        assert!(xml.contains("<text>a &amp; b</text>"));
-        assert!(xml.contains("<text>sub&apos;s</text>"));
-        assert!(xml.contains("content=\"Don&apos;t\" arguments=\"button:b&apos;1\""));
-        assert!(xml.contains("placeHolderContent=\"Type &apos;here&apos;\""));
-        assert!(!xml.contains('\x00'));
-        assert!(!xml.contains('\x0b'));
-        assert!(!xml.contains('\x1f'));
     }
 
     #[test]

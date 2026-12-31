@@ -13,8 +13,7 @@
 //! - A `Material` is the system's translucent surface (what a sidebar is made of), drawn under
 //!   a region of the window that the scene says (`Scene::materials`) and left transparent in the
 //!   scene's own picture. macOS renders them with `NSVisualEffectView` (and `NSGlassEffectView`
-//!   for `Material::Glass` on macOS 26+), Windows 11 renders whole-window Mica/Acrylic/Mica Alt
-//!   via DWM; elsewhere the scene fills the region with a colour.
+//!   for `Material::Glass` on macOS 26+); elsewhere the scene fills the region with a colour.
 //! - `Limits` are the least and most size, and a shape to keep. They may change while the window
 //!   runs.
 //! - A window with a name is saved where it was left, on which display, and put back there when
@@ -33,8 +32,7 @@ pub enum Material {
     Content,
     /// A popover's.
     Popover,
-    /// Liquid Glass (`NSGlassEffectView` on macOS 26+, falling back to `Popover` on older macOS
-    /// and Mica Alt on Windows 11).
+    /// Liquid Glass (`NSGlassEffectView` on macOS 26+, falling back to `Popover` on older macOS).
     Glass,
 }
 
@@ -335,7 +333,7 @@ fn is_valid_app_name(app: &str) -> bool {
 }
 
 /// The folder the application named `app` keeps its own files in, which may not be there yet:
-/// under Application Support (macOS), `%APPDATA%` (Windows) or `$XDG_STATE_HOME` (elsewhere).
+/// under Application Support (macOS) or `$XDG_STATE_HOME` (elsewhere).
 /// `None` when the system names no such place or `app` cannot be the name of a folder.
 pub fn app_folder(app: &str) -> Option<PathBuf> {
     if !is_valid_app_name(app) {
@@ -343,9 +341,7 @@ pub fn app_folder(app: &str) -> Option<PathBuf> {
     }
     #[cfg(target_os = "macos")]
     let base = std::env::var_os("HOME").map(|h| Path::new(&h).join("Library/Application Support"));
-    #[cfg(target_os = "windows")]
-    let base = std::env::var_os("APPDATA").map(PathBuf::from);
-    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    #[cfg(not(target_os = "macos"))]
     let base = std::env::var_os("XDG_STATE_HOME")
         .filter(|d| !d.is_empty())
         .map(PathBuf::from)

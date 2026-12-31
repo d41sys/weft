@@ -63,11 +63,11 @@ The phones are two more hosts of the same loop (`platform/src/scene.rs`): the sa
 - iOS: that `inner_position` and `inner_size` are the safe rectangle in the orientation the phone is in, and the surface covers the screen; that the keyboard view becomes the first responder and its `UITextInput` answers are enough for the system (a missing method is a crash with the name in the log); that marked text from a Japanese keyboard ends as one change; that a hardware keyboard's shortcuts reach the scene (the window library's view gets them only while it is the first responder, which a field takes away).
 - Both: the momentum of a fling against the platform's (the friction and the slop are constants of `touch.rs`), a long press on a text field, and the accessibility tree with TalkBack and VoiceOver.
 
-## Hazards seen on Windows and Linux hosts
+## Hazards seen on Linux hosts
 
 | Hazard | What the code does | Guard |
 |---|---|---|
-| Live resize (Windows runs its own loop while an edge is held) | `Resized` draws at once, in the event | `host.rs` `a_resize_during_an_animation`; the held loop itself is not tested |
+| Live resize | `Resized` draws at once, in the event | `host.rs` `a_resize_during_an_animation` |
 | Caption theming | `sync_appearance` sets the window theme from the scene | none |
 | Fractional scale (125 %, 150 %; Wayland) | scale is an `f32`, sizes stay logical | `host.rs` `a_change_of_scale` |
 | Portal prompts (a dialog that waits on another process) | dialogs run on a thread of their own; `done` is called from it | none |
@@ -76,13 +76,10 @@ The phones are two more hosts of the same loop (`platform/src/scene.rs`): the sa
 | Double decorations (the compositor and the app both draw a frame) | `borderless` sets `with_decorations(false)`; the app draws its own | none |
 | AltGr arrives as Control and Alt | `key_event` treats Control+Alt with a typed character as text | none (needs a winit event) |
 | A dead key followed by a space | winit gives the accent as the key after it | `host.rs` `a_dead_key_and_a_space` |
-| Media Foundation needs COM and its own startup | `media::win` starts both once, behind a `LazyLock`, on the thread that first asks | none (needs Windows) |
-| A frame from the media engine is a D3D11 surface the window's device does not own | it is copied through a staging texture to memory and uploaded as a frame of its stream | `platform/tests/video_frames.rs` (the upload); the engine itself is not run |
-| The microphone has no per-app question on Windows | `Permission::Undetermined` cannot be asked: a capture that the privacy setting refuses is `Denied` | none (needs Windows) |
 | No media library on Linux | `media::none`: every call is `Unsupported` and the video element shows its poster | `core/tests/media.rs` `a_system_without_a_microphone_fails_as_unsupported` |
 | An input method that ends a composition with Enter | the host drops keys the method took (`Process`) | `host.rs` `a_composition_ended_by_enter` |
 
-None of the Windows and Linux paths has been run on a real session by the author of this note; the guards above are headless.
+None of the Linux paths has been run on a real session by the author of this note; the guards above are headless.
 
 ## The web
 
@@ -101,7 +98,7 @@ None of the Windows and Linux paths has been run on a real session by the author
 | Links | `open_url` opens a new tab; a pop-up blocker can stop one that is not made by a key or a click |
 | The page's address | what comes after its `#` is read by `page_address`, written by `Act::show_address` and heard by `Runtime::on_address`; the browser keeps the history, and `Act::travel` moves along it. Other systems have none: `page_address` is `None` |
 | Colour scheme, reduced motion | `prefers-color-scheme` and `prefers-reduced-motion`, watched for changes |
-| Tray, badge, hot keys, menu bar, panels, spelling | the answers of Windows and Linux (`Unsupported`, `Err`, no speller) |
+| Tray, badge, hot keys, menu bar, panels, spelling | the answers of Linux (`Unsupported`, `Err`, no speller) |
 | Accessibility | the window library has no adapter for a page, so `web/a11y.rs` carries out what `mirror.rs` (plain Rust, tested natively) makes of each `TreeUpdate`: a container after the canvas, placed over it, that cannot be seen and takes no pointer, holding an element for each node (role and ARIA attributes, among them the grid's `aria-rowcount`, `aria-colcount`, `aria-rowindex` and `aria-colindex`, and `aria-sort` and `aria-activedescendant`; name, state, places in px) and two live regions for announcements. It is made when the window opens and filled when a screen reader presses the first button in it (`data-a11y="on"` on the canvas fills it at once, `"off"` leaves it out). A click, a focus or a custom action's button on an element is an `ActionRequest`; a key typed with the page's focus on an element is sent on to the canvas |
 
 | Video, sound, microphone | `<video>` and `<audio>` elements the page does not show: a frame goes to the GPU with `copy_external_image_to_texture` from the element (a canvas copy where the browser refuses); the file's text tracks are the captions; the microphone is `getUserMedia` read as PCM and kept as WAV; a page that was not given leave answers `Denied` |

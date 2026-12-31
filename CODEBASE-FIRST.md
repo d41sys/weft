@@ -12,7 +12,7 @@ make check
 
 It runs `fmt`, `lint`, `security`, `test-land`, `test`, `portable` and `smoke`, in that order, and is what the `check` job of CI runs. Read the exit code of `make` itself (`make check > log 2>&1; echo $?`), not of a pipe behind it.
 
-`make check` proves a change on macOS with CoreText and Metal. The `web` job of CI, on macOS too, runs `make web`: clippy for wasm, a debug build of the gallery, and every page of it opened in headless Chrome (`scripts/check-web.mjs`), which fails on a page that does not come up and on a warning or an error in the console. It does not look at the pictures, and WebGL2 is not run. Nothing checks Linux, Windows, iOS or Android: the code for them and the bundle scripts, but for the macOS one, are unverified until those jobs come back. Only the text engine they share is compared, on the Mac: `make portable` runs the scripts on it (see [Snapshots](#snapshots)).
+`make check` proves a change on macOS with CoreText and Metal. The `web` job of CI, on macOS too, runs `make web`: clippy for wasm, a debug build of the gallery, and every page of it opened in headless Chrome (`scripts/check-web.mjs`), which fails on a page that does not come up and on a warning or an error in the console. It does not look at the pictures, and WebGL2 is not run. Nothing checks Linux, iOS or Android: the code for them and the bundle scripts, but for the macOS one, are unverified until those jobs come back. Only the text engine they share is compared, on the Mac: `make portable` runs the scripts on it (see [Snapshots](#snapshots)).
 
 ## The seven layers
 
@@ -112,7 +112,7 @@ It has a `MEANT` of its own. Its clock is its own too, so it says nothing of how
 | 3 | Testing | Unit, script and snapshot tests | No property tests for the parsers and decoders (Markdown, SVG, pictures, clipboard) |
 | 4 | Formal | Four fuzz targets | They never run automatically. No model of the stateful parts (focus, overlays, the frame loop) |
 | 5 | Runtime | `SAFETY` comments on the `unsafe` blocks | Six `debug_assert`s outside tests; invariants are mostly unstated. Nothing checks that an `unsafe` block has its comment |
-| 6 | Feedback | CI runs `make check`, with the same `cargo deny` as on the Mac, and `make web` | No job for Linux, Windows, iOS or Android. When they were removed the iOS and Android builds did not compile. `RUSTSEC-2026-0206` (`rustybuzz` unmaintained) is ignored in `deny.toml` until the shaper is replaced |
+| 6 | Feedback | CI runs `make check`, with the same `cargo deny` as on the Mac, and `make web` | No job for Linux, iOS or Android. When they were removed the iOS and Android builds did not compile. `RUSTSEC-2026-0206` (`rustybuzz` unmaintained) is ignored in `deny.toml` until the shaper is replaced |
 | 7 | Judgment | `AGENTS.md` | No skill for the recurring jobs (regenerating goldens, adding a decoder) |
 
 ## Next, in order

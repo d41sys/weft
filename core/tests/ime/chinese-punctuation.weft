@@ -1,7 +1,7 @@
 # Chinese punctuation typed with no candidate window open: nothing is being composed, so the
 # input method gives the full-width mark itself, as text, and the field puts it where the caret
-# is. A host gets it as insertText (macOS) or as a commit with no composition before it (Windows
-# and Linux); both are `ime-insert` and `ime-commit` with nothing marked.
+# is. A host gets it as insertText (macOS) or as a commit with no composition before it (Linux);
+# both are `ime-insert` and `ime-commit` with nothing marked.
 #
 # A mark that follows a candidate is the same: the word is kept, the mark goes after it.
 size 320 200

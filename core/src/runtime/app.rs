@@ -107,8 +107,8 @@ impl<S: 'static> Runtime<S> {
 
     /// Gives the application's Dock icon a menu, made from the state by `dock` after every change
     /// of it: its entries are above the ones the system adds (the windows, Quit). Only the runtime
-    /// of the first window is asked for it. macOS has such a menu; the jump list of Windows and the
-    /// desktop actions of other desktops are not set by it.
+    /// of the first window is asked for it. macOS has such a menu; the desktop actions of other
+    /// desktops are not set by it.
     pub fn set_dock_menu(&mut self, dock: fn(&S) -> Menu<S>) {
         self.core.app.dock = Some(Box::new(move |s, sc, strings, actions| {
             menubar::lower_dock(dock(downcast_ref::<S>(s)), sc, strings, actions)

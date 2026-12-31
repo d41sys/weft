@@ -8,7 +8,6 @@
 //! | System | Video and audio | Microphone |
 //! |---|---|---|
 //! | macOS | AVFoundation: `AVPlayer` with a video output whose frames stay on the surfaces the decoder wrote (a Metal texture of each, no copy of the pixels), `AVAudioPlayer` | `AVAudioRecorder`, with the permission of `AVCaptureDevice` |
-//! | Windows | Media Foundation: `IMFMediaEngine` plays video and sound; a frame is copied from the engine's surface into memory | WASAPI capture of the default device, read as PCM and kept as WAV |
 //! | Linux | `Unsupported`: no media library is linked, so a program builds without one | `Unsupported` |
 //! | a page | the page's `<video>` and `<audio>` elements; a frame goes to the GPU from the element itself | `getUserMedia`, read as PCM and kept as WAV |
 //!
@@ -27,13 +26,11 @@ pub mod fake;
 mod mac;
 #[cfg(any(
     not(feature = "media"),
-    not(any(target_os = "macos", target_os = "windows", target_family = "wasm"))
+    not(any(target_os = "macos", target_family = "wasm"))
 ))]
 mod none;
 #[cfg(all(target_family = "wasm", feature = "media"))]
 mod web;
-#[cfg(all(target_os = "windows", feature = "media"))]
-mod win;
 
 /// Where the bytes of a video or a sound are.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -268,13 +265,11 @@ pub trait Backend {
 pub fn system() -> Box<dyn Backend> {
     #[cfg(all(target_os = "macos", feature = "media"))]
     return Box::new(mac::Mac);
-    #[cfg(all(target_os = "windows", feature = "media"))]
-    return Box::new(win::Windows);
     #[cfg(all(target_family = "wasm", feature = "media"))]
     return Box::new(web::Page);
     #[cfg(any(
         not(feature = "media"),
-        not(any(target_os = "macos", target_os = "windows", target_family = "wasm"))
+        not(any(target_os = "macos", target_family = "wasm"))
     ))]
     return Box::new(none::Nothing);
 }

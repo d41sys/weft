@@ -19,7 +19,7 @@ Weft is organized as a strict downward dependency graph: `weft-base` depends on 
 | `weft-md` | `md/` | Incremental Markdown to elements: finished blocks are cached via `memo`, open blocks are repaired live, with syntax highlighting for 49 languages, TeX math, tables, and Mermaid flowcharts/sequence diagrams. |
 | `weft-core` | `core/` | Elements, flex and grid layout, input handling, focus management, theme tokens, motion, accessibility tree, and headless script runner. |
 | `weft-platform` | `platform/` | Native host integration: `winit` windows, `wgpu` surfaces, offscreen picture rendering, clipboard, file dialogs, IME, drag and drop, notifications, credentials, and media. |
-| `weft-gfx` | `gfx/` | `DisplayList` to pixels on `wgpu` (Metal, DX12, Vulkan, WebGPU, WebGL2): SDF shapes, shadows, gradients, glyph atlas, offscreen layers, filters, backdrop blur, and damage-rect redraws. |
+| `weft-gfx` | `gfx/` | `DisplayList` to pixels on `wgpu` (Metal, Vulkan, WebGPU, WebGL2): SDF shapes, shadows, gradients, glyph atlas, offscreen layers, filters, backdrop blur, and damage-rect redraws. |
 | `weft-text` | `text/` | Fonts, shaping, bidi, line breaking, and glyph rasterisation: CoreText on macOS/iOS, or a portable Rust stack (`fontdb`, `rustybuzz`, `swash`, `unicode-bidi`, `unicode-linebreak`) elsewhere and under the `portable` feature. |
 | `weft-anim` | `anim/` | Timing functions and spring physics. |
 | `weft-edit` | `edit/` | Pure text editing model: caret, selection, grapheme/word navigation, undo/redo history, and IME composition state. |

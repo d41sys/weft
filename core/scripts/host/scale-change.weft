@@ -13,7 +13,7 @@ expect-busy
 tick 16
 expect-idle
 
-# A fraction, as Windows and Wayland have them.
+# A fraction, as Wayland has them.
 scale 1.25
 expect scale-readout text = scale 1.25
 expect fill w = 360

@@ -28,18 +28,17 @@ All Apple bindings are unified on `objc2` 0.6 / `objc2-*` 0.3 / `block2` 0.6.
 
 - `platform/src/count.rs`: `CountingAlloc` implements `GlobalAlloc` by delegating directly to
   `std::alloc::System` while updating relaxed atomic byte counters.
-- `platform/src/credentials.rs`: OS keychain / Credential Manager FFI (`Security.framework` on
-  macOS, `CredReadW`/`CredWriteW`/`CredDeleteW` on Windows) and `wipe_bytes`/`wipe_string`
-  volatile memory zeroization.
+- `platform/src/credentials.rs`: OS keychain FFI (`Security.framework` on macOS) and
+  `wipe_bytes`/`wipe_string` volatile memory zeroization.
 - `platform/src/heic.rs`: macOS ImageIO (`CGImageSource` + `CGBitmapContextCreate`) HEIC decode
   seam with pre-decode dimension and pixel-budget enforcement.
-- `platform/src/media/{mac,win,web}.rs`: Native media playback/recording seams (`AVFoundation` /
-  `CVMetalTextureCache` zero-copy Metal import on macOS, Media Foundation / WASAPI on Windows,
-  `Send`/`Sync` single-threaded web wrappers on `wasm32`).
+- `platform/src/media/{mac,web}.rs`: Native media playback/recording seams (`AVFoundation` /
+  `CVMetalTextureCache` zero-copy Metal import on macOS, `Send`/`Sync` single-threaded web
+  wrappers on `wasm32`).
 - `platform/src/input/{mac,ios}.rs`: Native IME (`NSTextInputClient` / `UITextInput`) view
   subclasses and responder hooks.
 - `platform/src/{chrome_sys,delegate,dock,dragout,drive/mac,files,front,launch,lifetime,locale,menu,notify,panel,power,settings,spell,system}.rs`:
-  AppKit / Foundation / UserNotifications / Win32 / UIKit host bridges (window chrome, menus,
+  AppKit / Foundation / UserNotifications / UIKit host bridges (window chrome, menus,
   clipboard, drag-out, file dialogs, notifications, accessibility settings, spell checker).
 - `platform/src/mobile/{ios,android}.rs`: UIKit and Android JNI host integration.
 

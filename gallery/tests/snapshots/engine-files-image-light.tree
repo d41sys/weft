@@ -320,7 +320,7 @@ generic @0,0,1140,1548
          button #secret-forget @480.91,1734,72.57,36 lb="Forget" tab
           text @496.91,1744,40.57,16 t="Forget"
         text #secret-note @297,1782,806,16 t="Nothing kept yet"
-        text @297,1810,806,32 t="The keychain, the Credential Manager or the Secret Service, called off the main thread. The answer says if the store is locked or the person refused."
+        text @297,1810,806,32 t="The system's own store, the keychain or the Secret Service, called off the main thread. The answer says if the store is locked or the person refused."
       generic @280,1875,840,272
        heading @297,1892,806,18 t="Starting and ending"
        generic @297,1922,806,208
