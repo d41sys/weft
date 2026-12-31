@@ -182,29 +182,28 @@ struct Entry {
 
 #[derive(Default)]
 pub(crate) struct LayoutCache {
-    buckets: HashMap<u64, Vec<Entry>>,
+    buckets: HashMap<u64, Vec<Entry>, RandomState>,
     len: usize,
     bytes: usize,
     tick: u64,
 }
 
-pub(crate) fn hash_key(text: &str, runs: &[TextRun], opts: &LayoutOptions) -> u64 {
+/// The key of a layout with `opts` of the text whose `hash_shape_key` is `shape`.
+pub(crate) fn hash_key(shape: u64, opts: &LayoutOptions) -> u64 {
     let LayoutOptions {
         max_width,
         wrap,
         align,
-        direction,
+        direction: _,
         max_lines,
         ellipsis,
         end_reserve,
     } = opts;
     let mut h = hasher();
-    text.hash(&mut h);
-    hash_runs(runs, &mut h);
+    shape.hash(&mut h);
     opt_f32_key(*max_width).hash(&mut h);
     wrap.hash(&mut h);
     align.hash(&mut h);
-    direction.hash(&mut h);
     max_lines.hash(&mut h);
     ellipsis.hash(&mut h);
     f32_key(*end_reserve).hash(&mut h);
@@ -307,7 +306,7 @@ struct ShapeEntry<T> {
 /// Tier-1 bounded LRU cache of width-independent shaped paragraphs so rewrapping at a new
 /// width (Taffy measure passes or window resizes) skips font resolution and shaping.
 pub(crate) struct ShapeCache<T> {
-    buckets: HashMap<u64, Vec<ShapeEntry<T>>>,
+    buckets: HashMap<u64, Vec<ShapeEntry<T>>, RandomState>,
     len: usize,
     bytes: usize,
     tick: u64,
@@ -318,7 +317,7 @@ pub(crate) struct ShapeCache<T> {
 impl<T> Default for ShapeCache<T> {
     fn default() -> Self {
         ShapeCache {
-            buckets: HashMap::new(),
+            buckets: HashMap::default(),
             len: 0,
             bytes: 0,
             tick: 0,
@@ -411,6 +410,10 @@ mod tests {
     use super::*;
     use weft_base::Size;
 
+    fn hash_key(text: &str, runs: &[TextRun], opts: &LayoutOptions) -> u64 {
+        super::hash_key(hash_shape_key(text, runs, opts.direction), opts)
+    }
+
     impl<T: Copy> ShapeCache<T> {
         fn get_or_insert_with(
             &mut self,
@@ -434,6 +437,8 @@ mod tests {
             glyphs: Vec::new(),
             text_len: 4,
             truncated: false,
+            em: 0.0,
+            fits: 0.0,
         })
     }
 

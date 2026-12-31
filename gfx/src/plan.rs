@@ -1,7 +1,7 @@
 //! Turns a display list into an ordered list of GPU steps (render passes and texture copies).
 //!
-//! Painter's order is the command order. Consecutive instances of the same pipeline, bindings and
-//! scissor merge into one instanced draw. Layers render into pooled offscreen textures; a layer's
+//! Painter's order is the command order. Instances of the same pipeline and bindings merge into one
+//! instanced draw where that cannot be seen (see `batch`). Layers render into pooled offscreen textures; a layer's
 //! parent clips are applied when it is composited, so a layer's own content starts with no clips.
 
 use std::collections::hash_map::DefaultHasher;
@@ -13,14 +13,17 @@ use weft_base::{BlendMode, Color, Edges, Point, Projective, Radii, Rect, Size, T
 use weft_text::{FontSystem, GlyphRasterKey, TextLayout};
 
 use crate::atlas::{Atlas, Images};
+use crate::batch::{Batch, Draw, Room};
 use crate::drawn::{LayerEffect, LayerPicture};
 use crate::filters::{self, ColorMatrix, Step as Fx};
 use crate::gpu::{
     ClipSet, CompInst, FxInst, GlyphInst, Gpu, ImageInst, MAX_CLIPS, Pipe, Pool, PrimInst,
     StagingPool,
 };
+use crate::kept::{Earlier, Kept, KeptLayer, KeptSheet, can_keep};
 use crate::masks::Masks;
 use crate::path::Path;
+use crate::placed::{Key, Placed, PlacedTexts, Stretch};
 use crate::raster::{self, PixelRect};
 use crate::{
     BorderKind, Cmd, DisplayList, FillRule, GradientStop, ImageData, Layer, Paint, PathFill,
@@ -28,7 +31,7 @@ use crate::{
 };
 
 /// Integer pixel rectangle, half-open.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub(crate) struct IRect {
     pub x0: i32,
     pub y0: i32,
@@ -55,6 +58,15 @@ impl IRect {
             y0: self.y0.max(o.y0),
             x1: self.x1.min(o.x1),
             y1: self.y1.min(o.y1),
+        }
+    }
+
+    pub fn union(&self, o: &IRect) -> IRect {
+        IRect {
+            x0: self.x0.min(o.x0),
+            y0: self.y0.min(o.y0),
+            x1: self.x1.max(o.x1),
+            y1: self.y1.max(o.y1),
         }
     }
 
@@ -212,18 +224,6 @@ pub(crate) enum Bind {
     Mask(u64),
 }
 
-pub(crate) struct Draw {
-    pub pipe: Pipe,
-    pub bind: Bind,
-    pub scissor: IRect,
-    /// Byte offset of the first instance in `Scratch::bytes`.
-    pub start: usize,
-    pub count: u32,
-    /// Where the pixel (0, 0) of what is drawn is in the target: not at its corner for a layer in
-    /// a sheet. The scissor is counted from it too.
-    pub at: (u32, u32),
-}
-
 pub(crate) enum Step {
     Pass {
         target: usize,
@@ -246,35 +246,64 @@ pub(crate) enum Step {
     },
 }
 
+/// Buffers kept for the draws of the next frame.
+const SPARE: usize = 256;
+
+fn glyph_pipe(color: bool) -> Pipe {
+    if color {
+        Pipe::GlyphColor
+    } else {
+        Pipe::GlyphMask
+    }
+}
+
 /// Per-frame CPU staging, reused across frames.
 pub(crate) struct Scratch {
-    pub bytes: Vec<u8>,
     pub clips: Vec<ClipSet>,
     pub stops: Vec<[f32; 4]>,
     pub steps: Vec<Step>,
     pub adv: Vec<wgpu::BindGroup>,
     pub glyphs: u32,
+    /// Room for the instances of draws to come.
+    pub spare: Vec<Vec<u8>>,
+    /// The glyphs of the text being planned.
+    text: Vec<GlyphInst>,
+    /// Colours as the shaders take them, by the colour and the space they are for: a page has few,
+    /// and one conversion to Display P3 is six powers.
+    colors: Vec<Option<(Color, bool, [f32; 4])>>,
 }
+
+/// Entries of `Scratch::colors`, a power of two.
+const COLORS: usize = 64;
 
 impl Scratch {
     pub fn new() -> Scratch {
         Scratch {
-            bytes: Vec::new(),
             clips: Vec::new(),
             stops: Vec::new(),
             steps: Vec::new(),
             adv: Vec::new(),
             glyphs: 0,
+            spare: Vec::new(),
+            text: Vec::new(),
+            colors: vec![None; COLORS],
         }
     }
 
     pub fn reset(&mut self) {
-        self.bytes.clear();
         self.clips.clear();
         self.clips.push(ClipSet::zeroed());
         self.stops.clear();
         self.stops.extend([[0.0; 4]; 2]);
-        self.steps.clear();
+        for step in self.steps.drain(..) {
+            if let Step::Pass { draws, .. } = step {
+                self.spare.extend(draws.into_iter().map(|mut d| {
+                    d.data.clear();
+                    d.data
+                }));
+            }
+        }
+        self.spare.truncate(SPARE);
         self.adv.clear();
         self.glyphs = 0;
     }
@@ -286,36 +315,58 @@ impl Scratch {
     }
 }
 
-fn push_draw<T: Pod>(
-    bytes: &mut Vec<u8>,
-    draws: &mut Vec<Draw>,
-    pipe: Pipe,
-    bind: Bind,
-    scissor: IRect,
-    inst: &T,
-) {
-    let start = bytes.len();
-    let stride = size_of::<T>();
-    debug_assert_eq!(stride, pipe.stride());
-    match draws.last_mut() {
-        Some(last)
-            if last.pipe == pipe
-                && last.bind == bind
-                && last.scissor == scissor
-                && last.start + last.count as usize * stride == start =>
-        {
-            last.count += 1
-        }
-        _ => draws.push(Draw {
-            pipe,
-            bind,
-            scissor,
-            start,
-            count: 1,
-            at: (0, 0),
-        }),
+/// An instance that can be drawn into a part of its target: a layer in a sheet.
+trait Inst: Pod {
+    /// Puts the target's own (0, 0) at this place (px, under `SHEET_MAX`) of the texture.
+    fn set_at(&mut self, at: (u32, u32));
+}
+
+impl Inst for PrimInst {
+    fn set_at(&mut self, (x, y): (u32, u32)) {
+        self.meta[0] |= (x << 8) | (y << 20);
     }
-    bytes.extend_from_slice(bytemuck::bytes_of(inst));
+}
+
+impl Inst for GlyphInst {
+    fn set_at(&mut self, (x, y): (u32, u32)) {
+        self.meta[0] |= x << 16;
+        self.meta[1] |= y << 16;
+    }
+}
+
+impl Inst for ImageInst {
+    fn set_at(&mut self, (x, y): (u32, u32)) {
+        self.meta[2] = x | (y << 12);
+    }
+}
+
+impl Inst for CompInst {
+    fn set_at(&mut self, (x, y): (u32, u32)) {
+        self.meta[0] |= x << 20;
+        self.meta[1] |= y << 16;
+    }
+}
+
+/// Cuts the area a primitive is drawn over to `sc`, which a scissor would do for a draw of its
+/// own. The shader makes the area a pixel larger on each side. What is left of it, if anything.
+fn cut_quad(inst: &mut PrimInst, sc: IRect) -> Option<IRect> {
+    let [x, y, w, h] = inst.quad;
+    // One without an end has no corners, and is not drawn.
+    if !inst.quad.iter().all(|v| v.is_finite()) {
+        return None;
+    }
+    let (x0, y0, x1, y1) = (x - 1.0, y - 1.0, x + w + 1.0, y + h + 1.0);
+    let all = IRect::round_out(&Rect::new(x0, y0, x1 - x0, y1 - y0));
+    let left = all.intersect(&sc);
+    if left.is_empty() {
+        return None;
+    }
+    if left != all {
+        let (x0, y0) = (x0.max(sc.x0 as f32), y0.max(sc.y0 as f32));
+        let (x1, y1) = (x1.min(sc.x1 as f32), y1.min(sc.y1 as f32));
+        inst.quad = [x0 + 1.0, y0 + 1.0, x1 - x0 - 2.0, y1 - y0 - 2.0];
+    }
+    Some(left)
 }
 
 struct ClipEnt {
@@ -330,7 +381,7 @@ struct ClipEnt {
 /// page of many small ones (particles, letters that turn) slow: here they are drawn in one pass,
 /// and put down by one draw.
 ///
-/// What is drawn into a sheet waits in `draws` until something reads the sheet. Layers inside one
+/// What is drawn into a sheet waits in `batch` until something reads the sheet. Layers inside one
 /// another are in sheets of other depths, since a pass cannot read what it draws to.
 struct Sheet {
     tex: usize,
@@ -339,16 +390,21 @@ struct Sheet {
     side: u32,
     /// The row being filled: its top, its height and how far it is taken.
     row: (u32, u32, u32),
-    draws: Vec<Draw>,
+    batch: Batch,
     /// Textures the waiting draws sample.
     hold: Vec<usize>,
     clear: Option<[f64; 4]>,
+    /// The pixels given out in it, and those of them the next frame may draw from.
+    placed: u64,
+    live: u64,
 }
 
 /// A layer with a longer side than this (px) has a texture of its own.
 const SHEET_LAYER: u32 = 256;
-/// The side of the first sheet of a depth, and of the ones after it.
-const SHEET_SIDES: [u32; 2] = [512, 1024];
+/// The sides of the first sheets of a depth; the ones after them are like the last.
+const SHEET_SIDES: [u32; 3] = [512, 1024, SHEET_MAX];
+/// No sheet has a longer side (an instance has 12 bits for a place in it).
+const SHEET_MAX: u32 = 2048;
 /// Sheets of one depth; layers that find no room have textures of their own. Those take as much
 /// memory and a pass each, so this only ends the search for room in a picture of nothing else.
 const SHEETS: usize = 64;
@@ -368,6 +424,7 @@ impl Sheet {
             return None;
         }
         self.row = (top, tall.max(h), taken + w);
+        self.placed += u64::from(w) * u64::from(h);
         Some((taken, top))
     }
 }
@@ -377,6 +434,9 @@ struct Frame {
     tex: usize,
     /// Where it is in `tex`, when that is a sheet.
     at: Option<(u32, u32)>,
+    /// That sheet, as its place in `Planner::sheets`.
+    sheet: usize,
+    room: Room,
     /// Drawn region (the texture may be larger).
     w: u32,
     h: u32,
@@ -387,7 +447,8 @@ struct Frame {
     scissor: IRect,
     clips: Vec<ClipEnt>,
     clip_set: Option<u32>,
-    draws: Vec<Draw>,
+    /// What is drawn into it, when it is not a sheet.
+    batch: Batch,
     /// Clear colour for the next pass on this target (taken by the first flush).
     clear: Option<[f64; 4]>,
     /// Textures the open draws sample; released when the draws are flushed.
@@ -406,6 +467,8 @@ impl Frame {
         Frame {
             tex,
             at: None,
+            sheet: 0,
+            room: Room::default(),
             w,
             h,
             origin,
@@ -414,7 +477,7 @@ impl Frame {
             scissor: base,
             clips: Vec::new(),
             clip_set: None,
-            draws: Vec::new(),
+            batch: Batch::new(base),
             clear: None,
             hold: Vec::new(),
         }
@@ -545,16 +608,33 @@ pub(crate) struct Planner<'a> {
     pub share: bool,
     /// The texts of the list that were drawn without some of their glyphs.
     pub unfinished: Vec<usize>,
+    /// Whether the next frame may draw from the pictures of this one's layers (see `kept`).
+    keep: bool,
+    /// Those of the last frame.
+    earlier: Option<Earlier<'a>>,
+    kept: Vec<KeptLayer>,
 }
 
 impl<'a> Planner<'a> {
     /// `c` as the shaders take it (straight alpha).
-    fn col4(&self, c: &Color) -> [f32; 4] {
-        shader_color(c, self.wide)
+    fn col4(&mut self, c: &Color) -> [f32; 4] {
+        let mut h = 0u32;
+        for v in [c.r, c.g, c.b, c.a] {
+            h = (h ^ v.to_bits()).wrapping_mul(0x9e37_79b1).rotate_left(13);
+        }
+        let slot = &mut self.s.colors[(h >> 8) as usize & (COLORS - 1)];
+        match slot {
+            Some((of, wide, made)) if of == c && *wide == self.wide => *made,
+            _ => {
+                let made = shader_color(c, self.wide);
+                *slot = Some((*c, self.wide, made));
+                made
+            }
+        }
     }
 
     /// `c` as the shaders take it, premultiplied.
-    fn premul(&self, c: &Color) -> [f32; 4] {
+    fn premul(&mut self, c: &Color) -> [f32; 4] {
         let [r, g, b, a] = self.col4(c);
         [r * a, g * a, b * a, a]
     }
@@ -599,12 +679,33 @@ impl<'a> Planner<'a> {
                 .nth(SHEET_WORTH - 1)
                 .is_some(),
             unfinished: Vec::new(),
+            keep: false,
+            earlier: None,
+            kept: Vec::new(),
         }
+    }
+
+    /// Draws from the pictures `kept` of the list `prev`, and keeps this frame's: `run` gives
+    /// them back.
+    pub fn keep(&mut self, prev: Option<&'a DisplayList>, kept: Kept) {
+        self.keep = true;
+        self.sheets.extend(kept.sheets.into_iter().map(|s| Sheet {
+            tex: s.tex,
+            depth: 1,
+            side: s.side,
+            row: s.row,
+            batch: Batch::new(Self::full_scissor(s.side, s.side)),
+            hold: Vec::new(),
+            clear: None,
+            placed: s.placed,
+            live: 0,
+        }));
+        self.earlier = prev.map(|list| Earlier::new(list, kept.layers));
     }
 
     /// Records the whole list onto texture `root` (`w`×`h` px). `full` clears the target first;
     /// otherwise only `damage` is cleared to the list's background and redrawn.
-    pub fn run(&mut self, root: usize, w: u32, h: u32, damage: IRect, full: bool) {
+    pub fn run(&mut self, root: usize, w: u32, h: u32, damage: IRect, full: bool) -> Kept {
         let list = self.list;
         let [r, g, b, a] = self.premul(&list.clear);
         let mut f = Frame::new(root, w, h, Point::ZERO, list.scale, damage);
@@ -617,14 +718,10 @@ impl<'a> Planner<'a> {
             inst.quad = rect4(&rect);
             inst.rect = inst.quad;
             inst.p[0] = self.col4(&list.clear);
-            push_draw(
-                &mut self.s.bytes,
-                &mut f.draws,
-                Pipe::Fill,
-                Bind::None,
-                f.base,
-                &inst,
-            );
+            let area = cut_quad(&mut inst, f.base).unwrap_or_default();
+            let spare = &mut self.s.spare;
+            f.batch
+                .push(spare, Pipe::Fill, Bind::None, None, area, &[inst]);
         }
         self.frames.push(f);
 
@@ -712,12 +809,50 @@ impl<'a> Planner<'a> {
             self.pop_layer();
         }
         self.flush_top();
+        if self.keep {
+            // Also those no draw of this frame read: the next takes their pictures as drawn.
+            self.draw_sheets(1);
+        }
         self.frames.clear();
+        self.end_sheets()
+    }
+
+    /// Lets go of the sheets, but those with pictures for the next frame.
+    fn end_sheets(&mut self) -> Kept {
+        let mut kept = Kept::default();
+        let mut places = Vec::with_capacity(self.sheets.len());
         for sheet in self.sheets.drain(..) {
-            for t in sheet.hold.into_iter().chain([sheet.tex]) {
+            for t in sheet.hold {
                 self.pool.free(t, self.frame);
             }
+            // One that is mostly pictures of no use any more is not filled up: what is in use is
+            // drawn again, in another.
+            if sheet.live > 0 && sheet.live * 2 >= sheet.placed {
+                places.push(Some(kept.sheets.len()));
+                kept.sheets.push(KeptSheet {
+                    tex: sheet.tex,
+                    side: sheet.side,
+                    row: sheet.row,
+                    placed: sheet.placed,
+                });
+            } else {
+                places.push(None);
+                self.pool.free(sheet.tex, self.frame);
+            }
         }
+        kept.layers = std::mem::take(&mut self.kept);
+        kept.layers.retain_mut(|k| {
+            let place = places[k.sheet];
+            k.sheet = place.unwrap_or_default();
+            place.is_some()
+        });
+        kept
+    }
+
+    /// Has the next frame draw from the picture `k`.
+    fn note_kept(&mut self, k: KeptLayer) {
+        self.sheets[k.sheet].live += u64::from(k.w) * u64::from(k.h);
+        self.kept.push(k);
     }
 
     /// Index of the `PopLayer` or `PopPathClip` closing the `PushLayer` or `PushPathClip` at `i`
@@ -908,32 +1043,71 @@ impl<'a> Planner<'a> {
         idx
     }
 
-    fn emit<T: Pod>(&mut self, pipe: Pipe, bind: Bind, inst: &T) {
+    /// Draws `insts` into the current target, within `bounds` and cut to `scissor`, if any.
+    fn emit<T: Inst>(
+        &mut self,
+        pipe: Pipe,
+        bind: Bind,
+        scissor: Option<IRect>,
+        bounds: IRect,
+        insts: &mut [T],
+    ) {
         let f = self.frames.last_mut().expect("frame stack");
-        let sc = f.scissor;
-        push_draw(&mut self.s.bytes, &mut f.draws, pipe, bind, sc, inst);
-    }
-
-    fn emit_sc<T: Pod>(&mut self, pipe: Pipe, bind: Bind, scissor: IRect, inst: &T) {
-        if scissor.is_empty() {
+        let Some(at) = f.at else {
+            f.batch
+                .push(&mut self.s.spare, pipe, bind, scissor, bounds, insts);
             return;
+        };
+        for i in insts.iter_mut() {
+            i.set_at(at);
         }
-        let f = self.frames.last_mut().expect("frame stack");
-        push_draw(&mut self.s.bytes, &mut f.draws, pipe, bind, scissor, inst);
+        let moved = |r: IRect| IRect {
+            x0: r.x0 + at.0 as i32,
+            y0: r.y0 + at.1 as i32,
+            x1: r.x1 + at.0 as i32,
+            y1: r.y1 + at.1 as i32,
+        };
+        let batch = &mut self.sheets[f.sheet].batch;
+        batch.push_in(
+            &mut f.room,
+            &mut self.s.spare,
+            pipe,
+            bind,
+            scissor.map(moved),
+            moved(bounds),
+            insts,
+        );
     }
 
-    /// Ends the open pass on `f`: a step, or, for a layer in a sheet, draws that wait for the
-    /// sheet to be read.
+    /// Draws a primitive in what the current clips leave.
+    fn emit_prim(&mut self, pipe: Pipe, bind: Bind, inst: PrimInst) {
+        let sc = self.top().scissor;
+        self.emit_cut(pipe, bind, sc, inst);
+    }
+
+    fn emit_cut(&mut self, pipe: Pipe, bind: Bind, sc: IRect, mut inst: PrimInst) {
+        if let Some(area) = cut_quad(&mut inst, sc) {
+            self.emit(pipe, bind, None, area, &mut [inst]);
+        }
+    }
+
+    /// Draws an instance that covers `area` in what `sc` leaves of it.
+    fn emit_in<T: Inst>(&mut self, pipe: Pipe, bind: Bind, sc: IRect, area: IRect, mut inst: T) {
+        let left = area.intersect(&sc);
+        if !left.is_empty() {
+            let cut = (left != area).then_some(sc);
+            self.emit(pipe, bind, cut, left, std::slice::from_mut(&mut inst));
+        }
+    }
+
+    /// Ends the open pass on `f`: a step, or, for a layer in a sheet, nothing yet: its draws wait
+    /// for the sheet to be read.
     fn flush(&mut self, f: &mut Frame) {
-        let draws = std::mem::take(&mut f.draws);
-        if let Some(at) = f.at {
-            let sheet = self.sheet(f.tex).expect("the sheet of a layer");
-            sheet
-                .draws
-                .extend(draws.into_iter().map(|d| Draw { at, ..d }));
-            sheet.hold.append(&mut f.hold);
+        if f.at.is_some() {
+            self.sheets[f.sheet].hold.append(&mut f.hold);
             return;
         }
+        let draws = f.batch.take();
         self.read_sheets(&draws);
         if !draws.is_empty() || f.clear.is_some() {
             self.s.steps.push(Step::Pass {
@@ -951,18 +1125,13 @@ impl<'a> Planner<'a> {
     fn flush_top(&mut self) {
         let mut f = self.frames.pop().expect("frame stack");
         self.flush(&mut f);
-        if let Some(sheet) = f.at.and(self.sheet(f.tex)) {
-            let depth = sheet.depth;
-            self.draw_sheets(depth);
+        if f.at.is_some() {
+            self.draw_sheets(self.sheets[f.sheet].depth);
         }
         self.frames.push(f);
     }
 
     // ---- sheets ------------------------------------------------------------------------------
-
-    fn sheet(&mut self, tex: usize) -> Option<&mut Sheet> {
-        self.sheets.iter_mut().find(|s| s.tex == tex)
-    }
 
     /// Draws the sheets that `draws` read, with the ones those read.
     fn read_sheets(&mut self, draws: &[Draw]) {
@@ -981,16 +1150,20 @@ impl<'a> Planner<'a> {
     /// Draws what waits in the sheets of `depth` and deeper. The deepest first: a sheet is read by
     /// the layers one less deep.
     fn draw_sheets(&mut self, depth: usize) {
-        self.sheets.sort_by_key(|s| std::cmp::Reverse(s.depth));
-        for sheet in self.sheets.iter_mut().take_while(|s| s.depth >= depth) {
+        let mut order: Vec<usize> = (0..self.sheets.len())
+            .filter(|&i| self.sheets[i].depth >= depth)
+            .collect();
+        order.sort_by_key(|&i| std::cmp::Reverse(self.sheets[i].depth));
+        for i in order {
+            let sheet = &mut self.sheets[i];
             // One that is still to be cleared is drawn even with nothing in it.
-            if sheet.draws.is_empty() && sheet.clear.is_none() {
+            if sheet.batch.is_empty() && sheet.clear.is_none() {
                 continue;
             }
             self.s.steps.push(Step::Pass {
                 target: sheet.tex,
                 clear: sheet.clear.take(),
-                draws: std::mem::take(&mut sheet.draws),
+                draws: sheet.batch.take(),
             });
             for t in sheet.hold.drain(..) {
                 self.pool.free(t, self.frame);
@@ -1005,16 +1178,20 @@ impl<'a> Planner<'a> {
         if may_share && self.share && w.max(h) <= SHEET_LAYER {
             let depth = self.frames.len();
             let mut of_depth = 0;
-            for sheet in self.sheets.iter_mut().filter(|s| s.depth == depth) {
+            for (i, sheet) in self.sheets.iter_mut().enumerate() {
+                if sheet.depth != depth {
+                    continue;
+                }
                 of_depth += 1;
                 if let Some(at) = sheet.place(w, h) {
                     let mut frame = Frame::new(sheet.tex, w, h, origin, scale, full);
                     frame.at = Some(at);
+                    frame.sheet = i;
                     return frame;
                 }
             }
             if of_depth < SHEETS {
-                let side = SHEET_SIDES[of_depth.min(1)].min(self.gpu.max_dim);
+                let side = SHEET_SIDES[of_depth.min(SHEET_SIDES.len() - 1)].min(self.gpu.max_dim);
                 let tex = self
                     .pool
                     .alloc(self.device, self.gpu, side, side, self.frame);
@@ -1023,14 +1200,17 @@ impl<'a> Planner<'a> {
                     depth,
                     side,
                     row: (0, 0, 0),
-                    draws: Vec::new(),
+                    batch: Batch::new(Self::full_scissor(side, side)),
                     hold: Vec::new(),
                     clear: Some([0.0; 4]),
+                    placed: 0,
+                    live: 0,
                 };
                 let at = sheet.place(w, h);
                 self.sheets.push(sheet);
                 let mut frame = Frame::new(tex, w, h, origin, scale, full);
                 frame.at = at;
+                frame.sheet = self.sheets.len() - 1;
                 return frame;
             }
         }
@@ -1122,7 +1302,7 @@ impl<'a> Planner<'a> {
         if !self.paint_inst(&mut inst, paint, clip) {
             return;
         }
-        self.emit(Pipe::Prim, Bind::None, &inst);
+        self.emit_prim(Pipe::Prim, Bind::None, inst);
     }
 
     /// Fills in the paint of `inst` (solid colour, or the kind and the stops of a gradient), in
@@ -1204,7 +1384,7 @@ impl<'a> Planner<'a> {
         !(inst.meta[0] == 0 && inst.p[0][3] <= 0.0)
     }
 
-    fn solid_stop(&self, inst: &mut PrimInst, stop: &GradientStop, clip: u32) {
+    fn solid_stop(&mut self, inst: &mut PrimInst, stop: &GradientStop, clip: u32) {
         inst.p[0] = self.col4(&stop.color);
         inst.meta = [0, clip, 0, 0];
     }
@@ -1260,7 +1440,7 @@ impl<'a> Planner<'a> {
             BorderKind::Dotted => 2,
         };
         inst.meta = [3, clip, dash, 0];
-        self.emit(Pipe::Prim, Bind::None, &inst);
+        self.emit_prim(Pipe::Prim, Bind::None, inst);
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -1277,6 +1457,7 @@ impl<'a> Planner<'a> {
         if color.a <= 0.0 {
             return;
         }
+        let color = self.col4(color);
         let f = self.frames.last().expect("frame stack");
         let scale = f.scale;
         let sigma = (blur.max(0.0) * 0.5) * scale;
@@ -1286,7 +1467,7 @@ impl<'a> Planner<'a> {
         }
         let el_radii = radii_px(scale, radii, rect, &el);
         let mut inst = PrimInst::zeroed();
-        inst.p[0] = self.col4(color);
+        inst.p[0] = color;
         inst.p[2] = rect4(&el);
         inst.p[3] = radii_arr(&el_radii);
         inst.p[1] = [sigma, if inset { 1.0 } else { 0.0 }, 0.0, 0.0];
@@ -1328,16 +1509,16 @@ impl<'a> Planner<'a> {
             return;
         }
         inst.meta = [4, self.clip_set(), 0, 0];
-        self.emit(Pipe::Prim, Bind::None, &inst);
+        self.emit_prim(Pipe::Prim, Bind::None, inst);
     }
 
-    fn text(&mut self, origin: &Point, layout: &TextLayout, colors: &[Color]) {
+    fn text(&mut self, origin: &Point, layout: &Arc<TextLayout>, colors: &[Color]) {
         if colors.is_empty() || layout.glyphs.is_empty() {
             return;
         }
         let f = self.frames.last().expect("frame stack");
         let (o, s, scissor) = (f.origin, f.scale, f.scissor);
-        let em = layout.glyphs.iter().fold(0.0f32, |m, g| m.max(g.size));
+        let em = layout.em;
         let area = f
             .px(&Rect::new(origin.x, origin.y, layout.size.w, layout.size.h))
             .outset((2.0 + 0.3 * em) * s);
@@ -1345,20 +1526,49 @@ impl<'a> Planner<'a> {
             return;
         }
         let clip = self.clip_set();
+        let key =
+            PlacedTexts::suits(layout.glyphs.len()).then(|| Key::new(layout, origin.x, o.x, s));
+        if let Some(key) = &key
+            && let Some(placed) = self.atlas.placed.get(key, self.frame)
+        {
+            let at = |y: f32| ((origin.y + y - o.y) * s).round() as i32;
+            if self.text_again(&placed, at, colors, clip) {
+                return;
+            }
+        }
+        let mut place = key
+            .filter(|k| self.atlas.placed.takes(k, layout.glyphs.len()))
+            .map(|k| (k, Placed::default()));
         // A glyph out of view is not looked up. Judged by its own place, since the marks stacked on
         // a letter stand far out of the line, and with room for a font whose glyphs reach out of
         // their size.
         let over = 3.0 * em + 2.0 / s;
         let top = scissor.y0 as f32 / s + o.y - origin.y - over;
         let bottom = scissor.y1 as f32 / s + o.y - origin.y + over;
+        // The glyphs go in runs of the same atlas page.
+        let mut run = std::mem::take(&mut self.s.text);
+        let mut open: Option<(Pipe, usize)> = None;
+        let mut bounds = IRect::default();
+        // The colour of the run the glyphs are in, as the shaders take it.
+        let mut ink: Option<(u16, Option<[f32; 4]>)> = None;
         for g in &layout.glyphs {
             if g.y < top || g.y > bottom {
+                place = None;
                 continue;
             }
-            let color = colors[(g.run as usize).min(colors.len() - 1)];
-            if color.a <= 0.0 {
+            let color = match ink {
+                Some((run, color)) if run == g.run => color,
+                _ => {
+                    let c = &colors[(g.run as usize).min(colors.len() - 1)];
+                    let color = (c.a > 0.0).then(|| self.col4(c));
+                    ink = Some((g.run, color));
+                    color
+                }
+            };
+            let Some(color) = color else {
+                place = None;
                 continue;
-            }
+            };
             let phys_px = g.size * s;
             // Large or strongly zoomed monochrome glyphs use scale-independent GPU SDF entries so
             // edges remain sharp at any scale without re-rasterizing or churning the atlas.
@@ -1372,6 +1582,8 @@ impl<'a> Planner<'a> {
                     self.frame,
                 )
             {
+                // Placed on its own each time, in view or not.
+                place = None;
                 let ratio = phys_px / crate::atlas::SDF_REF_PX;
                 let gx = (origin.x + g.x - o.x) * s + e.left as f32 * ratio;
                 let gy = (origin.y + g.y - o.y) * s - e.top as f32 * ratio;
@@ -1388,10 +1600,15 @@ impl<'a> Planner<'a> {
                 }
                 let inst = GlyphInst {
                     pos: [gx, gy, gw, gh],
-                    color: self.col4(&color),
+                    color,
                     meta: [e.x, e.y, clip, (e.w << 16) | (e.h & 0xffff)],
                 };
-                self.emit(Pipe::GlyphMask, Bind::Page(e.page), &inst);
+                // Those before it in the text are under it.
+                if let Some((pipe, page)) = open.take() {
+                    self.emit(pipe, Bind::Page(page), None, bounds, &mut run);
+                    run.clear();
+                }
+                self.emit_in(Pipe::GlyphMask, Bind::Page(e.page), scissor, gr, inst);
                 continue;
             }
             // Quarter-pixel horizontal phase; the baseline snaps to whole pixels.
@@ -1422,22 +1639,129 @@ impl<'a> Planner<'a> {
                 x1: x + e.w as i32,
                 y1: y + e.h as i32,
             };
-            if gr.intersect(&scissor).is_empty() {
+            // The part in view: its pixels are the bitmap's, one for one.
+            let part = gr.intersect(&scissor);
+            let is_color = self.atlas.pages[e.page].is_color();
+            if part != gr {
+                place = None;
+            } else if let Some((_, place)) = &mut place {
+                let bounds = IRect {
+                    y0: -e.top,
+                    y1: e.h as i32 - e.top,
+                    ..gr
+                };
+                let glyph = GlyphInst {
+                    pos: [x as f32, -e.top as f32, e.w as f32, e.h as f32],
+                    color: [0.0; 4],
+                    meta: [e.x, e.y, 0, 0],
+                };
+                let stretch = Stretch {
+                    y: g.y,
+                    run: g.run,
+                    color: is_color,
+                    page: e.page,
+                    end: 0,
+                    bounds,
+                };
+                place.push(stretch, glyph);
+            }
+            if part.is_empty() {
                 continue;
             }
             let inst = GlyphInst {
-                pos: [x as f32, y as f32, e.w as f32, e.h as f32],
-                color: self.col4(&color),
-                meta: [e.x, e.y, clip, 0],
+                pos: [
+                    part.x0 as f32,
+                    part.y0 as f32,
+                    part.w() as f32,
+                    part.h() as f32,
+                ],
+                color,
+                meta: [
+                    e.x + (part.x0 - x) as u32,
+                    e.y + (part.y0 - y) as u32,
+                    clip,
+                    0,
+                ],
             };
-            let pipe = if self.atlas.pages[e.page].is_color() {
-                Pipe::GlyphColor
-            } else {
-                Pipe::GlyphMask
-            };
-            self.emit(pipe, Bind::Page(e.page), &inst);
+            let pipe = glyph_pipe(is_color);
+            if open != Some((pipe, e.page)) {
+                if let Some((pipe, page)) = open {
+                    self.emit(pipe, Bind::Page(page), None, bounds, &mut run);
+                    run.clear();
+                }
+                (open, bounds) = (Some((pipe, e.page)), part);
+            }
+            bounds = bounds.union(&part);
+            run.push(inst);
             self.s.glyphs += 1;
         }
+        if let Some((pipe, page)) = open {
+            self.emit(pipe, Bind::Page(page), None, bounds, &mut run);
+        }
+        run.clear();
+        self.s.text = run;
+        if let Some((key, place)) = place
+            && !self.atlas.left_out()
+        {
+            self.atlas.placed.insert(key, layout, place, self.frame);
+        }
+    }
+
+    /// Draws a text as it was drawn before, each baseline where `at` puts it. False, and nothing
+    /// drawn, when some of it is out of view now.
+    fn text_again(
+        &mut self,
+        placed: &Placed,
+        at: impl Fn(f32) -> i32,
+        colors: &[Color],
+        clip: u32,
+    ) -> bool {
+        let scissor = self.frames.last().expect("frame stack").scissor;
+        let moved = |s: &Stretch| IRect {
+            y0: s.bounds.y0.saturating_add(at(s.y)),
+            y1: s.bounds.y1.saturating_add(at(s.y)),
+            ..s.bounds
+        };
+        let inside = |r: IRect| r.intersect(&scissor) == r;
+        if !placed.stretches.iter().all(|s| inside(moved(s))) {
+            return false;
+        }
+        let mut run = std::mem::take(&mut self.s.text);
+        let mut open: Option<(Pipe, usize)> = None;
+        let mut bounds = IRect::default();
+        let mut start = 0;
+        for s in &placed.stretches {
+            let glyphs = &placed.glyphs[start..s.end];
+            start = s.end;
+            self.atlas.pages[s.page].last_used = self.frame;
+            let c = &colors[(s.run as usize).min(colors.len() - 1)];
+            let Some(color) = (c.a > 0.0).then(|| self.col4(c)) else {
+                continue;
+            };
+            let pipe = glyph_pipe(s.color);
+            let area = moved(s);
+            if open != Some((pipe, s.page)) {
+                if let Some((pipe, page)) = open {
+                    self.emit(pipe, Bind::Page(page), None, bounds, &mut run);
+                    run.clear();
+                }
+                (open, bounds) = (Some((pipe, s.page)), area);
+            }
+            bounds = bounds.union(&area);
+            let down = at(s.y) as f32;
+            run.extend(glyphs.iter().map(|g| GlyphInst {
+                pos: [g.pos[0], g.pos[1] + down, g.pos[2], g.pos[3]],
+                color,
+                meta: [g.meta[0], g.meta[1], clip, 0],
+            }));
+            self.s.glyphs += glyphs.len() as u32;
+        }
+        if let Some((pipe, page)) = open {
+            self.emit(pipe, Bind::Page(page), None, bounds, &mut run);
+        }
+        run.clear();
+        self.s.text = run;
+        true
     }
 
     fn image(
@@ -1472,6 +1796,7 @@ impl<'a> Planner<'a> {
         // Texel for texel only when the snapped box is the image's own size.
         let exact = exact && r.w == image.width as f32 && r.h == image.height as f32;
         let mode = u32::from(tint.is_some()) | (u32::from(exact) << 1);
+        let sc = f.scissor;
         let inst = ImageInst {
             rect: rect4(&r),
             radii: radii_arr(&rr),
@@ -1479,7 +1804,8 @@ impl<'a> Planner<'a> {
             tint: tint.map_or([0.0; 4], |c| self.col4(c)),
             meta: [self.clip_set(), mode, 0, 0],
         };
-        self.emit(Pipe::Image, Bind::Image(image.slot()), &inst);
+        let area = IRect::round_out(&r.outset(1.0));
+        self.emit_in(Pipe::Image, Bind::Image(image.slot()), sc, area, inst);
     }
 
     // ---- paths -------------------------------------------------------------------------------
@@ -1718,7 +2044,7 @@ impl<'a> Planner<'a> {
         inst.quad = rect4(&rect.to_rect());
         inst.rect = inst.quad;
         if self.paint_inst(&mut inst, paint, clip) {
-            self.emit(Pipe::PathFill, Bind::Mask(key), &inst);
+            self.emit_prim(Pipe::PathFill, Bind::Mask(key), inst);
         }
     }
 
@@ -1779,7 +2105,7 @@ impl<'a> Planner<'a> {
     }
 
     fn pop_path_clip(&mut self, key: u64, mask: IRect, region: IRect, invert: bool) {
-        let mut f = self.frames.pop().expect("path clip frame");
+        let f = self.frames.pop().expect("path clip frame");
         // The layer's pixels are multiplied by the mask, which sits where it does in the target.
         let (w, h) = (f.w, f.h);
         let mut inst = PrimInst::zeroed();
@@ -1791,14 +2117,14 @@ impl<'a> Planner<'a> {
             mask.h() as f32,
         ];
         inst.p[0] = [if invert { 1.0 } else { 0.0 }, 0.0, 0.0, 0.0];
-        push_draw(
-            &mut self.s.bytes,
-            &mut f.draws,
+        self.frames.push(f);
+        self.emit_cut(
             Pipe::MaskIn,
             Bind::Mask(key),
             Self::full_scissor(w, h),
-            &inst,
+            inst,
         );
+        let mut f = self.frames.pop().expect("path clip frame");
         self.flush(&mut f);
         let img = LayerImage {
             tex: f.tex,
@@ -1824,7 +2150,8 @@ impl<'a> Planner<'a> {
 
     // ---- layers ------------------------------------------------------------------------------
 
-    /// Starts a layer; false when it draws nothing in the damaged area (its commands are skipped).
+    /// Starts a layer; false when its commands are skipped: it draws nothing in the damaged area,
+    /// or was drawn from the picture of the last frame.
     fn push_layer(&mut self, idx: usize, l: &Layer) -> bool {
         let f = self.frames.last().expect("frame stack");
         let (origin, s, scissor) = (f.origin, f.scale, f.scissor);
@@ -1904,7 +2231,48 @@ impl<'a> Planner<'a> {
                     | BlendMode::DestinationIn
                     | BlendMode::DestinationOut
             );
+        let list = self.list;
+        let inner = if self.keep && plain && self.frames.len() == 1 {
+            let end = Self::matching_pop(&list.cmds, idx);
+            Some(&list.cmds[idx + 1..end]).filter(|cmds| can_keep(cmds))
+        } else {
+            None
+        };
+        if let Some(cmds) = inner
+            && let Some(earlier) = &mut self.earlier
+            && let Some(k) = earlier.find(cmds, l.bounds, (lo_x, lo_y), w, h, rs)
+        {
+            self.note_kept(KeptLayer { from: idx + 1, ..k });
+            let img = LayerImage {
+                tex: self.sheets[k.sheet].tex,
+                at: Some(k.at),
+                origin: k.origin,
+                ts: k.scale,
+                w: k.w,
+                h: k.h,
+            };
+            let plan = filters::plan(&l.filters);
+            let (img, tail) = self.apply_filters(img, &plan, false);
+            self.composite_layer(l, img, tail.as_ref());
+            return false;
+        }
         let frame = self.target(w, h, lorigin, rs, plain);
+        if let Some(cmds) = inner
+            && let Some(at) = frame.at
+        {
+            self.note_kept(KeptLayer {
+                from: idx + 1,
+                len: cmds.len(),
+                sheet: frame.sheet,
+                at,
+                w,
+                h,
+                corner: (lo_x, lo_y),
+                bounds: l.bounds,
+                scale: rs,
+                origin: lorigin,
+            });
+        }
         self.frames.push(frame);
         self.kinds.push(LayerKind::Offscreen(idx));
         true
@@ -2064,15 +2432,12 @@ impl<'a> Planner<'a> {
             0,
             (0, 0),
         );
-        let mut draws = Vec::with_capacity(1);
-        push_draw(
-            &mut self.s.bytes,
-            &mut draws,
+        let draws = vec![Draw::one(
             Pipe::Replace,
             Bind::Tex(img.tex),
             Self::full_scissor(img.w, img.h),
             &inst,
-        );
+        )];
         self.s.steps.push(Step::Pass {
             target: dst,
             clear: Some([0.0; 4]),
@@ -2100,15 +2465,12 @@ impl<'a> Planner<'a> {
             a: [off as f32, off as f32, valid.0 as f32, valid.1 as f32],
             b: [sigma, dir.0, dir.1, if clamp { 1.0 } else { 0.0 }],
         };
-        let mut draws = Vec::with_capacity(1);
-        push_draw(
-            &mut self.s.bytes,
-            &mut draws,
+        let draws = vec![Draw::one(
             pipe,
             Bind::Tex(src),
             Self::full_scissor(dims.0, dims.1),
             &inst,
-        );
+        )];
         self.s.steps.push(Step::Pass {
             target: dst,
             clear: Some([0.0; 4]),
@@ -2211,32 +2573,17 @@ impl<'a> Planner<'a> {
         let origin = Point::new(img.origin.x + lo_x / ts, img.origin.y + lo_y / ts);
         let out = self.pool.alloc(self.device, self.gpu, w, h, self.frame);
         let sc = Self::full_scissor(w, h);
-        let mut draws = Vec::with_capacity(2);
         let tint = ColorMatrix::tint(color);
         let m = Self::img_matrix(&sh, &Projective::translate(x, y), origin, ts);
         let inst = self.comp_inst(&sh, m, 1.0, 0, Some(&tint), false, 0, (0, 0));
-        push_draw(
-            &mut self.s.bytes,
-            &mut draws,
-            Pipe::Normal,
-            Bind::Tex(sh.tex),
-            sc,
-            &inst,
-        );
+        let under = Draw::one(Pipe::Normal, Bind::Tex(sh.tex), sc, &inst);
         let m = Self::img_matrix(&img, &Projective::IDENTITY, origin, ts);
         let inst = self.comp_inst(&img, m, 1.0, 0, None, false, 0, (0, 0));
-        push_draw(
-            &mut self.s.bytes,
-            &mut draws,
-            Pipe::Normal,
-            Bind::Tex(img.tex),
-            sc,
-            &inst,
-        );
+        let over = Draw::one(Pipe::Normal, Bind::Tex(img.tex), sc, &inst);
         self.s.steps.push(Step::Pass {
             target: out,
             clear: Some([0.0; 4]),
-            draws,
+            draws: vec![under, over],
         });
         if blurred.is_some() {
             self.pool.free(sh.tex, self.frame);
@@ -2287,8 +2634,8 @@ impl<'a> Planner<'a> {
             x1 = x1.max(p.x);
             y1 = y1.max(p.y);
         }
-        let bi = IRect::round_out(&Rect::new(x0 - 1.0, y0 - 1.0, x1 - x0 + 2.0, y1 - y0 + 2.0))
-            .intersect(&scissor);
+        let area = IRect::round_out(&Rect::new(x0 - 1.0, y0 - 1.0, x1 - x0 + 2.0, y1 - y0 + 2.0));
+        let bi = area.intersect(&scissor);
         if bi.is_empty() {
             self.free(&img);
             return;
@@ -2341,7 +2688,7 @@ impl<'a> Planner<'a> {
             blend_id,
             dest,
         );
-        self.emit(pipe, bind, &inst);
+        self.emit_in(pipe, bind, scissor, area, inst);
         if img.at.is_none() {
             self.hold(img.tex);
         }
@@ -2406,7 +2753,7 @@ impl<'a> Planner<'a> {
         erase.radii = radii_arr(&rr);
         erase.p[0] = [1.0; 4];
         erase.meta = [0, clip, 0, 0];
-        self.emit_sc(Pipe::Erase, Bind::None, bi, &erase);
+        self.emit_cut(Pipe::Erase, Bind::None, bi, erase);
 
         let extra = ClipEnt {
             rect: shape,
@@ -2423,7 +2770,8 @@ impl<'a> Planner<'a> {
         let m = Self::img_matrix(&img, &Projective::IDENTITY, porigin, ps);
         let inst = self.comp_inst(&img, m, 1.0, set, tail.as_ref(), false, 0, (0, 0));
         let sc = bi.intersect(&IRect::round(&shape));
-        self.emit_sc(Pipe::Plus, Bind::Tex(img.tex), sc, &inst);
+        // A blurred picture may be larger than what it is of.
+        self.emit(Pipe::Plus, Bind::Tex(img.tex), Some(sc), sc, &mut [inst]);
         self.hold(img.tex);
     }
 }

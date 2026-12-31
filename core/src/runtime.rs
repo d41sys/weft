@@ -224,6 +224,10 @@ pub struct RuntimeCore {
     /// Made again with the nodes, which decides them: what moves on a node is made for what the
     /// view says of it.
     lively: Vec<usize>,
+    /// The nodes that show a picture or a video, in tree order.
+    pictured: Vec<usize>,
+    /// `relight` marked nodes since `unlight` last took all the marks off.
+    lit_up: bool,
     /// The id of each node.
     ids: Vec<NodeId>,
     /// How often the nodes, or where they are, were changed.
@@ -788,6 +792,8 @@ impl RuntimeCore {
             nodes: Vec::new(),
             stateful: Vec::new(),
             lively: Vec::new(),
+            pictured: Vec::new(),
+            lit_up: false,
             nudged: Vec::new(),
             ids: Vec::new(),
             placed: 0,
@@ -1534,7 +1540,7 @@ impl RuntimeCore {
         for n in &mut self.nodes {
             n.text = None;
             n.cache.clear();
-            n.paint = None;
+            n.redraw();
             n.relayout = true;
         }
         self.layout_stale = true;
@@ -2498,6 +2504,7 @@ impl RuntimeCore {
         self.nodes = nodes;
         self.stateful.clear();
         self.lively.clear();
+        self.pictured.clear();
         self.nudged.clear();
         self.ids.clear();
         self.placed += 1;
@@ -2508,6 +2515,9 @@ impl RuntimeCore {
             }
             if lively(n) {
                 self.lively.push(i);
+            }
+            if n.props.image.is_some() || n.props.video.is_some() {
+                self.pictured.push(i);
             }
             if n.nudge != 0.0 {
                 self.nudged.push(i);
@@ -4706,7 +4716,7 @@ fn place(
     n.border = border;
     n.padding = padding;
     n.text = text;
-    n.paint = None;
+    n.redraw();
     let parent_of_i = n.parent;
     if let Some(p) = parent_of_i {
         keep::invalidate_paint(nodes, p);
@@ -4826,6 +4836,7 @@ fn translate_subtree(nodes: &mut [Node], root: usize, dx: f32, dy: f32) {
             m.rect.x += dx;
             m.rect.y += dy;
         }
+        n.bands = None;
         if let Some(cache) = n.paint.as_deref_mut() {
             if cache.has_layer {
                 n.paint = None;

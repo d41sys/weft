@@ -7,14 +7,12 @@ use std::rc::Rc;
 use weft::motion::Transition;
 use weft::{
     Align, Cap, ColorExt, Cursor, Cx, DragEvent, DragPhase, El, Join, Key, KeyEvent, Path, Point,
-    Rect, Role, col, el, row,
+    Rect, Role, Theme, col, el, row,
 };
 
 use crate::background::{grid_path, pattern};
 use crate::choice::Tone;
-use crate::look::{
-    Action, Press, Pressing, hover_surface, mark_border, pressable, quick, tone_color, tone_ink,
-};
+use crate::look::{Action, hover_surface, mark_border, pressable, quick, tone_color, tone_ink};
 use crate::typography::{Text, TextInk, TypeSize, TypeWeight};
 
 /// The outline of a [`SchematicPart`].
@@ -199,6 +197,10 @@ fn elbow_path(path: &mut Path, pts: &[Point], radius: f32) {
     }
 }
 
+/// A part that is moving: its number, where it started and how far from there it was drawn, in
+/// cells.
+type Grab = (usize, (f32, f32), (f32, f32));
+
 /// The parts of an editable [`Schematic`] and what a person does to them: which are chosen,
 /// which the pointer is over, and a move in progress. Keep one in the state and give the
 /// drawing a function to it ([`Schematic::model`]).
@@ -210,8 +212,11 @@ pub struct SchematicModel {
     pub selection: Vec<String>,
     /// The part the pointer is over: its lines and ports are drawn in the accent.
     pub hover: Option<String>,
-    /// The parts moving and where each started, in cells.
-    grab: Option<Vec<(usize, (f32, f32))>>,
+    /// The parts moving.
+    grab: Option<Vec<Grab>>,
+    /// How far from its place each part is drawn, in cells: a held part is under the pointer,
+    /// its place the cell it would land on, and a part let go or moved by a key glides there.
+    off: Vec<(usize, (f32, f32))>,
     /// Once the held parts have moved, the gesture is no longer a click.
     moved: bool,
 }
@@ -246,18 +251,51 @@ impl SchematicModel {
         self.grab.is_some()
     }
 
+    /// How far part `i` is drawn from its place, in cells.
+    fn offset(&self, i: usize) -> (f32, f32) {
+        self.off
+            .iter()
+            .find(|(j, _)| *j == i)
+            .map_or((0.0, 0.0), |&(_, off)| off)
+    }
+
+    fn set_offset(&mut self, i: usize, off: (f32, f32)) {
+        self.off.retain(|(j, _)| *j != i);
+        if off != (0.0, 0.0) {
+            self.off.push((i, off));
+        }
+    }
+
+    /// Moves the parts that glide to their places on by `dt` seconds.
+    fn settle(&mut self, dt: f32) {
+        /// How fast a part goes to its place, a second: most of the way in a tenth of one.
+        const RATE: f32 = 22.0;
+        let k = (-dt * RATE).exp();
+        self.off.retain_mut(|(_, off)| {
+            *off = (off.0 * k, off.1 * k);
+            off.0.abs().max(off.1.abs()) > 0.005
+        });
+    }
+
     /// Moves the chosen parts by `(dx, dy)` cells, each kept on a sheet of `cells`.
     pub fn nudge(&mut self, dx: f32, dy: f32, cells: (u32, u32)) {
-        for p in &mut self.parts {
-            if self.selection.contains(&p.id) {
-                p.at = clamp_at((p.at.0 + dx, p.at.1 + dy), p.size, cells);
+        for i in 0..self.parts.len() {
+            let p = &mut self.parts[i];
+            if !self.selection.contains(&p.id) {
+                continue;
             }
+            let was = p.at;
+            p.at = clamp_at((was.0 + dx, was.1 + dy), p.size, cells);
+            let at = p.at;
+            let off = self.offset(i);
+            self.set_offset(i, (off.0 + was.0 - at.0, off.1 + was.1 - at.1));
         }
     }
 
     /// A drag on part `id` of a sheet of `cells` cells of `cell` px: the part is chosen (alone,
     /// unless it already was or `add`, Shift, puts it with the others) and the choice moves with
-    /// the pointer by whole cells, staying on the sheet. Returns true when it ended having moved
+    /// the pointer, staying on the sheet. Its place ([`SchematicPart::at`]) goes by whole cells,
+    /// to the cell it lands on when it is let go. Returns true when it ended having moved
     /// something.
     pub fn drag_part(
         &mut self,
@@ -276,23 +314,28 @@ impl SchematicModel {
                         .iter()
                         .enumerate()
                         .filter(|(_, p)| p.id == id || (keep && self.is_selected(&p.id)))
-                        .map(|(i, p)| (i, p.at))
+                        .map(|(i, p)| (i, p.at, self.offset(i)))
                         .collect(),
                 );
                 false
             }
             DragPhase::Move => {
-                let Some(grab) = &self.grab else {
+                let Some(grab) = self.grab.take() else {
                     return false;
                 };
                 let cell = cell.max(1.0);
-                let (dx, dy) = ((ev.dx / cell).round(), (ev.dy / cell).round());
-                for &(i, at) in grab {
-                    let p = &mut self.parts[i];
-                    let to = clamp_at((at.0 + dx, at.1 + dy), p.size, cells);
+                for &(i, at, off) in &grab {
+                    let Some(p) = self.parts.get_mut(i) else {
+                        continue;
+                    };
+                    let (dx, dy) = (off.0 + ev.dx / cell, off.1 + ev.dy / cell);
+                    let under = clamp_at((at.0 + dx, at.1 + dy), p.size, cells);
+                    let to = clamp_at((at.0 + dx.round(), at.1 + dy.round()), p.size, cells);
                     self.moved |= to != at;
                     p.at = to;
+                    self.set_offset(i, (under.0 - to.0, under.1 - to.1));
                 }
+                self.grab = Some(grab);
                 if self.moved && !self.is_selected(id) {
                     self.select(id, add);
                 }
@@ -308,6 +351,14 @@ impl SchematicModel {
 
 /// The side of the dot where a line meets a part, px.
 const PORT: f32 = 7.0;
+
+/// The corner of `part`, drawn in `r`.
+fn part_radius(t: &Theme, part: &SchematicPart, r: Rect) -> f32 {
+    match part.shape {
+        PartShape::Box => t.radii.small,
+        PartShape::Vessel | PartShape::Circle => r.w.min(r.h) * 0.5,
+    }
+}
 
 /// `at` held so that a part of `size` stays on a sheet of `cells`.
 fn clamp_at(at: (f32, f32), size: (f32, f32), cells: (u32, u32)) -> (f32, f32) {
@@ -327,8 +378,9 @@ type ModelAt<S> = fn(&mut S) -> &mut SchematicModel;
 ///
 /// Given a [`SchematicModel`] ([`Schematic::model`]), the drawing is editable: a press chooses
 /// a part (Shift adds it to the choice or takes it out, a press on the empty sheet clears it),
-/// a drag moves the choice by whole cells with its lines following, and with the focus on a
-/// part the arrows move the choice a cell and Escape clears it. The part under the pointer and
+/// a drag moves the choice under the pointer with its lines following, an outline marks the
+/// cells it lands on, and let go it glides there; with the focus on a part the arrows move the
+/// choice a cell and Escape clears it. The part under the pointer and
 /// the chosen ones draw their lines and ports in the accent. Tools hear the drawing as a group
 /// named by its title, the parts as its items.
 pub struct Schematic<S> {
@@ -426,8 +478,20 @@ impl<S: 'static> Schematic<S> {
             model.is_none() || self.parts.is_empty(),
             "a Schematic given a model draws the model's parts: put them there, not in `part`"
         );
+        let moving = model.as_ref().is_some_and(|(m, _)| m.moving());
         let (parts, chosen, hover) = match &model {
-            Some((m, _)) => (m.parts.clone(), m.selection.clone(), m.hover.clone()),
+            Some((m, _)) => {
+                let mut parts = m.parts.clone();
+                // With less motion a part let go is at its place at once.
+                if moving || !cx.reduced_motion() {
+                    for &(i, off) in &m.off {
+                        if let Some(p) = parts.get_mut(i) {
+                            p.at = (p.at.0 + off.0, p.at.1 + off.1);
+                        }
+                    }
+                }
+                (parts, m.selection.clone(), m.hover.clone())
+            }
             None => (std::mem::take(&mut self.parts), Vec::new(), None),
         };
         let active = |id: &str| hover.as_deref() == Some(id) || chosen.iter().any(|c| c == id);
@@ -457,6 +521,20 @@ impl<S: 'static> Schematic<S> {
                     }
                 }
             });
+        }
+
+        if let Some((m, get)) = &model
+            && !moving
+            && !m.off.is_empty()
+        {
+            let get = *get;
+            // As often as the screen draws: it is there only until the parts are in place.
+            sheet = sheet.child(
+                el().key(format!("{k}:settle"))
+                    .absolute()
+                    .size(0.0, 0.0)
+                    .on_interval_with(1.0 / 240.0, move |s, a| get(s).settle(a.elapsed())),
+            );
         }
 
         // The lines, under the parts: the ones of the part under the pointer and of the chosen
@@ -523,7 +601,25 @@ impl<S: 'static> Schematic<S> {
             .left(0.0)
             .top(0.0)
             .size(w, h);
-        let moving = model.as_ref().is_some_and(|(m, _)| m.moving());
+        // Where the held parts land.
+        if let Some((m, _)) = &model
+            && let Some(grab) = &m.grab
+            && m.moved
+        {
+            for p in grab.iter().filter_map(|&(i, ..)| m.parts.get(i)) {
+                let r = p.rect(cell);
+                list = list.child(
+                    el().absolute()
+                        .left(r.x)
+                        .top(r.y)
+                        .size(r.w, r.h)
+                        .radius(part_radius(t, p, r))
+                        .fill(blue.with_alpha(0.06))
+                        .border(1.0, blue.with_alpha(0.35))
+                        .a11y_hidden(true),
+                );
+            }
+        }
         for part in &parts {
             let r = part.rect(cell);
             let is_chosen = chosen.iter().any(|c| c == &part.id);
@@ -533,10 +629,7 @@ impl<S: 'static> Schematic<S> {
                 PartState::Warning => tone_color(t, Tone::Warning),
                 PartState::Fault => tone_color(t, Tone::Danger),
             };
-            let radius = match part.shape {
-                PartShape::Box => t.radii.small,
-                PartShape::Vessel | PartShape::Circle => r.w.min(r.h) * 0.5,
-            };
+            let radius = part_radius(t, part, r);
             if is_chosen {
                 // A ring 3 px out, concentric with the part.
                 let out = 3.0;
@@ -756,8 +849,6 @@ impl<S: 'static> Schematic<S> {
                 .role(Role::Button)
                 .checked(chosen)
                 .hover_fill(hover_surface(t, t.colors.raised))
-                .press_in_place(Press::Card)
-                .cursor(Cursor::Grab)
                 .on_hover(move |s, on| {
                     let m = get(s);
                     if on {
@@ -807,6 +898,7 @@ impl<S: 'static> Schematic<S> {
                 }),
             false,
         )
+        .cursor(Cursor::Grab)
     }
 }
 
@@ -855,10 +947,38 @@ mod tests {
         // 29 px is 1.45 cells: one cell. B may go one cell right before the edge.
         m.drag_part("a", ev(DragPhase::Move, 29.0, 31.0), 20.0, (8, 4), false);
         assert_eq!(m.parts[0].at, (2.0, 2.0));
+        let near = |a: (f32, f32), b: (f32, f32)| (a.0 - b.0).hypot(a.1 - b.1) < 1e-4;
+        assert!(
+            near(m.offset(0), (0.45, 0.0)),
+            "under the pointer, on the sheet"
+        );
+        assert!(near(m.offset(1), (0.0, -0.45)), "each up to its own edge");
         m.drag_part("a", ev(DragPhase::Move, 200.0, 0.0), 20.0, (8, 4), false);
         assert_eq!(m.parts[0].at, (6.0, 1.0));
         assert_eq!(m.parts[1].at, (6.0, 1.0), "held at the right edge");
         assert!(m.drag_part("a", ev(DragPhase::End, 200.0, 0.0), 20.0, (8, 4), false));
+    }
+
+    #[test]
+    fn a_part_let_go_glides_to_its_cell_and_can_be_caught_on_the_way() {
+        let mut m = model();
+        m.drag_part("a", ev(DragPhase::Start, 0.0, 0.0), 20.0, (8, 4), false);
+        m.drag_part("a", ev(DragPhase::Move, 28.0, 0.0), 20.0, (8, 4), false);
+        m.drag_part("a", ev(DragPhase::End, 28.0, 0.0), 20.0, (8, 4), false);
+        assert_eq!(m.parts[0].at, (2.0, 1.0));
+        m.settle(0.02);
+        let on_the_way = m.offset(0).0;
+        assert!((0.1..0.4).contains(&on_the_way), "{on_the_way}");
+        m.drag_part("a", ev(DragPhase::Start, 0.0, 0.0), 20.0, (8, 4), false);
+        m.drag_part("a", ev(DragPhase::Move, 0.0, 0.0), 20.0, (8, 4), false);
+        assert!((m.offset(0).0 - on_the_way).abs() < 1e-4, "no jump");
+        m.drag_part("a", ev(DragPhase::End, 0.0, 0.0), 20.0, (8, 4), false);
+        m.settle(1.0);
+        assert!(m.off.is_empty());
+        // A key's step glides too.
+        m.select("a", false);
+        m.nudge(1.0, 0.0, (8, 4));
+        assert_eq!((m.parts[0].at, m.offset(0)), ((3.0, 1.0), (-1.0, 0.0)));
     }
 
     #[test]

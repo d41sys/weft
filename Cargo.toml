@@ -13,6 +13,7 @@ members = [
     "kit",
     "weft",
     "cli",
+    "examples/diagram",
     "examples/hello",
     "gallery",
     "mobile",
@@ -77,6 +78,8 @@ objc2-core-graphics = "0.3"
 objc2-image-io = { version = "0.3", default-features = false }
 objc2-core-text = "0.3"
 objc2-metal = { version = "0.3", default-features = false }
+objc2-io-surface = { version = "0.3", default-features = false }
+objc2-quartz-core = { version = "0.3", default-features = false }
 objc2-av-foundation = { version = "0.3", default-features = false }
 objc2-avf-audio = { version = "0.3", default-features = false }
 objc2-core-media = { version = "0.3", default-features = false }

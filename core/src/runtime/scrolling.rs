@@ -115,7 +115,7 @@ impl RuntimeCore {
         }
         if n.shift != (x, y) {
             n.shift = (x, y);
-            crate::keep::invalidate_paint(&mut self.nodes, i);
+            crate::keep::invalidate_shifted(&mut self.nodes, i);
         }
     }
 
@@ -886,9 +886,11 @@ impl RuntimeCore {
         let sc = self.nodes[si].scroll.as_deref().expect("a view");
         let (top, bottom) = (sc.y, sc.y + f64::from(sc.view.1));
         let acc = self.nodes[si].list.as_ref().map_or(0.0, |l| l.shift);
-        let found = self.find_anchor(si, acc, top, bottom, oy);
-        self.nodes[si].scroll.as_deref_mut().expect("a view").anchor =
-            found.map(|(id, y, row)| Anchor { id, y, row });
+        let mut column = sc.column.filter(|&(placed, ..)| placed == self.placed);
+        let found = self.find_anchor(si, acc, top, bottom, oy, &mut column);
+        let sc = self.nodes[si].scroll.as_deref_mut().expect("a view");
+        sc.anchor = found.map(|(id, y, row)| Anchor { id, y, row });
+        sc.column = column;
     }
 
     /// A drag that is over keeps nothing in place any more: its views note what is read in them
@@ -910,6 +912,40 @@ impl RuntimeCore {
         }
     }
 
+    /// How many children of `parent` end above `top`, when each child ends no higher than the one
+    /// before: what a long column scrolled far down is not walked for again in each frame.
+    fn above(
+        &self,
+        parent: usize,
+        acc: f64,
+        top: f64,
+        oy: f64,
+        column: &mut Option<(u64, usize, bool)>,
+    ) -> usize {
+        const LONG: usize = 64;
+        let children = &self.nodes[parent].children;
+        if children.len() < LONG {
+            return 0;
+        }
+        let end = |&c: &usize| {
+            let r = self.nodes[c].rect;
+            f64::from(r.y) + acc - oy + f64::from(r.h)
+        };
+        let ordered = match *column {
+            Some((_, of, ordered)) if of == parent => ordered,
+            _ => {
+                let ordered = children.is_sorted_by(|a, b| end(a) <= end(b));
+                *column = Some((self.placed, parent, ordered));
+                ordered
+            }
+        };
+        if ordered {
+            children.partition_point(|c| end(c) <= top)
+        } else {
+            0
+        }
+    }
+
     #[allow(clippy::type_complexity)]
     fn find_anchor(
         &self,
@@ -918,12 +954,14 @@ impl RuntimeCore {
         top: f64,
         bottom: f64,
         oy: f64,
+        column: &mut Option<(u64, usize, bool)>,
     ) -> Option<(NodeId, f64, Option<(NodeId, usize)>)> {
+        let skip = self.above(parent, acc, top, oy, column);
         let list = self.nodes[parent].list.as_deref();
         // A row that is only a placeholder is not what is read: it is left to the first built row
         // that shows, so that its being built does not move that row.
         let mut stand_in = None;
-        for (k, &c) in self.nodes[parent].children.iter().enumerate() {
+        for (k, &c) in self.nodes[parent].children.iter().enumerate().skip(skip) {
             let n = &self.nodes[c];
             if n.leaving {
                 continue;
@@ -948,7 +986,7 @@ impl RuntimeCore {
                 return Some((n.id, y, None));
             }
             // It starts above the view and reaches into it: look for what is in it.
-            if let Some(found) = self.find_anchor(c, acc + n.shift.1, top, bottom, oy) {
+            if let Some(found) = self.find_anchor(c, acc + n.shift.1, top, bottom, oy, column) {
                 return Some(found);
             }
         }

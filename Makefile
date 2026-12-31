@@ -1,14 +1,14 @@
 # The one gate on a Mac. The `check` job of CI runs `make check`; green here means green there.
 # The `web` job runs `make web`, which is apart from it as it needs more tools.
 # The toolchain is pinned in rust-toolchain.toml.
-.PHONY: check fmt lint security test portable smoke web
+.PHONY: check fmt lint security test-land test portable smoke web
 
 # With it set every snapshot is written instead of compared, so the gate would prove nothing.
 ifeq ($(or $(filter check,$(MAKECMDGOALS)),$(if $(MAKECMDGOALS),,check))$(WEFT_UPDATE_SNAPSHOTS),check1)
 $(error unset WEFT_UPDATE_SNAPSHOTS before `make check`)
 endif
 
-check: fmt lint security test portable smoke
+check: fmt lint security test-land test portable smoke
 
 fmt:
 	cargo fmt --all --check
@@ -19,6 +19,10 @@ lint:
 
 security:
 	bash scripts/check-security.sh
+
+# The script that merges pull requests and deletes branches, on throwaway repositories.
+test-land:
+	bash scripts/test-land.sh
 
 # Runs every script against its snapshots.
 test:

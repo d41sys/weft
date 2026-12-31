@@ -46,6 +46,7 @@ fn warm() {
         &mut fonts,
         &mut words::Words::default(),
         &mut shaped,
+        0,
         text,
         &runs,
         &LayoutOptions::default(),
@@ -87,11 +88,18 @@ impl Backend for Engine {
         Ok(families)
     }
 
-    fn layout(&mut self, text: &str, runs: &[TextRun], opts: &LayoutOptions) -> TextLayout {
+    fn lay_out(
+        &mut self,
+        key: u64,
+        text: &str,
+        runs: &[TextRun],
+        opts: &LayoutOptions,
+    ) -> TextLayout {
         shape::layout(
             &mut self.fonts,
             &mut self.words,
             &mut self.shaped,
+            key,
             text,
             runs,
             opts,
@@ -99,19 +107,7 @@ impl Backend for Engine {
     }
 
     fn metrics(&mut self, style: &TextStyle) -> FontMetrics {
-        let font = self.fonts.resolve(style);
-        // SAFETY: plain getters on a live CTFont.
-        unsafe {
-            FontMetrics {
-                ascent: font.ascent() as f32,
-                descent: font.descent() as f32,
-                leading: font.leading() as f32,
-                x_height: font.x_height() as f32,
-                cap_height: font.cap_height() as f32,
-                underline_offset: -font.underline_position() as f32,
-                underline_thickness: font.underline_thickness() as f32,
-            }
-        }
+        self.fonts.metrics(style)
     }
 
     fn rasterize(&mut self, key: GlyphRasterKey) -> Option<GlyphBitmap> {

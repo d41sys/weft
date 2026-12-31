@@ -4,10 +4,10 @@
 use weft::{Align, Cx, El, col, row, wrap_row};
 use weft_kit::{
     CalendarLabels, Clock, ClockModel, ClockPicker, ClockPickerLabels, DatePreset, DatePresets,
-    DateRangeModel, DateTile, DateValue, DurationInput, DurationModel, DurationUnits, MonthPicker,
-    MonthValue, Period, PeriodLabels, PeriodModel, QuarterPicker, QuarterValue, SlotGroup, Switch,
-    TimeSlot, TimeSlots, TimeValue, TimeZone, TimeZoneModel, TimeZoneSelect, WeekPicker, WeekStrip,
-    WeekStripModel, WeekValue, YearInDays, YearPicker, YearValue,
+    DateRange, DateRangeModel, DateTile, DateValue, DurationInput, DurationModel, DurationUnits,
+    MonthPicker, MonthValue, Period, PeriodLabels, PeriodModel, QuarterPicker, QuarterValue,
+    SlotGroup, Switch, TimeSlot, TimeSlots, TimeValue, TimeZone, TimeZoneModel, TimeZoneSelect,
+    WeekPicker, WeekStrip, WeekStripModel, WeekValue, YearInDays, YearPicker, YearValue,
 };
 
 use crate::App;
@@ -523,10 +523,22 @@ fn year_days(s: &App, cx: &Cx) -> DocPage {
             .build(cx),
         note(s, cx, "year", "Press a day"),
     ]);
+    let last = DateRange::new(TODAY.add_days(-119), TODAY);
+    let recent = YearInDays::new("year-span", "Reviews in 120 days", 2026, &calendar())
+        .span(last)
+        .counts((0..120).map(|i| (last.start.add_days(i), (i * 5 % 9) as u32)))
+        .thresholds([1, 3, 5, 7])
+        .scale("0", "7 or more")
+        .build(cx);
     DocPage::of("year-in-days").example(
         Example::new("year-card", "A year of activity", demo)
             .description("One tab stop: Up and Down move a day, Left and Right a week.")
             .code("YearInDays::new(\"year\", \"Commits\", 2026, &labels)\n    .counts(counts)\n    .week_start(1)\n    .on_change(|s, _, day| s.day = Some(day))\n    .build(cx)"),
+    )
+    .example(
+        Example::new("year-span-card", "The last 120 days, on a fixed scale", recent)
+            .description("span shows any days in place of a year; thresholds are the least count of each shade.")
+            .code("YearInDays::new(\"reviews\", \"Reviews\", 2026, &labels)\n    .span(DateRange::new(today.add_days(-119), today))\n    .counts(counts)\n    .thresholds([1, 3, 5, 7])\n    .build(cx)"),
     )
 }
 

@@ -8,6 +8,7 @@ The full picture of how this repository checks a change, layer by layer, with wh
 2. **Check.** While iterating, run only the tests for what you changed, naming the crate and the test (`cargo test -p weft-platform --lib frames`); a name without `-p` still builds more than you need. Run `make check` once, at the end; rerun it only after fixing a failure. It must exit 0. Read the exit code of `make` itself, not of a pipe behind it.
 3. **Verify the behaviour.** Run what you changed: a script (`cargo run -p weft-gallery -- --script gallery/scripts/<name>.weft`), a picture (`-- --snap out.png`), or the test for the new case. Look at the picture. A snapshot you regenerated with `WEFT_UPDATE_SNAPSHOTS=1` proves nothing until you have read its diff.
 4. **Review the diff** before reporting done: every hunk needed, no leftover debug code, no loosened lint, limit or snapshot. Changes to `unsafe` code, to the decoders of untrusted input (images, SVG, Markdown, clipboard) or to `deny.toml` get a second, independent reviewer.
+5. **Merge** with `scripts/land.sh <PR>` from the main checkout, never with `gh pr merge`. It waits for CI, merges, and removes the worktree and the branch, here and on GitHub. When it says the pull request waits for the owner, give the owner its reasons and stop; `--owner-ok` is only for a yes to that pull request. Ask as well when the change can be seen or felt in a way the script does not notice, or publishes something.
 
 A mistake made twice becomes a type, a lint or a test, not another line in this file.
 
@@ -20,6 +21,7 @@ It is the gate the `check` job of CI runs. Narrower targets while iterating:
 | `make fmt` | rustfmt |
 | `make lint` | clippy `-D warnings`, all targets |
 | `make security` | no `[patch.crates-io]`, dependency closure under 250 crates, `cargo deny` (required) |
+| `make test-land` | `scripts/land.sh`, on throwaway repositories |
 | `make test` | `cargo test --workspace`: unit tests, every script against its snapshots, the design rules on every page of the gallery (`gallery/src/looks.rs`), mutated-corpus smoke tests |
 | `make portable` | the scripts on the portable text engine, against the trees in `portable/` (`WEFT_UPDATE_SNAPSHOTS=1 make portable` writes them again) |
 | `make smoke` | the `hello` example runs its script |

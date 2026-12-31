@@ -2,7 +2,7 @@ generic @0,0,1100,900 hov
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="582 components"
+   text @29,53,214,16 t="583 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
@@ -174,7 +174,7 @@ generic @0,0,1100,900 hov
     generic #page-node-graph @280,68,800,586 hov
      generic @280,68,800,92
       heading @280,68,800,34 t="NodeGraph"
-      text @280,110,800,22 t="Nodes with sockets, the wires between them, and a selection."
+      text @280,110,800,22 t="Nodes with sockets to move about, and wires to pull between them."
       generic @280,140,800,20
        generic @280,140,99.11,20
         text @289,143.5,81.11,13 t="Editors & maps"
@@ -182,52 +182,57 @@ generic @0,0,1100,900 hov
      generic #node-graph-pipeline @280,184,800,470 hov
       generic @301,205,758,42
        heading @301,205,758,22 t="Pipeline"
-       text @301,229,758,18 t="Nodes with named sockets and the wires between them; pressing a node selects it."
+       text @301,229,758,18 t="Drag a node and its wires follow. Pull a wire from an output to an input, or off an input to take it away."
       generic @301,259,758,326 hov
        generic @301,259,758,326 hov
         region #node-graph-main @301,259,660,300 lb="Node graph" hov
          image @302,260,660,300 deco trim_end=1 trim_start=0
-         image @302,260,660,300 deco hov trim_end=1 trim_start=0
-         button #node-graph-main:node:load @322,300,148,76 lb="Load documents" tab
-          generic @323,301,146,26
-           status @333,308,12,12 lb="Info"
-            generic @333,308,12,12
-             generic @336,311,6,6
-           text @351,307.5,90.37,13 t="Load documents"
-          generic @323,327,146,1
-          generic @323,328,146,47
-           generic @333,334,126,18
-            text @333,336.5,98.8,13 t=""
-            text @431.8,336.5,27.2,13 t="docs"
-           text @333,356,126,13 t="S3 bucket"
-         generic @466,336,8,8
-         button #node-graph-main:node:embed @542,280,148,76 lb="Embed" tab
-          generic @543,281,146,26
-           status @553,288,12,12 lb="Info"
-            generic @553,288,12,12
-             generic @556,291,6,6
-           text @571,287.5,37.58,13 t="Embed"
-          generic @543,307,146,1
-          generic @543,308,146,47
-           generic @553,314,126,18
-            text @553,316.5,78.4,13 t="docs"
-            text @631.4,316.5,47.6,13 t="vectors"
-           text @553,336,126,13 t="text-embedding-3"
-         generic @538,316,8,8
-         generic @686,316,8,8
-         button #node-graph-main:node:filter @542,430,148,59 lb="Filter PII" tab
-          generic @543,431,146,26
-           status @553,438,12,12 lb="Warning"
-            generic @553,438,12,12
-             generic @556,441,6,6
-           text @571,437.5,45.31,13 t="Filter PII"
-          generic @543,457,146,1
-          generic @543,458,146,30
-           generic @553,464,126,18
-            text @553,466.5,92,13 t="docs"
-            text @645,466.5,34,13 t="clean"
-         generic @538,466,8,8
-         generic @686,466,8,8
+         image @302,260,660,300 deco trim_end=1 trim_start=0
+         button #node-graph-main:node:load @322,300,148,77 lb="Load documents" tab
+          generic @323.5,301.5,145,26
+           status @333.5,308.5,12,12 lb="Info"
+            generic @333.5,308.5,12,12
+             generic @336.5,311.5,6,6
+           text @351.5,308,90.37,13 t="Load documents"
+          generic @323.5,327.5,145,1
+          generic @323.5,328.5,145,47
+           generic @333.5,334.5,125,18
+            text @333.5,337,97.8,13 t=""
+            text @431.3,337,27.2,13 t="docs"
+           text @333.5,356.5,125,13 t="S3 bucket"
+         generic #node-graph-main:out:load:0 @460,333.5,20,20
+          generic @466,339.5,8,8
+         button #node-graph-main:node:embed @542,280,148,77 lb="Embed" tab
+          generic @543.5,281.5,145,26
+           status @553.5,288.5,12,12 lb="Info"
+            generic @553.5,288.5,12,12
+             generic @556.5,291.5,6,6
+           text @571.5,288,37.58,13 t="Embed"
+          generic @543.5,307.5,145,1
+          generic @543.5,308.5,145,47
+           generic @553.5,314.5,125,18
+            text @553.5,317,77.4,13 t="docs"
+            text @630.9,317,47.6,13 t="vectors"
+           text @553.5,336.5,125,13 t="text-embedding-3"
+         generic #node-graph-main:in:embed:0 @532,313.5,20,20
+          generic @538,319.5,8,8
+         generic #node-graph-main:out:embed:0 @680,313.5,20,20
+          generic @686,319.5,8,8
+         button #node-graph-main:node:filter @542,430,148,60 lb="Filter PII" tab
+          generic @543.5,431.5,145,26
+           status @553.5,438.5,12,12 lb="Warning"
+            generic @553.5,438.5,12,12
+             generic @556.5,441.5,6,6
+           text @571.5,438,45.31,13 t="Filter PII"
+          generic @543.5,457.5,145,1
+          generic @543.5,458.5,145,30
+           generic @553.5,464.5,125,18
+            text @553.5,467,91,13 t="docs"
+            text @644.5,467,34,13 t="clean"
+         generic #node-graph-main:in:filter:0 @532,463.5,20,20
+          generic @538,469.5,8,8
+         generic #node-graph-main:out:filter:0 @680,463.5,20,20
+          generic @686,469.5,8,8
          button #node-graph-main:node:store @762,350,148,82 lb="Vector store" tab
           generic @763.5,351.5,145,26
            status @773.5,358.5,12,12 lb="Success"
@@ -242,9 +247,11 @@ generic @0,0,1100,900 hov
            generic @773.5,406.5,125,18
             text @773.5,409,125,13 t="clean"
             text @898.5,409,0,13 t=""
-         generic @758,386,8,8
-         generic @758,408,8,8
-        text #node-graph-selected @301,567,758,18 t="Selected: store"
+         generic #node-graph-main:in:store:0 @752,383.5,20,20
+          generic @758,389.5,8,8
+         generic #node-graph-main:in:store:1 @752,405.5,20,20
+          generic @758,411.5,8,8
+        text #node-graph-selected @301,567,758,18 t="Selected: store · 4 wires"
       generic #node-graph-pipeline:code @301,597,758,36
        button #node-graph-pipeline:code:header @301,597,758,36 lb="Code" tab
         image #node-graph-pipeline:code:header:chevron @313,608,14,14 deco

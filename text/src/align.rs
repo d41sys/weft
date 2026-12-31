@@ -53,19 +53,18 @@ pub(crate) fn paragraph_rtl(text: &str, start: usize, dir: Direction) -> bool {
 #[cfg(all(coretext, not(feature = "portable")))]
 /// Sets `rtl` on every line from the direction of the paragraph it is in.
 pub(crate) fn mark_directions(lines: &mut [LineInfo], text: &str, dir: Direction) {
+    // The last line's start, and the direction of its paragraph.
     let mut last: Option<(usize, bool)> = None;
     for line in lines {
-        let start = text[..line.range.start.min(text.len())]
-            .rfind('\n')
-            .map_or(0, |i| i + 1);
+        let at = line.range.start.min(text.len());
         line.rtl = match last {
-            Some((s, rtl)) if s == start => rtl,
+            Some((from, rtl)) if from <= at && !text[from..at].contains('\n') => rtl,
             _ => {
-                let rtl = paragraph_rtl(text, start, dir);
-                last = Some((start, rtl));
-                rtl
+                let start = text[..at].rfind('\n').map_or(0, |i| i + 1);
+                paragraph_rtl(text, start, dir)
             }
         };
+        last = Some((at, line.rtl));
     }
 }
 
@@ -90,31 +89,41 @@ pub(crate) fn align_lines(
         .filter(|m| m.is_finite())
         .unwrap_or(widest);
     for line in lines {
-        let align = match (opts.align, line.rtl) {
-            (TextAlign::Start, false) | (TextAlign::End, true) | (TextAlign::Justify, false) => {
-                TextAlign::Left
-            }
-            (TextAlign::Start, true) | (TextAlign::End, false) | (TextAlign::Justify, true) => {
-                TextAlign::Right
-            }
-            (a, _) => a,
-        };
-        let free = if line.width.is_finite() {
-            let diff = (container - line.width).max(0.0);
-            if diff.is_finite() { diff } else { 0.0 }
-        } else {
-            0.0
-        };
-        let x = match align {
-            TextAlign::Right => free,
-            TextAlign::Center => free * 0.5,
-            _ => 0.0,
-        };
-        line.x = x;
-        if x != 0.0 {
-            for g in &mut glyphs[line.glyphs.clone()] {
-                g.x += x;
-            }
+        align_line(line, glyphs, container, opts.align);
+    }
+}
+
+/// Places a line that is at the left in a container of this width.
+pub(crate) fn align_line(
+    line: &mut LineInfo,
+    glyphs: &mut [GlyphPos],
+    container: f32,
+    align: TextAlign,
+) {
+    let align = match (align, line.rtl) {
+        (TextAlign::Start, false) | (TextAlign::End, true) | (TextAlign::Justify, false) => {
+            TextAlign::Left
+        }
+        (TextAlign::Start, true) | (TextAlign::End, false) | (TextAlign::Justify, true) => {
+            TextAlign::Right
+        }
+        (a, _) => a,
+    };
+    let free = if line.width.is_finite() {
+        let diff = (container - line.width).max(0.0);
+        if diff.is_finite() { diff } else { 0.0 }
+    } else {
+        0.0
+    };
+    let x = match align {
+        TextAlign::Right => free,
+        TextAlign::Center => free * 0.5,
+        _ => 0.0,
+    };
+    line.x = x;
+    if x != 0.0 {
+        for g in &mut glyphs[line.glyphs.clone()] {
+            g.x += x;
         }
     }
 }

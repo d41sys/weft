@@ -177,7 +177,7 @@ impl RuntimeCore {
     pub(super) fn sync_videos(&mut self) {
         let now = self.clock;
         let mut shown: Vec<crate::media::Video> = Vec::new();
-        for i in 0..self.nodes.len() {
+        for &i in &self.pictured {
             if self.is_leaving(i) {
                 continue;
             }
@@ -211,7 +211,8 @@ impl RuntimeCore {
     /// Gives each node that shows a video the frame and size the player has.
     pub(super) fn refresh_videos(&mut self) {
         let mut dirty = Vec::new();
-        for (i, n) in self.nodes.iter_mut().enumerate() {
+        for &i in &self.pictured {
+            let n = &mut self.nodes[i];
             let next = n
                 .props
                 .video

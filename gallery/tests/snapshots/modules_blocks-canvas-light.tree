@@ -2,7 +2,7 @@ generic @0,0,1100,900 hov
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="582 components"
+   text @29,53,214,16 t="583 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
@@ -188,15 +188,32 @@ generic @0,0,1100,900 hov
       generic @301,259,758,366 hov
        generic @301,259,758,366 hov
         group #canvas-board-main @301,259,660,340 lb="Artboard" foc hov tab
-         generic #canvas-board-main:grid @302,260,660,340
-          image @302,260,660,340 deco trim_end=1 trim_start=0
-          image @302,260,660,340 deco trim_end=1 trim_start=0
+         generic @278,236,708,388
+          generic #canvas-board-main:grid @278,236,708,388
+           image @277.25,235.25,708,1.5 deco trim_end=1 trim_start=0
+           image @277.25,259.25,708,1.5 deco trim_end=1 trim_start=0
+           image @277.25,283.25,708,1.5 deco trim_end=1 trim_start=0
+           image @277.25,307.25,708,1.5 deco trim_end=1 trim_start=0
+           image @277.25,331.25,708,1.5 deco trim_end=1 trim_start=0
+           image @277.25,355.25,708,1.5 deco trim_end=1 trim_start=0
+           image @277.25,379.25,708,1.5 deco trim_end=1 trim_start=0
+           image @277.25,403.25,708,1.5 deco trim_end=1 trim_start=0
+           image @277.25,427.25,708,1.5 deco trim_end=1 trim_start=0
+           image @277.25,451.25,708,1.5 deco trim_end=1 trim_start=0
+           image @277.25,475.25,708,1.5 deco trim_end=1 trim_start=0
+           image @277.25,499.25,708,1.5 deco trim_end=1 trim_start=0
+           image @277.25,523.25,708,1.5 deco trim_end=1 trim_start=0
+           image @277.25,547.25,708,1.5 deco trim_end=1 trim_start=0
+           image @277.25,571.25,708,1.5 deco trim_end=1 trim_start=0
+           image @277.25,595.25,708,1.5 deco trim_end=1 trim_start=0
+           image @277.25,619.25,708,1.5 deco trim_end=1 trim_start=0
          button #canvas-board-main:item:title @362,320,200,64 lb="Title"
           generic @362,320,200,64
            text @371,329,182,16 t="Title"
          button #canvas-board-main:item:photo @622,320,180,130 lb="Photo" hov
-          generic @623.5,321.5,177,127 hov
-           text @632.5,330.5,159,16 t="Photo"
+          generic @622,320,180,130 hov
+           text @631,329,162,16 t="Photo"
+          generic @622,320,180,130
          button #canvas-board-main:item:note @362,430,160,90 lb="Note"
           generic @362,430,160,90
            text @371,439,142,16 t="Note"

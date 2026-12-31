@@ -1,9 +1,9 @@
 //! GPU objects shared by the whole renderer: instance layouts, pipelines, bind-group
-//! layouts, the texture pool and grow-only buffers.
+//! layouts, the texture pool and the buffers.
 
 use std::num::NonZeroU64;
-use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 #[cfg(not(target_family = "wasm"))]
 type Shared<T> = std::sync::Arc<T>;
@@ -77,7 +77,7 @@ pub(crate) struct ClipSet {
 }
 
 /// Bytes of a pass's uniform (`PassU` in common.wgsl).
-pub(crate) const PASS_BYTES: u64 = 32;
+pub(crate) const PASS_BYTES: u64 = 16;
 
 /// One pipeline per (shader entry, blend state).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -879,12 +879,14 @@ impl Pool {
 const DATA_W: u32 = 2048;
 
 /// A table of 16-byte texels, read by the shaders in the place of a storage buffer (the clip sets
-/// and the gradient stops): `DATA_W` texels to a row, rows added as it grows, rewritten each frame.
+/// and the gradient stops): `DATA_W` texels to a row, rows added as it grows, written when it changes.
 pub(crate) struct DataTex {
     texture: wgpu::Texture,
     pub view: wgpu::TextureView,
     rows: u32,
     label: &'static str,
+    /// What it holds.
+    last: Vec<u8>,
 }
 
 impl DataTex {
@@ -896,6 +898,7 @@ impl DataTex {
             view,
             rows,
             label,
+            last: Vec::new(),
         }
     }
 
@@ -926,6 +929,12 @@ impl DataTex {
     /// texture was recreated, which is when a bind group naming its view is out of date.
     pub fn upload(&mut self, device: &wgpu::Device, queue: &wgpu::Queue, data: &[u8]) -> bool {
         const TEXEL: usize = 16;
+        // Most frames have the clips and the gradients of the last one.
+        if self.last == data {
+            return false;
+        }
+        self.last.clear();
+        self.last.extend_from_slice(data);
         let texels = data.len() / TEXEL;
         let need = (texels as u32).div_ceil(DATA_W).max(1);
         let replaced = need > self.rows;
@@ -973,22 +982,54 @@ impl DataTex {
     }
 }
 
-/// A buffer that only grows; `upload` rewrites its contents each frame.
-pub(crate) struct GrowBuf {
-    pub buf: wgpu::Buffer,
-    cap: u64,
+/// A buffer written anew for each submission.
+///
+/// Where the CPU and the GPU share their memory the instances are written straight into a buffer
+/// of theirs, one of a few that take turns: mapped again once the GPU is done with it. Elsewhere
+/// there is one, which the queue copies to.
+pub(crate) struct StreamBuf {
+    buf: wgpu::Buffer,
     usage: wgpu::BufferUsages,
     label: &'static str,
+    shared: bool,
+    /// Whether `buf` was given to the GPU, and is not mapped.
+    given: bool,
+    /// Buffers mapped again, to be written.
+    ready: Arc<Mutex<Vec<wgpu::Buffer>>>,
+    /// What was written last, where it is kept as it is until it changes.
+    last: Option<Vec<u8>>,
 }
 
-impl GrowBuf {
-    pub fn new(device: &wgpu::Device, label: &'static str, usage: wgpu::BufferUsages) -> GrowBuf {
-        let cap = 4096;
-        GrowBuf {
-            buf: Self::make(device, label, usage, cap),
-            cap,
+/// Buffers kept mapped: with the ones the GPU has, enough for the frames in flight.
+const READY: usize = 3;
+const STREAM_BYTES: u64 = 4096;
+
+impl StreamBuf {
+    /// `keep` for what is often the same as the last time, which is then not written again.
+    pub fn new(
+        device: &wgpu::Device,
+        label: &'static str,
+        usage: wgpu::BufferUsages,
+        keep: bool,
+    ) -> StreamBuf {
+        let shared = !keep
+            && device
+                .features()
+                .contains(wgpu::Features::MAPPABLE_PRIMARY_BUFFERS);
+        let usage = usage
+            | if shared {
+                wgpu::BufferUsages::MAP_WRITE
+            } else {
+                wgpu::BufferUsages::COPY_DST
+            };
+        StreamBuf {
+            buf: Self::make(device, label, usage, STREAM_BYTES, false),
             usage,
             label,
+            shared,
+            given: false,
+            ready: Arc::default(),
+            last: keep.then(Vec::new),
         }
     }
 
@@ -996,34 +1037,99 @@ impl GrowBuf {
         device: &wgpu::Device,
         label: &'static str,
         usage: wgpu::BufferUsages,
-        cap: u64,
+        size: u64,
+        mapped: bool,
     ) -> wgpu::Buffer {
         device.create_buffer(&wgpu::BufferDescriptor {
             label: Some(label),
-            size: cap,
-            usage: usage | wgpu::BufferUsages::COPY_DST,
-            mapped_at_creation: false,
+            size,
+            usage,
+            mapped_at_creation: mapped,
         })
     }
 
-    /// Bytes the buffer holds.
-    pub fn bytes(&self) -> u64 {
-        self.cap
+    pub fn buf(&self) -> &wgpu::Buffer {
+        &self.buf
     }
 
-    /// Writes `data` (length a multiple of 4) at offset 0. Returns true when the buffer was recreated.
-    pub fn upload(&mut self, device: &wgpu::Device, queue: &wgpu::Queue, data: &[u8]) -> bool {
-        let need = data.len() as u64;
-        let mut replaced = false;
-        if need > self.cap {
-            self.cap = need.next_power_of_two();
-            self.buf = Self::make(device, self.label, self.usage, self.cap);
-            replaced = true;
+    /// Bytes of the buffer in use.
+    pub fn bytes(&self) -> u64 {
+        self.buf.size()
+    }
+
+    /// Writes the `parts` one after another from offset 0 (`need` bytes, a multiple of 4). What
+    /// was written before must be submitted by now. Returns true when the buffer is another one.
+    pub fn upload<'p>(
+        &mut self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        need: u64,
+        parts: impl Iterator<Item = &'p [u8]>,
+    ) -> bool {
+        let Some(size) = NonZeroU64::new(need) else {
+            return false;
+        };
+        if self.shared {
+            self.next(device, need);
+            if let Ok(mut to) = self.buf.get_mapped_range_mut(..need) {
+                fill(to.slice(..), parts);
+            }
+            self.buf.unmap();
+            self.given = true;
+            return true;
         }
-        if !data.is_empty() {
-            queue.write_buffer(&self.buf, 0, data);
+        let grown = need > self.buf.size();
+        if grown {
+            let size = need.next_power_of_two();
+            self.buf = Self::make(device, self.label, self.usage, size, false);
         }
-        replaced
+        if let Some(last) = &mut self.last {
+            let parts: Vec<&[u8]> = parts.collect();
+            let now = parts.concat();
+            if grown || *last != now {
+                queue.write_buffer(&self.buf, 0, &now);
+                *last = now;
+            }
+        } else if let Some(mut to) = queue.write_buffer_with(&self.buf, 0, size) {
+            fill(to.slice(..), parts);
+        }
+        grown
+    }
+
+    /// Takes a mapped buffer of at least `need` bytes for `buf`, and has the one that was there
+    /// mapped again when the GPU has read it.
+    fn next(&mut self, device: &wgpu::Device, need: u64) {
+        let found = {
+            let mut ready = self.ready.lock().unwrap_or_else(PoisonError::into_inner);
+            // One that is too small is not needed again.
+            ready.retain(|b| b.size() >= need);
+            ready.pop()
+        };
+        let next = found.unwrap_or_else(|| {
+            let size = need.next_power_of_two().max(STREAM_BYTES);
+            Self::make(device, self.label, self.usage, size, true)
+        });
+        let old = std::mem::replace(&mut self.buf, next);
+        if self.given {
+            let ready = Arc::downgrade(&self.ready);
+            let back = old.clone();
+            old.map_async(wgpu::MapMode::Write, .., move |mapped| {
+                if let (Ok(()), Some(ready)) = (mapped, ready.upgrade()) {
+                    let mut ready = ready.lock().unwrap_or_else(PoisonError::into_inner);
+                    if ready.len() < READY {
+                        ready.push(back);
+                    }
+                }
+            });
+        }
+    }
+}
+
+fn fill<'p>(mut to: wgpu::WriteOnly<'_, [u8]>, parts: impl Iterator<Item = &'p [u8]>) {
+    let mut at = 0;
+    for part in parts {
+        to.slice(at..at + part.len()).copy_from_slice(part);
+        at += part.len();
     }
 }
 

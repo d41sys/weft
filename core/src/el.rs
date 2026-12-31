@@ -2,6 +2,7 @@
 //! element and returns it, so a screen reads as one expression.
 
 use std::any::Any;
+use std::cell::RefCell;
 use std::fmt;
 use std::marker::PhantomData;
 use std::rc::Rc;
@@ -160,6 +161,25 @@ impl Key {
     pub fn as_str(&self) -> &str {
         &self.0
     }
+
+    /// The key of a number. Small ones, which a view asks for again in every frame for the rows
+    /// and cells it makes, are made once.
+    fn of_number<N: Copy + fmt::Display + TryInto<usize>>(n: N) -> Key {
+        const MOST: usize = 4096;
+        thread_local! {
+            static MADE: RefCell<Vec<Option<Key>>> = const { RefCell::new(Vec::new()) };
+        }
+        let new = || Key(n.to_string().into());
+        match n.try_into() {
+            Ok(i) if i < MOST => MADE.with_borrow_mut(|made| {
+                if made.len() <= i {
+                    made.resize(i + 1, None);
+                }
+                made[i].get_or_insert_with(new).clone()
+            }),
+            _ => new(),
+        }
+    }
 }
 
 impl fmt::Display for Key {
@@ -190,7 +210,7 @@ macro_rules! key_from_int {
     ($($t:ty),*) => {$(
         impl From<$t> for Key {
             fn from(n: $t) -> Key {
-                Key(n.to_string().into())
+                Key::of_number(n)
             }
         }
     )*};
@@ -801,8 +821,6 @@ pub(crate) struct Props {
     pub on_link_hover: Option<LinkHoverHandler>,
     pub scroll: ScrollProps,
     pub on_scroll: Option<ScrollHandler>,
-    /// Stands for the kept node it matches, as it is (a row of a list that is already built).
-    pub reuse: bool,
     /// `Some` for an element made by `list`: its rows are built by the runtime.
     pub list: Option<ListSpec>,
     /// `Some` for a `text_field` or a `text_area`: what the app sets on it.
@@ -871,19 +889,91 @@ pub(crate) struct Props {
     pub on_custom: Vec<Handler>,
 }
 
-/// A subtree that is built only when its version is not the one the kept tree has.
-pub(crate) struct Memo {
-    pub version: u64,
-    pub build: Box<dyn FnOnce() -> RawEl>,
+/// What an element that is not made yet stands for.
+pub(crate) enum Stand {
+    /// A subtree that is built only when its version is not the one the kept tree has.
+    Memo {
+        version: u64,
+        build: Box<dyn FnOnce() -> RawEl>,
+    },
+    /// The kept node with its key, as it is.
+    Kept,
+}
+
+/// The little an element has that stands for another.
+pub(crate) struct StandIn {
+    pub of: Stand,
+    pub key: Option<Key>,
+    pub theme: Option<Rc<Theme>>,
+}
+
+/// The props of an element. One that stands for another has none of its own and reads as a plain
+/// box: a view makes hundreds of memos in each frame, and props are thousands of bytes.
+pub(crate) struct OwnProps(Option<Box<Props>>);
+
+impl OwnProps {
+    pub fn into_box(self) -> Box<Props> {
+        self.0.unwrap_or_else(|| Box::new(plain(Dir::Col, None)))
+    }
+}
+
+impl std::ops::Deref for OwnProps {
+    type Target = Props;
+
+    fn deref(&self) -> &Props {
+        thread_local! {
+            static PLAIN: &'static Props = Box::leak(Box::new(plain(Dir::Col, None)));
+        }
+        match &self.0 {
+            Some(p) => p,
+            None => PLAIN.with(|p| *p),
+        }
+    }
+}
+
+impl std::ops::DerefMut for OwnProps {
+    fn deref_mut(&mut self) -> &mut Props {
+        self.0
+            .get_or_insert_with(|| Box::new(plain(Dir::Col, None)))
+    }
 }
 
 /// Type-erased element tree consumed by [`RuntimeCore`].
 pub(crate) struct RawEl {
     /// In a box: an element is moved at every step of its making (and into its parent, and into
     /// the kept tree), and its props are thousands of bytes.
-    pub(crate) props: Box<Props>,
+    pub(crate) props: OwnProps,
     pub(crate) children: Vec<RawEl>,
-    pub(crate) memo: Option<Memo>,
+    pub(crate) stand: Option<Box<StandIn>>,
+}
+
+impl RawEl {
+    /// An element that stands for another.
+    pub(crate) fn standing(of: Stand, key: Key) -> RawEl {
+        RawEl {
+            props: OwnProps(None),
+            children: Vec::new(),
+            stand: Some(Box::new(StandIn {
+                of,
+                key: Some(key),
+                theme: None,
+            })),
+        }
+    }
+
+    pub(crate) fn key(&self) -> Option<&Key> {
+        match &self.stand {
+            Some(s) => s.key.as_ref(),
+            None => self.props.key.as_ref(),
+        }
+    }
+
+    pub(crate) fn set_key(&mut self, key: Key) {
+        match &mut self.stand {
+            Some(s) => s.key = Some(key),
+            None => self.props.key = Some(key),
+        }
+    }
 }
 
 /// An element and a kept node are moved all the time: what is big in them is in a box.
@@ -924,152 +1014,158 @@ impl<S> El<S> {
 #[track_caller]
 pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
     RawEl {
-        props: Box::new(Props {
-            site: Site::here(),
-            text,
-            key: None,
-            role: None,
-            label: None,
-            icon: None,
-            checked: None,
-            dir,
-            width: Len::Auto,
-            height: Len::Auto,
-            grow: 0.0,
-            shrink: 1.0,
-            gap: 0.0,
-            line_gap: None,
-            wrap: false,
-            pad: Edges::all(0.0),
-            margin: Edges::all(0.0),
-            pad_start: None,
-            pad_end: None,
-            margin_start: None,
-            margin_end: None,
-            inset_start: None,
-            inset_end: None,
-            inset_start_frac: None,
-            bidi: None,
-            align: None,
-            align_self: None,
-            justify: None,
-            absolute: false,
-            left: None,
-            top: None,
-            right: None,
-            bottom: None,
-            min_w: None,
-            max_w: None,
-            min_h: None,
-            max_h: None,
-            aspect: None,
-            fill: None,
-            gradient: None,
-            sheen: None,
-            border: None,
-            radii: [0.0; 4],
-            shadows: Vec::new(),
-            opacity: 1.0,
-            blend: BlendMode::Normal,
-            blur: 0.0,
-            effect: None,
-            backdrop_blur: 0.0,
-            theme: None,
-            material: None,
-            titlebar: false,
-            reveal: None,
-            mirror: false,
-            focus_scope: false,
-            clip: false,
-            path: None,
-            clip_path: None,
-            font_size: 14.0,
-            weight: 400,
-            color: None,
-            on_press: None,
-            on_hover: None,
-            on_drag: None,
-            on_pointer_move: None,
-            pointer_reads: 0,
-            on_wheel: None,
-            wheel_claim: None,
-            on_key: None,
-            shortcuts: None,
-            on_context_menu: None,
-            hover_fill: None,
-            pressed_fill: None,
-            hover_border: None,
-            pressed_scale: None,
-            hover_group: false,
-            yield_fill: None,
-            cursor: None,
-            focusable: false,
-            disabled: false,
-            ignore_pointer: false,
-            focus_ring: None,
-            translate: Point::ZERO,
-            toward: None,
-            scale: Point::new(1.0, 1.0),
-            rotate: 0.0,
-            rotate_x: 0.0,
-            rotate_y: 0.0,
-            perspective: 0.0,
-            transform_origin: Point::new(0.5, 0.5),
-            z_index: 0,
-            animate: None,
-            shared: None,
-            ease_height: None,
-            ease_width: None,
-            shake: 0,
-            enter: None,
-            exit: None,
-            grid: None,
-            para: Para::default(),
-            link: None,
-            on_link: None,
-            trailing: false,
-            trailing_close: false,
-            on_link_hover: None,
-            scroll: ScrollProps::default(),
-            on_scroll: None,
-            reuse: false,
-            list: None,
-            field: None,
-            part: Part::None,
-            selectable: None,
-            copy_after: None,
-            copy_prefix: None,
-            source: None,
-            selection_action: None,
-            a11y: Default::default(),
-            overlay: None,
-            nav: None,
-            tooltip: None,
-            tooltip_w: None,
-            tooltip_cut: false,
-            on_drop: None,
-            drop_accepts: None,
-            drag_out: None,
-            on_gesture: None,
-            zoom: None,
-            on_double_click: None,
-            draggable: None,
-            on_item_drop: None,
-            sticky: false,
-            sticky_rows: 0,
-            image: None,
-            video: None,
-            drawn: None,
-            interval: None,
-            phased: None,
-            on_focus: None,
-            on_adjust: None,
-            on_text_paste: None,
-            on_expand: None,
-            on_custom: Vec::new(),
-        }),
+        props: OwnProps(Some(Box::new(plain(dir, text)))),
         children: Vec::new(),
-        memo: None,
+        stand: None,
+    }
+}
+
+/// The props of an element nothing was said of yet.
+#[track_caller]
+#[inline]
+fn plain(dir: Dir, text: Option<String>) -> Props {
+    Props {
+        site: Site::here(),
+        text,
+        key: None,
+        role: None,
+        label: None,
+        icon: None,
+        checked: None,
+        dir,
+        width: Len::Auto,
+        height: Len::Auto,
+        grow: 0.0,
+        shrink: 1.0,
+        gap: 0.0,
+        line_gap: None,
+        wrap: false,
+        pad: Edges::all(0.0),
+        margin: Edges::all(0.0),
+        pad_start: None,
+        pad_end: None,
+        margin_start: None,
+        margin_end: None,
+        inset_start: None,
+        inset_end: None,
+        inset_start_frac: None,
+        bidi: None,
+        align: None,
+        align_self: None,
+        justify: None,
+        absolute: false,
+        left: None,
+        top: None,
+        right: None,
+        bottom: None,
+        min_w: None,
+        max_w: None,
+        min_h: None,
+        max_h: None,
+        aspect: None,
+        fill: None,
+        gradient: None,
+        sheen: None,
+        border: None,
+        radii: [0.0; 4],
+        shadows: Vec::new(),
+        opacity: 1.0,
+        blend: BlendMode::Normal,
+        blur: 0.0,
+        effect: None,
+        backdrop_blur: 0.0,
+        theme: None,
+        material: None,
+        titlebar: false,
+        reveal: None,
+        mirror: false,
+        focus_scope: false,
+        clip: false,
+        path: None,
+        clip_path: None,
+        font_size: 14.0,
+        weight: 400,
+        color: None,
+        on_press: None,
+        on_hover: None,
+        on_drag: None,
+        on_pointer_move: None,
+        pointer_reads: 0,
+        on_wheel: None,
+        wheel_claim: None,
+        on_key: None,
+        shortcuts: None,
+        on_context_menu: None,
+        hover_fill: None,
+        pressed_fill: None,
+        hover_border: None,
+        pressed_scale: None,
+        hover_group: false,
+        yield_fill: None,
+        cursor: None,
+        focusable: false,
+        disabled: false,
+        ignore_pointer: false,
+        focus_ring: None,
+        translate: Point::ZERO,
+        toward: None,
+        scale: Point::new(1.0, 1.0),
+        rotate: 0.0,
+        rotate_x: 0.0,
+        rotate_y: 0.0,
+        perspective: 0.0,
+        transform_origin: Point::new(0.5, 0.5),
+        z_index: 0,
+        animate: None,
+        shared: None,
+        ease_height: None,
+        ease_width: None,
+        shake: 0,
+        enter: None,
+        exit: None,
+        grid: None,
+        para: Para::default(),
+        link: None,
+        on_link: None,
+        trailing: false,
+        trailing_close: false,
+        on_link_hover: None,
+        scroll: ScrollProps::default(),
+        on_scroll: None,
+        list: None,
+        field: None,
+        part: Part::None,
+        selectable: None,
+        copy_after: None,
+        copy_prefix: None,
+        source: None,
+        selection_action: None,
+        a11y: Default::default(),
+        overlay: None,
+        nav: None,
+        tooltip: None,
+        tooltip_w: None,
+        tooltip_cut: false,
+        on_drop: None,
+        drop_accepts: None,
+        drag_out: None,
+        on_gesture: None,
+        zoom: None,
+        on_double_click: None,
+        draggable: None,
+        on_item_drop: None,
+        sticky: false,
+        sticky_rows: 0,
+        image: None,
+        video: None,
+        drawn: None,
+        interval: None,
+        phased: None,
+        on_focus: None,
+        on_adjust: None,
+        on_text_paste: None,
+        on_expand: None,
+        on_custom: Vec::new(),
     }
 }
 
@@ -1135,13 +1231,11 @@ pub fn memo<S: 'static>(
     version: u64,
     build: impl FnOnce() -> El<S> + 'static,
 ) -> El<S> {
-    let mut e = make(Dir::Col, None);
-    e.raw.props.key = Some(key.into());
-    e.raw.memo = Some(Memo {
+    let of = Stand::Memo {
         version: crate::hot::version(version),
         build: Box::new(move || build().into_raw()),
-    });
-    e
+    };
+    El::from_raw(RawEl::standing(of, key.into()))
 }
 
 impl<S> El<S> {
@@ -1156,7 +1250,7 @@ impl<S> El<S> {
     #[track_caller]
     fn guard(&self) {
         assert!(
-            self.raw.memo.is_none(),
+            self.raw.stand.is_none(),
             "styling or children chained after `memo(..)` would be dropped: the element `build` \
              returns takes the memo's place, so put them inside `build` (only `key` may follow)"
         );
@@ -1165,14 +1259,18 @@ impl<S> El<S> {
     /// The element is a part with a theme of its own. A part that `memo` makes takes it too.
     pub(crate) fn with_theme_of(mut self, theme: &Rc<Theme>) -> Self {
         // A part right in a part keeps the theme of the inner one: all of it is of that.
-        self.raw.props.theme.get_or_insert_with(|| Rc::clone(theme));
+        let own = match &mut self.raw.stand {
+            Some(s) => &mut s.theme,
+            None => &mut self.raw.props.theme,
+        };
+        own.get_or_insert_with(|| Rc::clone(theme));
         self
     }
 
     /// Assigns a stable key to this element across frames.
     #[track_caller]
     pub fn key(mut self, key: impl Into<Key>) -> Self {
-        self.raw.props.key = Some(key.into());
+        self.raw.set_key(key.into());
         self
     }
 

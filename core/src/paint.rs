@@ -1039,6 +1039,7 @@ fn node(
             && (cache.off == off || !cache.has_layer)
         {
             res.stats.paint_reused += 1;
+            n.unused.set(0);
             return draw_kept(cache, place, cmds);
         }
         own_dynamic
@@ -1080,7 +1081,12 @@ fn node(
         }
     } else if child_count > 1 {
         let order_start = res.order_buf.len();
-        keep::push_stack(nodes, i, &mut res.order_buf);
+        let banded = inside.loose && child_count >= 2 * keep::BAND;
+        if banded {
+            dynamic |= push_in_sight(nodes, i, ctx, open.child_disabled, inside, res);
+        } else {
+            keep::push_stack(nodes, i, &mut res.order_buf);
+        }
         let order_end = res.order_buf.len();
         // A child's ring, kept from the next child's own children and drawn over all of its siblings.
         let ring_start = res.ring_stack.len();
@@ -1096,13 +1102,16 @@ fn node(
                 res.ring_stack.append(&mut res.ring);
             }
         }
+        if banded {
+            note_bands(nodes, i, inside.off);
+        }
         res.order_buf.truncate(order_start);
         if res.ring_stack.len() > ring_start {
             cmds.extend(res.ring_stack.drain(ring_start..));
         }
     }
     close(nodes, i, ctx, &open, res, cmds);
-    if !dynamic && cmds.len() > start {
+    if !dynamic && cmds.len() > start && nodes[i].worth_keeping() {
         keep_paint(nodes, i, ctx, disabled, off, &open, &cmds[start..]);
         if let Some(cache) = nodes[i].paint.as_deref()
             && leaves_out(cache, place)
@@ -1111,10 +1120,93 @@ fn node(
             cmds.truncate(start);
             dynamic = draw_kept(cache, place, cmds);
         }
-    } else if dynamic {
+    } else {
         nodes[i].paint = None;
     }
     dynamic
+}
+
+/// The children of the node at `i` in the order they are drawn, without the bands of them that are
+/// known to be out of sight (`Bands`). True when some were left out.
+#[inline(never)]
+fn push_in_sight(
+    nodes: &mut [Node],
+    i: usize,
+    ctx: &Ctx,
+    disabled: bool,
+    inside: Place,
+    res: &mut PaintResources<'_>,
+) -> bool {
+    let n = &mut *nodes[i];
+    let count = n.children.len();
+    let bands = n.bands.get_or_insert_with(|| {
+        Box::new(keep::Bands {
+            bounds: Vec::new(),
+            count,
+            off: inside.off,
+            env_hash: ctx.env_hash,
+            disabled,
+        })
+    });
+    if bands.env_hash != ctx.env_hash || bands.disabled != disabled || bands.count != count {
+        bands.bounds.clear();
+        bands.count = count;
+        (bands.env_hash, bands.disabled) = (ctx.env_hash, disabled);
+    }
+    bands.bounds.resize(count.div_ceil(keep::BAND), None);
+    let (dx, dy) = (
+        (inside.off.0 - bands.off.0) as f32,
+        (inside.off.1 - bands.off.1) as f32,
+    );
+    // The ring of a child that has the focus is not in what is kept of it.
+    let view = inside.view.outset(RING_OFFSET + RING_WIDTH);
+    let from = res.order_buf.len();
+    let mut left_out = false;
+    let mut stacked = false;
+    let n = &nodes[i];
+    let bounds = &n.bands.as_deref().expect("just made").bounds;
+    for (kids, band) in n.children.chunks(keep::BAND).zip(bounds) {
+        if band.is_some_and(|b| !moved(b, dx, dy).intersects(&view)) {
+            left_out = true;
+            continue;
+        }
+        stacked |= band.is_none() && kids.iter().any(|&c| keep::is_stacked(&nodes[c]));
+        res.order_buf.extend_from_slice(kids);
+    }
+    if stacked {
+        keep::sort_stack(nodes, &mut res.order_buf[from..]);
+    }
+    left_out
+}
+
+/// Finds where the bands of children that were just drawn, and were not known, draw.
+#[inline(never)]
+fn note_bands(nodes: &mut [Node], i: usize, off: (f64, f64)) {
+    let Some(mut bands) = nodes[i].bands.take() else {
+        return;
+    };
+    if bands.bounds.iter().all(Option::is_none) {
+        bands.off = off;
+    }
+    let kids = nodes[i].children.chunks(keep::BAND);
+    for (kids, band) in kids.zip(&mut bands.bounds) {
+        if band.is_none() {
+            *band = kids.iter().try_fold(Rect::ZERO, |all, &c| {
+                let n = &nodes[c];
+                if keep::is_stacked(n) || n.lift.is_some() || n.props.overlay.is_some() {
+                    return None;
+                }
+                let cache = n.paint.as_deref()?;
+                let (dx, dy) = cache.moved_to(bands.off);
+                let drawn = cache.stretches().iter().filter(|s| !s.bounds.is_empty());
+                Some(drawn.fold(all, |all, s| {
+                    let b = moved(s.bounds, dx, dy);
+                    if all.is_empty() { b } else { all.union(&b) }
+                }))
+            });
+        }
+    }
+    nodes[i].bands = Some(bands);
 }
 
 /// What `node` drew of a node before its children that it closes after them. The drawing is
@@ -1474,7 +1566,7 @@ fn open(
         // holds the lines where they are drawn (a line aligned to the centre or the end, or
         // right to left, starts past the layout's start).
         let sheen_at = sheen.map(|sh| {
-            let em = layout.glyphs.iter().fold(0.0f32, |m, g| m.max(g.size));
+            let em = layout.em;
             let pad = 2.0 + 0.3 * em;
             let (x0, x1) = layout.lines.iter().fold((f32::MAX, f32::MIN), |(a, b), l| {
                 (a.min(l.x), b.max(l.x + l.width))

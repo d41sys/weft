@@ -314,6 +314,17 @@ pub struct TextLayout {
     pub text_len: usize,
     /// Whether lines or text were cut (max_lines or ellipsis).
     pub truncated: bool,
+    /// The size of its largest glyph, in px; zero with none. What the letters reach past their
+    /// lines goes with it.
+    pub em: f32,
+    /// Its lines are the same at any width that all of them fit in and that is no more than this:
+    /// the next word of none has room. Zero where that is not known.
+    pub fits: f32,
+}
+
+/// `TextLayout::em` of these glyphs.
+pub(crate) fn em_of(glyphs: &[GlyphPos]) -> f32 {
+    glyphs.iter().fold(0.0, |m, g| m.max(g.size))
 }
 
 impl TextLayout {
@@ -362,6 +373,23 @@ impl TextLayout {
     /// Byte offset on `line` nearest horizontal position `x`.
     pub fn offset_at(&self, line: usize, x: f32) -> usize {
         nav::offset_at(self, line, x)
+    }
+
+    /// The layout as it is at `width` with `align`, when this one is of a single line that no
+    /// width broke and `width` surely has room for it: the same line, moved. Otherwise `None`.
+    pub fn moved_to(&self, width: f32, align: TextAlign) -> Option<TextLayout> {
+        /// Nearer than this to the width, the engine decides what fits.
+        const NEAR: f32 = 0.05;
+        let [line] = self.lines.as_slice() else {
+            return None;
+        };
+        let placed = line.x != 0.0 || align == TextAlign::Justify;
+        if placed || self.truncated || !width.is_finite() || width < self.size.w + NEAR {
+            return None;
+        }
+        let mut moved = self.clone();
+        align::align_line(&mut moved.lines[0], &mut moved.glyphs, width, align);
+        Some(moved)
     }
 
     /// Baseline of the first line (for `align-items: baseline`); 0 when empty.
@@ -474,21 +502,23 @@ struct FontSystemState {
 
 impl FontSystemState {
     fn layout(&mut self, text: &str, runs: &[TextRun], opts: &LayoutOptions) -> Arc<TextLayout> {
-        let hash = cache::hash_key(text, runs, opts);
+        let shape = cache::hash_shape_key(text, runs, opts.direction);
+        let hash = cache::hash_key(shape, opts);
         if let Some(hit) = self.cache.get(hash, text, runs, opts) {
             return hit;
         }
         let layout = Arc::new(match long::pieces(text, opts) {
             Some(pieces) => long::join(text, runs, pieces, |text, runs| {
                 // A piece is short, so it is laid out whole.
-                let hash = cache::hash_key(text, runs, opts);
+                let shape = cache::hash_shape_key(text, runs, opts.direction);
+                let hash = cache::hash_key(shape, opts);
                 self.cache.get(hash, text, runs, opts).unwrap_or_else(|| {
-                    let piece = Arc::new(self.engine.layout(text, runs, opts));
+                    let piece = Arc::new(self.engine.lay_out(shape, text, runs, opts));
                     self.cache.insert(hash, text, runs, opts, piece.clone());
                     piece
                 })
             }),
-            None => self.engine.layout(text, runs, opts),
+            None => self.engine.lay_out(shape, text, runs, opts),
         });
         self.cache.insert(hash, text, runs, opts, layout.clone());
         layout
@@ -632,6 +662,49 @@ impl FontSystem {
 #[cfg(test)]
 mod shape_cache_tests {
     use super::*;
+
+    /// At each width up to what `fits` says, a text has the lines it has.
+    #[test]
+    fn lines_are_the_same_at_every_width_said_to_fit() {
+        let mut fonts = FontSystem::new();
+        let text = "The quick brown fox (well-known, 3.14% of all) jumps over\nthe lazy dog. \
+                    Internationalisation is a long word; e-mail/post it, or don't.";
+        let runs = |bold: usize| {
+            let style = TextStyle::default();
+            let heavy = TextStyle {
+                weight: 700,
+                ..style.clone()
+            };
+            [(0..bold, style), (bold..text.len(), heavy)]
+                .map(|(range, style)| TextRun { range, style })
+        };
+        let runs = runs(33);
+        let mut at = |w: f32| {
+            let opts = LayoutOptions {
+                max_width: Some(w),
+                ..LayoutOptions::default()
+            };
+            fonts.layout(text, &runs, &opts)
+        };
+        let mut wider = 0;
+        for w in 60..420 {
+            let of = at(w as f32);
+            let mut next = w as f32 + 0.4;
+            while next <= of.fits.min(500.0) {
+                let same = at(next);
+                assert_eq!(
+                    (&same.lines, &same.glyphs),
+                    (&of.lines, &of.glyphs),
+                    "{w} at {next}"
+                );
+                wider += 1;
+                next += 0.9;
+            }
+        }
+        if cfg!(target_os = "macos") && !cfg!(feature = "portable") {
+            assert!(wider > 500, "{wider} widths");
+        }
+    }
 
     #[test]
     fn rewrapping_across_widths_hits_tier1_shape_cache_and_matches_fresh_layout() {

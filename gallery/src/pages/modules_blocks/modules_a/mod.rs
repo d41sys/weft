@@ -81,7 +81,7 @@ pub struct ModulesAState {
     pub spin_camera: OrbitCamera,
     pub mesh: usize,
     pub meshes: [Rc<Mesh>; 3],
-    pub node: Option<String>,
+    pub graph: weft_kit::NodeGraphModel,
     pub schematic: weft_kit::SchematicModel,
     // Apps
     pub calendar: CalendarModel,
@@ -232,7 +232,7 @@ impl Default for ModulesAState {
                 Rc::new(Mesh::icosphere(1.2, 2)),
                 Rc::new(Mesh::cube(1.6)),
             ],
-            node: Some("embed".into()),
+            graph: spatial::graph(),
             schematic: weft_kit::SchematicModel::new(spatial::schematic_parts()),
             calendar: CalendarModel::new(
                 day(8),

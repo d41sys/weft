@@ -55,8 +55,14 @@ impl Backend for Engine {
         Ok(families)
     }
 
-    fn layout(&mut self, text: &str, runs: &[TextRun], opts: &LayoutOptions) -> TextLayout {
-        layout::layout(&mut self.fonts, &mut self.shaped, text, runs, opts)
+    fn lay_out(
+        &mut self,
+        key: u64,
+        text: &str,
+        runs: &[TextRun],
+        opts: &LayoutOptions,
+    ) -> TextLayout {
+        layout::layout(&mut self.fonts, &mut self.shaped, key, text, runs, opts)
     }
 
     fn metrics(&mut self, style: &TextStyle) -> FontMetrics {

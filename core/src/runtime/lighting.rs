@@ -416,8 +416,10 @@ impl RuntimeCore {
     /// group whose light is elsewhere is marked `yielded`, unless it sits inside the item that
     /// has the light. A node whose look changed is painted again.
     pub(super) fn relight(&mut self) {
-        if !self.nodes.iter().any(|n| n.props.hover_group) {
-            self.unlight();
+        if !self.lively.iter().any(|&i| self.nodes[i].props.hover_group) {
+            if std::mem::take(&mut self.lit_up) {
+                self.unlight();
+            }
             return;
         }
         let count = self.nodes.len();
@@ -520,6 +522,7 @@ impl RuntimeCore {
                 n.lit = lit;
                 n.yielded = yielded;
                 n.grouped = grouped;
+                self.lit_up = true;
                 self.list = None;
                 self.targets_stale = true;
                 keep::invalidate_paint(&mut self.nodes, i);

@@ -63,10 +63,11 @@ enum Figures {
 /// Numbers seen in a style before it is worth looking at its figures.
 const NUMBERS: u8 = 32;
 /// Figures in all the places of numbers of all lengths, for a font that groups them.
-pub(super) const PROBES: [&str; 4] = [
+pub(super) const PROBES: [&str; 5] = [
     "1111111111111 111111111111 11111111111 0000 1111",
     "1234567890123 234567890123 34567890123 1234 12345",
     "0.1111111 11.11111 1,111,111.11 1111,1111 111.111",
+    "12:34 1:23:45 11:11 00:00:00",
     "-12.34% +12.34% $12.34 $1,234.56 1,234.56 234.56%",
 ];
 
@@ -185,7 +186,7 @@ impl Line<'_> {
     fn is_number(&self, word: &Place) -> bool {
         let units = &self.text16[word.range.clone()];
         let figure = |u: &u16| (0x30..=0x39).contains(u);
-        let mark = |u: &u16| b".,+-%$".iter().any(|m| u16::from(*m) == *u);
+        let mark = |u: &u16| b".,:+-%$".iter().any(|m| u16::from(*m) == *u);
         word.kind == Kind::Word
             && units.len() <= LONGEST
             && units.iter().any(figure)

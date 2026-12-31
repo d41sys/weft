@@ -8,9 +8,10 @@
 use serde_json::Value;
 use weft_core::motion::{Motion, Transition};
 use weft_core::{
-    Align, Color, Cx, Direction, El, Runtime, SystemSettings, col, el, list, overlay, row, text,
-    text_area, text_field,
+    Align, Color, Cx, Direction, El, Runtime, SystemSettings, col, el, list, overlay, rich, row,
+    span, text, text_area, text_field,
 };
+use weft_gfx::Cmd;
 
 const FRAME: f32 = 1.0 / 60.0;
 
@@ -722,4 +723,188 @@ fn virtual_list_scroll_and_pinned_header_keep_exact_parity() {
         h_after > h_before,
         "sized_by_rows container height must grow as taller rows are measured ({h_before} -> {h_after})"
     );
+}
+
+// ---- 9. A scroll view with all of its rows in the tree ----
+
+#[derive(Clone)]
+struct ManyRows {
+    /// The row that is marked.
+    marked: usize,
+    /// The row that is higher.
+    tall: Option<usize>,
+    dark: bool,
+}
+
+fn many_rows_view(s: &ManyRows, _: &Cx) -> El<ManyRows> {
+    let rows = (0..300).map(|i| {
+        let marked = i == s.marked;
+        let shade = if marked { 0.9 } else { 0.2 };
+        let e = row()
+            .key(format!("r{i}"))
+            .h(if s.tall == Some(i) {
+                44.0
+            } else {
+                20.0 + (i % 3) as f32
+            })
+            .shrink(0.0)
+            .fill(Color::new(shade, 0.4, if s.dark { 0.1 } else { 0.8 }, 1.0))
+            .child(text(format!("row {i}")));
+        match i {
+            0 => e.sticky_top(),
+            // It draws far from its place, and over the others.
+            70 => e.z_index(1).translate(0.0, 900.0),
+            130 => e.translate(0.0, -1500.0),
+            _ => e,
+        }
+    });
+    col()
+        .key("root")
+        .child(col().key("sc").size(300.0, 220.0).scroll_y().children(rows))
+}
+
+/// What of `cmds` is in the 220 px of the scroll view: a layer out of its sight may be drawn too.
+fn in_sight(cmds: &[Cmd]) -> Vec<Cmd> {
+    let mut out = Vec::new();
+    let mut hidden = false;
+    for c in cmds {
+        match c {
+            Cmd::PushLayer(l) if l.bounds.y > 220.0 || l.bounds.bottom() < 0.0 => hidden = true,
+            Cmd::PopLayer if hidden => hidden = false,
+            _ if hidden => {}
+            Cmd::Rect { rect, .. } if rect.y > 220.0 || rect.bottom() < 0.0 => {}
+            Cmd::Text { origin, .. } if origin.y > 220.0 || origin.y < -30.0 => {}
+            _ => out.push(c.clone()),
+        }
+    }
+    out
+}
+
+/// Whatever was left out while it was out of sight, each frame is the one a runtime that comes
+/// straight to it draws.
+#[test]
+fn rows_left_out_of_sight_are_drawn_as_they_are_when_they_come_into_it() {
+    let size = (340.0, 260.0);
+    let start = ManyRows {
+        marked: 5,
+        tall: None,
+        dark: false,
+    };
+    let new = |s: ManyRows| Runtime::new(s, many_rows_view, size, 2.0, false);
+    let mut rt = new(start);
+    rt.frame();
+    let mut down = 0.0;
+    let mut check = |rt: &mut Runtime<ManyRows>, by: f32| {
+        rt.wheel(100.0, 100.0, 0.0, -by);
+        down += by;
+        let got = rt.frame().clone();
+        let mut fresh = new(rt.state().clone());
+        fresh.frame();
+        fresh.wheel(100.0, 100.0, 0.0, -down);
+        let want = fresh.frame();
+        assert_eq!(in_sight(&got.cmds), in_sight(&want.cmds), "{down} down");
+    };
+    for _ in 0..12 {
+        check(&mut rt, 130.0);
+    }
+    // A row far below changes how it looks and one its height, then one above how it looks.
+    rt.update(|s, _| (s.marked, s.tall) = (200, Some(203)));
+    check(&mut rt, 7.0);
+    for _ in 0..24 {
+        check(&mut rt, 130.0);
+    }
+    rt.update(|s, _| s.marked = 90);
+    for _ in 0..24 {
+        check(&mut rt, -130.0);
+    }
+    rt.update(|s, _| s.dark = true);
+    for _ in 0..12 {
+        check(&mut rt, -130.0);
+    }
+}
+
+#[derive(Clone)]
+struct NoticeUi {
+    notice: bool,
+}
+
+fn notice_view(s: &NoticeUi, _: &Cx) -> El<NoticeUi> {
+    let line = |i: usize| row().h(20.0).shrink(0.0).child(text(format!("line {i}")));
+    let notice = s.notice.then(|| {
+        line(999)
+            .key("notice")
+            .exit(Transition::fade(Motion::linear(0.1)))
+    });
+    let rows = notice.into_iter().chain((0..200).map(line));
+    col()
+        .key("root")
+        .child(col().key("sc").size(300.0, 220.0).scroll_y().children(rows))
+}
+
+/// A row that has left takes no other with it, wherever the view is scrolled to.
+#[test]
+fn rows_after_one_that_left_are_all_drawn() {
+    let new = |notice| Runtime::new(NoticeUi { notice }, notice_view, (340.0, 260.0), 1.0, false);
+    let mut rt = new(true);
+    rt.frame();
+    // The pointer and the bar are there already, so that nothing but the notice changes.
+    for by in [-40.0, 40.0] {
+        rt.wheel(100.0, 100.0, 0.0, by);
+        rt.frame();
+    }
+    rt.update(|s, _| s.notice = false);
+    for _ in 0..10 {
+        rt.frame();
+        rt.advance(FRAME);
+    }
+    let mut fresh = new(false);
+    fresh.frame();
+    for step in 0..200 {
+        for rt in [&mut rt, &mut fresh] {
+            rt.wheel(100.0, 100.0, 0.0, -13.0);
+        }
+        let (got, want) = (in_sight(&rt.frame().cmds), in_sight(&fresh.frame().cmds));
+        assert_eq!(got, want, "{step} steps down");
+    }
+}
+
+fn paragraphs_view(_: &(), _: &Cx) -> El<()> {
+    let words = [
+        "How a page is put together: rows and columns, spacing from gaps, and the layers of the kit.",
+        "A page is columns of rows; the room between things is the gap of what holds them.",
+        "Internationalisation, e-mail/post and 3.14 % of all.\nA second line that is long enough to wrap.",
+    ];
+    col()
+        .key("root")
+        .pad(12.0)
+        .gap(8.0)
+        .children(words.map(text))
+        .child(rich([
+            span("A paragraph of "),
+            span("several").weight(700),
+            span(" runs, one of them in the middle of it all."),
+        ]))
+}
+
+/// A window made wider and narrower again shows at each width what one opened at it does.
+#[test]
+fn text_is_laid_out_at_each_width_as_in_a_window_of_that_width() {
+    let mut rt = Runtime::new((), paragraphs_view, (640.0, 400.0), 2.0, false);
+    rt.frame();
+    let widths = (0..900).map(|i| 330.0 + 310.0 * (i as f32 * 0.021).cos().abs());
+    for w in widths.map(|w| (w * 2.0).round() / 2.0) {
+        rt.resize((w, 400.0), 2.0);
+        let mut fresh = Runtime::new((), paragraphs_view, (w, 400.0), 2.0, false);
+        let got = rt.frame().cmds.clone();
+        let lines = |cmds: &[Cmd]| -> Vec<_> {
+            cmds.iter()
+                .filter_map(|c| match c {
+                    Cmd::Text { origin, layout, .. } => Some((*origin, layout.lines.clone())),
+                    _ => None,
+                })
+                .collect()
+        };
+        assert_eq!(lines(&got), lines(&fresh.frame().cmds), "{w} wide");
+        assert_exact_tree_parity(&rt.tree(), &fresh.tree(), &format!("{w} wide"));
+    }
 }

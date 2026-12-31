@@ -827,6 +827,9 @@ struct Win {
     queue: FrameQueue,
     /// Calls for the frames of motion the display paces, in step with the screen's refresh.
     link: Option<crate::frames::DisplayLink>,
+    /// A frame is to be drawn when the link next calls, and the link called for one now.
+    owed: bool,
+    called: bool,
     /// How the scene asked frames to be paced, as the window was last given it.
     pacing: Pacing,
     /// The settings the scene was last told.
@@ -890,6 +893,12 @@ struct Win {
     native_aspect: bool,
     /// What the scene was last told of the window.
     info: Option<WindowInfo>,
+    /// When the system was last asked what the window is, and which display it is on; `None`
+    /// when an event of the window may have changed either since.
+    info_at: Option<Instant>,
+    display_at: Option<Instant>,
+    /// The refresh of that display.
+    millihertz: Option<u32>,
 }
 
 /// The main window: what `run_scene` was given. Kept for the whole run, so that the window can be
@@ -1182,16 +1191,24 @@ impl Win {
             self.clock.set_max(pacing.max_fps);
             self.clock.set_paced(pacing.paced);
         }
-        let millihertz = crate::frames::display_millihertz(&self.surf.window);
-        self.clock.set_refresh(millihertz);
+        // A display that is given another refresh sends no event: it is asked again at times.
+        const DISPLAY_LASTS: Duration = Duration::from_secs(1);
+        if self
+            .display_at
+            .is_none_or(|at| at.elapsed() >= DISPLAY_LASTS)
+        {
+            self.display_at = Some(Instant::now());
+            self.millihertz = crate::frames::display_millihertz(&self.surf.window);
+            self.clock.set_refresh(self.millihertz);
+            if let Some(link) = &mut self.link {
+                link.follow(&self.surf.window);
+            }
+        }
         if self.surf.set_frame_latency(crate::frames::frame_latency(
-            millihertz,
+            self.millihertz,
             self.queue.wants_two(),
         )) {
             self.surf.renderer.invalidate();
-        }
-        if let Some(link) = &mut self.link {
-            link.follow(&self.surf.window);
         }
     }
 
@@ -1252,7 +1269,11 @@ impl Win {
                 self.surf.window.request_redraw();
             }
         }
-        self.sync_info();
+        // Asking takes longer than many a frame, and what changes comes with an event.
+        const INFO_LASTS: Duration = Duration::from_millis(100);
+        if self.info_at.is_none_or(|at| at.elapsed() >= INFO_LASTS) {
+            self.sync_info();
+        }
     }
 
     /// What the window is now, as the system says.
@@ -1292,6 +1313,7 @@ impl Win {
 
     /// Tells the scene what the window is, when that changed.
     fn sync_info(&mut self) {
+        self.info_at = Some(Instant::now());
         let info = self.info();
         if self.info.as_ref() != Some(&info) {
             self.info = Some(info.clone());
@@ -1352,16 +1374,38 @@ impl Win {
         self.sync_pacing();
     }
 
-    fn redraw(&mut self) {
+    /// Whether the frame asked for has to wait for the display's next refresh, which then calls
+    /// for it: input comes more often than that, and a frame nobody sees costs what any does.
+    fn is_early(&mut self, now: Instant) -> bool {
+        let called = std::mem::take(&mut self.called);
+        let due = |at: Option<Instant>| at.is_some_and(|at| at <= now);
+        if called || due(self.frame_at) || due(self.wake_at) || !self.pacing.paced {
+            return false;
+        }
+        let near = self.clock.refresh() * 3 / 4;
+        let early = self.drawn_at.is_some_and(|at| now - at < near) && self.surf.runs_ahead();
+        let Some(link) = self.link.as_mut().filter(|_| early) else {
+            return false;
+        };
+        link.run(true);
+        self.owed = true;
+        true
+    }
+
+    /// Draws the scene. False when that was put off.
+    fn redraw(&mut self) -> bool {
         // A phone's app that is in the background draws nothing: its GPU work is refused.
         #[cfg(mobile)]
         {
             if self.suspended {
-                return;
+                return false;
             }
             self.tick_touch();
         }
         let now = Instant::now();
+        if self.is_early(now) {
+            return false;
+        }
         // Text from an input method restarts a blink like any input: time before it does not
         // count towards the next.
         let typed = self.view.and_then(input::take_activity);
@@ -1422,7 +1466,8 @@ impl Win {
                     if settling {
                         self.clock.steer(later);
                     }
-                    let in_step = self.surf.waits_at_present();
+                    let in_step = self.surf.waits_at_present()
+                        && (self.link.is_some() || !self.surf.runs_ahead());
                     let due = self.clock.next_frame(now, later, in_step);
                     each_refresh = in_step && due <= later;
                     if each_refresh {
@@ -1445,8 +1490,11 @@ impl Win {
         if !each_refresh {
             self.queue.pause(!animating || delay.is_some());
         }
-        if let Some(link) = &mut self.link {
-            link.run(by_link);
+        // It is stopped at its next call when no frame is owed by then: input that goes on asks
+        // for one before each.
+        self.owed = by_link;
+        if by_link && let Some(link) = &mut self.link {
+            link.run(true);
         }
         if unfinished && !by_link && self.frame_at.is_none() {
             self.surf.window.request_redraw();
@@ -1457,6 +1505,7 @@ impl Win {
         self.sync_wake();
         self.sync_chrome();
         self.sync_moving();
+        true
     }
 
     /// A finger did something: the scene hears what a mouse would have done (see `touch`).
@@ -1591,7 +1640,9 @@ impl Win {
                 self.last_tick = None;
             }
             // While the display link calls for frames, its next tick draws this.
-            if !self.link.as_ref().is_some_and(|l| l.running()) {
+            if self.link.as_ref().is_some_and(|l| l.running()) {
+                self.owed = true;
+            } else {
                 self.surf.window.request_redraw();
             }
         }
@@ -1966,6 +2017,8 @@ impl Host {
                     drop(proxy.send_event(HostEvent::Frame(id)));
                 })
             },
+            owed: false,
+            called: false,
             pacing: Pacing::default(),
             system: SystemSettings::default(),
             locales: Vec::new(),
@@ -1998,6 +2051,9 @@ impl Host {
             limits: Limits::default(),
             native_aspect: false,
             info: None,
+            info_at: None,
+            display_at: None,
+            millihertz: None,
         };
         win.scene
             .borrow_mut()
@@ -2342,6 +2398,7 @@ impl Host {
             self.key = None;
         }
         win.focused = focused;
+        win.info_at = None;
         win.scene.borrow_mut().focus_changed(focused);
         win.after_input();
         self.apply_windows(el);
@@ -2495,8 +2552,8 @@ impl Host {
         let Some(win) = self.wins.get_mut(&winit_id) else {
             return;
         };
-        win.redraw();
-        if win.id == WindowId::MAIN
+        if win.redraw()
+            && win.id == WindowId::MAIN
             && let Some(drive) = &mut self.drive
         {
             drive.frame_drawn();
@@ -2554,11 +2611,14 @@ impl ApplicationHandler<HostEvent> for Host {
             }
             HostEvent::Frame(id) => {
                 if let Some(win) = self.ids.get(&id).and_then(|w| self.wins.get_mut(w))
-                    && let Some(link) = &win.link
+                    && let Some(link) = &mut win.link
                 {
                     link.taken();
-                    if link.running() {
+                    if win.owed {
+                        win.called = true;
                         win.surf.window.request_redraw();
+                    } else {
+                        link.run(false);
                     }
                 }
             }
@@ -2735,6 +2795,15 @@ impl ApplicationHandler<HostEvent> for Host {
             return;
         };
         win.tool.process_event(&win.surf.window, &event);
+        if matches!(
+            event,
+            WindowEvent::Resized(_)
+                | WindowEvent::Moved(_)
+                | WindowEvent::ScaleFactorChanged { .. }
+                | WindowEvent::Occluded(_)
+        ) {
+            (win.info_at, win.display_at) = (None, None);
+        }
         if !matches!(event, WindowEvent::RedrawRequested) {
             win.catch_up();
         }

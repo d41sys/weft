@@ -54,6 +54,7 @@ mod app_patterns;
 mod arrow;
 mod avatar;
 mod background;
+mod bars;
 mod block_quote;
 mod board;
 mod book;
@@ -193,6 +194,7 @@ mod popup_look;
 mod pr_review;
 mod progress;
 mod prompt_grid;
+mod radial_bars;
 mod radio_cards;
 mod range_slider;
 mod result_view;
@@ -312,10 +314,12 @@ pub use background::{
     Background, BackgroundVariant, DotsLayer, GradientLayer, GrainLayer, GridLayer, HexLayer,
     LinesLayer, PlusLayer, RingsLayer, dot_centres,
 };
+pub use bars::{BarEntrance, BarLayout};
 pub use block_quote::{BlockQuote, QuoteAlign, QuoteStyle};
 pub use board::{
-    Board, BoardItem, BoardModel, BoardTool, CanvasBox, ResizeHandle, SnapAxis, SnapGuide,
-    SnapGuides, TransformHandles, bounds_of, grid_step, items_in_rect, resize_box, snap_canvas_box,
+    Board, BoardItem, BoardModel, BoardPort, BoardTool, BoardWire, CanvasBox, JoinRule, PortFlow,
+    PortSide, ResizeHandle, SnapAxis, SnapGuide, SnapGuides, TransformHandles, WireEnd, WireLook,
+    bounds_of, distance_to_line, grid_step, items_in_rect, resize_box, route_wire, snap_canvas_box,
 };
 pub use book::{Book, BookModel, leaf_width};
 pub use brand_marks::{Brand, BrandMark, MarkInk};
@@ -568,7 +572,7 @@ pub use multi_select::{
 };
 pub use nav::{Nav, NavDensity, NavGroup, NavItem, NavModel, NavVariant, select_nav_href};
 pub use nav_icon::NavIcon;
-pub use node_graph::{GraphEdge, GraphNode, NodeGraph};
+pub use node_graph::{GraphEdge, GraphNode, NodeGraph, NodeGraphModel};
 pub use notebook::{CellKind, CellOutput, Notebook, NotebookCell, NotebookLabels, NotebookModel};
 pub use notes::{Note, NoteBlock, NoteStepStatus};
 pub use number_input::{NumberEvent, NumberInput, NumberModel, snap_and_clamp};
@@ -609,6 +613,7 @@ pub use pr_review::{
 };
 pub use progress::{ProgressBar, ProgressCircle, Skeleton, Spinner, SpinnerVariant};
 pub use prompt_grid::{PromptCard, PromptGrid};
+pub use radial_bars::{RadialBars, RadialItem};
 pub use radio_cards::{RadioCard, RadioCards};
 pub use range_slider::{RangeHandle, RangeSlider, RangeSliderEvent, RangeSliderModel};
 pub use result_view::{ResultKind, ResultView};
@@ -1056,6 +1061,7 @@ pub mod controls {
 
 /// Layer 3b — Data visualization, charts, tables, trees, diffs, logs, and telemetry views.
 pub mod dataviz {
+    pub use crate::bars::{BarEntrance, BarLayout};
     pub use crate::breakdown_list::{
         BreakdownItem, BreakdownLine, BreakdownList, BreakdownScale, breakdown_lines,
     };
@@ -1110,6 +1116,7 @@ pub mod dataviz {
         StreamSeries, SunburstChart, SunburstNode, ViolinPlot, bins_of, density, five_numbers,
         quantile,
     };
+    pub use crate::radial_bars::{RadialBars, RadialItem};
     pub use crate::slope_waterfall::{
         BridgeWaterfall, SlopeChart, SlopeItem, WaterfallBar, WaterfallKind, WaterfallStep,
         compute_bridge_steps, slope_bounds,
@@ -1164,9 +1171,10 @@ pub mod modules {
         SpeedDialAction, TocHeading,
     };
     pub use crate::board::{
-        Board, BoardItem, BoardModel, BoardTool, CanvasBox, ResizeHandle, SnapAxis, SnapGuide,
-        SnapGuides, TransformHandles, bounds_of, grid_step, items_in_rect, resize_box,
-        snap_canvas_box,
+        Board, BoardItem, BoardModel, BoardPort, BoardTool, BoardWire, CanvasBox, JoinRule,
+        PortFlow, PortSide, ResizeHandle, SnapAxis, SnapGuide, SnapGuides, TransformHandles,
+        WireEnd, WireLook, bounds_of, distance_to_line, grid_step, items_in_rect, resize_box,
+        route_wire, snap_canvas_box,
     };
     pub use crate::calendar::{
         Calendar, CalendarEntry, CalendarModel, CalendarTime, CalendarView, SNAP_MINUTES,
@@ -1218,7 +1226,7 @@ pub mod modules {
         OrbitNode, PopoverForm, PopoverFormOption, PopoverFormState, StackCardItem, ToolbarSection,
         card_stack_offset, orbit_node_position,
     };
-    pub use crate::node_graph::{GraphEdge, GraphNode, NodeGraph};
+    pub use crate::node_graph::{GraphEdge, GraphNode, NodeGraph, NodeGraphModel};
     pub use crate::notebook::{
         CellKind, CellOutput, Notebook, NotebookCell, NotebookLabels, NotebookModel,
     };
