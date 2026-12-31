@@ -487,3 +487,58 @@ fn toggling_sticky_top_triggers_relayout_and_updates_position() {
     assert_eq!(rt.stats().layouts_run, before + 1);
     assert_eq!(rt.rect_of("head").unwrap().y, -40.0);
 }
+
+struct Shuffled {
+    keys: Vec<&'static str>,
+    built: Rc<Cell<u32>>,
+}
+
+fn shuffled(s: &Shuffled, _: &Cx) -> El<Shuffled> {
+    let bar = s.keys.len() % 2 == 1;
+    col()
+        .child(
+            el().key("next")
+                .size(10.0, 10.0)
+                .on_press(|s: &mut Shuffled| {
+                    s.keys = match s.keys.as_slice() {
+                        ["a", "b", "c", "d"] => vec!["d", "new", "b", "a", "c"],
+                        _ => vec!["a", "a", "b"],
+                    };
+                }),
+        )
+        .children(bar.then(|| el().size(5.0, 5.0)))
+        .children(s.keys.iter().map(|&k| {
+            let built = Rc::clone(&s.built);
+            memo(k, 1, move || {
+                built.set(built.get() + 1);
+                el().h(20.0).shrink(0.0).child(text(k))
+            })
+        }))
+}
+
+#[test]
+fn memos_that_change_places_are_kept_and_two_of_one_key_are_two() {
+    let built = Rc::new(Cell::new(0));
+    let state = Shuffled {
+        keys: vec!["a", "b", "c", "d"],
+        built: Rc::clone(&built),
+    };
+    let mut rt = Runtime::new(state, shuffled, (300.0, 600.0), 1.0, false);
+    let shown = |rt: &mut Runtime<Shuffled>| -> Vec<String> {
+        let tree = rt.tree();
+        let rows = tree["children"].as_array().expect("rows");
+        rows.iter()
+            .filter_map(|r| r["children"][0]["text"].as_str().map(str::to_string))
+            .collect()
+    };
+    assert_eq!(shown(&mut rt), ["a", "b", "c", "d"]);
+    assert_eq!(built.get(), 4);
+
+    assert!(rt.press_key("next"));
+    assert_eq!(shown(&mut rt), ["d", "new", "b", "a", "c"]);
+    assert_eq!(built.get(), 5, "only the new one was built");
+
+    assert!(rt.press_key("next"));
+    assert_eq!(shown(&mut rt), ["a", "a", "b"]);
+    assert_eq!(built.get(), 6, "the second of the key has no kept one");
+}

@@ -542,7 +542,6 @@ impl<S: 'static> ChartLegend<S> {
                     .radius(t.radii.small)
                     .fill(if lit { hover(t) } else { Color::TRANSPARENT })
                     .hover_fill(hover(t))
-                    .opacity(if hidden { 0.4 } else { 1.0 })
                     .animate(quick(t))
                     .press(t, Press::Standard)
                     .on_press_with(move |s, a| f(s, a, i))
@@ -552,12 +551,16 @@ impl<S: 'static> ChartLegend<S> {
                             .size(TypeSize::Xs)
                             .weight(TypeWeight::Medium)
                             .ink(if lit { TextInk::Strong } else { TextInk::Body })
-                            .build(cx),
+                            .build(cx)
+                            .grow(if self.column { 1.0 } else { 0.0 }),
                     ));
                 if let Some(v) = value {
                     b = b.child(v);
                 }
-                pressable(t, b, false)
+                if self.column {
+                    b = b.w_full();
+                }
+                pressable(t, b, false).opacity(if hidden { 0.4 } else { 1.0 })
             } else {
                 let swatch = ChartSwatch::new(entry.color).dimmed(hidden).build(cx);
                 let mut r = row()
@@ -610,7 +613,8 @@ impl<S: 'static> ChartLegend<S> {
             }
             // A toggle is a button, so the list item is the row round it.
             list = list.child(if self.on_toggle.is_some() {
-                row().role(Role::ListItem).child(item)
+                let line = row().role(Role::ListItem).child(item);
+                if self.column { line.w_full() } else { line }
             } else {
                 item.role(Role::ListItem)
             });

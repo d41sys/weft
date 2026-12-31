@@ -1,6 +1,7 @@
 // Glyph quads sampled texel-for-texel from an atlas page (mt.w == 0) or bilinearly from a
 // scale-independent R8 signed-distance-field entry (mt.w = (src_w << 16) | src_h).
-// Instance: pos (x, y, w, h px), colour (straight sRGB), mt = (atlas x, atlas y, clip set, sdf_wh).
+// Instance: pos (x, y, w, h px), colour (straight sRGB), mt = (atlas x | at.x << 16,
+// atlas y | at.y << 16, clip set, sdf_wh).
 
 @group(1) @binding(0) var atlas: texture_2d<f32>;
 @group(1) @binding(1) var atlas_samp: sampler;
@@ -20,10 +21,14 @@ struct GO {
     @location(3) uv: vec2<f32>,
 };
 
+fn glyph_at(mt: vec4<u32>) -> vec2<f32> {
+    return vec2<f32>(f32(mt.x >> 16u), f32(mt.y >> 16u));
+}
+
 @vertex fn vs_glyph(in: GI) -> GO {
     let c = corner_of(in.vi);
     var o: GO;
-    o.pos = to_ndc(in.pos.xy + c * in.pos.zw);
+    o.pos = to_ndc(in.pos.xy + c * in.pos.zw, glyph_at(in.mt));
     o.gpos = in.pos;
     o.color = in.color;
     o.mt = in.mt;
@@ -33,8 +38,8 @@ struct GO {
 
 fn atlas_texel(in: GO) -> vec4<f32> {
     let dim = vec2<i32>(textureDimensions(atlas));
-    let rel = vec2<i32>(floor(here(in.pos) - in.gpos.xy));
-    let t = vec2<i32>(i32(in.mt.x), i32(in.mt.y)) + rel;
+    let rel = vec2<i32>(floor(here(in.pos, glyph_at(in.mt)) - in.gpos.xy));
+    let t = vec2<i32>(i32(in.mt.x & 0xffffu), i32(in.mt.y & 0xffffu)) + rel;
     if t.x < 0 || t.y < 0 || t.x >= dim.x || t.y >= dim.y {
         return vec4<f32>(0.0);
     }
@@ -47,7 +52,7 @@ fn atlas_texel(in: GO) -> vec4<f32> {
     var d = 0.0;
     if is_sdf {
         let dim = max(vec2<f32>(textureDimensions(atlas)), vec2<f32>(1.0));
-        let base = vec2<f32>(f32(in.mt.x), f32(in.mt.y));
+        let base = vec2<f32>(f32(in.mt.x & 0xffffu), f32(in.mt.y & 0xffffu));
         let size = vec2<f32>(f32(in.mt.w >> 16u), f32(in.mt.w & 0xffffu));
         let lo = base + vec2<f32>(0.5);
         let hi = max(base + size - vec2<f32>(0.5), lo);
@@ -66,11 +71,11 @@ fn atlas_texel(in: GO) -> vec4<f32> {
     if a > 0.0 {
         a = pow(a, mix(1.0, 0.72, lum));
     }
-    let alpha = a * in.color.a * clip_cov(here(in.pos), in.mt.z);
+    let alpha = a * in.color.a * clip_cov(here(in.pos, glyph_at(in.mt)), in.mt.z);
     return vec4<f32>(in.color.rgb * alpha, alpha);
 }
 
 // Colour glyphs (emoji): premultiplied RGBA, only the opacity applies.
 @fragment fn fs_color(in: GO) -> @location(0) vec4<f32> {
-    return to_frame_space(atlas_texel(in)) * (in.color.a * clip_cov(here(in.pos), in.mt.z));
+    return to_frame_space(atlas_texel(in)) * (in.color.a * clip_cov(here(in.pos, glyph_at(in.mt)), in.mt.z));
 }

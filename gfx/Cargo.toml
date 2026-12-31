@@ -9,6 +9,7 @@ weft-base.workspace = true
 weft-text.workspace = true
 web-time.workspace = true
 bytemuck.workspace = true
+foldhash.workspace = true
 png.workspace = true
 wgpu.workspace = true
 

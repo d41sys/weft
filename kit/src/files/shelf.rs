@@ -15,8 +15,8 @@ use crate::choice::Tone;
 use crate::data_theme::{DataMode, series_color};
 use crate::file_kind::FileKind;
 use crate::look::{
-    Action, Handler, Inset, collapse_exit, drawn_check, eased_height, held, hover, ink_on_fill,
-    pressable, quick, reveal_slip,
+    Action, Handler, Inset, collapse_exit, drawn_check, eased_height, held, hover_surface,
+    ink_on_fill, pressable, quick, reveal_slip,
 };
 use crate::progress::ProgressBar;
 use crate::values::{FileUnits, MiddleTruncate};
@@ -357,20 +357,26 @@ impl<S: 'static> FileCard<S> {
                     ),
             );
         }
-        // The face sits at the kit's inset in the card, so its fills are concentric with it; its
-        // own padding keeps the leaf and the words where the card's room puts them.
-        let inset = Inset::of(t);
+        // The buttons lie over the end of the face, which fills the card: a press darkens all of
+        // it, and the card is lit whole under the pointer, on a button too.
+        const BUTTON: ButtonSize = ButtonSize::Compact;
+        let failed = matches!(self.state, FileState::Failed(_));
+        let retry = self.on_retry.as_ref().filter(|_| failed);
+        let buttons = usize::from(retry.is_some()) + usize::from(self.on_remove.is_some());
+        let room = match buttons {
+            0 => 0.0,
+            n => n as f32 * (BUTTON.resolved_height(t) + t.spacing.s1) + t.spacing.s2,
+        };
+        let lit = self.on_open.is_some().then(|| hover_surface(t, c.raised));
         let mut face = row()
             .key(format!("{k}:face"))
             .grow(1.0)
             .min_w(0.0)
             .align(Align::Center)
             .gap(t.spacing.s3)
-            .pad_xy(
-                t.spacing.s3 + 1.0 - inset.gap,
-                t.spacing.s2 + 1.0 - inset.gap,
-            )
-            .radius(inset.radius)
+            .pad_xy(t.spacing.s3, t.spacing.s2)
+            .pad_end(t.spacing.s3 + room)
+            .radius(Inset::at(t.radii.medium, 1.0).radius)
             .child(thumb(cx, &self.name, self.picture.as_ref(), 36.0))
             .child(about);
         if let Some(f) = self.on_open {
@@ -379,8 +385,8 @@ impl<S: 'static> FileCard<S> {
                 face.role(Role::Button)
                     .label(self.name.clone())
                     .value_text(line)
-                    .hover_fill(hover(t))
                     .pressed_fill(held(t))
+                    .animate(quick(t))
                     .on_press_with(move |s, a| f(s, a)),
                 false,
             );
@@ -391,13 +397,13 @@ impl<S: 'static> FileCard<S> {
             .label(self.name.clone())
             .w_full()
             .align(Align::Center)
-            .gap(t.spacing.s1)
-            .pad(inset.pad(1.0))
-            .pad_end(t.spacing.s3)
             .animate(quick(t))
             .enter(reveal_slip(-4.0))
             .exit(collapse_exit(t))
             .child(face);
+        if let Some(lit) = lit {
+            root = root.hover_fill(lit);
+        }
         let button = |id: &str, words: &str, glyph: Builtin, run: &Option<Action<S>>| {
             run.clone().map(|f| {
                 IconButton::new(
@@ -405,26 +411,37 @@ impl<S: 'static> FileCard<S> {
                     format!("{words}: {}", self.name),
                     glyph,
                 )
-                .size(ButtonSize::Compact)
+                .size(BUTTON)
                 .on_press(move |s, a| f(s, a))
                 .build(cx)
             })
         };
-        if matches!(self.state, FileState::Failed(_)) {
-            root = root.children(button(
-                "retry",
-                &self.labels.retry,
-                Builtin::Refresh,
-                &self.on_retry,
-            ));
+        if buttons > 0 {
+            let mut over = row()
+                .absolute()
+                .top(0.0)
+                .bottom(0.0)
+                .end(t.spacing.s3)
+                .align(Align::Center)
+                .gap(t.spacing.s1)
+                .hover_group();
+            if failed {
+                over = over.children(button(
+                    "retry",
+                    &self.labels.retry,
+                    Builtin::Refresh,
+                    &self.on_retry,
+                ));
+            }
+            root = root.child(over.children(button(
+                "remove",
+                &self.labels.remove,
+                Builtin::Close,
+                &self.on_remove,
+            )));
         }
         // The card eases to its new height when its bar comes or goes.
-        eased_height(root.children(button(
-            "remove",
-            &self.labels.remove,
-            Builtin::Close,
-            &self.on_remove,
-        )))
+        eased_height(root)
     }
 }
 

@@ -1,17 +1,18 @@
-//! Visual [`NodeGraph`] pipeline canvas: renders positioned nodes with colored header bands,
-//! input/output port sockets,
-//! smooth GPU cubic-Bézier wires between ports, and node selection.
+//! [`NodeGraph`]: nodes with named sockets and the wires between them; with a
+//! [`NodeGraphModel`], nodes to move with their wires following and wires to pull from socket
+//! to socket.
 
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Cap, Cx, El, Family, Key, Path, Point, Rect, Role, col, el, path, row, text,
+    Act, Align, Cap, Cursor, Cx, DragEvent, DragPhase, El, Family, Key, KeyEvent, Path, Point,
+    Rect, Role, Theme, col, el, path, row, text,
 };
 
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
-use crate::look::{Handler, Press, Pressing, pressable, quick, tone_tint};
+use crate::look::{Action, Handler, Press, Pressing, mark_border, pressable, scaled, tone_tint};
 use crate::status_indicator::{StatusIndicator, StatusSize};
 
 /// One node box inside a [`NodeGraph`].
@@ -102,51 +103,253 @@ impl GraphEdge {
     }
 }
 
+/// How wide a node is, px.
 const NODE_W: f32 = 148.0;
-const HEADER_H: f32 = 26.0;
-const PORT_STEP: f32 = 22.0;
+/// The line round a node.
+const LINE: f32 = 1.5;
+/// The line under its header.
+const RULE: f32 = 1.0;
+/// The room above and below what is under a node's header.
+const PAD_Y: f32 = 6.0;
+/// The room between two sockets' rows.
+const ROW_GAP: f32 = 4.0;
+/// How near an input a wire held by its end takes hold of it, px.
+const REACH: f32 = 22.0;
+/// The side of the box round a socket that takes the pointer.
+const GRIP: f32 = 20.0;
 
-fn port_anchor(node: &GraphNode, is_output: bool, index: usize) -> Point {
-    let x = if is_output {
-        node.pos.x + NODE_W
-    } else {
-        node.pos.x
-    };
-    let y = node.pos.y + HEADER_H + 14.0 + index as f32 * PORT_STEP;
-    Point::new(x, y)
+/// The heights of a node's parts, which grow with the theme's text.
+#[derive(Clone, Copy)]
+struct Sizes {
+    header: f32,
+    row: f32,
 }
 
-/// Samples a smooth horizontal S-curve wire from `a` to `b` into `path`.
-fn add_wire(p: &mut Path, a: Point, b: Point) {
-    let dx = ((b.x - a.x).abs() * 0.5).max(32.0);
-    let c1 = Point::new(a.x + dx, a.y);
-    let c2 = Point::new(b.x - dx, b.y);
-    p.move_to(a);
-    let steps = 24;
-    for i in 1..=steps {
-        let t = i as f32 / steps as f32;
-        let u = 1.0 - t;
-        let uu = u * u;
-        let tt = t * t;
-        let x = uu * u * a.x + 3.0 * uu * t * c1.x + 3.0 * u * tt * c2.x + tt * t * b.x;
-        let y = uu * u * a.y + 3.0 * uu * t * c1.y + 3.0 * u * tt * c2.y + tt * t * b.y;
-        p.line_to(Point::new(x, y));
+impl Sizes {
+    fn of(t: &Theme) -> Sizes {
+        Sizes {
+            header: scaled(t, 26.0),
+            row: scaled(t, 18.0),
+        }
+    }
+
+    /// How tall a node is whose detail line takes one line.
+    fn height(self, node: &GraphNode) -> f32 {
+        let rows = node.inputs.len().max(node.outputs.len()) + usize::from(node.subtitle.is_some());
+        LINE * 2.0
+            + RULE
+            + self.header
+            + PAD_Y * 2.0
+            + rows as f32 * self.row
+            + rows.saturating_sub(1) as f32 * ROW_GAP
+    }
+
+    /// The middle of a socket: on the node's edge, level with its name.
+    fn socket(self, node: &GraphNode, is_output: bool, index: usize) -> Point {
+        let x = if is_output { NODE_W } else { 0.0 };
+        let y = LINE
+            + RULE
+            + self.header
+            + PAD_Y
+            + self.row * 0.5
+            + index as f32 * (self.row + ROW_GAP);
+        Point::new(node.pos.x + x, node.pos.y + y)
     }
 }
 
-/// Visual node-based pipeline canvas with GPU Bézier wires and selectable nodes.
+/// Adds a smooth wire from `a` to `b`, level where it meets each.
+fn add_wire(p: &mut Path, a: Point, b: Point) {
+    let dx = ((b.x - a.x).abs() * 0.5).max(32.0);
+    p.move_to(a)
+        .cubic_to(Point::new(a.x + dx, a.y), Point::new(b.x - dx, b.y), b);
+}
+
+/// What the pointer holds.
+#[derive(Clone, Debug, PartialEq)]
+enum Held {
+    /// The last node, which started here.
+    Node { start: Point, moved: bool },
+    /// The end of a wire from an output.
+    Wire {
+        from: (String, usize),
+        end: Point,
+        /// The input it would join.
+        over: Option<(String, usize)>,
+        /// The wire it was, when it was pulled off an input.
+        was: Option<GraphEdge>,
+    },
+}
+
+/// The nodes and wires of an editable [`NodeGraph`] and what a person does to them. Keep one in
+/// the state and give the graph a function to it ([`NodeGraph::editable`]).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct NodeGraphModel {
+    /// The nodes, in the order they are drawn: a node that is moved comes to the front.
+    pub nodes: Vec<GraphNode>,
+    /// The wires.
+    pub edges: Vec<GraphEdge>,
+    /// The id of the chosen node.
+    pub selected: Option<String>,
+    held: Option<Held>,
+}
+
+impl NodeGraphModel {
+    /// A graph of `nodes` and `edges`, none chosen.
+    pub fn new(
+        nodes: impl IntoIterator<Item = GraphNode>,
+        edges: impl IntoIterator<Item = GraphEdge>,
+    ) -> NodeGraphModel {
+        NodeGraphModel {
+            nodes: nodes.into_iter().collect(),
+            edges: edges.into_iter().collect(),
+            ..NodeGraphModel::default()
+        }
+    }
+
+    /// Joins an output to an input, which gives up the wire it had. A node is not joined to
+    /// itself. Returns true when that changed the wires.
+    pub fn connect(&mut self, edge: GraphEdge) -> bool {
+        if edge.from_node == edge.to_node || self.edges.contains(&edge) {
+            return false;
+        }
+        self.edges
+            .retain(|e| (&e.to_node, e.to_port) != (&edge.to_node, edge.to_port));
+        self.edges.push(edge);
+        true
+    }
+
+    /// A drag on node `id`: it is chosen, comes to the front and moves with the pointer, inside
+    /// a canvas of `canvas` px. Returns true when it ended having moved.
+    fn drag_node(&mut self, id: &str, ev: DragEvent, canvas: (f32, f32)) -> bool {
+        match ev.phase {
+            DragPhase::Start => {
+                if let Some(i) = self.nodes.iter().position(|n| n.id == id) {
+                    self.held = Some(Held::Node {
+                        start: self.nodes[i].pos,
+                        moved: false,
+                    });
+                }
+                false
+            }
+            DragPhase::Move => {
+                let Some(Held::Node { start, moved }) = &mut self.held else {
+                    return false;
+                };
+                let Some(i) = self.nodes.iter().position(|n| n.id == id) else {
+                    return false;
+                };
+                let to = Point::new(
+                    (start.x + ev.dx).clamp(0.0, (canvas.0 - ev.size.w).max(0.0)),
+                    (start.y + ev.dy).clamp(0.0, (canvas.1 - ev.size.h).max(0.0)),
+                );
+                if !*moved && to != *start {
+                    *moved = true;
+                    self.selected = Some(id.to_string());
+                    let node = self.nodes.remove(i);
+                    self.nodes.push(node);
+                }
+                if *moved && let Some(node) = self.nodes.last_mut() {
+                    node.pos = to;
+                }
+                false
+            }
+            DragPhase::End => matches!(self.held.take(), Some(Held::Node { moved: true, .. })),
+        }
+    }
+
+    /// A drag on a socket: from an output it pulls a new wire, from an input the one that is
+    /// there; let go on an input it joins it, anywhere else it is gone. Returns true when it
+    /// ended and the wires are not what they were.
+    fn drag_socket(
+        &mut self,
+        node: &str,
+        is_output: bool,
+        port: usize,
+        ev: DragEvent,
+        sizes: Sizes,
+    ) -> bool {
+        if ev.phase == DragPhase::Start {
+            let (from, was) = if is_output {
+                ((node.to_string(), port), None)
+            } else {
+                let into = |e: &GraphEdge| e.to_node == node && e.to_port == port;
+                let Some(i) = self.edges.iter().position(into) else {
+                    return false;
+                };
+                let edge = self.edges.remove(i);
+                ((edge.from_node.clone(), edge.from_port), Some(edge))
+            };
+            self.held = Some(Held::Wire {
+                from,
+                end: Point::ZERO,
+                over: None,
+                was,
+            });
+        }
+        if ev.phase == DragPhase::End {
+            let Some(Held::Wire {
+                from, over, was, ..
+            }) = self.held.take()
+            else {
+                return false;
+            };
+            let now = over.map(|(to, port)| GraphEdge::new(from.0, from.1, to, port));
+            let changed = now != was;
+            let joined = now.is_some_and(|e| self.connect(e));
+            return changed && (joined || was.is_some());
+        }
+        let Some(n) = self.nodes.iter().find(|n| n.id == node) else {
+            return false;
+        };
+        let at = sizes.socket(n, is_output, port);
+        let pointer = Point::new(at.x + ev.at.x - GRIP * 0.5, at.y + ev.at.y - GRIP * 0.5);
+        if let Some(Held::Wire {
+            from, end, over, ..
+        }) = &mut self.held
+        {
+            let near = |p: Point| (p.x - pointer.x).hypot(p.y - pointer.y);
+            let input = self
+                .nodes
+                .iter()
+                .filter(|n| n.id != from.0)
+                .flat_map(|n| {
+                    (0..n.inputs.len()).map(move |i| (sizes.socket(n, false, i), &n.id, i))
+                })
+                .filter(|(p, ..)| near(*p) <= REACH)
+                .min_by(|a, b| near(a.0).total_cmp(&near(b.0)));
+            *end = input.map_or(pointer, |(p, ..)| p);
+            *over = input.map(|(_, id, i)| (id.clone(), i));
+        }
+        false
+    }
+}
+
+/// Where a [`NodeGraph`] finds its model in the state.
+type ModelAt<S> = fn(&mut S) -> &mut NodeGraphModel;
+
+/// Nodes with named sockets on a canvas and the wires between them.
+///
+/// [`NodeGraph::new`] only shows a graph, and tells when a node is pressed. One made with
+/// [`NodeGraph::editable`] is worked on: a press chooses a node (a press on the canvas or Escape
+/// none), a drag moves it with its wires following, and so do the arrows. A wire is pulled from
+/// an output to an input, which it takes hold of when it is near; pulled off an input it can be
+/// taken to another one, or let go to be gone. The pulling of wires is for the pointer alone:
+/// offer [`NodeGraphModel::connect`] by another way for the keyboard.
 pub struct NodeGraph<S> {
     key: Key,
     nodes: Vec<GraphNode>,
     edges: Vec<GraphEdge>,
     selected: Option<String>,
+    held: Option<Held>,
+    model: Option<ModelAt<S>>,
     width: f32,
     height: f32,
     on_select: Option<Handler<S, String>>,
+    on_change: Option<Action<S>>,
 }
 
 impl<S: 'static> NodeGraph<S> {
-    /// Creates a node graph from `nodes` and `edges`.
+    /// A graph of `nodes` and `edges` that is only looked at.
     pub fn new(
         key: impl Into<Key>,
         nodes: impl IntoIterator<Item = GraphNode>,
@@ -157,13 +360,30 @@ impl<S: 'static> NodeGraph<S> {
             nodes: nodes.into_iter().collect(),
             edges: edges.into_iter().collect(),
             selected: None,
+            held: None,
+            model: None,
             width: 560.0,
             height: 220.0,
             on_select: None,
+            on_change: None,
         }
     }
 
-    /// Highlights the selected node ID.
+    /// The graph of `model`, which `get` finds in the state, to be worked on.
+    pub fn editable(
+        key: impl Into<Key>,
+        model: &NodeGraphModel,
+        get: fn(&mut S) -> &mut NodeGraphModel,
+    ) -> NodeGraph<S> {
+        let mut graph = NodeGraph::new(key, model.nodes.clone(), model.edges.clone());
+        graph.selected.clone_from(&model.selected);
+        graph.held.clone_from(&model.held);
+        graph.model = Some(get);
+        graph
+    }
+
+    /// The id of the chosen node of a graph that is only looked at; an editable one has it in
+    /// its model.
     pub fn selected(mut self, id: Option<impl Into<String>>) -> Self {
         self.selected = id.map(Into::into);
         self
@@ -176,210 +396,302 @@ impl<S: 'static> NodeGraph<S> {
         self
     }
 
-    /// Called with the clicked node ID.
+    /// Called with the id of a pressed node.
     pub fn on_select(mut self, f: impl Fn(&mut S, &mut Act, String) + 'static) -> Self {
         self.on_select = Some(Rc::new(f));
         self
     }
 
-    /// Builds the node graph element.
+    /// Runs when a person changed the model: a move ended, a wire was joined or taken off, or
+    /// another node was chosen.
+    pub fn on_change(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
+        self.on_change = Some(Rc::new(f));
+        self
+    }
+
+    /// Builds the graph.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let key_str = self.key.as_str().to_string();
-        let w = self.width;
-        let h = self.height;
-        let view = Rect::new(0.0, 0.0, w, h);
+        let k = self.key.as_str().to_string();
+        let sizes = Sizes::of(t);
+        let (w, h) = (self.width, self.height);
+        let layer = |p: Path| {
+            path(p)
+                .view_box(Rect::new(0.0, 0.0, w, h))
+                .size(w, h)
+                .absolute()
+                .left(0.0)
+                .top(0.0)
+                .ignore_pointer()
+        };
+        let tell = |s: &mut S, a: &mut Act, f: &Option<Action<S>>| {
+            if let Some(f) = f {
+                f(s, a);
+            }
+        };
 
-        // Subtle background grid
         let mut grid = Path::new();
         let step = 24.0;
-        let mut gx = step;
-        while gx < w {
-            grid.move_to(Point::new(gx, 0.0));
-            grid.line_to(Point::new(gx, h));
-            gx += step;
+        for i in 1..(w / step).ceil() as usize {
+            let x = i as f32 * step;
+            grid.move_to(Point::new(x, 0.0)).line_to(Point::new(x, h));
         }
-        let mut gy = step;
-        while gy < h {
-            grid.move_to(Point::new(0.0, gy));
-            grid.line_to(Point::new(w, gy));
-            gy += step;
+        for i in 1..(h / step).ceil() as usize {
+            let y = i as f32 * step;
+            grid.move_to(Point::new(0.0, y)).line_to(Point::new(w, y));
         }
 
-        // Smooth GPU Bézier wires
+        let find = |id: &str| self.nodes.iter().find(|n| n.id == id);
         let mut wires = Path::new();
         for edge in &self.edges {
-            let from = self.nodes.iter().find(|n| n.id == edge.from_node);
-            let to = self.nodes.iter().find(|n| n.id == edge.to_node);
-            if let (Some(f), Some(to)) = (from, to) {
+            if let (Some(from), Some(to)) = (find(&edge.from_node), find(&edge.to_node)) {
                 add_wire(
                     &mut wires,
-                    port_anchor(f, true, edge.from_port),
-                    port_anchor(to, false, edge.to_port),
+                    sizes.socket(from, true, edge.from_port),
+                    sizes.socket(to, false, edge.to_port),
                 );
             }
         }
+        let wire = |p: Path| layer(p).path_stroke(c.accent, 2.0).stroke_cap(Cap::Round);
 
         let mut canvas = card_frame(
             t,
             CardStyle::Sunken,
-            el().key(self.key)
+            el().key(self.key.clone())
                 .role(Role::Region)
                 .label("Node graph")
                 .size(w, h)
                 .shrink(0.0)
                 .clip()
-                .child(
-                    path(grid)
-                        .view_box(view)
-                        .path_stroke(c.line.with_alpha(0.45), 1.0)
-                        .size(w, h)
-                        .absolute()
-                        .left(0.0)
-                        .top(0.0),
-                )
-                .child(
-                    path(wires)
-                        .view_box(view)
-                        .path_stroke(c.accent, 2.0)
-                        .stroke_cap(Cap::Round)
-                        .size(w, h)
-                        .absolute()
-                        .left(0.0)
-                        .top(0.0),
-                ),
+                .child(layer(grid).path_stroke(c.line.with_alpha(0.45), 1.0))
+                .child(wire(wires)),
         );
+        if let Some(get) = self.model {
+            let changed = self.on_change.clone();
+            canvas = canvas.on_press_with(move |s, a| {
+                if get(s).selected.take().is_some() {
+                    tell(s, a, &changed);
+                }
+            });
+        }
 
         for node in &self.nodes {
-            let is_sel = self.selected.as_deref() == Some(node.id.as_str());
-            let port_rows = node.inputs.len().max(node.outputs.len());
-
-            let header = row()
-                .w_full()
-                .min_h(HEADER_H)
-                .pad_xy(10.0, 0.0)
-                .gap(6.0)
-                .align(Align::Center)
-                .fill(tone_tint(t, node.tone))
-                .child(
-                    StatusIndicator::tone(node.tone)
-                        .dot_only()
-                        .size(StatusSize::Small)
-                        .build(cx)
-                        .a11y_hidden(true),
-                )
-                .child(
-                    text(node.title.clone())
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.semibold)
-                        .color(c.text_strong)
-                        .wrap(false),
-                );
-
-            let mut body = col().w_full().pad_xy(10.0, 6.0).gap(4.0);
-            for i in 0..port_rows {
-                let in_lbl = node.inputs.get(i).cloned().unwrap_or_default();
-                let out_lbl = node.outputs.get(i).cloned().unwrap_or_default();
-                body = body.child(
-                    row()
-                        .w_full()
-                        .min_h(18.0)
-                        .align(Align::Center)
-                        .child(
-                            text(in_lbl)
-                                .family(Family::Mono)
-                                .font_size(t.text.xs.size)
-                                .color(c.text_muted)
-                                .grow(1.0),
-                        )
-                        .child(
-                            text(out_lbl)
-                                .family(Family::Mono)
-                                .font_size(t.text.xs.size)
-                                .color(c.text_body),
-                        ),
-                );
-            }
-            if let Some(sub) = &node.subtitle {
-                body = body.child(
-                    text(sub.clone())
-                        .font_size(t.text.xs.size)
-                        .color(c.text_muted),
-                );
-            }
-
-            let mut card = col()
-                .key(format!("{key_str}:node:{}", node.id))
-                .role(Role::Button)
-                .press(t, Press::Standard)
-                .label(node.title.clone())
-                .absolute()
-                .left(node.pos.x)
-                .top(node.pos.y)
-                .w(NODE_W)
-                .fill(c.raised)
-                .border(
-                    if is_sel { 1.5 } else { 1.0 },
-                    if is_sel { c.accent } else { c.line_strong },
-                )
-                .radius(t.radii.small)
-                .clip()
-                .animate(quick(t))
-                .child(header)
-                .child(Divider::horizontal().build(cx))
-                .child(body);
-
+            let chosen = self.selected.as_deref() == Some(node.id.as_str());
+            let mut card = self.card(node, chosen, sizes, cx);
             if let Some(cb) = &self.on_select {
-                let cb = Rc::clone(cb);
-                let id = node.id.clone();
+                let (cb, id) = (Rc::clone(cb), node.id.clone());
                 card = card.on_press_with(move |s, a| cb(s, a, id.clone()));
             }
-            canvas = canvas.child(pressable(t, card, false));
-
-            // Socket pins on left/right node borders
-            for i in 0..node.inputs.len() {
-                let pt = port_anchor(node, false, i);
-                canvas = canvas.child(
-                    el().absolute()
-                        .left(pt.x - 4.0)
-                        .top(pt.y - 4.0)
-                        .size(8.0, 8.0)
-                        .radius(t.radii.pill)
-                        .fill(c.raised)
-                        .border(1.5, c.accent),
-                );
+            card = pressable(t, card, false);
+            if let Some(get) = self.model {
+                card = self.movable(card, node, sizes, get);
             }
-            for i in 0..node.outputs.len() {
-                let pt = port_anchor(node, true, i);
-                canvas = canvas.child(
-                    el().absolute()
-                        .left(pt.x - 4.0)
-                        .top(pt.y - 4.0)
-                        .size(8.0, 8.0)
-                        .radius(t.radii.pill)
-                        .fill(c.accent),
-                );
+            canvas = canvas.child(card);
+
+            let sockets = (0..node.inputs.len())
+                .map(|i| (false, i))
+                .chain((0..node.outputs.len()).map(|i| (true, i)));
+            for (is_output, i) in sockets {
+                let at = sizes.socket(node, is_output, i);
+                let aimed = matches!(&self.held, Some(Held::Wire { over: Some((id, port)), .. })
+                    if !is_output && *id == node.id && *port == i);
+                let dot = el().size(8.0, 8.0).radius(t.radii.pill);
+                let mut socket = el()
+                    .key(format!(
+                        "{k}:{}:{}:{i}",
+                        if is_output { "out" } else { "in" },
+                        node.id
+                    ))
+                    .absolute()
+                    .left(at.x - GRIP * 0.5)
+                    .top(at.y - GRIP * 0.5)
+                    .size(GRIP, GRIP)
+                    .radius(t.radii.pill)
+                    .center()
+                    .a11y_hidden(true)
+                    .child(if is_output {
+                        dot.fill(c.accent)
+                    } else {
+                        dot.fill(if aimed { c.accent } else { c.raised })
+                            .border(1.5, c.accent)
+                    });
+                if aimed {
+                    socket = socket.fill(c.accent.with_alpha(0.16));
+                }
+                // An input has something to pull only when a wire is in it.
+                let live = is_output
+                    || (self.edges.iter()).any(|e| e.to_node == node.id && e.to_port == i)
+                    || matches!(&self.held, Some(Held::Wire { was: Some(e), .. })
+                        if e.to_node == node.id && e.to_port == i);
+                if let Some(get) = self.model.filter(|_| live) {
+                    let (id, changed) = (node.id.clone(), self.on_change.clone());
+                    socket = socket
+                        .cursor(Cursor::Crosshair)
+                        .hover_fill(c.accent.with_alpha(0.16))
+                        .on_drag_with(move |s, a, ev| {
+                            if get(s).drag_socket(&id, is_output, i, ev, sizes) {
+                                tell(s, a, &changed);
+                            }
+                        });
+                }
+                canvas = canvas.child(socket);
             }
         }
 
+        // The wire that is pulled, over everything.
+        if let Some(Held::Wire { from, end, .. }) = &self.held
+            && let Some(node) = find(&from.0)
+        {
+            let mut held = Path::new();
+            add_wire(&mut held, sizes.socket(node, true, from.1), *end);
+            canvas = canvas.child(wire(held));
+        }
         canvas
     }
-}
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+    /// A node: its header, its sockets' names and its detail line.
+    fn card(&self, node: &GraphNode, chosen: bool, sizes: Sizes, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        let header = row()
+            .w_full()
+            .h(sizes.header)
+            .pad_xy(10.0, 0.0)
+            .gap(6.0)
+            .align(Align::Center)
+            .fill(tone_tint(t, node.tone))
+            .child(
+                StatusIndicator::tone(node.tone)
+                    .dot_only()
+                    .size(StatusSize::Small)
+                    .build(cx)
+                    .a11y_hidden(true),
+            )
+            .child(
+                text(node.title.clone())
+                    .font_size(t.text.xs.size)
+                    .weight(t.text.weight.semibold)
+                    .color(c.text_strong)
+                    .wrap(false),
+            );
+        let mut body = col().w_full().pad_xy(10.0, PAD_Y).gap(ROW_GAP);
+        let name = |names: &[String], i: usize| {
+            text(names.get(i).cloned().unwrap_or_default())
+                .family(Family::Mono)
+                .font_size(t.text.xs.size)
+        };
+        for i in 0..node.inputs.len().max(node.outputs.len()) {
+            body = body.child(
+                row()
+                    .w_full()
+                    .h(sizes.row)
+                    .align(Align::Center)
+                    .child(name(&node.inputs, i).color(c.text_muted).grow(1.0))
+                    .child(name(&node.outputs, i).color(c.text_body)),
+            );
+        }
+        if let Some(sub) = &node.subtitle {
+            body = body.child(
+                text(sub.clone())
+                    .font_size(t.text.xs.size)
+                    .color(c.text_muted),
+            );
+        }
+        // Not animated here: its place is the pointer's while it is held, and its wires are drawn to
+        // where it is.
+        let mut card = col()
+            .key(format!("{}:node:{}", self.key.as_str(), node.id))
+            .role(Role::Button)
+            .label(node.title.clone())
+            .selected(chosen)
+            .absolute()
+            .left(node.pos.x)
+            .top(node.pos.y)
+            .w(NODE_W)
+            .fill(c.raised)
+            // As wide chosen or not, so nothing in it moves.
+            .border(LINE, if chosen { c.accent } else { c.line_strong })
+            .radius(t.radii.small)
+            .clip()
+            .child(header)
+            .child(Divider::horizontal().build(cx))
+            .child(body);
+        if !chosen {
+            card = card.hover_border(mark_border(t));
+        }
+        // One that can be moved goes with the pointer instead.
+        if self.model.is_none() {
+            card = card.press(t, Press::Card);
+        }
+        card
+    }
 
-    #[test]
-    fn port_anchor_positions_inputs_and_outputs() {
-        let n = GraphNode::new("n", "Shader", 20.0, 40.0)
-            .inputs(["uv"])
-            .outputs(["rgba"]);
-        let inp = port_anchor(&n, false, 0);
-        let out = port_anchor(&n, true, 0);
-        assert_eq!(inp.x, 20.0);
-        assert_eq!(out.x, 20.0 + NODE_W);
-        assert_eq!(inp.y, out.y);
+    /// `card` of an editable graph: chosen by a press, moved by a drag and the arrows.
+    fn movable(&self, card: El<S>, node: &GraphNode, sizes: Sizes, get: ModelAt<S>) -> El<S> {
+        /// How far an arrow moves a node, px.
+        const STEP: f32 = 8.0;
+        // Inside the canvas's line of 1 px.
+        let canvas = (self.width - 2.0, self.height - 2.0);
+        let height = sizes.height(node);
+        let (id_drag, id_press, id_key) = (node.id.clone(), node.id.clone(), node.id.clone());
+        let changed = |f: &Option<Action<S>>| {
+            let f = f.clone();
+            move |s: &mut S, a: &mut Act| {
+                if let Some(f) = &f {
+                    f(s, a);
+                }
+            }
+        };
+        let (dragged, pressed, keyed) = (
+            changed(&self.on_change),
+            changed(&self.on_change),
+            changed(&self.on_change),
+        );
+        let select = self.on_select.clone();
+        card.cursor(Cursor::Grab)
+            .on_drag_with(move |s, a, ev| {
+                if get(s).drag_node(&id_drag, ev, canvas) {
+                    a.cancel_press();
+                    dragged(s, a);
+                }
+            })
+            .on_press_with(move |s, a| {
+                let m = get(s);
+                if m.selected.as_deref() != Some(id_press.as_str()) {
+                    m.selected = Some(id_press.clone());
+                    pressed(s, a);
+                }
+                if let Some(f) = &select {
+                    f(s, a, id_press.clone());
+                }
+            })
+            .on_key_with(move |s, a, ev: &KeyEvent| {
+                if ev.mods.cmd || ev.mods.ctrl || ev.mods.alt {
+                    return false;
+                }
+                let m = get(s);
+                // The arrows move a node the way they point, whichever way the text runs.
+                let (dx, dy) = match ev.key.as_str() {
+                    "ArrowLeft" => (-STEP, 0.0),
+                    "ArrowRight" => (STEP, 0.0),
+                    "ArrowUp" => (0.0, -STEP),
+                    "ArrowDown" => (0.0, STEP),
+                    "Escape" if m.selected.is_some() => {
+                        m.selected = None;
+                        keyed(s, a);
+                        return true;
+                    }
+                    _ => return false,
+                };
+                let Some(n) = m.nodes.iter_mut().find(|n| n.id == id_key) else {
+                    return false;
+                };
+                n.pos.x = (n.pos.x + dx).clamp(0.0, (canvas.0 - NODE_W).max(0.0));
+                n.pos.y = (n.pos.y + dy).clamp(0.0, (canvas.1 - height).max(0.0));
+                m.selected = Some(id_key.clone());
+                keyed(s, a);
+                true
+            })
     }
 }

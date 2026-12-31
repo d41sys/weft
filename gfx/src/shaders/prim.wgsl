@@ -1,6 +1,7 @@
 // Instanced SDF primitives: solid/gradient fills, borders, box shadows.
 // Instance: quad (area to cover), rect (the shape), radii, six payload vec4s, mt.
-//   mt.x = kind (0 solid, 1 linear, 2 radial, 3 border, 4 shadow, 5 conic), mt.y = clip set,
+//   mt.x = kind (0 solid, 1 linear, 2 radial, 3 border, 4 shadow, 5 conic) | at << 8,
+//   mt.y = clip set,
 //   mt.z/w = gradient stop base/count (border: dash kind in z).
 //   solid:  p0 = straight colour.
 //   linear: p0 = (start.xy, dir/|dir|^2), p1 = (repeat, first, last, 0).
@@ -43,7 +44,7 @@ struct PO {
     // One pixel of slack on each side for the anti-aliased edge.
     let p = in.quad.xy - vec2<f32>(1.0) + c * (in.quad.zw + vec2<f32>(2.0));
     var o: PO;
-    o.pos = to_ndc(p);
+    o.pos = to_ndc(p, at_of(in.mt.x >> 8u));
     o.rect = in.rect;
     o.radii = in.radii;
     o.p0 = in.p0;
@@ -107,7 +108,7 @@ fn dither(c: vec4<f32>, p: vec2<f32>) -> vec4<f32> {
 
 // The colour of a gradient (kind 1, 2 or 5) or a solid (0) at pixel `p`, premultiplied.
 fn paint_at(in: PO, p: vec2<f32>) -> vec4<f32> {
-    let kind = in.mt.x;
+    let kind = in.mt.x & 0xffu;
     if kind == 0u {
         return premul(in.p0);
     }
@@ -246,8 +247,8 @@ fn shadow_color(in: PO, p: vec2<f32>, hs: vec2<f32>, ctr: vec2<f32>) -> vec4<f32
 }
 
 @fragment fn fs_prim(in: PO) -> @location(0) vec4<f32> {
-    let p = here(in.pos);
-    let kind = in.mt.x;
+    let p = here(in.pos, at_of(in.mt.x >> 8u));
+    let kind = in.mt.x & 0xffu;
     let hs = in.rect.zw * 0.5;
     let ctr = in.rect.xy + hs;
     var col = vec4<f32>(0.0);
@@ -281,7 +282,7 @@ fn mask_cov(origin: vec2<f32>, p: vec2<f32>) -> f32 {
 
 // A path: the paint where the mask says it is covered.
 @fragment fn fs_path(in: PO) -> @location(0) vec4<f32> {
-    let p = here(in.pos);
+    let p = here(in.pos, at_of(in.mt.x >> 8u));
     let cov = mask_cov(in.rect.xy, p);
     if cov <= 0.0 {
         return vec4<f32>(0.0);
@@ -291,7 +292,7 @@ fn mask_cov(origin: vec2<f32>, p: vec2<f32>) -> f32 {
 
 // What a path leaves of a layer: the layer's pixels times the coverage (or what is not covered).
 @fragment fn fs_mask_in(in: PO) -> @location(0) vec4<f32> {
-    var cov = mask_cov(in.rect.xy, here(in.pos));
+    var cov = mask_cov(in.rect.xy, here(in.pos, at_of(in.mt.x >> 8u)));
     if in.p0.x > 0.5 {
         cov = 1.0 - cov;
     }

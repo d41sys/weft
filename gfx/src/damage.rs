@@ -226,7 +226,7 @@ impl Tracker {
                 }
             }
             Cmd::Text { origin, layout, .. } => {
-                let em = layout.glyphs.iter().fold(0.0f32, |m, g| m.max(g.size));
+                let em = layout.em;
                 // Lines that end at the end of a wider box start past the size of the text.
                 let right = |l: &weft_text::LineInfo| l.x + l.width;
                 let w = layout.lines.iter().map(right).fold(layout.size.w, f32::max);

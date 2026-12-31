@@ -865,3 +865,32 @@ fn rows_that_are_bare_texts_stay_while_others_are_built() {
         assert!(r["bounds"]["h"].as_f64().unwrap() > 16.0, "{r}");
     }
 }
+
+/// What a row costs is known from the frame before: the rows a scroll brings in are built together
+/// and laid out once, with none of them a placeholder first.
+#[test]
+fn the_rows_a_scroll_brings_in_are_laid_out_once() {
+    fn even(_: &Ui, _: &Cx) -> El<Ui> {
+        let rows = list(
+            "l",
+            1_000,
+            |i| i,
+            |_: &Ui, _: &Cx, i| col().h(30.0).child(text(format!("row {i}"))),
+        );
+        col().child(col().h(400.0).scroll_y().child(rows.estimate(|_| 30.0)))
+    }
+    let mut rt = Runtime::new(Ui::new(0), even, (400.0, 600.0), 1.0, false);
+    rt.finish_rows();
+    rt.frame();
+    let mut brought = 0;
+    for _ in 0..12 {
+        let before = rt.stats();
+        rt.wheel(100.0, 100.0, 0.0, -120.0);
+        rt.frame();
+        let after = rt.stats();
+        brought += after.rows_built - before.rows_built;
+        assert!(after.layouts_run - before.layouts_run <= 1);
+        assert_eq!(placeholders(&mut rt), 0);
+    }
+    assert!(brought > 12, "{brought} rows");
+}

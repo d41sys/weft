@@ -190,6 +190,9 @@ pub(crate) struct Scroll {
     pub content: (f32, f32),
     /// How far the children reach, for the `placed` of the runtime it was found at.
     pub extent: Option<(u64, (f64, f64))>,
+    /// The long column in it that was last looked through for what is read, and whether its
+    /// children end one below the other, for the `placed` it was found at.
+    pub column: Option<(u64, usize, bool)>,
     /// A vertical scroller that sticks to its end is at it, and goes with it as it grows.
     pub stuck: bool,
     /// It was asked to go to its end, and the rows there are not all built and measured yet.
@@ -230,6 +233,7 @@ impl Scroll {
             view: (0.0, 0.0),
             content: (0.0, 0.0),
             extent: None,
+            column: None,
             stuck: stick,
             arriving: false,
             anchor: None,

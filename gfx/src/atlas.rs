@@ -3,11 +3,14 @@
 use std::collections::{HashMap, HashSet};
 use std::hash::BuildHasher;
 
+use foldhash::fast::RandomState;
+
 use web_time::{Duration, Instant};
 use weft_text::{FontKey, FontSystem, GlyphBitmap, GlyphRasterKey};
 
 use crate::ImageData;
 use crate::gpu::{Gpu, StagingPool};
+use crate::placed::PlacedTexts;
 
 const FIRST_PAGE: u32 = 512;
 const PAGE: u32 = 1024;
@@ -197,7 +200,7 @@ pub(crate) struct Page {
     pub kind: PageKind,
     packer: ShelfPacker,
     /// Frame number of the last glyph fetched from this page.
-    last_used: u64,
+    pub last_used: u64,
 }
 
 impl Page {
@@ -256,9 +259,9 @@ fn sdf_dimensions(w: u32, h: u32, pad: u32, data_len: usize) -> Option<(u32, u32
 pub(crate) struct Atlas {
     pub pages: Vec<Page>,
     /// `None` = the glyph has no bitmap (space) or does not fit a page.
-    map: HashMap<GlyphRasterKey, Option<GlyphEntry>>,
+    map: HashMap<GlyphRasterKey, Option<GlyphEntry>, RandomState>,
     /// Scale-independent SDF glyphs keyed by `(font, glyph_id)` for large/zoomed text.
-    sdf_map: HashMap<(FontKey, u16), Option<GlyphEntry>>,
+    sdf_map: HashMap<(FontKey, u16), Option<GlyphEntry>, RandomState>,
     /// Reusable CPU scratch buffer for zero-padded `(w + 2) × (h + 2)` gutter uploads.
     scratch: Vec<u8>,
     /// Every glyph rasterized so far, by the hash of the family of its font: a family has faces
@@ -270,19 +273,22 @@ pub(crate) struct Atlas {
     spent: Duration,
     /// A glyph was left out since `take_left_out` was last asked.
     left_out: bool,
+    /// The texts drawn of late, whose glyphs are where the pages have them.
+    pub placed: PlacedTexts,
 }
 
 impl Atlas {
     pub fn new() -> Atlas {
         Atlas {
             pages: Vec::new(),
-            map: HashMap::new(),
-            sdf_map: HashMap::new(),
+            map: HashMap::default(),
+            sdf_map: HashMap::default(),
             scratch: Vec::new(),
             seen: HashSet::new(),
             limit: None,
             spent: Duration::ZERO,
             left_out: false,
+            placed: PlacedTexts::default(),
         }
     }
 
@@ -290,6 +296,11 @@ impl Atlas {
     pub fn begin(&mut self, limit: Option<Duration>) {
         self.limit = limit;
         self.spent = Duration::ZERO;
+    }
+
+    /// Whether a glyph was left out since `take_left_out` was last asked.
+    pub fn left_out(&self) -> bool {
+        self.left_out
     }
 
     /// Whether a glyph was left out since this was last asked.
@@ -398,6 +409,7 @@ impl Atlas {
                 Some(i) => {
                     self.pages[i].reset(device, gpu);
                     self.pages[i].last_used = frame;
+                    self.placed.clear();
                     self.map.retain(|_, e| e.is_none_or(|e| e.page != i));
                     self.sdf_map.retain(|_, e| e.is_none_or(|e| e.page != i));
                     i
@@ -574,6 +586,7 @@ impl Atlas {
     /// Drops idle pages beyond the budget (kept only because one frame needed more glyphs than
     /// fit), newest first so the other pages keep their indices.
     pub fn trim(&mut self, frame: u64) {
+        self.placed.trim(frame);
         while let Some(last) = self.pages.last() {
             let budget = last.kind.budget();
             let count = self.pages.iter().filter(|p| p.kind == last.kind).count();
@@ -582,6 +595,7 @@ impl Atlas {
             }
             let idx = self.pages.len() - 1;
             self.pages.pop();
+            self.placed.clear();
             self.map.retain(|_, e| e.is_none_or(|e| e.page != idx));
             self.sdf_map.retain(|_, e| e.is_none_or(|e| e.page != idx));
         }

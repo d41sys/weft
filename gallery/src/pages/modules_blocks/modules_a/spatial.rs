@@ -6,8 +6,9 @@ use web_time::Instant;
 use weft::{Align, Cx, El, col, el, row, text};
 use weft_kit::{
     Board, Button, ButtonSize, ButtonVariant, CanvasBox, GeoPin, GraphEdge, GraphNode, NodeGraph,
-    PartShape, PartState, Scene3D, Schematic, SchematicLine, SchematicPart, Segmented, SnapAxis,
-    SnapGuide, SnapGuides, Text, TextInk, TileMap, Tone, TransformHandles, TypeSize,
+    NodeGraphModel, PartShape, PartState, Scene3D, Schematic, SchematicLine, SchematicPart,
+    Segmented, SnapAxis, SnapGuide, SnapGuides, Text, TextInk, TileMap, Tone, TransformHandles,
+    TypeSize,
 };
 
 use super::{live_tiles, st};
@@ -344,6 +345,37 @@ pub fn scene(s: &App, cx: &Cx) -> El<App> {
         .build(s, cx)
 }
 
+/// The graph of the NodeGraph page.
+pub fn graph() -> NodeGraphModel {
+    let mut graph = NodeGraphModel::new(
+        [
+            GraphNode::new("load", "Load documents", 20.0, 40.0)
+                .subtitle("S3 bucket")
+                .outputs(["docs"]),
+            GraphNode::new("embed", "Embed", 240.0, 20.0)
+                .subtitle("text-embedding-3")
+                .tone(Tone::Accent)
+                .inputs(["docs"])
+                .outputs(["vectors"]),
+            GraphNode::new("filter", "Filter PII", 240.0, 170.0)
+                .tone(Tone::Warning)
+                .inputs(["docs"])
+                .outputs(["clean"]),
+            GraphNode::new("store", "Vector store", 460.0, 90.0)
+                .tone(Tone::Success)
+                .inputs(["vectors", "clean"]),
+        ],
+        [
+            GraphEdge::new("load", 0, "embed", 0),
+            GraphEdge::new("load", 0, "filter", 0),
+            GraphEdge::new("embed", 0, "store", 0),
+            GraphEdge::new("filter", 0, "store", 1),
+        ],
+    );
+    graph.selected = Some("embed".into());
+    graph
+}
+
 pub fn node_graph(s: &App, cx: &Cx) -> El<App> {
     let m = &s.modules_blocks.modules_a;
     let t = cx.theme();
@@ -356,48 +388,27 @@ pub fn node_graph(s: &App, cx: &Cx) -> El<App> {
                     .w_full()
                     .gap(t.spacing.s2)
                     .child(
-                        NodeGraph::new(
-                            "node-graph-main",
-                            [
-                                GraphNode::new("load", "Load documents", 20.0, 40.0)
-                                    .subtitle("S3 bucket")
-                                    .outputs(["docs"]),
-                                GraphNode::new("embed", "Embed", 240.0, 20.0)
-                                    .subtitle("text-embedding-3")
-                                    .tone(Tone::Accent)
-                                    .inputs(["docs"])
-                                    .outputs(["vectors"]),
-                                GraphNode::new("filter", "Filter PII", 240.0, 170.0)
-                                    .tone(Tone::Warning)
-                                    .inputs(["docs"])
-                                    .outputs(["clean"]),
-                                GraphNode::new("store", "Vector store", 460.0, 90.0)
-                                    .tone(Tone::Success)
-                                    .inputs(["vectors", "clean"]),
-                            ],
-                            [
-                                GraphEdge::new("load", 0, "embed", 0),
-                                GraphEdge::new("load", 0, "filter", 0),
-                                GraphEdge::new("embed", 0, "store", 0),
-                                GraphEdge::new("filter", 0, "store", 1),
-                            ],
-                        )
+                        NodeGraph::editable("node-graph-main", &m.graph, |s: &mut App| {
+                            &mut st(s).graph
+                        })
                         .size(stage_w(cx, 660.0), 300.0)
-                        .selected(m.node.clone())
-                        .on_select(|s: &mut App, _, id| st(s).node = Some(id))
                         .build(cx),
                     )
                     .child(readout(
                         cx,
                         "node-graph-selected",
-                        format!("Selected: {}", m.node.as_deref().unwrap_or("none")),
+                        format!(
+                            "Selected: {} · {} wires",
+                            m.graph.selected.as_deref().unwrap_or("none"),
+                            m.graph.edges.len()
+                        ),
                     )),
             )
             .description(
-                "Nodes with named sockets and the wires between them; pressing a node selects it.",
+                "Drag a node and its wires follow. Pull a wire from an output to an input, or off an input to take it away.",
             )
             .code(
-                r#"NodeGraph::new("graph", [
+                r#"let model = NodeGraphModel::new([
     GraphNode::new("load", "Load documents", 20.0, 40.0).outputs(["docs"]),
     GraphNode::new("embed", "Embed", 240.0, 20.0)
         .tone(Tone::Accent).inputs(["docs"]).outputs(["vectors"]),
@@ -405,11 +416,12 @@ pub fn node_graph(s: &App, cx: &Cx) -> El<App> {
 ], [
     GraphEdge::new("load", 0, "embed", 0),
     GraphEdge::new("embed", 0, "store", 0),
-])
-.size(660.0, 300.0)
-.selected(s.node.clone())
-.on_select(|s: &mut App, _, id| s.node = Some(id))
-.build(cx)"#,
+]);
+
+NodeGraph::editable("graph", &s.graph, |s: &mut App| &mut s.graph)
+    .size(660.0, 300.0)
+    .on_change(|s: &mut App, _| s.dirty = true)
+    .build(cx)"#,
             ),
         )
         .build(s, cx)
@@ -460,7 +472,7 @@ pub fn schematic(s: &App, cx: &Cx) -> El<App> {
                     .child(readout(cx, "schematic-selected", chosen)),
             )
             .description(
-                "Drag a part: it moves by whole cells and its lines follow. Shift and a press add a part to the choice.",
+                "Drag a part: its lines follow, and let go it settles in whole cells. Shift and a press add a part to the choice.",
             )
             .code(
                 r#"let model = SchematicModel::new([

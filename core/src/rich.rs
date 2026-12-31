@@ -11,6 +11,7 @@
 //! The paragraph options (`line_height`, `text_align`, `max_lines`, `wrap`) belong to every
 //! text element, `text()` included, which keeps its single-run path.
 
+use std::cell::RefCell;
 use std::ops::Range;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -71,6 +72,29 @@ impl Families {
             Family::Serif => self.serif,
             Family::Mono => self.mono,
         }
+    }
+
+    /// The list as a style holds it: the same one each time, so that styles made again for each
+    /// layout of a text are found equal without a look at the names.
+    fn shared(&self, family: Family) -> Arc<Vec<String>> {
+        /// A theme has three.
+        const KEPT: usize = 16;
+        type Lists = Vec<(&'static str, Arc<Vec<String>>)>;
+        thread_local! {
+            static LISTS: RefCell<Lists> = const { RefCell::new(Vec::new()) };
+        }
+        let list = self.list(family);
+        LISTS.with_borrow_mut(|kept| {
+            if let Some((_, shared)) = kept.iter().find(|(l, _)| *l == list) {
+                return Arc::clone(shared);
+            }
+            let shared = Arc::new(vec![list.to_string()]);
+            if kept.len() == KEPT {
+                kept.remove(0);
+            }
+            kept.push((list, Arc::clone(&shared)));
+            shared
+        })
     }
 }
 
@@ -476,16 +500,7 @@ impl<'a> Spec<'a> {
 
     /// The runs the text crate lays out: one for plain text, one for each span otherwise.
     pub(crate) fn runs(&self) -> Vec<TextRun> {
-        let families = |f: Family| Arc::new(vec![self.fonts.list(f).to_string()]);
-        let base = TextStyle {
-            families: families(self.para.family),
-            size: self.size,
-            weight: self.weight,
-            letter_spacing: self.para.letter_spacing,
-            line_height: self.para.line_height,
-            features: self.para.features,
-            ..TextStyle::default()
-        };
+        let base = self.base();
         let Some(spans) = &self.para.spans else {
             return vec![TextRun {
                 range: 0..self.text.len(),
@@ -498,21 +513,42 @@ impl<'a> Spec<'a> {
             .map(|s| {
                 let range = at..at + s.text.len();
                 at = range.end;
-                let mut style = base.clone();
-                style.weight = s.weight.unwrap_or(self.weight);
-                style.size = s.size.unwrap_or(self.size);
-                style.italic = s.italic;
-                if let Some(f) = s.family {
-                    style.families = families(f);
+                TextRun {
+                    range,
+                    style: self.style_of(s, &base),
                 }
-                if let Some(px) = s.letter_spacing {
-                    style.letter_spacing = px;
-                }
-                style.features = self.para.features.merged(s.features);
-                style.no_break = s.nowrap;
-                TextRun { range, style }
             })
             .collect()
+    }
+
+    /// The style of the paragraph's text.
+    fn base(&self) -> TextStyle {
+        TextStyle {
+            families: self.fonts.shared(self.para.family),
+            size: self.size,
+            weight: self.weight,
+            letter_spacing: self.para.letter_spacing,
+            line_height: self.para.line_height,
+            features: self.para.features,
+            ..TextStyle::default()
+        }
+    }
+
+    /// The style of the span `s` of a paragraph in the style `base`.
+    fn style_of(&self, s: &Span, base: &TextStyle) -> TextStyle {
+        TextStyle {
+            families: match s.family {
+                Some(f) => self.fonts.shared(f),
+                None => Arc::clone(&base.families),
+            },
+            size: s.size.unwrap_or(self.size),
+            weight: s.weight.unwrap_or(self.weight),
+            italic: s.italic,
+            letter_spacing: s.letter_spacing.unwrap_or(base.letter_spacing),
+            line_height: base.line_height,
+            features: self.para.features.merged(s.features),
+            no_break: s.nowrap,
+        }
     }
 
     pub(crate) fn options(&self, max_width: Option<f32>) -> LayoutOptions {
@@ -555,6 +591,8 @@ pub(crate) struct ShapeKey {
     reserve: f32,
     /// `Some` for a rich paragraph.
     spans: Option<Vec<SpanShape>>,
+    /// The spans that were last found to be as `spans`: the same ones are, with no look at them.
+    same: Option<Arc<[Span]>>,
 }
 
 /// What of a span decides where its letters go.
@@ -588,7 +626,27 @@ impl SpanShape {
 }
 
 impl ShapeKey {
-    pub(crate) fn matches(&self, spec: &Spec) -> bool {
+    pub(crate) fn matches(&mut self, spec: &Spec) -> bool {
+        self.options_match(spec) && self.spans_match(spec)
+    }
+
+    fn spans_match(&mut self, spec: &Spec) -> bool {
+        match (&self.spans, &spec.para.spans) {
+            (None, None) => true,
+            (Some(_), Some(b)) if self.same.as_ref().is_some_and(|s| Arc::ptr_eq(s, b)) => true,
+            (Some(a), Some(b)) => {
+                let same = a.len() == b.len()
+                    && a.iter().zip(b.iter()).all(|(a, b)| *a == SpanShape::of(b));
+                if same {
+                    self.same = Some(Arc::clone(b));
+                }
+                same
+            }
+            _ => false,
+        }
+    }
+
+    fn options_match(&self, spec: &Spec) -> bool {
         self.text == spec.text
             && self.size == spec.size
             && self.weight == spec.weight
@@ -603,14 +661,6 @@ impl ShapeKey {
             && self.no_wrap == spec.para.no_wrap
             && self.reserve == spec.reserve
             && self.whole_words == spec.para.whole_words
-            && match (&self.spans, &spec.para.spans) {
-                (None, None) => true,
-                (Some(a), Some(b)) => {
-                    a.len() == b.len()
-                        && a.iter().zip(b.iter()).all(|(a, b)| *a == SpanShape::of(b))
-                }
-                _ => false,
-            }
     }
 
     pub(crate) fn set(&mut self, spec: &Spec) {
@@ -637,6 +687,7 @@ impl ShapeKey {
             .spans
             .as_ref()
             .map(|s| s.iter().map(SpanShape::of).collect());
+        self.same.clone_from(&spec.para.spans);
     }
 
     /// Whether the lines sit where they do whatever the width: only left-aligned text does,
@@ -842,20 +893,25 @@ pub(crate) fn geometry(
             inlines: Vec::new(),
         });
     }
-    let runs = spec.runs();
-    let boxes: Vec<Option<RunBox>> = runs
+    let base = spec.base();
+    let boxes: Vec<Option<RunBox>> = spans
         .iter()
-        .zip(spans)
-        .map(|(r, s)| drawn(s).then(|| RunBox::of(fonts.metrics(&r.style))))
+        .map(|s| drawn(s).then(|| RunBox::of(fonts.metrics(&spec.style_of(s, &base)))))
         .collect();
     let run_box = |run: usize| boxes[run].as_ref().expect("a decorated run has metrics");
 
     let mut pieces: Vec<Piece> = Vec::new();
     for (line_no, line) in layout.lines.iter().enumerate() {
         let first = pieces.len();
-        for g in &layout.glyphs[line.glyphs.clone()] {
-            let run = usize::from(g.run).min(spans.len() - 1);
-            let (l, r) = (g.x.min(g.x + g.advance), g.x.max(g.x + g.advance));
+        for of_run in layout.glyphs[line.glyphs.clone()].chunk_by(|a, b| a.run == b.run) {
+            let run = usize::from(of_run[0].run).min(spans.len() - 1);
+            if boxes[run].is_none() {
+                continue;
+            }
+            let (l, r) = of_run.iter().fold((f32::MAX, f32::MIN), |(l, r), g| {
+                let end = g.x + g.advance;
+                (l.min(g.x.min(end)), r.max(g.x.max(end)))
+            });
             match pieces[first..].iter_mut().find(|p| p.run == run) {
                 Some(p) => {
                     p.l = p.l.min(l);
@@ -876,7 +932,7 @@ pub(crate) fn geometry(
             .drain(first..)
             .filter_map(|mut p| {
                 p.r = p.r.min(edge);
-                (p.r - p.l > 0.01 && boxes[p.run].is_some()).then_some(p)
+                (p.r - p.l > 0.01).then_some(p)
             })
             .collect();
         pieces.extend(kept);

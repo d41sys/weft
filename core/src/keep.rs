@@ -3,15 +3,16 @@
 //! text, hover, pressed), and a frame can tell whether anything that affects layout changed.
 
 use std::borrow::Cow;
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 use std::rc::Rc;
 use std::sync::Arc;
 
+use foldhash::{HashMap, HashMapExt as _};
 use weft_base::{Direction, Projective, Rect};
 use weft_gfx::Cmd;
 use weft_text::TextLayout;
 
-use crate::el::{Edges, Key, Props, RawEl};
+use crate::el::{Edges, Key, Props, RawEl, Stand, StandIn};
 use crate::field::{self, FieldState};
 use crate::list::ListState;
 use crate::motion::{self, Anim, Glow, Grow};
@@ -60,18 +61,45 @@ impl PaintCache {
     }
 }
 
+/// How many children one band of `Bands` is of.
+pub(crate) const BAND: usize = 32;
+
+/// Where the many children of a node that is drawn anew each time draw (a scroll view with all of
+/// its rows in the tree): what a band of them out of sight is left out by, with none of them
+/// looked at. They are cleared with the paint of the node, which anything that changes in it
+/// clears.
+pub(crate) struct Bands {
+    /// For each `BAND` children in their order the box round all they draw, in the space of the
+    /// node's children when it was at `off`. `None` when it is not known, or one of them is drawn
+    /// anew each time or over the others.
+    pub bounds: Vec<Option<Rect>>,
+    /// How many children there were: one that is taken out moves those after it to other bands.
+    pub count: usize,
+    pub off: (f64, f64),
+    pub env_hash: u64,
+    pub disabled: bool,
+}
+
 /// Clears the cached paint of node `i` and all of its ancestors up to the root.
 pub(crate) fn invalidate_paint(nodes: &mut [Node], mut i: usize) {
     loop {
         if i >= nodes.len() {
             break;
         }
-        nodes[i].paint = None;
+        nodes[i].redraw();
         match nodes[i].parent {
             Some(p) => i = p,
             None => break,
         }
     }
+}
+
+/// Clears what is kept of node `i`, whose children are carried somewhere else, and of all it is
+/// in. What its children draw is as it was.
+pub(crate) fn invalidate_shifted(nodes: &mut [Node], i: usize) {
+    let bands = nodes[i].bands.take();
+    invalidate_paint(nodes, i);
+    nodes[i].bands = bands;
 }
 
 /// A node of the kept tree. The tree is made anew when the view has run, of the nodes it had and
@@ -200,6 +228,10 @@ pub(crate) struct NodeState {
     pub unseen: bool,
     /// Cached display commands for this subtree when static and unchanged.
     pub paint: Option<Box<PaintCache>>,
+    /// How often its paint was kept since what was kept was last drawn.
+    pub unused: std::cell::Cell<u8>,
+    /// Where its children draw, when they are many.
+    pub bands: Option<Box<Bands>>,
     /// The element's path as last shaped for its box (`vector::command`).
     pub shaped: crate::vector::ShapedCell,
 }
@@ -255,8 +287,24 @@ impl Node {
             timer: std::cell::Cell::new(None),
             unseen: false,
             paint: None,
+            unused: std::cell::Cell::new(0),
+            bands: None,
             shaped: Default::default(),
         }))
+    }
+
+    /// Whether to keep what the node just drew. What was kept some times and never drawn again
+    /// is of a node that changes with every frame: it is kept now and then, for when it stops.
+    pub(crate) fn worth_keeping(&self) -> bool {
+        let unused = self.unused.get().wrapping_add(1);
+        self.unused.set(unused);
+        unused <= 3 || unused.is_multiple_of(8)
+    }
+
+    /// Something about the node changed, or in it: nothing kept of what it draws holds.
+    pub(crate) fn redraw(&mut self) {
+        self.paint = None;
+        self.bands = None;
     }
 }
 
@@ -391,14 +439,11 @@ impl NodeState {
 /// The children as they are when that is the order they are in.
 pub(crate) fn stack(nodes: &[Node], i: usize) -> Cow<'_, [usize]> {
     let kids = &nodes[i].children;
-    if kids
-        .iter()
-        .all(|&c| nodes[c].props.z_index == 0 && nodes[c].nudge <= 0.0)
-    {
+    if !kids.iter().any(|&c| is_stacked(&nodes[c])) {
         return Cow::Borrowed(kids);
     }
     let mut order = kids.clone();
-    order.sort_by_key(|&c| over(&nodes[c]));
+    sort_stack(nodes, &mut order);
     Cow::Owned(order)
 }
 
@@ -409,15 +454,21 @@ fn over(n: &Node) -> (bool, i32) {
 
 /// Appends node `i`'s children in paint order into `out` without allocating a fresh `Vec` per node.
 pub(crate) fn push_stack(nodes: &[Node], i: usize, out: &mut Vec<usize>) {
-    let kids = &nodes[i].children;
     let start = out.len();
-    out.extend_from_slice(kids);
-    if kids
-        .iter()
-        .any(|&c| nodes[c].props.z_index != 0 || nodes[c].nudge > 0.0)
-    {
-        out[start..].sort_by_key(|&c| over(&nodes[c]));
+    out.extend_from_slice(&nodes[i].children);
+    if out[start..].iter().any(|&c| is_stacked(&nodes[c])) {
+        sort_stack(nodes, &mut out[start..]);
     }
+}
+
+/// Whether a node is drawn over or under its siblings, and not in its order among them.
+pub(crate) fn is_stacked(n: &Node) -> bool {
+    n.props.z_index != 0 || n.nudge > 0.0
+}
+
+/// Puts the siblings `kids` in the order they are drawn in.
+pub(crate) fn sort_stack(nodes: &[Node], kids: &mut [usize]) {
+    kids.sort_by_key(|&c| over(&nodes[c]));
 }
 
 /// Whether two sets of props place their element the same way and shape its text the same way.
@@ -544,10 +595,8 @@ pub(crate) fn part_theme(nodes: &[Node], i: usize) -> Option<&Rc<Theme>> {
 /// a memo decides its element only when it is built, the same kind (text or box). What stands
 /// for the kept node as it is (`kept`) has no kind of its own.
 fn fits(old: &Node, new: &RawEl) -> bool {
-    old.props.key == new.props.key
-        && (new.props.reuse
-            || new.memo.is_some()
-            || old.props.text.is_some() == new.props.text.is_some())
+    old.props.key.as_ref() == new.key()
+        && (new.stand.is_some() || old.props.text.is_some() == new.props.text.is_some())
 }
 
 struct Recon<'a> {
@@ -594,11 +643,41 @@ pub(crate) fn reconcile(
 /// says which are taken.
 struct Matching {
     old_children: Vec<usize>,
-    by_key: HashMap<Key, usize>,
+    /// Made when a child is first not in the place it had.
+    by_key: Option<HashMap<Key, usize>>,
+    /// The three are empty when none of them is leaving: each is in its own place.
     leaving: Vec<bool>,
     rank: Vec<usize>,
     plain: Vec<usize>,
     used: Vec<bool>,
+}
+
+impl Matching {
+    fn leaves(&self, j: usize) -> bool {
+        self.leaving.get(j).is_some_and(|l| *l)
+    }
+
+    fn rank(&self, j: usize) -> usize {
+        self.rank.get(j).copied().unwrap_or(j)
+    }
+
+    /// How many of the kept children are part of the view's list.
+    fn staying(&self) -> usize {
+        if self.leaving.is_empty() {
+            self.old_children.len()
+        } else {
+            self.plain.len()
+        }
+    }
+
+    /// The kept child at `pos` of the view's list.
+    fn at(&self, pos: usize) -> Option<usize> {
+        if self.leaving.is_empty() {
+            (pos < self.old_children.len()).then_some(pos)
+        } else {
+            self.plain.get(pos).copied()
+        }
+    }
 }
 
 /// What `Recon::settle` leaves for `build`: a node that is finished, or one whose children are
@@ -615,10 +694,7 @@ enum Settled {
 
 /// An element that stands for the kept node with this key, as it is, in `reconcile_rows`.
 pub(crate) fn kept(key: Key) -> RawEl {
-    let mut e = crate::el::make_raw(crate::el::Dir::Col, None);
-    e.props.key = Some(key);
-    e.props.reuse = true;
-    e
+    RawEl::standing(Stand::Kept, key)
 }
 
 /// Gives the list nodes named in `rows` the elements there as their children, matched to the
@@ -678,7 +754,7 @@ impl Recon<'_> {
                 let kids_dirty = self.reconcile_children(at, old_children, children, true);
                 let dirty = own_dirty || kids_dirty;
                 if dirty {
-                    self.out[at].paint = None;
+                    self.out[at].redraw();
                 }
                 (at, dirty)
             }
@@ -700,48 +776,56 @@ impl Recon<'_> {
         let RawEl {
             mut props,
             mut children,
-            memo,
+            stand,
         } = el;
         let mut old_i = old_i;
         let mut version = None;
-        if props.reuse
-            && let Some(i) = old_i
-        {
-            return Settled::Done(self.keep(parent, i), false);
-        }
-        if let Some(m) = memo {
-            let kept = old_i
-                .and_then(|i| self.old[i].as_ref())
-                .is_some_and(|n| n.memo_version == Some(m.version));
-            if kept {
-                let at = self.keep(parent, old_i.expect("a kept node was found"));
-                if self.out[at].props.theme != props.theme {
-                    self.out[at].props.theme = props.theme;
-                    self.out[at].paint = None;
+        if let Some(stand) = stand {
+            let StandIn { of, key, theme } = *stand;
+            let kept = old_i.filter(|&i| match &of {
+                Stand::Kept => true,
+                Stand::Memo { version, .. } => self.old[i]
+                    .as_ref()
+                    .is_some_and(|n| n.memo_version == Some(*version)),
+            });
+            if let Some(i) = kept {
+                let at = self.keep(parent, i);
+                if matches!(of, Stand::Kept) {
+                    return Settled::Done(at, false);
+                }
+                let node = &mut self.out[at];
+                if node.props.theme != theme {
+                    node.props.theme = theme;
+                    node.redraw();
                     return Settled::Done(at, true);
                 }
-                if self.out[at].leaving {
-                    self.out[at].leaving = false;
-                    self.out[at].relayout = true;
-                    self.out[at].paint = None;
+                if node.leaving {
+                    node.leaving = false;
+                    node.relayout = true;
+                    node.redraw();
                     self.changed = true;
                     return Settled::Done(at, true);
                 }
                 return Settled::Done(at, false);
             }
-            version = Some(m.version);
-            let key = props.key.take();
-            let theme = props.theme.take();
-            self.stats.memos_run += 1;
-            let mut built = (m.build)();
-            while let Some(inner) = built.memo.take() {
+            if let Stand::Memo { version: v, build } = of {
+                version = Some(v);
                 self.stats.memos_run += 1;
-                built = (inner.build)();
+                let mut built = build();
+                while let Some(inner) = built.stand.take() {
+                    let Stand::Memo { build, .. } = inner.of else {
+                        break;
+                    };
+                    self.stats.memos_run += 1;
+                    built = build();
+                }
+                props = built.props;
+                children = built.children;
             }
-            built.props.key = key;
-            built.props.theme = built.props.theme.or(theme);
-            props = built.props;
-            children = built.children;
+            props.key = key;
+            if props.theme.is_none() {
+                props.theme = theme;
+            }
             let is_text = props.text.is_some();
             if old_i
                 .and_then(|i| self.old[i].as_ref())
@@ -750,6 +834,7 @@ impl Recon<'_> {
                 old_i = None;
             }
         }
+        let props = props.into_box();
 
         let (mut node, old_children, own_dirty) = match old_i.and_then(|i| self.old[i].take()) {
             Some(mut n) => {
@@ -760,11 +845,14 @@ impl Recon<'_> {
                 }
                 let dirty = layout_diff || !paint_eq(&n.props, &props);
                 if dirty {
-                    n.paint = None;
+                    n.redraw();
                 }
                 n.leaving = false;
                 n.shaken |= n.props.shake != props.shake;
                 n.props = props;
+                if n.props.image.is_none() && n.props.video.is_none() {
+                    (n.picture, n.video) = (None, None);
+                }
                 let kids = std::mem::take(&mut n.children);
                 (n, kids, dirty)
             }
@@ -824,7 +912,7 @@ impl Recon<'_> {
         mut children: Vec<RawEl>,
         exits: bool,
     ) -> bool {
-        let mut m = self.matching(old_children, &children);
+        let mut m = self.matching(old_children);
         let count = children.len();
         let mut kids = Vec::with_capacity(count);
         let mut kids_dirty = false;
@@ -846,35 +934,24 @@ impl Recon<'_> {
     /// recurses, as `match_child` and `end_children` are: a debug build keeps a slot in the frame
     /// for every value made.
     #[inline(never)]
-    fn matching(&self, old_children: Vec<usize>, children: &[RawEl]) -> Matching {
-        let by_key: HashMap<Key, usize> = if children.iter().any(|c| c.props.key.is_some()) {
-            let mut m = HashMap::new();
-            for (j, &oi) in old_children.iter().enumerate() {
-                if let Some(k) = self.old[oi].as_ref().and_then(|n| n.props.key.clone()) {
-                    m.entry(k).or_insert(j);
-                }
-            }
-            m
-        } else {
-            HashMap::new()
-        };
+    fn matching(&self, old_children: Vec<usize>) -> Matching {
+        let leaves = |&oi: &usize| self.old[oi].as_ref().is_some_and(|n| n.leaving);
         // Leaving nodes are not part of the view's list: positions count the others only.
-        let leaving: Vec<bool> = old_children
-            .iter()
-            .map(|&oi| self.old[oi].as_ref().is_some_and(|n| n.leaving))
-            .collect();
-        let mut rank = vec![0; old_children.len()];
-        let mut plain = Vec::new();
-        for (j, &gone) in leaving.iter().enumerate() {
-            if !gone {
-                rank[j] = plain.len();
-                plain.push(j);
+        let (mut leaving, mut rank, mut plain) = (Vec::new(), Vec::new(), Vec::new());
+        if old_children.iter().any(leaves) {
+            leaving.extend(old_children.iter().map(leaves));
+            rank.resize(old_children.len(), 0);
+            for (j, &gone) in leaving.iter().enumerate() {
+                if !gone {
+                    rank[j] = plain.len();
+                    plain.push(j);
+                }
             }
         }
         let used = vec![false; old_children.len()];
         Matching {
             old_children,
-            by_key,
+            by_key: None,
             leaving,
             rank,
             plain,
@@ -891,9 +968,25 @@ impl Recon<'_> {
         child: &RawEl,
         pos: usize,
     ) -> (Option<usize>, bool) {
-        let candidate = match &child.props.key {
-            Some(k) => m.by_key.get(k).copied(),
-            None => m.plain.get(pos).copied(),
+        let here = m.at(pos);
+        let old = &self.old;
+        let key_of = |oi: usize| old[oi].as_ref().and_then(|n| n.props.key.as_ref());
+        let candidate = match child.key() {
+            None => here,
+            Some(k) if here.is_some_and(|j| key_of(m.old_children[j]) == Some(k)) => here,
+            Some(k) => {
+                let old_children = &m.old_children;
+                let by_key = m.by_key.get_or_insert_with(|| {
+                    let mut by_key = HashMap::new();
+                    for (j, &oi) in old_children.iter().enumerate() {
+                        if let Some(k) = key_of(oi) {
+                            by_key.entry(k.clone()).or_insert(j);
+                        }
+                    }
+                    by_key
+                });
+                by_key.get(k).copied()
+            }
         };
         let matched = candidate.filter(|&j| {
             !m.used[j]
@@ -904,7 +997,7 @@ impl Recon<'_> {
         let mut reordered = false;
         if let Some(j) = matched {
             m.used[j] = true;
-            reordered = !m.leaving[j] && m.rank[j] != pos;
+            reordered = !m.leaves(j) && m.rank(j) != pos;
             self.changed |= reordered;
         }
         (matched.map(|j| m.old_children[j]), reordered)
@@ -914,29 +1007,22 @@ impl Recon<'_> {
     /// and says whether the list changed.
     #[inline(never)]
     fn end_children(&mut self, at: usize, m: Matching, mut kids: Vec<usize>, exits: bool) -> bool {
-        let Matching {
-            old_children,
-            leaving,
-            plain,
-            used,
-            ..
-        } = m;
         let mut kids_dirty = false;
-        let len_diff = kids.len() != plain.len();
+        let len_diff = kids.len() != m.staying();
         self.changed |= len_diff;
         kids_dirty |= len_diff;
         // A keyed node with an `exit` that the view dropped stays, where it was in the list.
-        for (j, &oi) in old_children.iter().enumerate() {
+        for (j, &oi) in m.old_children.iter().enumerate() {
             let stays = exits
-                && !used[j]
+                && !m.used[j]
                 && self.old[oi]
                     .as_ref()
                     .is_some_and(|n| n.props.key.is_some() && n.props.exit.is_some());
             if stays {
                 let gone = self.keep(Some(at), oi);
-                if !leaving[j] {
+                if !m.leaves(j) {
                     self.out[gone].leaving = true;
-                    self.out[gone].paint = None;
+                    self.out[gone].redraw();
                     self.changed = true;
                     kids_dirty = true;
                 }
@@ -974,7 +1060,7 @@ impl Recon<'_> {
             any
         };
         if dirty {
-            self.out[at].paint = None;
+            self.out[at].redraw();
         }
         (at, dirty)
     }

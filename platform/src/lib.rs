@@ -131,6 +131,8 @@ pub mod locale;
 mod mirror;
 pub mod notify;
 mod panel;
+#[cfg(target_os = "macos")]
+mod pool;
 pub mod power;
 #[cfg(target_os = "windows")]
 mod registry;

@@ -7,22 +7,36 @@
 //! one item chosen, and alignment guides while items move. Everything it changes lives in the
 //! [`BoardModel`] the app keeps; the pure parts ([`items_in_rect`], [`resize_box`],
 //! [`grid_step`], [`bounds_of`]) are public and tested.
+//!
+//! Items with ports are joined by wires ([`BoardWire`]): pulled from one port to another, chosen,
+//! bent and removed on the board.
 
+use std::collections::HashSet;
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 
 use weft::{
     Act, Align, Builtin, Cap, Color, ColorExt, Cursor, Cx, DragEvent, DragPhase, El, Family,
-    Justify, Key, KeyEvent, Path, Point, Rect, Role, Size, col, el, memo, path, row, text,
+    Justify, Key, KeyEvent, MenuAt, Path, Point, Popup, Rect, Role, Size, col, el, memo, path, row,
+    text,
 };
 
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
+use crate::context_menu::{ContextMenuModel, MenuOption, menu_at};
 use crate::look::{Action, Handler, Press, Pressing, hover_surface, pressable, quick, tone_color};
 use crate::tag::{Tag, TagSize};
 use crate::zoom_pan::ZoomPanModel;
+
+mod wires;
+
+pub use wires::{
+    BoardPort, BoardWire, JoinRule, PortFlow, PortSide, WireEnd, WireLook, distance_to_line,
+    route_wire,
+};
+use wires::{Hover, Pull};
 
 /// Sanitizes an `f32`, replacing `NaN` or infinite values with `fallback`.
 #[inline]
@@ -1274,16 +1288,58 @@ pub struct BoardItem {
     pub label: String,
     /// Where it is and how large, in world px.
     pub frame: CanvasBox,
+    /// The places on its edges that wires go to.
+    pub ports: Vec<BoardPort>,
+    /// Whether its handles change its width, and its height.
+    pub resizes: (bool, bool),
 }
 
 impl BoardItem {
-    /// An item at `frame`.
+    /// An item at `frame`, with no ports.
     pub fn new(id: impl Into<String>, label: impl Into<String>, frame: CanvasBox) -> BoardItem {
         BoardItem {
             id: id.into(),
             label: label.into(),
             frame,
+            ports: Vec::new(),
+            resizes: (true, true),
         }
+    }
+
+    /// Gives it ports.
+    pub fn ports(mut self, ports: impl IntoIterator<Item = BoardPort>) -> Self {
+        self.ports = ports.into_iter().collect();
+        self
+    }
+
+    /// Says whether its handles change its width, and its height.
+    pub fn resizes(mut self, width: bool, height: bool) -> Self {
+        self.resizes = (width, height);
+        self
+    }
+
+    /// Whether `handle` is shown on it at `zoom`: it changes a side that may change, and is not
+    /// where a port is.
+    fn has_handle(&self, handle: ResizeHandle, zoom: f32) -> bool {
+        let (l, t, r, b) = handle.edges();
+        if (l || r) && !self.resizes.0 || (t || b) && !self.resizes.1 {
+            return false;
+        }
+        let side = match (l, t, r, b) {
+            (true, false, false, false) => PortSide::Left,
+            (false, true, false, false) => PortSide::Top,
+            (false, false, true, false) => PortSide::Right,
+            (false, false, false, true) => PortSide::Bottom,
+            _ => return true,
+        };
+        let long = match side {
+            PortSide::Left | PortSide::Right => self.frame.h,
+            PortSide::Top | PortSide::Bottom => self.frame.w,
+        };
+        !self
+            .ports
+            .iter()
+            .any(|p| p.side == side && (p.at - 0.5).abs() * long * zoom < 12.0)
     }
 }
 
@@ -1294,6 +1350,22 @@ enum Gesture {
     /// The items moving and where each started.
     Move(Vec<(usize, CanvasBox)>),
     Resize(usize, ResizeHandle, CanvasBox),
+    /// A wire is being pulled out of a port.
+    Pull(Pull),
+    /// A bend of the chosen wire, which the first move makes when `makes`.
+    Bend {
+        bend: usize,
+        makes: bool,
+    },
+    /// A press chose a wire: the rest of the drag does nothing.
+    Held,
+}
+
+/// What an undo brings back.
+#[derive(Clone, Debug, PartialEq)]
+struct Snapshot {
+    items: Vec<BoardItem>,
+    wires: Vec<BoardWire>,
 }
 
 /// What a [`Board`] keeps: the view, the items, which are chosen, the tool, and a gesture in
@@ -1306,11 +1378,21 @@ pub struct BoardModel {
     pub items: Vec<BoardItem>,
     /// The ids of the chosen items.
     pub selection: Vec<String>,
+    /// The lines between the items' ports.
+    pub wires: Vec<BoardWire>,
+    /// The id of the chosen wire; no item is chosen with it.
+    pub wire: Option<String>,
+    /// How a wire the person pulls is drawn.
+    pub new_wires: WireLook,
+    /// Whether two ports whose flows fit may be joined. Unless set: when they are of different
+    /// items and not joined yet.
+    pub may_join: JoinRule,
     /// What a drag on the empty board does.
     pub tool: BoardTool,
     /// How near, in screen px, a moving item's edge or centre snaps to another's (0: never).
     pub snap: f32,
     gesture: Option<Gesture>,
+    hover: Option<Hover>,
     guides: Vec<SnapGuide>,
     /// The choice before the last drag on an item began, and whether that drag moved: a press
     /// that ends a drag that did not move is a click.
@@ -1318,9 +1400,11 @@ pub struct BoardModel {
     moved: bool,
     /// A zoom on its way: to `zoom` about a screen point, or to a whole view.
     glide: Option<BoardGlide>,
-    /// Undo/redo snapshots of `items` (capped to 64 entries).
-    undo_stack: Vec<Vec<BoardItem>>,
-    redo_stack: Vec<Vec<BoardItem>>,
+    /// The last edit was a nudge of the same choice: the next one is undone with it.
+    nudging: bool,
+    /// Undo/redo snapshots (capped to 64 entries).
+    undo_stack: Vec<Snapshot>,
+    redo_stack: Vec<Snapshot>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -1340,6 +1424,45 @@ impl Default for BoardModel {
     }
 }
 
+/// Where the world is on the screen as it is drawn.
+#[derive(Clone, Copy)]
+struct Eye {
+    zoom: f32,
+    /// The world's origin, in screen px.
+    x: f32,
+    y: f32,
+    size: Size,
+    /// How many pixels a px is, while the board goes by whole ones.
+    pixels: Option<f32>,
+}
+
+impl Eye {
+    /// The eye of `m` on a board of `size`, on a screen of `scale` pixels to a px. A board that
+    /// is only moved goes by whole pixels: every item keeps its place among the pixels, so the
+    /// pictures made of it are used again and its lines stay as sharp as they were.
+    fn new(m: &BoardModel, size: Size, scale: f32) -> Eye {
+        let at = m.to_screen(Point::new(0.0, 0.0), size);
+        let mut eye = Eye {
+            zoom: m.view.zoom,
+            x: at.x,
+            y: at.y,
+            size,
+            // A zoom that glides goes by less than a pixel, or it would shake.
+            pixels: (!m.moving()).then_some(scale),
+        };
+        (eye.x, eye.y) = (eye.whole(at.x), eye.whole(at.y));
+        eye
+    }
+
+    fn whole(&self, v: f32) -> f32 {
+        self.pixels.map_or(v, |scale| (v * scale).round() / scale)
+    }
+
+    fn at(&self, p: Point) -> Point {
+        Point::new(self.x + self.zoom * p.x, self.y + self.zoom * p.y)
+    }
+}
+
 impl BoardModel {
     /// A board of `items` at zoom 1, snapping within 6 px.
     pub fn new(items: Vec<BoardItem>) -> BoardModel {
@@ -1350,48 +1473,71 @@ impl BoardModel {
             view,
             items,
             selection: Vec::new(),
+            wires: Vec::new(),
+            wire: None,
+            new_wires: WireLook::default(),
+            may_join: JoinRule::default(),
             tool: BoardTool::Select,
             snap: 6.0,
             gesture: None,
+            hover: None,
             guides: Vec::new(),
             before: Vec::new(),
             moved: false,
             glide: None,
+            nudging: false,
             undo_stack: Vec::new(),
             redo_stack: Vec::new(),
         }
     }
 
-    /// Saves the current items snapshot to the undo stack before a destructive or batch edit.
+    /// Saves the items and wires as they are, for [`BoardModel::undo`] to bring back. What a
+    /// person does on the board saves itself; call it before an edit of the app's own.
     pub fn push_undo(&mut self) {
         if self.undo_stack.len() >= 64 {
             self.undo_stack.remove(0);
         }
-        self.undo_stack.push(self.items.clone());
+        self.undo_stack.push(Snapshot {
+            items: self.items.clone(),
+            wires: self.wires.clone(),
+        });
         self.redo_stack.clear();
+        self.nudging = false;
     }
 
-    /// Reverts to the previous item state. Returns `true` when state changed.
+    /// Puts `to` on the board and returns what was there.
+    fn swap(&mut self, to: Snapshot) -> Snapshot {
+        let was = Snapshot {
+            items: std::mem::replace(&mut self.items, to.items),
+            wires: std::mem::replace(&mut self.wires, to.wires),
+        };
+        self.selection
+            .retain(|id| self.items.iter().any(|i| &i.id == id));
+        if self.chosen_wire().is_none() {
+            self.wire = None;
+        }
+        self.gesture = None;
+        self.nudging = false;
+        was
+    }
+
+    /// Takes back the last edit. Returns `true` when there was one.
     pub fn undo(&mut self) -> bool {
         let Some(prev) = self.undo_stack.pop() else {
             return false;
         };
-        self.redo_stack
-            .push(std::mem::replace(&mut self.items, prev));
-        self.selection
-            .retain(|id| self.items.iter().any(|i| &i.id == id));
+        let was = self.swap(prev);
+        self.redo_stack.push(was);
         true
     }
 
-    /// Reapplies an undone item state. Returns `true` when state changed.
+    /// Does the last undone edit again. Returns `true` when there was one.
     pub fn redo(&mut self) -> bool {
         let Some(next) = self.redo_stack.pop() else {
             return false;
         };
-        self.undo_stack
-            .push(std::mem::replace(&mut self.items, next));
-        self.selection
-            .retain(|id| self.items.iter().any(|i| &i.id == id));
+        let was = self.swap(next);
+        self.undo_stack.push(was);
         true
     }
 
@@ -1401,6 +1547,7 @@ impl BoardModel {
         if self.selection == all {
             return false;
         }
+        self.wire = None;
         self.selection = all;
         true
     }
@@ -1539,6 +1686,8 @@ impl BoardModel {
 
     /// Chooses `id`; with `add`, toggles it in the choice instead of choosing it alone.
     pub fn select(&mut self, id: &str, add: bool) {
+        self.wire = None;
+        self.nudging = false;
         if add {
             if let Some(i) = self.selection.iter().position(|s| s == id) {
                 self.selection.remove(i);
@@ -1550,8 +1699,12 @@ impl BoardModel {
         }
     }
 
-    /// Moves the chosen items by `(dx, dy)` world px.
+    /// Moves the chosen items by `(dx, dy)` world px. Nudges in a row are undone together.
     pub fn nudge(&mut self, dx: f32, dy: f32) {
+        if !self.nudging && !self.selection.is_empty() {
+            self.push_undo();
+            self.nudging = true;
+        }
         for it in &mut self.items {
             if self.selection.contains(&it.id) {
                 it.frame.x += dx;
@@ -1560,10 +1713,22 @@ impl BoardModel {
         }
     }
 
-    /// Removes the chosen items, and returns their ids.
+    /// Removes the chosen items with the wires at them, or the chosen wire, and returns the ids
+    /// of what was chosen.
     pub fn delete_selection(&mut self) -> Vec<String> {
-        let gone = std::mem::take(&mut self.selection);
+        if self.selection.is_empty() && self.wire.is_none() {
+            return Vec::new();
+        }
+        self.push_undo();
+        self.hover = None;
+        let mut gone = std::mem::take(&mut self.selection);
         self.items.retain(|i| !gone.contains(&i.id));
+        self.wires
+            .retain(|w| !gone.contains(&w.from.item) && !gone.contains(&w.to.item));
+        if let Some(id) = self.wire.take() {
+            self.wires.retain(|w| w.id != id);
+            gone.push(id);
+        }
         gone
     }
 
@@ -1585,17 +1750,32 @@ impl BoardModel {
         &self.guides
     }
 
-    /// A drag on the empty board of `size`: a marquee, or a pan with the hand tool. Returns
-    /// true when it ended.
+    /// A step of a drag, at world point `at`, that is on a port, a wire or a bend and not on what
+    /// is under it; `None` when it is not, else whether it ended.
+    fn drag_wiring(&mut self, phase: DragPhase, at: Point, lines: bool) -> Option<bool> {
+        match phase {
+            DragPhase::Start => self.grab_wiring(at, lines).then_some(false),
+            DragPhase::Move => self.move_wiring(at).then_some(false),
+            DragPhase::End => self.drop_wiring().then_some(true),
+        }
+    }
+
+    /// A drag on the board where no item is: it pulls a wire out of a port, bends the chosen
+    /// wire or chooses one, and else draws a marquee, or pans with the hand tool. Returns true
+    /// when it ended.
     pub fn drag_board(&mut self, ev: DragEvent) -> bool {
         self.glide = None;
+        let at = self.to_world(ev.at, ev.size);
+        if let Some(ended) = self.drag_wiring(ev.phase, at, true) {
+            return ended;
+        }
         if self.tool == BoardTool::Hand {
             self.view.handle_drag(ev);
             return ev.phase == DragPhase::End;
         }
-        let at = self.to_world(ev.at, ev.size);
         match ev.phase {
             DragPhase::Start => {
+                self.wire = None;
                 self.selection.clear();
                 self.gesture = Some(Gesture::Marquee(at, at));
             }
@@ -1618,10 +1798,21 @@ impl BoardModel {
         false
     }
 
-    /// A drag on item `id`: it is chosen (alone, unless it already was), and the choice moves,
-    /// snapping to the other items. Returns true when it ended.
+    /// A drag on item `id`: on a port it pulls a wire out of it. Else the item is chosen (alone,
+    /// unless it already was), and the choice moves, snapping to the other items. Returns true
+    /// when it ended.
     pub fn drag_item(&mut self, id: &str, ev: DragEvent) -> bool {
         let z = self.view.zoom.max(1e-3);
+        if let Some(f) = self.items.iter().find(|i| i.id == id).map(|i| i.frame) {
+            // The box the event is in is the item's on the screen, about the same centre.
+            let at = Point::new(
+                f.cx() + (ev.at.x - ev.size.w * 0.5) / z,
+                f.cy() + (ev.at.y - ev.size.h * 0.5) / z,
+            );
+            if let Some(ended) = self.drag_wiring(ev.phase, at, false) {
+                return ended;
+            }
+        }
         match ev.phase {
             DragPhase::Start => {
                 self.before = self.selection.clone();
@@ -1639,11 +1830,17 @@ impl BoardModel {
                 self.gesture = Some(Gesture::Move(start));
             }
             DragPhase::Move => {
+                if !matches!(self.gesture, Some(Gesture::Move(_))) {
+                    return false;
+                }
+                if !self.moved && (ev.dx != 0.0 || ev.dy != 0.0) {
+                    self.moved = true;
+                    self.push_undo();
+                }
                 let Some(Gesture::Move(start)) = &self.gesture else {
                     return false;
                 };
                 let (mut dx, mut dy) = (ev.dx / z, ev.dy / z);
-                self.moved |= ev.dx != 0.0 || ev.dy != 0.0;
                 self.guides.clear();
                 if self.snap > 0.0
                     && let Some(b) = bounds_of(start.iter().map(|&(_, f)| f))
@@ -1696,10 +1893,15 @@ impl BoardModel {
         match ev.phase {
             DragPhase::Start => {
                 if let Some(it) = self.items.get(index) {
+                    self.moved = false;
                     self.gesture = Some(Gesture::Resize(index, handle, it.frame));
                 }
             }
             DragPhase::Move => {
+                if !self.moved && (ev.dx != 0.0 || ev.dy != 0.0) {
+                    self.moved = true;
+                    self.push_undo();
+                }
                 if let Some(Gesture::Resize(i, h, start)) = self.gesture
                     && let Some(it) = self.items.get_mut(i)
                 {
@@ -1715,7 +1917,14 @@ impl BoardModel {
     }
 }
 
-type ItemView<S> = Box<dyn Fn(&BoardItem, bool) -> El<S>>;
+/// The menu of a [`Board`]: where it is open, where that is kept, and its items.
+struct BoardMenu<S> {
+    at: Option<Point>,
+    get: fn(&mut S) -> &mut ContextMenuModel,
+    items: Vec<MenuOption<S>>,
+}
+
+type ItemView<'a, S> = Box<dyn Fn(&BoardItem, bool) -> El<S> + 'a>;
 
 /// A canvas to pan and zoom with items on it to choose, move and resize.
 ///
@@ -1726,36 +1935,45 @@ type ItemView<S> = Box<dyn Fn(&BoardItem, bool) -> El<S>>;
 /// zooms about the pointer. With the focus on the board, the arrows nudge the choice (Shift for
 /// ten), Delete and Backspace remove it, Escape clears it, `+`, `-` and `0` zoom, and `h` and
 /// `v` pick the hand and the select tool. Items are keyed `{key}:item:{id}`.
-pub struct Board<S> {
+///
+/// Under the pointer an item shows its ports, keyed `{key}:port:{item}:{port}`; a drag from one
+/// pulls a wire, which jumps to a port it may go to. A press on a wire, keyed `{key}:wire:{id}`,
+/// chooses it. Dragging the dot half way along it, `{key}:bend-new:{n}`, bends it there; a bend,
+/// `{key}:bend:{n}`, put back in line is taken out. Delete removes the chosen wire.
+pub struct Board<'a, S> {
     key: Key,
     label: String,
-    model: BoardModel,
+    model: &'a BoardModel,
     get: fn(&mut S) -> &mut BoardModel,
     size: Size,
-    item_view: Option<ItemView<S>>,
+    outlines: bool,
+    item_view: Option<ItemView<'a, S>>,
     on_change: Option<Action<S>>,
     tool_labels: Option<(String, String)>,
     minimap: Option<String>,
+    menu: Option<BoardMenu<S>>,
 }
 
-impl<S: 'static> Board<S> {
+impl<'a, S: 'static> Board<'a, S> {
     /// A board named `label` for tools, showing `model`, which `get` finds in the state.
     pub fn new(
         key: impl Into<Key>,
         label: impl Into<String>,
-        model: &BoardModel,
+        model: &'a BoardModel,
         get: fn(&mut S) -> &mut BoardModel,
-    ) -> Board<S> {
+    ) -> Board<'a, S> {
         Board {
             key: key.into(),
             label: label.into(),
-            model: model.clone(),
+            model,
             get,
             size: Size::new(640.0, 400.0),
+            outlines: true,
             item_view: None,
             on_change: None,
             tool_labels: None,
             minimap: None,
+            menu: None,
         }
     }
 
@@ -1777,8 +1995,32 @@ impl<S: 'static> Board<S> {
 
     /// What each item shows, given whether it is chosen; it is laid out at the item's world
     /// size and scaled with the board. Without it an item is a plain card with its label.
-    pub fn item_view(mut self, f: impl Fn(&BoardItem, bool) -> El<S> + 'static) -> Self {
+    pub fn item_view(mut self, f: impl Fn(&BoardItem, bool) -> El<S> + 'a) -> Self {
         self.item_view = Some(Box::new(f));
+        self
+    }
+
+    /// Whether a chosen item gets a line round it, which it does unless this says no: for an
+    /// [`item_view`](Board::item_view) that shows the choice itself.
+    pub fn outlines(mut self, on: bool) -> Self {
+        self.outlines = on;
+        self
+    }
+
+    /// A menu for the wire or the items that are chosen, `items`, open where `model` says. A
+    /// secondary click chooses what is under it first, so make the items from the choice; on the
+    /// empty board it opens none. The menu key opens it for the choice there is.
+    pub fn context_menu(
+        mut self,
+        model: &ContextMenuModel,
+        get: fn(&mut S) -> &mut ContextMenuModel,
+        items: Vec<MenuOption<S>>,
+    ) -> Self {
+        self.menu = Some(BoardMenu {
+            at: model.at(),
+            get,
+            items,
+        });
         self
     }
 
@@ -1801,8 +2043,10 @@ impl<S: 'static> Board<S> {
         let k = self.key.as_str().to_string();
         let get = self.get;
         let size = self.size;
-        let m = &self.model;
+        let m = self.model;
         let z = m.view.zoom;
+        let eye = Eye::new(m, size, cx.scale());
+        let wired = !m.wires.is_empty() || m.items.iter().any(|i| !i.ports.is_empty());
         let changed = self.on_change.clone();
         let tell = move |s: &mut S, a: &mut Act| {
             if let Some(f) = &changed {
@@ -1818,8 +2062,12 @@ impl<S: 'static> Board<S> {
         let coarse = if step < GRID { step * 2.0 } else { step };
         let fine = coarse * 0.5;
         let between = (coarse / GRID - 1.0).clamp(0.0, 1.0);
-        let origin = m.to_screen(Point::new(0.0, 0.0), size);
-        let (ox, oy) = (origin.x.rem_euclid(coarse), origin.y.rem_euclid(coarse));
+        // The dots are one drawing, a step larger than the board, which is moved under it.
+        let (ox, oy) = (
+            eye.whole(eye.x.rem_euclid(coarse)) - coarse,
+            eye.whole(eye.y.rem_euclid(coarse)) - coarse,
+        );
+        let sheet = Size::new(size.w + coarse * 2.0, size.h + coarse * 2.0);
         let r = (0.75 * z.max(1e-3).powf(0.2)).clamp(0.55, 1.1);
         let dot_ink = if t.scheme.is_dark() {
             c.text_faint.with_alpha(0.5)
@@ -1832,8 +2080,6 @@ impl<S: 'static> Board<S> {
                 size.w.to_bits(),
                 size.h.to_bits(),
                 fine.to_bits(),
-                ox.to_bits(),
-                oy.to_bits(),
                 r.to_bits(),
                 between.to_bits(),
                 [dot_ink.r, dot_ink.g, dot_ink.b, dot_ink.a].map(f32::to_bits),
@@ -1842,55 +2088,55 @@ impl<S: 'static> Board<S> {
             hs.finish()
         };
         let grid_layer = memo(format!("{k}:grid"), grid_ver, move || {
-            let (mut dots, mut halves) = (Path::new(), Path::new());
-            let dot = |p: &mut Path, x: f32, y: f32| {
-                p.move_to(Point::new(x - r, y - r));
-                p.line_to(Point::new(x + r, y - r));
-                p.line_to(Point::new(x + r, y + r));
-                p.line_to(Point::new(x - r, y + r));
-                p.close();
-            };
-            let (mut j, mut y) = (0u32, oy - fine);
-            while y < size.h + fine {
-                let (mut i, mut x) = (0u32, ox - fine);
-                while x < size.w + fine {
-                    if i % 2 == 1 && j % 2 == 1 {
-                        dot(&mut dots, x, y);
-                    } else if between > 0.02 {
-                        dot(&mut halves, x, y);
-                    }
-                    x += fine;
-                    i += 1;
+            // A row of dots is a drawing a few pixels high that every row like it shares: one
+            // of the whole grid would be drawn again, as large as the board, at each zoom.
+            let row = |from: f32, by: f32| {
+                let mut dots = Path::new();
+                let mut x = from + r;
+                while x < sheet.w {
+                    dots.move_to(Point::new(x - r, 0.0))
+                        .line_to(Point::new(x + r, 0.0))
+                        .line_to(Point::new(x + r, r * 2.0))
+                        .line_to(Point::new(x - r, r * 2.0))
+                        .close();
+                    x += by;
                 }
-                y += fine;
-                j += 1;
+                dots
+            };
+            let faint = (between > 0.02).then(|| dot_ink.with_alpha(dot_ink.a * between));
+            let (main, halves, all) = (row(0.0, coarse), row(fine, coarse), row(0.0, fine));
+            let place = |p: &Path, y: f32, ink: Color| {
+                path(p.clone())
+                    .view_box(Rect::new(0.0, 0.0, sheet.w, r * 2.0))
+                    .absolute()
+                    .left(-r)
+                    .top(y - r)
+                    .size(sheet.w, r * 2.0)
+                    .path_fill(ink)
+            };
+            let mut rows = Vec::new();
+            for j in 0..(sheet.h / coarse).ceil() as u32 {
+                let y = j as f32 * coarse;
+                rows.push(place(&main, y, dot_ink));
+                if let Some(faint) = faint {
+                    rows.push(place(&halves, y, faint));
+                    rows.push(place(&all, y + fine, faint));
+                }
             }
             el().absolute()
                 .left(0.0)
                 .top(0.0)
-                .size(size.w, size.h)
+                .size(sheet.w, sheet.h)
                 .a11y_hidden(true)
-                .child(
-                    path(halves)
-                        .view_box(Rect::new(0.0, 0.0, size.w, size.h))
-                        .absolute()
-                        .left(0.0)
-                        .top(0.0)
-                        .size(size.w, size.h)
-                        .path_fill(dot_ink.with_alpha(dot_ink.a * between))
-                        .a11y_hidden(true),
-                )
-                .child(
-                    path(dots)
-                        .view_box(Rect::new(0.0, 0.0, size.w, size.h))
-                        .absolute()
-                        .left(0.0)
-                        .top(0.0)
-                        .size(size.w, size.h)
-                        .path_fill(dot_ink)
-                        .a11y_hidden(true),
-                )
+                .children(rows)
         });
+        let grid_layer = el()
+            .absolute()
+            .left(ox)
+            .top(oy)
+            .size(sheet.w, sheet.h)
+            .ignore_pointer()
+            .child(grid_layer);
         let still = cx.reduced_motion();
 
         let tell_bg = Rc::clone(&tell);
@@ -1907,10 +2153,11 @@ impl<S: 'static> Board<S> {
                 .clip()
                 .focusable()
                 .focus_ring(c.focus_ring)
-                .cursor(if m.tool == BoardTool::Hand {
-                    Cursor::Grab
-                } else {
-                    Cursor::Default
+                .cursor(match (&m.hover, m.tool) {
+                    (Some(Hover::Item(_, Some(_))), _) => Cursor::Crosshair,
+                    (Some(Hover::Wire(_)), _) => Cursor::Pointer,
+                    (_, BoardTool::Hand) => Cursor::Grab,
+                    (_, BoardTool::Select) => Cursor::Default,
                 })
                 .on_drag_with(move |s, a, ev| {
                     if get(s).drag_board(ev) {
@@ -1971,14 +2218,10 @@ impl<S: 'static> Board<S> {
                             m.nudge(0.0, n);
                             true
                         }
-                        "Delete" | "Backspace" => {
-                            if !m.selection.is_empty() {
-                                m.push_undo();
-                            }
-                            !m.delete_selection().is_empty()
-                        }
-                        "Escape" if !m.selection.is_empty() => {
+                        "Delete" | "Backspace" => !m.delete_selection().is_empty(),
+                        "Escape" if !m.selection.is_empty() || m.wire.is_some() => {
                             m.selection.clear();
+                            m.wire = None;
                             true
                         }
                         "!" | "1" if ev.mods.shift => {
@@ -2023,23 +2266,50 @@ impl<S: 'static> Board<S> {
                 })
                 .child(grid_layer),
         );
+        if wired {
+            stage = stage
+                .on_pointer_move_with(move |s, a, at| {
+                    if !get(s).hover_wiring(Some((at, size))) {
+                        a.view_unchanged();
+                    }
+                })
+                .on_hover_with(move |s, a, on| {
+                    if on || !get(s).hover_wiring(None) {
+                        a.view_unchanged();
+                    }
+                })
+                .children(wires::wires(cx, &k, m, &eye));
+        }
+        let open_menu = self.menu.as_ref().map(|menu| menu.get);
+        if let Some(menu) = open_menu {
+            stage = stage.has_popup(Popup::Menu).on_context_menu(move |s, ev| {
+                let m = get(s);
+                if !ev.keyboard {
+                    m.choose_hovered();
+                }
+                if m.wire.is_some() || !m.selection.is_empty() {
+                    menu(s).open_at(ev.at);
+                }
+            });
+        }
         // While a zoom glides, a frame clock moves it; it is gone when the board is still.
         if m.moving() {
             stage = stage.child(
                 el().key(format!("{k}:tick"))
                     .absolute()
                     .size(0.0, 0.0)
-                    .on_interval_with(1.0 / 60.0, move |s, a| get(s).step(a.elapsed())),
+                    .on_interval_with(1.0 / 120.0, move |s, a| get(s).step(a.elapsed())),
             );
         }
 
         // Items, scaled about their centres to the board's zoom. Off-screen unselected items are
         // culled so large boards keep frame times flat while panning/zooming.
         let cull_pad = 64.0;
+        let picked: HashSet<&str> = m.selection.iter().map(String::as_str).collect();
         for it in &m.items {
-            let chosen = m.is_selected(&it.id);
+            let chosen = picked.contains(it.id.as_str());
             let f = it.frame;
-            let centre = m.to_screen(Point::new(f.cx(), f.cy()), size);
+            let centre = eye.at(Point::new(f.cx(), f.cy()));
             let half_w = f.w * z * 0.5;
             let half_h = f.h * z * 0.5;
             if !chosen
@@ -2074,7 +2344,10 @@ impl<S: 'static> Board<S> {
                 .top(centre.y - f.h * 0.5)
                 .size(f.w, f.h)
                 .scale(z)
-                .cursor(Cursor::Grab)
+                .cursor(match &m.hover {
+                    Some(Hover::Item(id, Some(_))) if *id == it.id => Cursor::Crosshair,
+                    _ => Cursor::Grab,
+                })
                 .on_drag_with(move |s, a, ev| {
                     if get(s).drag_item(&id, ev) {
                         tell_item(s, a);
@@ -2086,18 +2359,48 @@ impl<S: 'static> Board<S> {
                     }
                 })
                 .child(body.w_full().h_full());
+            if let Some(menu) = open_menu {
+                let id = it.id.clone();
+                item = item.has_popup(Popup::Menu).on_context_menu(move |s, ev| {
+                    let m = get(s);
+                    if !m.selection.contains(&id) {
+                        m.select(&id, false);
+                    }
+                    menu(s).open_at(ev.at);
+                });
+            }
             if f.rotation_deg != 0.0 {
                 item = item.rotate(f.rotation_deg);
             }
-            if chosen {
-                item = item.border(1.5 / z.max(1e-3), c.accent);
+            if chosen && self.outlines {
+                // Over what it shows, which a line of its own would push in.
+                item = item.child(
+                    el().absolute()
+                        .left(0.0)
+                        .top(0.0)
+                        .size(f.w, f.h)
+                        .border(1.5 / z.max(1e-3), c.accent)
+                        .ignore_pointer()
+                        .a11y_hidden(true),
+                );
             }
             stage = stage.child(item);
         }
 
+        if let Some(BoardMenu {
+            at: Some(at),
+            get: menu,
+            items,
+        }) = self.menu
+        {
+            let close: Action<S> = Rc::new(move |s, _| menu(s).close());
+            let key = format!("{k}:menu");
+            stage = stage.child(menu_at(cx, &key, MenuAt::Point(at), items, close));
+        }
+
         // Guides of a move in progress, in screen px.
         if !m.guides.is_empty() {
-            let to = |p: Point| m.to_screen(p, size);
+            let to = |p: Point| eye.at(p);
             let guides: Vec<SnapGuide> = m
                 .guides
                 .iter()
@@ -2133,8 +2436,8 @@ impl<S: 'static> Board<S> {
 
         // The marquee.
         if let Some(r) = m.marquee() {
-            let a = m.to_screen(Point::new(r.x, r.y), size);
-            let b = m.to_screen(Point::new(r.x + r.w, r.y + r.h), size);
+            let a = eye.at(Point::new(r.x, r.y));
+            let b = eye.at(Point::new(r.x + r.w, r.y + r.h));
             stage = stage.child(
                 el().key(format!("{k}:marquee"))
                     .absolute()
@@ -2153,9 +2456,12 @@ impl<S: 'static> Board<S> {
             && m.items[index].frame.rotation_deg == 0.0
         {
             let f = m.items[index].frame;
-            let a = m.to_screen(Point::new(f.x, f.y), size);
-            let b = m.to_screen(Point::new(f.right(), f.bottom()), size);
+            let a = eye.at(Point::new(f.x, f.y));
+            let b = eye.at(Point::new(f.right(), f.bottom()));
             for h in ResizeHandle::ALL {
+                if !m.items[index].has_handle(h, z) {
+                    continue;
+                }
                 let (fx, fy) = h.anchor();
                 let (x, y) = (a.x + (b.x - a.x) * fx, a.y + (b.y - a.y) * fy);
                 let tell_h = Rc::clone(&tell);
@@ -2177,6 +2483,10 @@ impl<S: 'static> Board<S> {
                         }),
                 );
             }
+        }
+
+        if wired {
+            stage = stage.children(wires::wiring(cx, &k, m, &eye));
         }
 
         if let Some(label) = self.minimap {

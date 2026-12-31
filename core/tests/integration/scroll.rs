@@ -832,3 +832,57 @@ fn non_finite_scroll_by_and_wheel_never_poison_scroll_offset() {
     let item = rt.rect_of("item 4").unwrap();
     assert!(item.x.is_finite() && item.y.is_finite());
 }
+
+/// `n` items in a scroller, in a column of their own; with `apart`, each item is above the one
+/// before it.
+struct Long {
+    first: f32,
+    apart: bool,
+}
+
+fn long(s: &Long, _: &Cx) -> El<Long> {
+    let item = |i: usize| el().key(format!("item {i}")).shrink(0.0);
+    let column = if s.apart {
+        let from = move |i: usize| (199 - i) as f32 * 30.0;
+        let tall = 6000.0 + s.first;
+        let first = s.first;
+        col().h(tall).shrink(0.0).children((0..200).map(move |i| {
+            item(i)
+                .absolute()
+                .left(0.0)
+                .top(from(i) + if i == 199 { 0.0 } else { first })
+                .size(50.0, 30.0)
+        }))
+    } else {
+        let first = s.first;
+        col()
+            .shrink(0.0)
+            .children((0..200).map(move |i| item(i).h(if i == 0 { first } else { 30.0 })))
+    };
+    col()
+        .child(col().key("s").size(200.0, 100.0).scroll_y().child(column))
+        .child(
+            el().key("grow")
+                .size(60.0, 20.0)
+                .on_press(|s: &mut Long| s.first += 45.0),
+        )
+}
+
+#[test]
+fn what_is_read_far_down_a_long_column_stays_whatever_order_its_items_are_in() {
+    for apart in [false, true] {
+        let state = Long { first: 30.0, apart };
+        let mut rt = Runtime::new(state, long, (400.0, 300.0), 1.0, false);
+        rt.frame();
+        // Twice: what was found of the column is used again.
+        rt.wheel(100.0, 50.0, 0.0, -2000.0);
+        rt.wheel(100.0, 50.0, 0.0, -1000.0);
+        let at = |rt: &mut Runtime<Long>| rt.scroll_offset("s").expect("a scroll view").1;
+        assert_eq!(at(&mut rt), 3000.0);
+        assert!(rt.press_key("grow"));
+        assert_eq!(at(&mut rt), 3045.0, "apart: {apart}");
+        rt.wheel(100.0, 50.0, 0.0, 100.0);
+        assert!(rt.press_key("grow"));
+        assert_eq!(at(&mut rt), 2990.0, "apart: {apart}");
+    }
+}

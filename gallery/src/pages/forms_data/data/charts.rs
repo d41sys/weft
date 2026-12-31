@@ -5,17 +5,18 @@ use std::rc::Rc;
 
 use weft::{Builtin, Color, Cx, Date, El, col, row};
 use weft_kit::{
-    BarChart, BarPoint, Button, ButtonSize, ButtonVariant, Candle, CandlestickChart,
-    ContributionCalendar, DataTheme, DateFormat, DivergingBars, DivergingItem, FunnelChart,
-    FunnelStage, GanttChart, GanttTask, Heatmap, HeatmapRow, IconButton, LineBarChart,
+    BarChart, BarEntrance, BarLayout, BarPoint, Button, ButtonSize, ButtonVariant, Candle,
+    CandlestickChart, ContributionCalendar, DataTheme, DateFormat, DivergingBars, DivergingItem,
+    FunnelChart, FunnelStage, GanttChart, GanttTask, Heatmap, HeatmapRow, IconButton, LineBarChart,
     LineBarPoint, LineChart, LineReference, LineSeries, LineSpan, PieChart, PieLabels, PieSlice,
-    RadarChart, RadarSeries, Segmented, SeriesMark, StackedBar, StackedBarChart, StackedSeries,
-    TimeAxis, Tone, Treemap, TreemapTile, ValueFormat, toggle_hidden,
+    RadarChart, RadarSeries, RadialBars, RadialItem, Segmented, SeriesMark, StackedBar,
+    StackedBarChart, StackedSeries, TimeAxis, Tone, Treemap, TreemapTile, ValueFormat,
+    toggle_hidden,
 };
 
 use super::{st, variants};
 use crate::App;
-use crate::doc::{DocPage, Example, note, say, stage_w, with_note};
+use crate::doc::{DocPage, Example, demos, note, say, stack, stage_w, with_note};
 
 pub fn bar_chart(s: &App, cx: &Cx) -> El<App> {
     let d = &s.forms_data.data;
@@ -88,6 +89,91 @@ pub fn bar_chart(s: &App, cx: &Cx) -> El<App> {
         .empty_state("No deploys this week")
         .height(160.0)
         .build(cx);
+    let traced = BarChart::new(
+        "bar-chart-traced",
+        "Revenue by month",
+        [
+            ("Jan", 612.0),
+            ("Feb", 548.0),
+            ("Mar", 731.0),
+            ("Apr", 690.0),
+            ("May", 802.0),
+            ("Jun", 764.0),
+            ("Jul", 655.0),
+            ("Aug", 924.0),
+            ("Sep", 871.0),
+            ("Oct", 838.0),
+            ("Nov", 893.0),
+            ("Dec", 706.0),
+        ]
+        .map(|(month, v)| BarPoint::new(month, v)),
+    )
+    .trace("Revenue")
+    .value_format(ValueFormat::currency("$", 0))
+    .height(200.0)
+    .active(d.bar_trace)
+    .on_hover(|s: &mut App, _, idx| st(s).bar_trace = idx)
+    .build(cx);
+    let estimated = BarChart::new(
+        "bar-chart-estimated",
+        "Requests by month",
+        [
+            BarPoint::new("Mar", 41.0),
+            BarPoint::new("Apr", 46.0),
+            BarPoint::new("May", 52.0),
+            BarPoint::new("Jun", 49.0),
+            BarPoint::new("Jul (est.)", 58.0).estimated(true),
+            BarPoint::new("Aug (est.)", 63.0).estimated(true),
+        ],
+    )
+    .unit("M")
+    .height(180.0)
+    .build(cx);
+    let lying = BarChart::new(
+        "bar-chart-lying",
+        "Time by crate",
+        [
+            BarPoint::new("weft-kit", 41.2),
+            BarPoint::new("weft-core", 23.8),
+            BarPoint::new("weft-platform", 17.5),
+            BarPoint::new("weft-text", 9.1),
+            BarPoint::new("weft-base", 1.6),
+        ],
+    )
+    .unit("s")
+    .horizontal(true)
+    .on_select(|s: &mut App, _, i| say(s, "bar-chart", format!("Selected crate {i}")))
+    .build(cx);
+    const ENTRANCES: [(&str, BarEntrance); 5] = [
+        ("Start", BarEntrance::Start),
+        ("End", BarEntrance::End),
+        ("Middle", BarEntrance::Middle),
+        ("Edges", BarEntrance::Edges),
+        ("Together", BarEntrance::Together),
+    ];
+    let entrance_pick = Segmented::new(
+        "bar-chart-entrance",
+        "Entrance",
+        ENTRANCES.map(|(name, _)| name),
+    )
+    .selected(Some(d.bar_entrance))
+    .on_select(|s: &mut App, _, i| st(s).bar_entrance = i)
+    .build(cx);
+    // Named after its entrance, so another one is a new chart, which grows in.
+    let growing = BarChart::new(
+        format!("bar-chart-growing-{}", d.bar_entrance),
+        "Visits by hour",
+        [
+            14.0, 9.0, 7.0, 12.0, 26.0, 44.0, 61.0, 72.0, 66.0, 58.0, 49.0, 31.0,
+        ]
+        .iter()
+        .enumerate()
+        .map(|(i, v)| BarPoint::new(format!("{:02}", i * 2), *v)),
+    )
+    .entrance(ENTRANCES[d.bar_entrance].1)
+    .show_values(false)
+    .height(150.0)
+    .build(cx);
     DocPage::of("bar-chart")
         .example(
             Example::new(
@@ -110,6 +196,49 @@ pub fn bar_chart(s: &App, cx: &Cx) -> El<App> {
 .build(cx)"#,
             )
             .note("The keyboard moves between bars with the arrow keys; the selection is announced."),
+        )
+        .example(
+            Example::new("bar-chart-trace", "One bar read off the axis", traced)
+                .description("trace writes the figure of the bar under the pointer over the plot and runs a line from its tip to its value at the axis.")
+                .code(r#"BarChart::new("revenue", "Revenue by month", points)
+    .trace("Revenue")
+    .value_format(ValueFormat::currency("$", 0))
+    .active(s.hover)
+    .on_hover(|s: &mut App, _, idx| s.hover = idx)
+    .build(cx)"#)
+                .note("With no bar active it reads the largest, so nothing jumps when the pointer leaves."),
+        )
+        .example(
+            Example::new("bar-chart-estimate", "Values that are not settled", estimated)
+                .description("estimated hatches a bar: a month still under way, a forecast.")
+                .code(r#"BarChart::new("requests", "Requests by month", [
+    BarPoint::new("Jun", 49.0),
+    BarPoint::new("Jul (est.)", 58.0).estimated(true),
+])
+.unit("M")
+.build(cx)"#)
+                .note("Say it in the label too: tools hear the label, not the hatching."),
+        )
+        .example(
+            Example::new("bar-chart-horizontal", "Lying bars", lying)
+                .description("For names that are long, or a list in order of size.")
+                .code(r#"BarChart::new("crates", "Time by crate", points)
+    .unit("s")
+    .horizontal(true)
+    .build(cx)"#)
+                .note("Without a height the chart is as high as its rows."),
+        )
+        .example(
+            Example::new(
+                "bar-chart-entrances",
+                "How the bars grow in",
+                stack(cx, [entrance_pick, growing]),
+            )
+            .description("When a chart comes into view its bars grow from the axis, one after another in this order.")
+            .code(r#"BarChart::new("visits", "Visits by hour", points)
+    .entrance(BarEntrance::Middle)
+    .build(cx)"#)
+            .note("BarEntrance::Still leaves it out, and so does the system's reduced motion."),
         )
         .example(
             Example::new(
@@ -1135,6 +1264,97 @@ pub fn candlestick_chart(s: &App, cx: &Cx) -> El<App> {
         .build(s, cx)
 }
 
+pub fn radial_bars(s: &App, cx: &Cx) -> El<App> {
+    let d = &s.forms_data.data;
+    let items = || {
+        [
+            RadialItem::new("Chrome", 275.0),
+            RadialItem::new("Safari", 200.0),
+            RadialItem::new("Firefox", 187.0),
+            RadialItem::new("Edge", 173.0),
+            RadialItem::new("Other", 90.0),
+        ]
+    };
+    let rings = RadialBars::new("radial-bars-demo", "Visitors by browser", items())
+        .max_value(300.0)
+        .center("925", "Visitors")
+        .active(d.radial_hover)
+        .hidden(d.radial_hidden.iter().copied())
+        .on_hover(|s: &mut App, _, idx| {
+            st(s).radial_hover = idx;
+            if let Some(i) = idx {
+                say(s, "radial-bars", format!("Ring {i}"));
+            }
+        })
+        .on_toggle(|s: &mut App, _, i| toggle_hidden(&mut st(s).radial_hidden, i))
+        .build(cx);
+    let half = |key: &str, n: usize| {
+        RadialBars::new(
+            key.to_string(),
+            "Storage by team",
+            [
+                RadialItem::new("Design", 82.0),
+                RadialItem::new("Engine", 64.0),
+                RadialItem::new("Docs", 31.0),
+            ]
+            .into_iter()
+            .take(n),
+        )
+        .max_value(100.0)
+        .value_format(ValueFormat::unit("%", 0))
+        .half(true)
+        .size(180.0)
+        .show_legend(false)
+        .framed(false)
+        .center("82%", "Design")
+        .build(cx)
+        .w(180.0)
+    };
+    DocPage::of("radial-bars")
+        .example(
+            Example::new(
+                "radial-bars-basic",
+                "A ring for each value",
+                with_note(cx, rings, note(s, cx, "radial-bars", "Hover a ring or a legend row.")),
+            )
+            .description("Each ring is as long as its value against max_value, or against the largest.")
+            .code(
+                r#"RadialBars::new("browsers", "Visitors by browser", [
+    RadialItem::new("Chrome", 275.0),
+    RadialItem::new("Safari", 200.0),
+    RadialItem::new("Firefox", 187.0),
+])
+.max_value(300.0)
+.center("925", "Visitors")
+.active(s.hover)
+.on_hover(|s: &mut App, _, idx| s.hover = idx)
+.build(cx)"#,
+            )
+            .note("Once the rings have the focus the arrow keys walk them, and Escape puts them out."),
+        )
+        .example(
+            Example::new(
+                "radial-bars-half",
+                "Half a turn",
+                variants(
+                    cx,
+                    vec![
+                        ("three values", half("radial-bars-three", 3)),
+                        ("one value", half("radial-bars-one", 1)),
+                    ],
+                ),
+            )
+            .description("half draws the rings from the left to the right over their middle.")
+            .code(r#"RadialBars::new("storage", "Storage by team", items)
+    .max_value(100.0)
+    .value_format(ValueFormat::unit("%", 0))
+    .half(true)
+    .build(cx)"#)
+            .note("An outer ring is longer than an inner one of the same value: compare values that are close as bars."),
+        )
+        .build(s, cx)
+}
+
 pub fn stacked_bar_chart(s: &App, cx: &Cx) -> El<App> {
     let d = &s.forms_data.data;
     let series = || {
@@ -1170,6 +1390,42 @@ pub fn stacked_bar_chart(s: &App, cx: &Cx) -> El<App> {
             say(s, "stacked-bar-chart", format!("Selected column {idx}"));
         })
         .build(cx);
+    const LAYOUTS: [(&str, BarLayout); 3] = [
+        ("Stacked", BarLayout::Stacked),
+        ("Grouped", BarLayout::Grouped),
+        ("Share", BarLayout::Share),
+    ];
+    let layout_pick = Segmented::new(
+        "stacked-bar-chart-layout",
+        "Layout",
+        LAYOUTS.map(|(name, _)| name),
+    )
+    .selected(Some(d.stacked_layout))
+    .on_select(|s: &mut App, _, i| st(s).stacked_layout = i)
+    .build(cx);
+    let lying_pick = Segmented::new(
+        "stacked-bar-chart-direction",
+        "Direction",
+        ["Standing", "Lying"],
+    )
+    .selected(Some(d.stacked_lying))
+    .on_select(|s: &mut App, _, i| st(s).stacked_lying = i)
+    .build(cx);
+    let [q1, q2, q3, q4] = bars();
+    let laid = StackedBarChart::new(
+        "stacked-bar-chart-laid",
+        "Render time",
+        series(),
+        [q1, q2, q3, q4.estimated(true)],
+    )
+    .layout(LAYOUTS[d.stacked_layout].1)
+    .horizontal(d.stacked_lying == 1)
+    .height(200.0)
+    .active(d.stacked_lit)
+    .hidden(d.stacked_hidden.iter().copied())
+    .on_hover(|s: &mut App, _, idx| st(s).stacked_lit = idx)
+    .on_toggle(|s: &mut App, _, i| toggle_hidden(&mut st(s).stacked_hidden, i))
+    .build(cx);
     DocPage::of("stacked-bar-chart")
         .example(
             Example::new(
@@ -1198,6 +1454,19 @@ pub fn stacked_bar_chart(s: &App, cx: &Cx) -> El<App> {
 .build(cx)"#,
             )
             .note("show_legend(false) and show_totals(false) drop the legend and the totals."),
+        )
+        .example(
+            Example::new(
+                "stacked-bar-chart-layouts",
+                "Stacked, side by side or as shares",
+                stack(cx, [demos(cx).child(layout_pick).child(lying_pick), laid]),
+            )
+            .description("Stacked compares the totals, Grouped the series with one another, Share what each is made of.")
+            .code(r#"StackedBarChart::new("render", "Render time", series, bars)
+    .layout(BarLayout::Grouped)
+    .horizontal(true)
+    .build(cx)"#)
+            .note("StackedBar::estimated hatches the bars of a category whose values are not settled, here Q4."),
         )
         .example(
             Example::new("stacked-bar-chart-select", "Selectable columns", pick)

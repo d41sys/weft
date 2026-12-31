@@ -2,14 +2,14 @@ generic @0,0,1100,900 hov
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft"
-   text @29,53,214,16 t="582 components"
+   text @29,53,214,16 t="583 components"
   search #search @21,85,230,36 lb="Search components"
    generic #search:leading @25,89,28,28
     image @32,96,14,14 deco
    generic #search:body @55,86,187,34
     textbox #search:input @55,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,746 sc=0,0,0,1518
-   navigation #nav @21,133,230,2264 lb="Components"
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1552
+   navigation #nav @21,133,230,2298 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -73,8 +73,8 @@ generic @0,0,1100,900 hov
     button #nav:group:charts @21,673,230,32 lb="Charts" tab
      text @31,681,188,16 t="Charts"
      image @227,682,14,14 deco
-    generic #nav:group:charts:wrap @21,707,230,1222
-     generic #nav:group:charts:body @21,707,230,1222
+    generic #nav:group:charts:wrap @21,707,230,1256
+     generic #nav:group:charts:body @21,707,230,1256
       link #nav:/charts/bar-chart @21,707,230,32 lb="BarChart" tab
        text @47,715,194,16 t="BarChart"
       link #nav:/charts/stacked-bar-chart @21,741,230,32 lb="StackedBarChart" tab
@@ -91,114 +91,116 @@ generic @0,0,1100,900 hov
        text @47,919,194,16 t="StreamChart"
       link #nav:/charts/pie-chart @21,945,230,32 lb="PieChart" tab
        text @47,953,194,16 t="PieChart"
-      link #nav:/charts/sunburst-chart @21,979,230,32 lb="SunburstChart" tab
-       text @47,987,194,16 t="SunburstChart"
-      link #nav:/charts/petal-chart @21,1013,230,32 lb="PetalChart" tab
-       text @47,1021,194,16 t="PetalChart"
-      link #nav:/charts/polar-area-chart @21,1047,230,32 lb="PolarAreaChart" tab
-       text @47,1055,194,16 t="PolarAreaChart"
-      link #nav:/charts/radar-chart @21,1081,230,32 lb="RadarChart" tab
-       text @47,1089,194,16 t="RadarChart"
-      link #nav:/charts/funnel-chart @21,1115,230,32 lb="FunnelChart" tab
-       text @47,1123,194,16 t="FunnelChart"
-      link #nav:/charts/sankey-chart @21,1149,230,32 lb="SankeyChart" tab
-       text @47,1157,194,16 t="SankeyChart"
-      link #nav:/charts/chord-chart @21,1183,230,32 lb="ChordChart" tab
-       text @47,1191,194,16 t="ChordChart"
-      link #nav:/charts/treemap @21,1217,230,32 lb="Treemap" tab
-       text @47,1225,194,16 t="Treemap"
-      link #nav:/charts/marimekko-chart @21,1251,230,32 lb="MarimekkoChart" tab
-       text @47,1259,194,16 t="MarimekkoChart"
-      link #nav:/charts/dot-matrix @21,1285,230,32 lb="DotMatrix" tab
-       text @47,1293,194,16 t="DotMatrix"
-      link #nav:/charts/scatter-plot @21,1319,230,32 lb="ScatterPlot" tab
-       text @47,1327,194,16 t="ScatterPlot"
-      link #nav:/charts/histogram @21,1353,230,32 lb="Histogram" tab
-       text @47,1361,194,16 t="Histogram"
-      link #nav:/charts/density-plot @21,1387,230,32 lb="DensityPlot" tab
-       text @47,1395,194,16 t="DensityPlot"
-      link #nav:/charts/box-plot @21,1421,230,32 lb="BoxPlot" tab
-       text @47,1429,194,16 t="BoxPlot"
-      link #nav:/charts/violin-plot @21,1455,230,32 lb="ViolinPlot" tab
-       text @47,1463,194,16 t="ViolinPlot"
-      link #nav:/charts/beeswarm-plot @21,1489,230,32 lb="BeeswarmPlot" tab
-       text @47,1497,194,16 t="BeeswarmPlot"
-      link #nav:/charts/ridge-plot @21,1523,230,32 lb="RidgePlot" tab
-       text @47,1531,194,16 t="RidgePlot"
-      link #nav:/charts/dumbbell-plot @21,1557,230,32 lb="DumbbellPlot" tab
-       text @47,1565,194,16 t="DumbbellPlot"
-      link #nav:/charts/slope-chart @21,1591,230,32 lb="SlopeChart" tab
-       text @47,1599,194,16 t="SlopeChart"
-      link #nav:/charts/bump-chart @21,1625,230,32 lb="BumpChart" tab
-       text @47,1633,194,16 t="BumpChart"
-      link #nav:/charts/ranking-chart @21,1659,230,32 lb="RankingChart" tab
-       text @47,1667,194,16 t="RankingChart"
-      link #nav:/charts/bullet-chart @21,1693,230,32 lb="BulletChart" tab
-       text @47,1701,194,16 t="BulletChart"
-      link #nav:/charts/candlestick-chart @21,1727,230,32 lb="CandlestickChart" tab
-       text @47,1735,194,16 t="CandlestickChart"
-      link #nav:/charts/bridge-waterfall @21,1761,230,32 lb="BridgeWaterfall" tab
-       text @47,1769,194,16 t="BridgeWaterfall"
-      link #nav:/charts/heatmap @21,1795,230,32 lb="Heatmap" tab
-       text @47,1803,194,16 t="Heatmap"
-      link #nav:/charts/contribution-calendar @21,1829,230,32 lb="ContributionCalendar" tab
-       text @47,1837,194,16 t="ContributionCalendar"
-      link #nav:/charts/confusion-matrix @21,1863,230,32 lb="ConfusionMatrix" tab
-       text @47,1871,194,16 t="ConfusionMatrix"
-      link #nav:/charts/chart-parts @21,1897,230,32 lb="ChartParts" tab
-       text @47,1905,194,16 t="ChartParts"
-    button #nav:group:media @21,1931,230,32 lb="Media & files" tab
-     text @31,1939,188,16 t="Media & files"
-     image @227,1940,14,14 deco
-    generic #nav:group:media:wrap @21,1965,230,0
-    button #nav:group:people @21,1967,230,32 lb="People & social" tab
-     text @31,1975,188,16 t="People & social"
-     image @227,1976,14,14 deco
-    generic #nav:group:people:wrap @21,2001,230,0
-    button #nav:group:chat-ai @21,2003,230,32 lb="Chat & AI" tab
-     text @31,2011,188,16 t="Chat & AI"
-     image @227,2012,14,14 deco
-    generic #nav:group:chat-ai:wrap @21,2037,230,0
-    button #nav:group:developer @21,2039,230,32 lb="Developer tools" tab
-     text @31,2047,188,16 t="Developer tools"
-     image @227,2048,14,14 deco
-    generic #nav:group:developer:wrap @21,2073,230,0
-    button #nav:group:editors @21,2075,230,32 lb="Editors & maps" tab
-     text @31,2083,188,16 t="Editors & maps"
-     image @227,2084,14,14 deco
-    generic #nav:group:editors:wrap @21,2109,230,0
-    button #nav:group:commerce @21,2111,230,32 lb="Commerce" tab
-     text @31,2119,188,16 t="Commerce"
-     image @227,2120,14,14 deco
-    generic #nav:group:commerce:wrap @21,2145,230,0
-    button #nav:group:page-sections @21,2147,230,32 lb="Page sections" tab
-     text @31,2155,188,16 t="Page sections"
-     image @227,2156,14,14 deco
-    generic #nav:group:page-sections:wrap @21,2181,230,0
-    button #nav:group:app-screens @21,2183,230,32 lb="App screens" tab
-     text @31,2191,188,16 t="App screens"
-     image @227,2192,14,14 deco
-    generic #nav:group:app-screens:wrap @21,2217,230,0
-    button #nav:group:devices @21,2219,230,32 lb="Devices" tab
-     text @31,2227,188,16 t="Devices"
-     image @227,2228,14,14 deco
-    generic #nav:group:devices:wrap @21,2253,230,0
-    button #nav:group:scrolling @21,2255,230,32 lb="Scrolling" tab
-     text @31,2263,188,16 t="Scrolling"
-     image @227,2264,14,14 deco
-    generic #nav:group:scrolling:wrap @21,2289,230,0
-    button #nav:group:motion @21,2291,230,32 lb="Motion & 3D" tab
-     text @31,2299,188,16 t="Motion & 3D"
-     image @227,2300,14,14 deco
-    generic #nav:group:motion:wrap @21,2325,230,0
-    button #nav:group:effects @21,2327,230,32 lb="Effects" tab
-     text @31,2335,188,16 t="Effects"
-     image @227,2336,14,14 deco
-    generic #nav:group:effects:wrap @21,2361,230,0
-    button #nav:group:engine @21,2363,230,32 lb="Engine" tab
-     text @31,2371,188,16 t="Engine"
-     image @227,2372,14,14 deco
-    generic #nav:group:engine:wrap @21,2397,230,0
+      link #nav:/charts/radial-bars @21,979,230,32 lb="RadialBars" tab
+       text @47,987,194,16 t="RadialBars"
+      link #nav:/charts/sunburst-chart @21,1013,230,32 lb="SunburstChart" tab
+       text @47,1021,194,16 t="SunburstChart"
+      link #nav:/charts/petal-chart @21,1047,230,32 lb="PetalChart" tab
+       text @47,1055,194,16 t="PetalChart"
+      link #nav:/charts/polar-area-chart @21,1081,230,32 lb="PolarAreaChart" tab
+       text @47,1089,194,16 t="PolarAreaChart"
+      link #nav:/charts/radar-chart @21,1115,230,32 lb="RadarChart" tab
+       text @47,1123,194,16 t="RadarChart"
+      link #nav:/charts/funnel-chart @21,1149,230,32 lb="FunnelChart" tab
+       text @47,1157,194,16 t="FunnelChart"
+      link #nav:/charts/sankey-chart @21,1183,230,32 lb="SankeyChart" tab
+       text @47,1191,194,16 t="SankeyChart"
+      link #nav:/charts/chord-chart @21,1217,230,32 lb="ChordChart" tab
+       text @47,1225,194,16 t="ChordChart"
+      link #nav:/charts/treemap @21,1251,230,32 lb="Treemap" tab
+       text @47,1259,194,16 t="Treemap"
+      link #nav:/charts/marimekko-chart @21,1285,230,32 lb="MarimekkoChart" tab
+       text @47,1293,194,16 t="MarimekkoChart"
+      link #nav:/charts/dot-matrix @21,1319,230,32 lb="DotMatrix" tab
+       text @47,1327,194,16 t="DotMatrix"
+      link #nav:/charts/scatter-plot @21,1353,230,32 lb="ScatterPlot" tab
+       text @47,1361,194,16 t="ScatterPlot"
+      link #nav:/charts/histogram @21,1387,230,32 lb="Histogram" tab
+       text @47,1395,194,16 t="Histogram"
+      link #nav:/charts/density-plot @21,1421,230,32 lb="DensityPlot" tab
+       text @47,1429,194,16 t="DensityPlot"
+      link #nav:/charts/box-plot @21,1455,230,32 lb="BoxPlot" tab
+       text @47,1463,194,16 t="BoxPlot"
+      link #nav:/charts/violin-plot @21,1489,230,32 lb="ViolinPlot" tab
+       text @47,1497,194,16 t="ViolinPlot"
+      link #nav:/charts/beeswarm-plot @21,1523,230,32 lb="BeeswarmPlot" tab
+       text @47,1531,194,16 t="BeeswarmPlot"
+      link #nav:/charts/ridge-plot @21,1557,230,32 lb="RidgePlot" tab
+       text @47,1565,194,16 t="RidgePlot"
+      link #nav:/charts/dumbbell-plot @21,1591,230,32 lb="DumbbellPlot" tab
+       text @47,1599,194,16 t="DumbbellPlot"
+      link #nav:/charts/slope-chart @21,1625,230,32 lb="SlopeChart" tab
+       text @47,1633,194,16 t="SlopeChart"
+      link #nav:/charts/bump-chart @21,1659,230,32 lb="BumpChart" tab
+       text @47,1667,194,16 t="BumpChart"
+      link #nav:/charts/ranking-chart @21,1693,230,32 lb="RankingChart" tab
+       text @47,1701,194,16 t="RankingChart"
+      link #nav:/charts/bullet-chart @21,1727,230,32 lb="BulletChart" tab
+       text @47,1735,194,16 t="BulletChart"
+      link #nav:/charts/candlestick-chart @21,1761,230,32 lb="CandlestickChart" tab
+       text @47,1769,194,16 t="CandlestickChart"
+      link #nav:/charts/bridge-waterfall @21,1795,230,32 lb="BridgeWaterfall" tab
+       text @47,1803,194,16 t="BridgeWaterfall"
+      link #nav:/charts/heatmap @21,1829,230,32 lb="Heatmap" tab
+       text @47,1837,194,16 t="Heatmap"
+      link #nav:/charts/contribution-calendar @21,1863,230,32 lb="ContributionCalendar" tab
+       text @47,1871,194,16 t="ContributionCalendar"
+      link #nav:/charts/confusion-matrix @21,1897,230,32 lb="ConfusionMatrix" tab
+       text @47,1905,194,16 t="ConfusionMatrix"
+      link #nav:/charts/chart-parts @21,1931,230,32 lb="ChartParts" tab
+       text @47,1939,194,16 t="ChartParts"
+    button #nav:group:media @21,1965,230,32 lb="Media & files" tab
+     text @31,1973,188,16 t="Media & files"
+     image @227,1974,14,14 deco
+    generic #nav:group:media:wrap @21,1999,230,0
+    button #nav:group:people @21,2001,230,32 lb="People & social" tab
+     text @31,2009,188,16 t="People & social"
+     image @227,2010,14,14 deco
+    generic #nav:group:people:wrap @21,2035,230,0
+    button #nav:group:chat-ai @21,2037,230,32 lb="Chat & AI" tab
+     text @31,2045,188,16 t="Chat & AI"
+     image @227,2046,14,14 deco
+    generic #nav:group:chat-ai:wrap @21,2071,230,0
+    button #nav:group:developer @21,2073,230,32 lb="Developer tools" tab
+     text @31,2081,188,16 t="Developer tools"
+     image @227,2082,14,14 deco
+    generic #nav:group:developer:wrap @21,2107,230,0
+    button #nav:group:editors @21,2109,230,32 lb="Editors & maps" tab
+     text @31,2117,188,16 t="Editors & maps"
+     image @227,2118,14,14 deco
+    generic #nav:group:editors:wrap @21,2143,230,0
+    button #nav:group:commerce @21,2145,230,32 lb="Commerce" tab
+     text @31,2153,188,16 t="Commerce"
+     image @227,2154,14,14 deco
+    generic #nav:group:commerce:wrap @21,2179,230,0
+    button #nav:group:page-sections @21,2181,230,32 lb="Page sections" tab
+     text @31,2189,188,16 t="Page sections"
+     image @227,2190,14,14 deco
+    generic #nav:group:page-sections:wrap @21,2215,230,0
+    button #nav:group:app-screens @21,2217,230,32 lb="App screens" tab
+     text @31,2225,188,16 t="App screens"
+     image @227,2226,14,14 deco
+    generic #nav:group:app-screens:wrap @21,2251,230,0
+    button #nav:group:devices @21,2253,230,32 lb="Devices" tab
+     text @31,2261,188,16 t="Devices"
+     image @227,2262,14,14 deco
+    generic #nav:group:devices:wrap @21,2287,230,0
+    button #nav:group:scrolling @21,2289,230,32 lb="Scrolling" tab
+     text @31,2297,188,16 t="Scrolling"
+     image @227,2298,14,14 deco
+    generic #nav:group:scrolling:wrap @21,2323,230,0
+    button #nav:group:motion @21,2325,230,32 lb="Motion & 3D" tab
+     text @31,2333,188,16 t="Motion & 3D"
+     image @227,2334,14,14 deco
+    generic #nav:group:motion:wrap @21,2359,230,0
+    button #nav:group:effects @21,2361,230,32 lb="Effects" tab
+     text @31,2369,188,16 t="Effects"
+     image @227,2370,14,14 deco
+    generic #nav:group:effects:wrap @21,2395,230,0
+    button #nav:group:engine @21,2397,230,32 lb="Engine" tab
+     text @31,2405,188,16 t="Engine"
+     image @227,2406,14,14 deco
+    generic #nav:group:engine:wrap @21,2431,230,0
  generic #content @272,12,816,876 hov
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Charts / StackedBarChart"
@@ -212,13 +214,13 @@ generic @0,0,1100,900 hov
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 hov sc=0,0,0,138
+  generic #content-scroll @272,60,816,828 hov sc=0,0,0,638
    generic #content-top @272,60,816,0
-   generic @272,60,816,966 hov
-    generic #page-stacked-bar-chart @280,68,800,950 hov
+   generic @272,60,816,1466 hov
+    generic #page-stacked-bar-chart @280,68,800,1450 hov
      generic @280,68,800,92
       heading @280,68,800,34 t="StackedBarChart"
-      text @280,110,800,22 t="Columns made of the series stacked on one another, with a legend."
+      text @280,110,800,22 t="Bars of several series, stacked, side by side or as shares, with a legend."
       generic @280,140,800,20
        generic @280,140,52.94,20
         text @289,143,34.94,14 t="Charts"
@@ -400,50 +402,54 @@ generic @0,0,1100,900 hov
                 text @502.09,316,7.13,14 t="0"
               generic @502.09,260,7.13,2
               generic @502.09,272,7.13,2
-          generic @301,283,758,180 hov
-           generic @301,283,758,180
+          generic @301,283,758,202 hov
+           generic @301,283,758,180 hov
             generic @301,283,758,1
             generic @301,342.67,758,1
             generic @301,402.33,758,1
             generic @301,462,758,1
-           generic @301,283,758,180 hov
-            generic #stacked-bar-chart-demo:sb0 @301,283,182.84,180
-             generic @392.42,283,0,1.86
-             text @385.47,288.86,13.91,14 t="84"
-             generic @374.42,306.86,36,156.14
-              generic @374.42,306.86,36,40.37
-              generic @374.42,348.23,36,62.39
-              generic @374.42,411.62,36,51.38
-            generic #stacked-bar-chart-demo:sb1 @493.84,283,180.63,180 hov
-             generic @584.16,283,0,7.44
-             text @578.31,294.44,11.69,14 t="81"
-             generic @566.16,312.44,36,150.56 hov
-              generic @566.16,312.44,36,47.69
-              generic @566.16,361.12,36,56.86 hov
-              generic @566.16,418.98,36,44.02
-            generic #stacked-bar-chart-demo:sb2 @684.47,283,182.26,180
-             generic @775.6,283,0,0
-             text @768.94,287,13.33,14 t="85"
-             generic @757.6,305,36,158
-              generic @757.6,305,36,64.24
-              generic @757.6,370.24,36,51.39
-              generic @757.6,422.62,36,40.38
-            generic #stacked-bar-chart-demo:sb3 @876.74,283,182.26,180
-             generic @967.87,283,0,0
-             text @961.2,287,13.33,14 t="85"
-             generic @949.87,305,36,158
-              generic @949.87,305,36,77.08
-              generic @949.87,383.08,36,45.88
-              generic @949.87,429.96,36,33.04
-          generic @301,471,758,14
-           generic @301,471,180.14,14
-            text @384.63,471,12.89,14 t="Q1"
-           generic @491.14,471,182.61,14
-            text @574.77,471,15.36,14 t="Q2"
-           generic @683.76,471,182.46,14
-            text @767.39,471,15.21,14 t="Q3"
-           generic @876.22,471,182.78,14
-            text @959.85,471,15.52,14 t="Q4"
+            generic @301,283,758,180 hov
+             generic #stacked-bar-chart-demo:sb0 @301,283,182,180
+              generic @392,283,0,1.86
+              text @384.93,288.86,14.14,14 t="84"
+              generic #stacked-bar-chart-demo:sb0:b0 @374,306.86,36,156.14
+               generic @374,306.86,36,156.14
+                generic @374,306.86,36,40.37
+                generic @374,348.23,36,62.39
+                generic @374,411.62,36,51.38
+             generic #stacked-bar-chart-demo:sb1 @493,283,182,180 hov
+              generic @584,283,0,7.44
+              text @578.15,294.44,11.69,14 t="81"
+              generic #stacked-bar-chart-demo:sb1:b0 @566,312.44,36,150.56 hov
+               generic @566,312.44,36,150.56 hov
+                generic @566,312.44,36,47.69
+                generic @566,361.12,36,56.86 hov
+                generic @566,418.98,36,44.02
+             generic #stacked-bar-chart-demo:sb2 @685,283,182,180
+              generic @776,283,0,0
+              text @769.22,287,13.56,14 t="85"
+              generic #stacked-bar-chart-demo:sb2:b0 @758,305,36,158
+               generic @758,305,36,158
+                generic @758,305,36,64.24
+                generic @758,370.24,36,51.39
+                generic @758,422.62,36,40.38
+             generic #stacked-bar-chart-demo:sb3 @877,283,182,180
+              generic @968,283,0,0
+              text @961.22,287,13.56,14 t="85"
+              generic #stacked-bar-chart-demo:sb3:b0 @950,305,36,158
+               generic @950,305,36,158
+                generic @950,305,36,77.08
+                generic @950,383.08,36,45.88
+                generic @950,429.96,36,33.04
+           generic @301,471,758,14
+            generic @301,471,182,14
+             text @385.56,471,12.89,14 t="Q1"
+            generic @493,471,182,14
+             text @576.32,471,15.36,14 t="Q2"
+            generic @685,471,182,14
+             text @768.4,471,15.21,14 t="Q3"
+            generic @877,471,182,14
+             text @960.24,471,15.52,14 t="Q4"
         text #stacked-bar-chart-note @301,497,758,18 t="Selected column 3"
       generic @301,527,758,18
        generic @301,527,758,18
@@ -454,232 +460,336 @@ generic @0,0,1100,900 hov
         image #stacked-bar-chart-basic:code:header:chevron @313,568,14,14 deco
         text @335,567,712,16 t="Code"
        generic #stacked-bar-chart-basic:code:wrap @301,593,758,0
-     generic #stacked-bar-chart-select @280,638,800,380
+     generic #stacked-bar-chart-layouts @280,638,800,476
       generic @301,659,758,42
-       heading @301,659,758,22 t="Selectable columns"
-       text @301,683,758,18 t="With on_select each column is also a button named by its bar, and the selected one is lit."
-      generic @301,713,758,206
-       group #stacked-bar-chart-pick @301,713,758,206 lb="Render time"
-        generic @301,713,758,206
-         list #stacked-bar-chart-pick:legend @301,713,758,16
-          listitem #stacked-bar-chart-pick:legend:0 @301,713,69.67,16 lb="Layout"
-           generic @301,717,8,8
-           text @315,713,35.42,16 t="Layout"
-           text #stacked-bar-chart-pick:legend:0:value @356.42,714,14.25,14 lb="18"
-            generic #stacked-bar-chart-pick:legend:0:value:p1:slot @356.42,714,7.13,14
-             generic #stacked-bar-chart-pick:legend:0:value:p1 @356.42,700,7.13,154
-              generic @356.42,700,7.13,14
-               text @356.42,700,7.13,14 t="0"
-              generic @356.42,714,7.13,14
-               text @356.42,714,7.13,14 t="1"
-              generic @356.42,728,7.13,14
-               text @356.42,728,7.13,14 t="2"
-              generic @356.42,742,7.13,14
-               text @356.42,742,7.13,14 t="3"
-              generic @356.42,756,7.13,14
-               text @356.42,756,7.13,14 t="4"
-              generic @356.42,770,7.13,14
-               text @356.42,770,7.13,14 t="5"
-              generic @356.42,784,7.13,14
-               text @356.42,784,7.13,14 t="6"
-              generic @356.42,798,7.13,14
-               text @356.42,798,7.13,14 t="7"
-              generic @356.42,812,7.13,14
-               text @356.42,812,7.13,14 t="8"
-              generic @356.42,826,7.13,14
-               text @356.42,826,7.13,14 t="9"
-              generic @356.42,840,7.13,14
-               text @356.42,840,7.13,14 t="0"
-             generic @356.42,714,7.13,2
-             generic @356.42,726,7.13,2
-            generic #stacked-bar-chart-pick:legend:0:value:p0:slot @363.54,714,7.13,14
-             generic #stacked-bar-chart-pick:legend:0:value:p0 @363.54,602,7.13,154
-              generic @363.54,602,7.13,14
-               text @363.54,602,7.13,14 t="0"
-              generic @363.54,616,7.13,14
-               text @363.54,616,7.13,14 t="1"
-              generic @363.54,630,7.13,14
-               text @363.54,630,7.13,14 t="2"
-              generic @363.54,644,7.13,14
-               text @363.54,644,7.13,14 t="3"
-              generic @363.54,658,7.13,14
-               text @363.54,658,7.13,14 t="4"
-              generic @363.54,672,7.13,14
-               text @363.54,672,7.13,14 t="5"
-              generic @363.54,686,7.13,14
-               text @363.54,686,7.13,14 t="6"
-              generic @363.54,700,7.13,14
-               text @363.54,700,7.13,14 t="7"
-              generic @363.54,714,7.13,14
-               text @363.54,714,7.13,14 t="8"
-              generic @363.54,728,7.13,14
-               text @363.54,728,7.13,14 t="9"
-              generic @363.54,742,7.13,14
-               text @363.54,742,7.13,14 t="0"
-             generic @363.54,714,7.13,2
-             generic @363.54,726,7.13,2
-          listitem #stacked-bar-chart-pick:legend:1 @382.67,713,56.87,16 lb="Text"
-           generic @382.67,717,8,8
-           text @396.67,713,22.61,16 t="Text"
-           text #stacked-bar-chart-pick:legend:1:value @425.28,714,14.25,14 lb="25"
-            generic #stacked-bar-chart-pick:legend:1:value:p1:slot @425.28,714,7.13,14
-             generic #stacked-bar-chart-pick:legend:1:value:p1 @425.28,686,7.13,154
-              generic @425.28,686,7.13,14
-               text @425.28,686,7.13,14 t="0"
-              generic @425.28,700,7.13,14
-               text @425.28,700,7.13,14 t="1"
-              generic @425.28,714,7.13,14
-               text @425.28,714,7.13,14 t="2"
-              generic @425.28,728,7.13,14
-               text @425.28,728,7.13,14 t="3"
-              generic @425.28,742,7.13,14
-               text @425.28,742,7.13,14 t="4"
-              generic @425.28,756,7.13,14
-               text @425.28,756,7.13,14 t="5"
-              generic @425.28,770,7.13,14
-               text @425.28,770,7.13,14 t="6"
-              generic @425.28,784,7.13,14
-               text @425.28,784,7.13,14 t="7"
-              generic @425.28,798,7.13,14
-               text @425.28,798,7.13,14 t="8"
-              generic @425.28,812,7.13,14
-               text @425.28,812,7.13,14 t="9"
-              generic @425.28,826,7.13,14
-               text @425.28,826,7.13,14 t="0"
-             generic @425.28,714,7.13,2
-             generic @425.28,726,7.13,2
-            generic #stacked-bar-chart-pick:legend:1:value:p0:slot @432.41,714,7.13,14
-             generic #stacked-bar-chart-pick:legend:1:value:p0 @432.41,644,7.13,154
-              generic @432.41,644,7.13,14
-               text @432.41,644,7.13,14 t="0"
-              generic @432.41,658,7.13,14
-               text @432.41,658,7.13,14 t="1"
-              generic @432.41,672,7.13,14
-               text @432.41,672,7.13,14 t="2"
-              generic @432.41,686,7.13,14
-               text @432.41,686,7.13,14 t="3"
-              generic @432.41,700,7.13,14
-               text @432.41,700,7.13,14 t="4"
-              generic @432.41,714,7.13,14
-               text @432.41,714,7.13,14 t="5"
-              generic @432.41,728,7.13,14
-               text @432.41,728,7.13,14 t="6"
-              generic @432.41,742,7.13,14
-               text @432.41,742,7.13,14 t="7"
-              generic @432.41,756,7.13,14
-               text @432.41,756,7.13,14 t="8"
-              generic @432.41,770,7.13,14
-               text @432.41,770,7.13,14 t="9"
-              generic @432.41,784,7.13,14
-               text @432.41,784,7.13,14 t="0"
-             generic @432.41,714,7.13,2
-             generic @432.41,726,7.13,2
-          listitem #stacked-bar-chart-pick:legend:2 @451.54,713,57.68,16 lb="GPU"
-           generic @451.54,717,8,8
-           text @465.54,713,23.42,16 t="GPU"
-           text #stacked-bar-chart-pick:legend:2:value @494.96,714,14.25,14 lb="42"
-            generic #stacked-bar-chart-pick:legend:2:value:p1:slot @494.96,714,7.13,14
-             generic #stacked-bar-chart-pick:legend:2:value:p1 @494.96,658,7.13,154
-              generic @494.96,658,7.13,14
-               text @494.96,658,7.13,14 t="0"
-              generic @494.96,672,7.13,14
-               text @494.96,672,7.13,14 t="1"
-              generic @494.96,686,7.13,14
-               text @494.96,686,7.13,14 t="2"
-              generic @494.96,700,7.13,14
-               text @494.96,700,7.13,14 t="3"
-              generic @494.96,714,7.13,14
-               text @494.96,714,7.13,14 t="4"
-              generic @494.96,728,7.13,14
-               text @494.96,728,7.13,14 t="5"
-              generic @494.96,742,7.13,14
-               text @494.96,742,7.13,14 t="6"
-              generic @494.96,756,7.13,14
-               text @494.96,756,7.13,14 t="7"
-              generic @494.96,770,7.13,14
-               text @494.96,770,7.13,14 t="8"
-              generic @494.96,784,7.13,14
-               text @494.96,784,7.13,14 t="9"
-              generic @494.96,798,7.13,14
-               text @494.96,798,7.13,14 t="0"
-             generic @494.96,714,7.13,2
-             generic @494.96,726,7.13,2
-            generic #stacked-bar-chart-pick:legend:2:value:p0:slot @502.09,714,7.13,14
-             generic #stacked-bar-chart-pick:legend:2:value:p0 @502.09,686,7.13,154
-              generic @502.09,686,7.13,14
-               text @502.09,686,7.13,14 t="0"
-              generic @502.09,700,7.13,14
-               text @502.09,700,7.13,14 t="1"
-              generic @502.09,714,7.13,14
-               text @502.09,714,7.13,14 t="2"
-              generic @502.09,728,7.13,14
-               text @502.09,728,7.13,14 t="3"
-              generic @502.09,742,7.13,14
-               text @502.09,742,7.13,14 t="4"
-              generic @502.09,756,7.13,14
-               text @502.09,756,7.13,14 t="5"
-              generic @502.09,770,7.13,14
-               text @502.09,770,7.13,14 t="6"
-              generic @502.09,784,7.13,14
-               text @502.09,784,7.13,14 t="7"
-              generic @502.09,798,7.13,14
-               text @502.09,798,7.13,14 t="8"
-              generic @502.09,812,7.13,14
-               text @502.09,812,7.13,14 t="9"
-              generic @502.09,826,7.13,14
-               text @502.09,826,7.13,14 t="0"
-             generic @502.09,714,7.13,2
-             generic @502.09,726,7.13,2
-         generic @301,737,758,160
-          generic @301,737,758,160
-           generic @301,737,758,1
-           generic @301,790,758,1
-           generic @301,843,758,1
-           generic @301,896,758,1
-          generic @301,737,758,160
-           button #stacked-bar-chart-pick:sb0 @301,737,182.84,160 lb="Q1" tab
-            generic @392.42,737,0,1.62
-            text @385.46,742.62,13.91,14 t="84"
-            generic @374.42,760.62,36,136.38
-             generic @374.42,760.62,36,35.19
-             generic @374.42,796.82,36,54.39
-             generic @374.42,852.21,36,44.79
-           button #stacked-bar-chart-pick:sb1 @493.84,737,180.2,160 lb="Q2" tab
-            generic @583.94,737,0,6.49
-            text @578.3,747.49,11.28,14 t="81"
-            generic @565.94,765.49,36,131.51
-             generic @565.94,765.49,36,41.57
-             generic @565.94,808.06,36,49.56
-             generic @565.94,858.63,36,38.37
-           button #stacked-bar-chart-pick:sb2 @684.04,737,182.26,160 lb="Q3" tab
-            generic @775.17,737,0,0
-            text @768.5,741,13.33,14 t="85"
-            generic @757.17,759,36,138
-             generic @757.17,759,36,56
-             generic @757.17,816,36,44.8
-             generic @757.17,861.8,36,35.2
-           button #stacked-bar-chart-pick:sb3 @876.3,737,182.7,160 lb="Q4" tab
-            generic @967.65,737,0,0
-            text @960.76,741,13.78,14 t="85"
-            generic @949.65,759,36,138
-             generic @949.65,759,36,67.2
-             generic @949.65,827.2,36,40
-             generic @949.65,868.2,36,28.8
-         generic @301,905,758,14
-          generic @301,905,180.13,14
-           text @384.62,905,12.89,14 t="Q1"
-          generic @491.13,905,182.36,14
-           text @574.75,905,15.12,14 t="Q2"
-          generic @683.49,905,182.45,14
-           text @767.11,905,15.21,14 t="Q3"
-          generic @875.93,905,183.07,14
-           text @959.55,905,15.83,14 t="Q4"
-      generic @301,931,758,18
-       generic @301,931,758,18
-        text @301,931,7.31,18 t="•"
-        text @316.31,931,742.69,18 t="The legend, the totals and on_hover stay as they are."
-      generic #stacked-bar-chart-select:code @301,961,758,36
-       button #stacked-bar-chart-select:code:header @301,961,758,36 lb="Code" tab
-        image #stacked-bar-chart-select:code:header:chevron @313,972,14,14 deco
-        text @335,971,712,16 t="Code"
-       generic #stacked-bar-chart-select:code:wrap @301,997,758,0
+       heading @301,659,758,22 t="Stacked, side by side or as shares"
+       text @301,683,758,18 t="Stacked compares the totals, Grouped the series with one another, Share what each is made of."
+      generic @301,713,758,302
+       generic @301,713,758,302
+        generic @301,713,758,36
+         radiogroup #stacked-bar-chart-layout @301,713,257.8,36 lb="Layout"
+          radio #stacked-bar-chart-layout:0 @305,717,82.6,28 lb="Stacked" ck=false tab
+           text @321.09,723,50.42,16 t="Stacked"
+          radio #stacked-bar-chart-layout:1 @388.6,717,82.6,28 lb="Grouped" ck tab
+           generic #stacked-bar-chart-layout:pill:1 @388.6,717,82.6,28
+           text @402.96,723,53.88,16 t="Grouped"
+          radio #stacked-bar-chart-layout:2 @472.2,717,82.6,28 lb="Share" ck=false tab
+           text @495.49,723,36.02,16 t="Share"
+         radiogroup #stacked-bar-chart-direction @574.8,713,189.8,36 lb="Direction"
+          radio #stacked-bar-chart-direction:0 @578.8,717,90.4,28 lb="Standing" ck tab
+           generic #stacked-bar-chart-direction:pill:0 @578.8,717,90.4,28
+           text @596.36,723,55.28,16 t="Standing"
+          radio #stacked-bar-chart-direction:1 @670.2,717,90.4,28 lb="Lying" ck=false tab
+           text @698.85,723,33.1,16 t="Lying"
+        image #stacked-bar-chart-laid @301,761,758,254 lb="Render time"
+         generic @301,761,758,254
+          list #stacked-bar-chart-laid:legend @301,761,758,24
+           listitem @301,761,65.42,24
+            button #stacked-bar-chart-laid:legend:0 @301,761,65.42,24 lb="Layout" ck tab
+             generic @309,769,8,8
+             text @323,765,35.42,16 t="Layout"
+           listitem @378.42,761,52.61,24
+            button #stacked-bar-chart-laid:legend:1 @378.42,761,52.61,24 lb="Text" ck tab
+             generic @386.42,769,8,8
+             text @400.42,765,22.61,16 t="Text"
+           listitem @443.03,761,53.42,24
+            button #stacked-bar-chart-laid:legend:2 @443.03,761,53.42,24 lb="GPU" ck tab
+             generic @451.03,769,8,8
+             text @465.03,765,23.42,16 t="GPU"
+          generic @301,793,758,222
+           generic @301,793,758,200
+            generic @301,793,758,1
+            generic @301,859.33,758,1
+            generic @301,925.67,758,1
+            generic @301,992,758,1
+            generic @301,793,758,200
+             generic #stacked-bar-chart-laid:sb0 @301,793,182,200
+              generic @392,793,0,51.9
+              generic @301,848.9,182,144.1
+               generic #stacked-bar-chart-laid:sb0:b0 @336,874.33,36,118.67
+                generic @336,874.33,36,118.67
+               generic #stacked-bar-chart-laid:sb0:b1 @374,848.9,36,144.1
+                generic @374,848.9,36,144.1
+               generic #stacked-bar-chart-laid:sb0:b2 @412,899.76,36,93.24
+                generic @412,899.76,36,93.24
+             generic #stacked-bar-chart-laid:sb1 @493,793,182,200
+              generic @584,793,0,64.62
+              generic @493,861.62,182,131.38
+               generic #stacked-bar-chart-laid:sb1:b0 @528,891.29,36,101.71
+                generic @528,891.29,36,101.71
+               generic #stacked-bar-chart-laid:sb1:b1 @566,861.62,36,131.38
+                generic @566,861.62,36,131.38
+               generic #stacked-bar-chart-laid:sb1:b2 @604,882.81,36,110.19
+                generic @604,882.81,36,110.19
+             generic #stacked-bar-chart-laid:sb2 @685,793,182,200
+              generic @776,793,0,47.67
+              generic @685,844.67,182,148.33
+               generic #stacked-bar-chart-laid:sb2:b0 @720,899.76,36,93.24
+                generic @720,899.76,36,93.24
+               generic #stacked-bar-chart-laid:sb2:b1 @758,874.33,36,118.67
+                generic @758,874.33,36,118.67
+               generic #stacked-bar-chart-laid:sb2:b2 @796,844.67,36,148.33
+                generic @796,844.67,36,148.33
+             generic #stacked-bar-chart-laid:sb3 @877,793,182,200
+              generic @968,793,0,18
+              generic @877,815,182,178
+               generic #stacked-bar-chart-laid:sb3:b0 @912,916.71,36,76.29
+                generic @912,916.71,36,76.29
+                 image @913,792,36,200 deco trim_end=1 trim_start=0
+               generic #stacked-bar-chart-laid:sb3:b1 @950,887.05,36,105.95
+                generic @950,887.05,36,105.95
+                 image @951,792,36,200 deco trim_end=1 trim_start=0
+               generic #stacked-bar-chart-laid:sb3:b2 @988,815,36,178
+                generic @988,815,36,178
+                 image @989,792,36,200 deco trim_end=1 trim_start=0
+           generic @301,1001,758,14
+            generic @301,1001,182,14
+             text @385.56,1001,12.89,14 t="Q1"
+            generic @493,1001,182,14
+             text @576.44,1001,15.12,14 t="Q2"
+            generic @685,1001,182,14
+             text @768.4,1001,15.21,14 t="Q3"
+            generic @877,1001,182,14
+             text @960.24,1001,15.52,14 t="Q4"
+      generic @301,1027,758,18
+       generic @301,1027,758,18
+        text @301,1027,7.31,18 t="•"
+        text @316.31,1027,742.69,18 t="StackedBar::estimated hatches the bars of a category whose values are not settled, here Q4."
+      generic #stacked-bar-chart-layouts:code @301,1057,758,36
+       button #stacked-bar-chart-layouts:code:header @301,1057,758,36 lb="Code" tab
+        image #stacked-bar-chart-layouts:code:header:chevron @313,1068,14,14 deco
+        text @335,1067,712,16 t="Code"
+       generic #stacked-bar-chart-layouts:code:wrap @301,1093,758,0
+     generic #stacked-bar-chart-select @280,1138,800,380
+      generic @301,1159,758,42
+       heading @301,1159,758,22 t="Selectable columns"
+       text @301,1183,758,18 t="With on_select each column is also a button named by its bar, and the selected one is lit."
+      generic @301,1213,758,206
+       group #stacked-bar-chart-pick @301,1213,758,206 lb="Render time"
+        generic @301,1213,758,206
+         list #stacked-bar-chart-pick:legend @301,1213,758,16
+          listitem #stacked-bar-chart-pick:legend:0 @301,1213,69.67,16 lb="Layout"
+           generic @301,1217,8,8
+           text @315,1213,35.42,16 t="Layout"
+           text #stacked-bar-chart-pick:legend:0:value @356.42,1214,14.25,14 lb="18"
+            generic #stacked-bar-chart-pick:legend:0:value:p1:slot @356.42,1214,7.13,14
+             generic #stacked-bar-chart-pick:legend:0:value:p1 @356.42,1200,7.13,154
+              generic @356.42,1200,7.13,14
+               text @356.42,1200,7.13,14 t="0"
+              generic @356.42,1214,7.13,14
+               text @356.42,1214,7.13,14 t="1"
+              generic @356.42,1228,7.13,14
+               text @356.42,1228,7.13,14 t="2"
+              generic @356.42,1242,7.13,14
+               text @356.42,1242,7.13,14 t="3"
+              generic @356.42,1256,7.13,14
+               text @356.42,1256,7.13,14 t="4"
+              generic @356.42,1270,7.13,14
+               text @356.42,1270,7.13,14 t="5"
+              generic @356.42,1284,7.13,14
+               text @356.42,1284,7.13,14 t="6"
+              generic @356.42,1298,7.13,14
+               text @356.42,1298,7.13,14 t="7"
+              generic @356.42,1312,7.13,14
+               text @356.42,1312,7.13,14 t="8"
+              generic @356.42,1326,7.13,14
+               text @356.42,1326,7.13,14 t="9"
+              generic @356.42,1340,7.13,14
+               text @356.42,1340,7.13,14 t="0"
+             generic @356.42,1214,7.13,2
+             generic @356.42,1226,7.13,2
+            generic #stacked-bar-chart-pick:legend:0:value:p0:slot @363.54,1214,7.13,14
+             generic #stacked-bar-chart-pick:legend:0:value:p0 @363.54,1102,7.13,154
+              generic @363.54,1102,7.13,14
+               text @363.54,1102,7.13,14 t="0"
+              generic @363.54,1116,7.13,14
+               text @363.54,1116,7.13,14 t="1"
+              generic @363.54,1130,7.13,14
+               text @363.54,1130,7.13,14 t="2"
+              generic @363.54,1144,7.13,14
+               text @363.54,1144,7.13,14 t="3"
+              generic @363.54,1158,7.13,14
+               text @363.54,1158,7.13,14 t="4"
+              generic @363.54,1172,7.13,14
+               text @363.54,1172,7.13,14 t="5"
+              generic @363.54,1186,7.13,14
+               text @363.54,1186,7.13,14 t="6"
+              generic @363.54,1200,7.13,14
+               text @363.54,1200,7.13,14 t="7"
+              generic @363.54,1214,7.13,14
+               text @363.54,1214,7.13,14 t="8"
+              generic @363.54,1228,7.13,14
+               text @363.54,1228,7.13,14 t="9"
+              generic @363.54,1242,7.13,14
+               text @363.54,1242,7.13,14 t="0"
+             generic @363.54,1214,7.13,2
+             generic @363.54,1226,7.13,2
+          listitem #stacked-bar-chart-pick:legend:1 @382.67,1213,56.87,16 lb="Text"
+           generic @382.67,1217,8,8
+           text @396.67,1213,22.61,16 t="Text"
+           text #stacked-bar-chart-pick:legend:1:value @425.28,1214,14.25,14 lb="25"
+            generic #stacked-bar-chart-pick:legend:1:value:p1:slot @425.28,1214,7.13,14
+             generic #stacked-bar-chart-pick:legend:1:value:p1 @425.28,1186,7.13,154
+              generic @425.28,1186,7.13,14
+               text @425.28,1186,7.13,14 t="0"
+              generic @425.28,1200,7.13,14
+               text @425.28,1200,7.13,14 t="1"
+              generic @425.28,1214,7.13,14
+               text @425.28,1214,7.13,14 t="2"
+              generic @425.28,1228,7.13,14
+               text @425.28,1228,7.13,14 t="3"
+              generic @425.28,1242,7.13,14
+               text @425.28,1242,7.13,14 t="4"
+              generic @425.28,1256,7.13,14
+               text @425.28,1256,7.13,14 t="5"
+              generic @425.28,1270,7.13,14
+               text @425.28,1270,7.13,14 t="6"
+              generic @425.28,1284,7.13,14
+               text @425.28,1284,7.13,14 t="7"
+              generic @425.28,1298,7.13,14
+               text @425.28,1298,7.13,14 t="8"
+              generic @425.28,1312,7.13,14
+               text @425.28,1312,7.13,14 t="9"
+              generic @425.28,1326,7.13,14
+               text @425.28,1326,7.13,14 t="0"
+             generic @425.28,1214,7.13,2
+             generic @425.28,1226,7.13,2
+            generic #stacked-bar-chart-pick:legend:1:value:p0:slot @432.41,1214,7.13,14
+             generic #stacked-bar-chart-pick:legend:1:value:p0 @432.41,1144,7.13,154
+              generic @432.41,1144,7.13,14
+               text @432.41,1144,7.13,14 t="0"
+              generic @432.41,1158,7.13,14
+               text @432.41,1158,7.13,14 t="1"
+              generic @432.41,1172,7.13,14
+               text @432.41,1172,7.13,14 t="2"
+              generic @432.41,1186,7.13,14
+               text @432.41,1186,7.13,14 t="3"
+              generic @432.41,1200,7.13,14
+               text @432.41,1200,7.13,14 t="4"
+              generic @432.41,1214,7.13,14
+               text @432.41,1214,7.13,14 t="5"
+              generic @432.41,1228,7.13,14
+               text @432.41,1228,7.13,14 t="6"
+              generic @432.41,1242,7.13,14
+               text @432.41,1242,7.13,14 t="7"
+              generic @432.41,1256,7.13,14
+               text @432.41,1256,7.13,14 t="8"
+              generic @432.41,1270,7.13,14
+               text @432.41,1270,7.13,14 t="9"
+              generic @432.41,1284,7.13,14
+               text @432.41,1284,7.13,14 t="0"
+             generic @432.41,1214,7.13,2
+             generic @432.41,1226,7.13,2
+          listitem #stacked-bar-chart-pick:legend:2 @451.54,1213,57.68,16 lb="GPU"
+           generic @451.54,1217,8,8
+           text @465.54,1213,23.42,16 t="GPU"
+           text #stacked-bar-chart-pick:legend:2:value @494.96,1214,14.25,14 lb="42"
+            generic #stacked-bar-chart-pick:legend:2:value:p1:slot @494.96,1214,7.13,14
+             generic #stacked-bar-chart-pick:legend:2:value:p1 @494.96,1158,7.13,154
+              generic @494.96,1158,7.13,14
+               text @494.96,1158,7.13,14 t="0"
+              generic @494.96,1172,7.13,14
+               text @494.96,1172,7.13,14 t="1"
+              generic @494.96,1186,7.13,14
+               text @494.96,1186,7.13,14 t="2"
+              generic @494.96,1200,7.13,14
+               text @494.96,1200,7.13,14 t="3"
+              generic @494.96,1214,7.13,14
+               text @494.96,1214,7.13,14 t="4"
+              generic @494.96,1228,7.13,14
+               text @494.96,1228,7.13,14 t="5"
+              generic @494.96,1242,7.13,14
+               text @494.96,1242,7.13,14 t="6"
+              generic @494.96,1256,7.13,14
+               text @494.96,1256,7.13,14 t="7"
+              generic @494.96,1270,7.13,14
+               text @494.96,1270,7.13,14 t="8"
+              generic @494.96,1284,7.13,14
+               text @494.96,1284,7.13,14 t="9"
+              generic @494.96,1298,7.13,14
+               text @494.96,1298,7.13,14 t="0"
+             generic @494.96,1214,7.13,2
+             generic @494.96,1226,7.13,2
+            generic #stacked-bar-chart-pick:legend:2:value:p0:slot @502.09,1214,7.13,14
+             generic #stacked-bar-chart-pick:legend:2:value:p0 @502.09,1186,7.13,154
+              generic @502.09,1186,7.13,14
+               text @502.09,1186,7.13,14 t="0"
+              generic @502.09,1200,7.13,14
+               text @502.09,1200,7.13,14 t="1"
+              generic @502.09,1214,7.13,14
+               text @502.09,1214,7.13,14 t="2"
+              generic @502.09,1228,7.13,14
+               text @502.09,1228,7.13,14 t="3"
+              generic @502.09,1242,7.13,14
+               text @502.09,1242,7.13,14 t="4"
+              generic @502.09,1256,7.13,14
+               text @502.09,1256,7.13,14 t="5"
+              generic @502.09,1270,7.13,14
+               text @502.09,1270,7.13,14 t="6"
+              generic @502.09,1284,7.13,14
+               text @502.09,1284,7.13,14 t="7"
+              generic @502.09,1298,7.13,14
+               text @502.09,1298,7.13,14 t="8"
+              generic @502.09,1312,7.13,14
+               text @502.09,1312,7.13,14 t="9"
+              generic @502.09,1326,7.13,14
+               text @502.09,1326,7.13,14 t="0"
+             generic @502.09,1214,7.13,2
+             generic @502.09,1226,7.13,2
+         generic @301,1237,758,182
+          generic @301,1237,758,160
+           generic @301,1237,758,1
+           generic @301,1290,758,1
+           generic @301,1343,758,1
+           generic @301,1396,758,1
+           generic @301,1237,758,160
+            button #stacked-bar-chart-pick:sb0 @301,1237,182,160 lb="Q1" tab
+             generic @392,1237,0,1.62
+             text @384.93,1242.62,14.14,14 t="84"
+             generic #stacked-bar-chart-pick:sb0:b0 @374,1260.62,36,136.38
+              generic @374,1260.62,36,136.38
+               generic @374,1260.62,36,35.19
+               generic @374,1296.82,36,54.39
+               generic @374,1352.21,36,44.79
+            button #stacked-bar-chart-pick:sb1 @493,1237,182,160 lb="Q2" tab
+             generic @584,1237,0,6.49
+             text @578.26,1247.49,11.49,14 t="81"
+             generic #stacked-bar-chart-pick:sb1:b0 @566,1265.49,36,131.51
+              generic @566,1265.49,36,131.51
+               generic @566,1265.49,36,41.57
+               generic @566,1308.06,36,49.56
+               generic @566,1358.63,36,38.37
+            button #stacked-bar-chart-pick:sb2 @685,1237,182,160 lb="Q3" tab
+             generic @776,1237,0,0
+             text @769.22,1241,13.56,14 t="85"
+             generic #stacked-bar-chart-pick:sb2:b0 @758,1259,36,138
+              generic @758,1259,36,138
+               generic @758,1259,36,56
+               generic @758,1316,36,44.8
+               generic @758,1361.8,36,35.2
+            button #stacked-bar-chart-pick:sb3 @877,1237,182,160 lb="Q4" tab
+             generic @968,1237,0,0
+             text @961.11,1241,13.78,14 t="85"
+             generic #stacked-bar-chart-pick:sb3:b0 @950,1259,36,138
+              generic @950,1259,36,138
+               generic @950,1259,36,67.2
+               generic @950,1327.2,36,40
+               generic @950,1368.2,36,28.8
+          generic @301,1405,758,14
+           generic @301,1405,182,14
+            text @385.56,1405,12.89,14 t="Q1"
+           generic @493,1405,182,14
+            text @576.44,1405,15.12,14 t="Q2"
+           generic @685,1405,182,14
+            text @768.4,1405,15.21,14 t="Q3"
+           generic @877,1405,182,14
+            text @960.09,1405,15.83,14 t="Q4"
+      generic @301,1431,758,18
+       generic @301,1431,758,18
+        text @301,1431,7.31,18 t="•"
+        text @316.31,1431,742.69,18 t="The legend, the totals and on_hover stay as they are."
+      generic #stacked-bar-chart-select:code @301,1461,758,36
+       button #stacked-bar-chart-select:code:header @301,1461,758,36 lb="Code" tab
+        image #stacked-bar-chart-select:code:header:chevron @313,1472,14,14 deco
+        text @335,1471,712,16 t="Code"
+       generic #stacked-bar-chart-select:code:wrap @301,1497,758,0

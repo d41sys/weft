@@ -67,8 +67,22 @@ settle
 expect page-node-graph w > 600
 press node-graph-main:node:store
 settle
-expect node-graph-selected text = "Selected: store"
+expect node-graph-selected text = "Selected: store · 4 wires"
 snapshot modules_blocks-node-graph-light
+# A node goes with the pointer, and its wires with it.
+down 860 365
+move 850 420
+move 820 470
+snapshot modules_blocks-node-graph-drag
+up 820 470
+settle
+# A wire on its way to a socket that takes hold of it, and dropped off the one it was in.
+down 722 520
+move 700 520
+move 548 330
+snapshot modules_blocks-node-graph-wire
+up 548 330
+settle
 
 press nav:/editors/schematic
 settle
@@ -80,3 +94,11 @@ press-with schematic-main:part:pump shift
 settle
 expect schematic-selected text = "Selected: hx, pump"
 snapshot modules_blocks-schematic-light
+# A held part is under the pointer, between cells; let go it settles in one.
+down 542 464
+move 560 480
+move 590 494
+snapshot modules_blocks-schematic-drag
+up 590 494
+settle
+snapshot modules_blocks-schematic-moved

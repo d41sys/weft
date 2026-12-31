@@ -114,7 +114,8 @@ impl RuntimeCore {
         }
         let clock = self.clock;
         let mut jobs = Vec::new();
-        for fi in 0..self.nodes.len() {
+        for k in 0..self.stateful.len() {
+            let fi = self.stateful[k];
             if self.nodes[fi].field.is_none() {
                 continue;
             }
