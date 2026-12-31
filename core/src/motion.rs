@@ -794,7 +794,7 @@ pub(crate) struct Glow {
 
 /// How a [`Glow`] slides: it follows the hand and does not swing past the item.
 const GLOW_SLIDE: (f32, f32) = (0.19, 0.0);
-/// How it takes the next item's colour, and goes.
+/// How it goes out.
 const GLOW_FADE: Motion = Motion {
     kind: Kind::Ease {
         seconds: 0.12,
@@ -829,7 +829,8 @@ impl Glow {
         }
     }
 
-    /// Slides to an item, from where it is and as fast as it goes.
+    /// Slides to an item, from where it is and as fast as it goes. It takes the item's colour by
+    /// as much of the way as it has gone: sooner, and the item it leaves would show that colour.
     pub fn go(&mut self, rect: weft_base::Rect, radius: [f32; 4], fill: Option<Color>) {
         let slide = Some(Motion::spring_bouncy(GLOW_SLIDE.0, GLOW_SLIDE.1));
         for (c, v) in self.rect.iter_mut().zip(edges(rect)) {
@@ -838,7 +839,7 @@ impl Glow {
         for (c, v) in self.radius.iter_mut().zip(radius) {
             c.go(v, slide, Class::Move, false);
         }
-        self.fill.go(fill, Some(GLOW_FADE), false);
+        self.fill.go(fill, slide, false);
     }
 
     /// Goes out where it is.

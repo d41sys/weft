@@ -13,7 +13,7 @@
 use std::collections::{BTreeSet, HashMap};
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use weft::{KeyEvent, Look, Point, Rect, Runtime};
+use weft::{KeyEvent, Look, Point, Projective, Rect, Runtime};
 use weft_gfx::{Cmd, DisplayList, Paint};
 
 use crate::App;
@@ -63,9 +63,9 @@ const NUDGE: f32 = 4.0;
 /// The frames a fold is given to open or shut.
 const FOLDED: usize = 40;
 
-/// How far out of the way between its two looks a fill may be, of 255: a chosen item gives its
-/// own up evenly while the light is on a part of it, which is up to 6 off half way.
-const SEEN: f32 = 8.0;
+/// How far out of the way between its two looks a fill may be, of 255: the light is of one colour
+/// while it is on two items, which is up to 3 off where theirs are far apart.
+const SEEN: f32 = 4.0;
 
 /// The most a thing moves by itself and is still where it was, in px.
 const STILL: f32 = 0.5;
@@ -106,39 +106,43 @@ fn holds(r: Rect, p: Point) -> bool {
 /// The mean colour of the plain fills drawn in `r`, of 255.
 fn shade(list: &DisplayList, r: Rect) -> [f32; 3] {
     const ACROSS: usize = 12;
+    // The fills as the window has them: a layer may be drawn at another size or place, as a
+    // device that is made to fit is.
+    let mut fills = Vec::new();
+    let mut layers = vec![(Projective::IDENTITY, 1.0)];
+    let mut clips = vec![r];
+    for cmd in &list.cmds {
+        let (to_window, opacity) = layers[layers.len() - 1];
+        let seen = clips[clips.len() - 1];
+        let cut = |rect: &Rect| to_window.map_rect(rect).intersect(&seen);
+        match cmd {
+            Cmd::PushClip { rect, .. } => clips.push(cut(rect)),
+            Cmd::PopClip => _ = clips.pop(),
+            Cmd::PushLayer(l) => {
+                layers.push((l.transform.then(&to_window), opacity * l.opacity));
+            }
+            Cmd::PopLayer => _ = layers.pop(),
+            Cmd::Rect {
+                rect,
+                paint: Paint::Solid(c),
+                ..
+            } => {
+                let rect = cut(rect);
+                if rect.w > 0.0 && rect.h > 0.0 {
+                    fills.push((rect, *c, c.a * opacity));
+                }
+            }
+            _ => {}
+        }
+    }
     let part = |n: usize| (n as f32 + 0.5) / ACROSS as f32;
-    let near = |o: &Rect| o.x < r.x + r.w && r.x < o.x + o.w && o.y < r.y + r.h && r.y < o.y + o.h;
-    let cmds: Vec<&Cmd> = list
-        .cmds
-        .iter()
-        .filter(|c| match c {
-            Cmd::Rect { rect, paint, .. } => matches!(paint, Paint::Solid(_)) && near(rect),
-            Cmd::PushClip { .. } | Cmd::PopClip | Cmd::PushLayer(_) | Cmd::PopLayer => true,
-            _ => false,
-        })
-        .collect();
     let mut sum = [0.0; 3];
     for n in 0..ACROSS * ACROSS {
         let p = Point::new(r.x + r.w * part(n % ACROSS), r.y + r.h * part(n / ACROSS));
         let mut at = [list.clear.r, list.clear.g, list.clear.b];
-        let (mut clips, mut layers) = (Vec::new(), Vec::new());
-        for cmd in &cmds {
-            match cmd {
-                Cmd::PushClip { rect, .. } => clips.push(holds(*rect, p)),
-                Cmd::PopClip => _ = clips.pop(),
-                Cmd::PushLayer(layer) => layers.push(layer.opacity),
-                Cmd::PopLayer => _ = layers.pop(),
-                Cmd::Rect {
-                    rect,
-                    paint: Paint::Solid(c),
-                    ..
-                } if holds(*rect, p) && clips.iter().all(|seen| *seen) => {
-                    let a = c.a * layers.iter().product::<f32>();
-                    for (at, to) in at.iter_mut().zip([c.r, c.g, c.b]) {
-                        *at += (to - *at) * a;
-                    }
-                }
-                _ => {}
+        for (_, c, a) in fills.iter().filter(|(rect, ..)| holds(*rect, p)) {
+            for (at, to) in at.iter_mut().zip([c.r, c.g, c.b]) {
+                *at += (to - *at) * a;
             }
         }
         for (sum, at) in sum.iter_mut().zip(at) {
