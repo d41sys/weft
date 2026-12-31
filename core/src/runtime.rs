@@ -3752,6 +3752,7 @@ impl RuntimeCore {
         for i in swapped {
             self.settle_fill(i);
         }
+        self.share_fills();
         self.shared_from.clear();
         self.animating = self.any_moving();
         self.drop_finished();

@@ -411,15 +411,13 @@ impl<S: 'static> TraceWaterfall<S> {
                 ),
             );
         }
-        if let Some(sp) = self
+        let picked = self
             .selected
             .as_deref()
             .and_then(|id| self.spans.iter().find(|s| s.id == id))
-        {
-            frame = frame
-                .child(Divider::horizontal().build(cx))
-                .child(self.detail(cx, &ctx, sp));
-        }
+            .map(|sp| self.detail(cx, &ctx, sp));
+        let detail = col().key(format!("{key}:detail")).w_full();
+        frame = frame.child(expand_body(detail, picked, t));
         card_frame(t, CardStyle::Panel, frame)
     }
 
@@ -723,17 +721,15 @@ impl<S: 'static> TraceWaterfall<S> {
             }
             body = body.child(attrs);
         }
-        let wrap = col().key(format!("{}:detail", ctx.key)).w_full();
-        expand_body(
-            wrap,
-            Some(switch_in(
+        col()
+            .w_full()
+            .child(Divider::horizontal().build(cx))
+            .child(switch_in(
                 format!("{}:detail:{}", ctx.key, sp.id),
                 Travel::Fade,
                 t,
                 body.selectable(),
-            )),
-            t,
-        )
+            ))
     }
 }
 

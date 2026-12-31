@@ -579,3 +579,113 @@ fn a_chosen_items_wash_goes_as_the_light_comes_and_is_back_after() {
     }
     assert_eq!(red(&mut rt), WASHED.a);
 }
+
+/// How a row says that it is chosen.
+#[derive(Clone, Copy, Debug)]
+enum Chosen {
+    Wash,
+    Yields,
+    WashInGroup,
+}
+
+/// The wash of a chosen row, which the light shows through.
+const TINT: Color = Color::new(1.0, 0.0, 0.0, 0.4);
+
+/// Three rows, the middle one chosen.
+fn chosen(how: &Chosen, _: &Cx) -> El<Chosen> {
+    let row = |key: &str| {
+        el().key(key)
+            .size(100.0, 20.0)
+            .hover_fill(OVER)
+            .animate(weft_core::motion::Motion::ease(0.1))
+    };
+    let middle = if matches!(how, Chosen::Yields) {
+        row("b").fill(CHOSEN).yield_fill(Color::TRANSPARENT)
+    } else {
+        row("b").fill(TINT)
+    };
+    let rows = col().child(row("a")).child(middle).child(row("c"));
+    if matches!(how, Chosen::WashInGroup) {
+        rows.hover_group()
+    } else {
+        rows
+    }
+}
+
+#[test]
+fn a_chosen_item_is_neither_bare_nor_filled_twice_as_the_light_comes_and_goes() {
+    // How much of the chosen row is filled: by the part of it the light is on, and its own fill.
+    let filled = |rt: &mut Runtime<Chosen>, whole: f32| {
+        let mut sum = 0.0;
+        for c in &rt.frame().cmds {
+            if let Cmd::Rect {
+                rect,
+                paint: Paint::Solid(p),
+                ..
+            } = c
+            {
+                let over = (rect.bottom().min(40.0) - rect.y.max(20.0)).max(0.0) / 20.0;
+                sum += over * if p.b > 0.0 { p.a } else { p.a / whole };
+            }
+        }
+        sum
+    };
+    for how in [Chosen::Wash, Chosen::Yields, Chosen::WashInGroup] {
+        // Onto it, off it, and across it, both ways.
+        for (from, to) in [(0, 1), (1, 0), (2, 1), (1, 2), (0, 2), (2, 0)] {
+            let mut rt = Runtime::new(how, chosen, (100.0, 60.0), 1.0, false);
+            let middle = |i: i32| 10.0 + 20.0 * i as f32;
+            rt.pointer_move(50.0, middle(from));
+            for _ in 0..60 {
+                rt.advance(1.0 / 60.0);
+                rt.frame();
+            }
+            rt.pointer_move(50.0, middle(to));
+            for frame in 0..60 {
+                rt.advance(1.0 / 60.0);
+                let whole = if matches!(how, Chosen::Yields) {
+                    1.0
+                } else {
+                    TINT.a
+                };
+                let part = filled(&mut rt, whole);
+                assert!(
+                    (part - 1.0).abs() < 0.02,
+                    "{how:?}, from {from} to {to}, frame {frame}: {part} of it is filled"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn a_fill_on_its_way_to_another_is_never_darker_than_both() {
+    const FAINT: Color = Color::new(0.0, 0.0, 0.0, 0.1);
+    const GREY: Color = Color::new(0.85, 0.85, 0.85, 1.0);
+    fn fading(grey: &bool, _: &Cx) -> El<bool> {
+        el().key("box")
+            .size(100.0, 20.0)
+            .fill(if *grey { GREY } else { FAINT })
+            .animate(weft_core::motion::Motion::ease(0.2))
+    }
+    // Over white.
+    let lightness = |rt: &mut Runtime<bool>| {
+        let fill = rt.frame().cmds.iter().find_map(|c| match c {
+            Cmd::Rect {
+                paint: Paint::Solid(p),
+                ..
+            } => Some(*p),
+            _ => None,
+        });
+        fill.map_or(1.0, |p| 1.0 - p.a + p.a * p.r)
+    };
+    let mut rt = Runtime::new(false, fading, (100.0, 20.0), 1.0, false);
+    assert!((lightness(&mut rt) - 0.9).abs() < 1e-3);
+    rt.update(|grey, _| *grey = true);
+    for _ in 0..20 {
+        rt.advance(1.0 / 60.0);
+        let at = lightness(&mut rt);
+        assert!((0.849..=0.901).contains(&at), "{at}");
+    }
+    assert!((lightness(&mut rt) - 0.85).abs() < 1e-3);
+}

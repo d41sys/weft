@@ -577,11 +577,8 @@ impl<S: 'static> ChartLegend<S> {
                             } else {
                                 TypeSize::Xs
                             })
-                            .weight(if lit {
-                                TypeWeight::Semibold
-                            } else {
-                                TypeWeight::Medium
-                            })
+                            // Lit by its ink alone: a bolder name would push the next along.
+                            .weight(TypeWeight::Medium)
                             .ink(if lit { TextInk::Strong } else { TextInk::Body })
                             .build(cx)
                             .grow(if self.column { 1.0 } else { 0.0 }),

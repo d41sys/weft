@@ -22,7 +22,7 @@ It is the gate the `check` job of CI runs. Narrower targets while iterating:
 | `make lint` | clippy `-D warnings`, all targets |
 | `make security` | no `[patch.crates-io]`, dependency closure under 250 crates, `cargo deny` (required) |
 | `make test-land` | `scripts/land.sh`, on throwaway repositories |
-| `make test` | `cargo test --workspace`: unit tests, every script against its snapshots, the design rules on every page of the gallery (`gallery/src/looks.rs`), mutated-corpus smoke tests |
+| `make test` | `cargo test --workspace`: unit tests, every script against its snapshots, the design rules on every page of the gallery (`gallery/src/looks.rs`), how each page answers the pointer and folds, frame by frame (`gallery/src/feel.rs`), mutated-corpus smoke tests |
 | `make portable` | the scripts on the portable text engine, against the trees in `portable/` (`WEFT_UPDATE_SNAPSHOTS=1 make portable` writes them again) |
 | `make smoke` | the `hello` example runs its script |
 

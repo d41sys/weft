@@ -173,15 +173,20 @@ impl RuntimeCore {
                     (true, Axis::Height) => self.content_height(i),
                     (true, Axis::Width) => axis.grow(n).map_or(laid, Grow::target),
                 };
+                // A width that eases takes the height along, which goes on easing.
+                let rewrapped = axis.grow(n).is_some_and(|e| (e.width - across).abs() > 0.5)
+                    && n.props.ease_width.is_none()
+                    && !std::iter::successors(n.parent, |&up| self.nodes[up].parent)
+                        .any(|up| self.nodes[up].ease_w.as_deref().is_some_and(|e| e.forced));
                 let n = &mut self.nodes[i];
                 let slot = match axis {
                     Axis::Height => &mut n.ease,
                     Axis::Width => &mut n.ease_w,
                 };
                 let e = slot.get_or_insert_with(|| Box::new(Grow::at(natural, across)));
-                if (e.width - across).abs() > 0.5 {
+                e.width = across;
+                if rewrapped {
                     e.snap(natural);
-                    e.width = across;
                 } else if (natural - e.target()).abs() > SAME {
                     e.go(natural, motion, reduced);
                 }

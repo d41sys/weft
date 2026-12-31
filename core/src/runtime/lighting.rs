@@ -56,8 +56,21 @@ fn unmoved(n: &Node) -> bool {
         && n.carried() == (0.0, 0.0)
 }
 
+/// How much of `item` the light at `light` is on, from 0 to 1.
+fn covered(item: weft_base::Rect, light: weft_base::Rect) -> f32 {
+    let over = |a: f32, len: f32, b: f32, other: f32| (a + len).min(b + other) - a.max(b);
+    let w = over(item.x, item.w, light.x, light.w).max(0.0);
+    let h = over(item.y, item.h, light.y, light.h).max(0.0);
+    let whole = item.w * item.h;
+    if whole > 0.0 {
+        (w * h / whole).min(1.0)
+    } else {
+        0.0
+    }
+}
+
 /// The fill of its own that item `n` shows at rest and has no `yield_fill` for: a wash, as of a
-/// chosen row. It fades while a light that slides is on the item, and comes back after.
+/// chosen row.
 fn wash(n: &Node) -> Option<weft_base::Color> {
     let p = &n.props;
     p.fill.filter(|c| c.a > 0.0 && p.yield_fill.is_none())
@@ -213,25 +226,64 @@ impl RuntimeCore {
             }
         }
         // The item the light set out from gives its fill up at once too.
-        let mut away = Vec::new();
         for n in self.nodes.iter().filter_map(|n| n.glow.as_ref()) {
             if let Some(from) = n.from.and_then(|id| self.index_of(id))
                 && !swapped.contains(&from)
             {
                 swapped.push(from);
-                away.push(from);
             }
         }
-        // A wash does not change at once: it goes as the light comes, and comes as it goes.
-        for i in away {
-            if let Some(c) = wash(&self.nodes[i])
-                && let Some(a) = self.nodes[i].anim.as_mut()
-            {
-                a.snap_fill(Some(c.with_alpha(0.0)));
-            }
-        }
-        swapped.retain(|&i| wash(&self.nodes[i]).is_none());
         swapped
+    }
+
+    /// Has each item with a fill of its own (a chosen row) show as much of it as no light that
+    /// slides is on: it goes as the light comes and is back as the light goes, so that the item
+    /// is neither bare on the way nor under both.
+    pub(super) fn share_fills(&mut self) {
+        if !self.glowing {
+            return;
+        }
+        let nodes = &self.nodes;
+        let group = |i: usize| {
+            std::iter::successors(nodes[i].parent, |&up| nodes[up].parent)
+                .find(|&up| nodes[up].props.hover_group)
+                .map(|g| nodes[g].id)
+        };
+        // One that fades out where it is gives way to the fills as they come back by themselves.
+        let lights: Vec<_> = nodes
+            .iter()
+            .filter_map(|n| n.glow.as_deref())
+            .filter_map(|glow| Some((self.index_of(glow.item?)?, glow.group, glow.look().0)))
+            .collect();
+        let mut shares = Vec::new();
+        for (i, n) in nodes.iter().enumerate() {
+            let Some(fill) = n.props.fill.filter(|c| c.a > 0.0) else {
+                continue;
+            };
+            // The chosen item of a group is bare for as long as the light is on another.
+            let yields = n.grouped && n.props.yield_fill.is_some();
+            if yields || n.leaving || n.props.hover_fill.is_none() || !slides(n) {
+                continue;
+            }
+            let on = lights
+                .iter()
+                .filter(|(item, of, _)| {
+                    *item == i || (*of == group(i) && (of.is_some() || alike(nodes, *item, i)))
+                })
+                .map(|(.., light)| covered(n.rect, *light))
+                .fold(0.0, f32::max);
+            if on > 0.0 || n.aglow || n.shares {
+                shares.push((i, on, fill.with_alpha(fill.a * (1.0 - on))));
+            }
+        }
+        for (i, on, fill) in shares {
+            let n = &mut self.nodes[i];
+            n.shares = on > 0.0;
+            if let Some(a) = n.anim.as_mut() {
+                a.snap_fill(Some(fill));
+            }
+            keep::invalidate_paint(&mut self.nodes, i);
+        }
     }
 
     /// Aims the lights of the items that are in no group: `glows`, those on their way, and one
@@ -362,16 +414,23 @@ impl RuntimeCore {
         }
         self.list = None;
         let mut any = false;
+        let mut over = Vec::new();
         for i in 0..self.nodes.len() {
             let Some(glow) = self.nodes[i].glow.as_mut() else {
                 continue;
             };
             if glow.step(dt) {
                 any = true;
-                continue;
+            } else {
+                over.push(i);
             }
+        }
+        self.share_fills();
+        for i in over {
+            let Some(glow) = self.nodes[i].glow.take() else {
+                continue;
+            };
             let item = glow.item;
-            self.nodes[i].glow = None;
             keep::invalidate_paint(&mut self.nodes, i);
             if let Some(at) = item.and_then(|id| self.index_of(id)) {
                 self.nodes[at].aglow = false;

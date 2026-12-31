@@ -203,9 +203,15 @@ impl<S: 'static> RadarChart<S> {
         let mut entries = Vec::with_capacity(n_series);
         for (si, ser) in self.series.iter().enumerate() {
             let colr = ser.color.unwrap_or_else(|| tone_color(t, ser.tone));
+            let words = |v: &f64| theme.format_value(cx, *v);
             let mut entry = LegendEntry::new(ser.name.clone(), colr);
+            if self.on_hover_axis.is_some() {
+                // Room for the widest, so that the entries stay where they are from axis to axis.
+                let widest = ser.values.iter().map(|v| words(v).chars().count());
+                entry = entry.slot(widest.max().unwrap_or(0));
+            }
             if let Some(v) = active.and_then(|ai| ser.values.get(ai)) {
-                entry = entry.value(theme.format_value(cx, *v));
+                entry = entry.value(words(v));
             }
             entries.push(entry);
             if self.base.is_hidden(si) {
@@ -1004,16 +1010,26 @@ impl<S: 'static> StackedBarChart<S> {
 
         let mut entries = Vec::with_capacity(self.series.len());
         for (si, ser) in self.series.iter().enumerate() {
-            let mut entry = LegendEntry::new(ser.name.clone(), colors[si]);
-            if let Some(b) = active_idx.and_then(|ci| self.bars.get(ci))
-                && let Some(v) = b.values.get(si)
-                && shown[si]
-            {
-                entry = entry.value(if self.layout == BarLayout::Share {
+            let words = |b: &StackedBar| {
+                let v = b.values.get(si)?;
+                Some(if self.layout == BarLayout::Share {
                     cx.percent(v / shown_total(b).max(1e-6), 0)
                 } else {
                     theme.format_value(cx, *v)
-                });
+                })
+            };
+            let mut entry = LegendEntry::new(ser.name.clone(), colors[si]);
+            if self.on_hover.is_some() {
+                // Room for the widest, so that the entries stay where they are from bar to bar.
+                let widest = self.bars.iter().filter_map(words);
+                entry = entry.slot(widest.map(|w| w.chars().count()).max().unwrap_or(0));
+            }
+            if let Some(v) = active_idx
+                .and_then(|ci| self.bars.get(ci))
+                .filter(|_| shown[si])
+                .and_then(words)
+            {
+                entry = entry.value(v);
             }
             entries.push(entry);
         }

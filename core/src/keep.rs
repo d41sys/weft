@@ -158,6 +158,8 @@ pub(crate) struct NodeState {
     /// The light of the item's hover group is on its way here (`Glow`), and is drawn in place of
     /// the item's hover fill.
     pub aglow: bool,
+    /// A light that slides is on part of it, and it shows its own fill on the rest.
+    pub shares: bool,
     /// For a hover group: the item that had its light when the motions were last aimed.
     pub lit_was: Option<NodeId>,
     /// The light that slides between items in this node, drawn under its children.
@@ -257,6 +259,7 @@ impl Node {
             yielded: false,
             grouped: false,
             aglow: false,
+            shares: false,
             lit_was: None,
             glow: None,
             memo_version: None,

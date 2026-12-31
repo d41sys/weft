@@ -14,8 +14,8 @@ use crate::check_tree::{CheckTreeNode, toggle_check_node};
 use crate::choice::Tone;
 use crate::input_shell::InputShell;
 use crate::look::{
-    Handler, Inset, expand_row, hover, hover_selected, pressable, row_chevron, scaled,
-    selected_fill, tone_ink,
+    Handler, Inset, eased_height, expand_row, hover, hover_selected, pressable, row_chevron,
+    scaled, selected_fill, tone_ink,
 };
 use crate::option_row::menu_row_radius;
 use crate::tag::{Tag, more_in_field};
@@ -316,8 +316,8 @@ impl<S: 'static> TreeSelect<S> {
             })
             .collect();
 
-        let mut tree = col()
-            .key(tree_key.clone())
+        // The popup grows and shrinks with the rows as they unfold.
+        let mut tree = eased_height(col().key(tree_key.clone()))
             .role(Role::Tree)
             .label(self.labels.name.clone())
             .max_h(scaled(t, 280.0))

@@ -17,7 +17,8 @@ use std::sync::Arc;
 
 use weft::{
     Act, Builtin, Cursor, Cx, DragEvent, DragPhase, El, GestureStep, ImageFit, Key, KeyEvent,
-    Picture, PictureState, Point, Rect, Role, Size, Transition, WheelEvent, col, el, image, row,
+    Picture, PictureState, Point, Popup, Rect, Role, Size, Transition, WheelEvent, col, el, image,
+    row,
 };
 
 use crate::button::{ButtonSize, IconButton};
@@ -1106,6 +1107,7 @@ impl<S: 'static> TileMap<S> {
             .key(format!("{k}:pin:{}", pin.id))
             .role(Role::Button)
             .label(pin.label.clone())
+            .has_popup(Popup::Dialog)
             .expanded(chosen)
             .absolute()
             .left((at.x - hit * 0.5).round())

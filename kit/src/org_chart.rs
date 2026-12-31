@@ -14,8 +14,8 @@ use weft::{
 use crate::avatar::Avatar;
 use crate::choice::Tone;
 use crate::look::{
-    Handler, disclosure_chevron, expand_spring, held_surface, hover_surface, pressable, quick,
-    tone_ink,
+    Handler, disclosure_chevron, eased_height, expand_spring, held_surface, hover_surface,
+    pressable, quick, tone_ink,
 };
 use crate::persona::derive_initials;
 
@@ -690,8 +690,7 @@ impl<S: 'static> OrgChart<S> {
             }
         }
 
-        let mut chart = col()
-            .key(self.key)
+        let mut chart = eased_height(col().key(self.key))
             .role(Role::Tree)
             .label(self.label)
             .w_full()

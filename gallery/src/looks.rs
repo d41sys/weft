@@ -11,6 +11,7 @@
 //! 5. A box in the corner of a frame is not rounder than the frame.
 
 use std::collections::BTreeSet;
+use std::fmt::Debug;
 use std::sync::Mutex;
 
 use weft::{Color, ColorExt, KeyEvent, Look, Runtime};
@@ -32,12 +33,14 @@ use Rule::{Cut, Faint, Jumps, Rounder, Uneven};
 
 /// What breaks a rule: the page, the element's key (or the nearest one around it), the rule, and
 /// what is wrong.
-type Fault = (&'static str, String, Rule, String);
+pub(crate) type Fault<R> = (&'static str, String, R, String);
 
 /// What breaks a rule and is meant to: the page, the start of the element's key, the one rule it
-/// may break, and why. One that no longer breaks it fails the test, so the list holds no stale
-/// line.
-const MEANT: &[(&str, &str, Rule, &str)] = &[
+/// may break, and why. One that no longer breaks it fails the test, so a list of them holds no
+/// stale line.
+pub(crate) type Meant<R> = (&'static str, &'static str, R, &'static str);
+
+const MEANT: &[Meant<Rule>] = &[
     (
         "annunciator",
         "annunciator-alarms:ack-lt-310",
@@ -136,7 +139,7 @@ const SAME: f32 = 0.6;
 const POPUPS: usize = 8;
 
 /// The elements around `i`, the nearest first.
-fn around(all: &[Look], i: usize) -> impl Iterator<Item = &Look> {
+pub(crate) fn around(all: &[Look], i: usize) -> impl Iterator<Item = &Look> {
     std::iter::successors(all[i].parent, |&up| all[up].parent).map(|up| &all[up])
 }
 
@@ -227,9 +230,12 @@ fn beside(a: &Look, b: &Look) -> bool {
         || (same(a.x, b.x) && same(a.w, b.w) && near(a.y, a.h, b.y))
 }
 
-/// Rule 4: the items on the page that are three or more side by side where the light does not
-/// slide from each to the next: the first of each run, with where it stops.
-fn jumping(rt: &Runtime<App>, all: &[Look]) -> Vec<(usize, String)> {
+/// Items side by side, and each two of them that are next to each other.
+pub(crate) type Run = (Vec<usize>, Vec<(usize, usize)>);
+
+/// The items on the page that are side by side, two or more, a run at a time; with each two that
+/// are next to each other.
+pub(crate) fn runs(all: &[Look]) -> Vec<Run> {
     let items: Vec<usize> = (0..all.len()).filter(|&i| is_item(&all[i])).collect();
     // The box two items are in, at most three out from each.
     let near = |i: usize| {
@@ -237,58 +243,65 @@ fn jumping(rt: &Runtime<App>, all: &[Look]) -> Vec<(usize, String)> {
         up.take(3).collect::<Vec<_>>()
     };
     let mut run: Vec<usize> = (0..items.len()).collect();
-    let mut stops = Vec::new();
+    let mut pairs = Vec::new();
     for a in 0..items.len() {
         for b in 0..items.len() {
             let (i, j) = (items[a], items[b]);
             if !beside(&all[i], &all[j]) || !near(i).iter().any(|up| near(j).contains(up)) {
                 continue;
             }
-            if !rt.light_crosses(i, j) {
-                stops.push((a, i, j));
-            }
+            pairs.push((a, i, j));
             if run[a] != run[b] {
                 let (to, from) = (run[a].min(run[b]), run[a].max(run[b]));
                 run.iter_mut().filter(|r| **r == from).for_each(|r| *r = to);
             }
         }
     }
+    (0..items.len())
+        .map(|first| {
+            let of = (0..items.len()).filter(|&n| run[n] == first);
+            let next = pairs.iter().filter(|(a, ..)| run[*a] == first);
+            (
+                of.map(|n| items[n]).collect::<Vec<_>>(),
+                next.map(|&(_, i, j)| (i, j)).collect(),
+            )
+        })
+        .filter(|(of, _)| of.len() > 1)
+        .collect()
+}
+
+/// Rule 4: the items on the page that are three or more side by side where the light does not
+/// slide from each to the next: the first of each run, with where it stops.
+fn jumping(rt: &Runtime<App>, all: &[Look]) -> Vec<(usize, String)> {
     let mut out = Vec::new();
-    for first in 0..items.len() {
-        let of: Vec<usize> = (0..items.len())
-            .filter(|&n| run[n] == first)
-            .map(|n| items[n])
-            .collect();
-        if of.len() < 3 {
-            continue;
-        }
-        let mut at = stops.iter().filter(|(a, ..)| run[*a] == first);
-        if let Some(&(_, i, j)) = at.next() {
+    for (of, mut next) in runs(all) {
+        next.retain(|&(i, j)| !rt.light_crosses(i, j));
+        if let (3.., Some(&(i, j))) = (of.len(), next.first()) {
             let what = format!(
                 "of {} items side by side, the light stops at {} places, as from {:?} to {:?}",
                 of.len(),
-                at.count() + 1,
+                next.len(),
                 all[i].key.as_deref().unwrap_or_default(),
                 all[j].key.as_deref().unwrap_or_default(),
             );
-            out.push((items[first], what));
+            out.push((of[0], what));
         }
     }
     out
 }
 
+/// The key of `i`, or of the nearest around it that has one.
+pub(crate) fn name(all: &[Look], i: usize) -> String {
+    let own = all[i].key.clone();
+    own.or_else(|| around(all, i).find_map(|l| l.key.clone()))
+        .unwrap_or_default()
+}
+
 /// Adds what breaks a rule on the page `id` as it shows now.
-fn check(id: &'static str, rt: &mut Runtime<App>, faults: &mut BTreeSet<Fault>) {
+fn check(id: &'static str, rt: &mut Runtime<App>, faults: &mut BTreeSet<Fault<Rule>>) {
     let all = rt.looks();
-    let name = |i: usize| {
-        all[i]
-            .key
-            .clone()
-            .or_else(|| around(&all, i).find_map(|l| l.key.clone()))
-            .unwrap_or_default()
-    };
     for (i, what) in jumping(rt, &all) {
-        faults.insert((id, name(i), Jumps, what));
+        faults.insert((id, name(&all, i), Jumps, what));
     }
     for i in 0..all.len() {
         if all[i].leaving {
@@ -306,23 +319,31 @@ fn check(id: &'static str, rt: &mut Runtime<App>, faults: &mut BTreeSet<Fault>) 
             (Rounder, rounder(&all, i)),
         ] {
             let Some(what) = what else { continue };
-            faults.insert((id, name(i), rule, what));
+            faults.insert((id, name(&all, i), rule, what));
         }
     }
 }
 
+/// Whether `i` is on `entry`'s page, not on what is around it.
+pub(crate) fn is_on(entry: &Entry, all: &[Look], i: usize) -> bool {
+    let page = |l: &Look| l.key.as_deref().and_then(|k| k.strip_prefix("page-")) == Some(entry.id);
+    around(all, i).any(page)
+}
+
+/// The buttons on `entry`'s page that open a popup.
+pub(crate) fn popups(entry: &Entry, all: &[Look]) -> Vec<String> {
+    (0..all.len())
+        .filter(|&i| all[i].opens && is_on(entry, all, i))
+        .filter_map(|i| all[i].key.clone())
+        .take(POPUPS)
+        .collect()
+}
+
 /// Checks `entry`'s page at rest, then with each of its popups open.
-fn hold(entry: &'static Entry, faults: &mut BTreeSet<Fault>) {
+fn hold(entry: &'static Entry, faults: &mut BTreeSet<Fault<Rule>>) {
     let mut rt = page(entry);
     check(entry.id, &mut rt, faults);
-    let own = format!("page-{}", entry.id);
-    let looks = rt.looks();
-    let popups: Vec<String> = (0..looks.len())
-        .filter(|&i| looks[i].opens && around(&looks, i).any(|l| l.key.as_deref() == Some(&own)))
-        .filter_map(|i| looks[i].key.clone())
-        .take(POPUPS)
-        .collect();
-    for key in popups {
+    for key in popups(entry, &rt.looks()) {
         if !rt.press_key(&key) {
             continue;
         }
@@ -333,8 +354,12 @@ fn hold(entry: &'static Entry, faults: &mut BTreeSet<Fault>) {
     }
 }
 
-#[test]
-fn every_component_keeps_the_design_rules() {
+/// Runs `hold` on every page of the gallery and fails for what breaks a rule and is not in
+/// `meant`, and for what is in `meant` and breaks none.
+pub(crate) fn sweep<R: Copy + Ord + Debug + Send + Sync>(
+    hold: fn(&'static Entry, &mut BTreeSet<Fault<R>>),
+    meant: &[Meant<R>],
+) {
     let queue = Mutex::new(ENTRIES.iter());
     let found = Mutex::new(BTreeSet::new());
     let workers = std::thread::available_parallelism().map_or(4, |n| n.get().min(8));
@@ -352,29 +377,34 @@ fn every_component_keeps_the_design_rules() {
         }
     });
     let found = found.into_inner().expect("the faults");
-    let meant = |(id, key, rule, _): &Fault| {
-        MEANT
+    let known = |(id, key, rule, _): &Fault<R>| {
+        meant
             .iter()
             .position(|(page, start, may, _)| page == id && may == rule && key.starts_with(start))
     };
     let faults: Vec<String> = found
         .iter()
-        .filter(|fault| meant(fault).is_none())
+        .filter(|fault| known(fault).is_none())
         .map(|(id, key, rule, what)| format!("{id}: `{key}`: {rule:?}: {what}"))
         .collect();
     assert!(
         faults.is_empty(),
-        "these break a design rule (see the top of this file); fix the component, or say in \
-         `MEANT` why it is right:\n{}",
+        "these break a design rule (see the top of the file of this test); fix the component, or \
+         say in `MEANT` why it is right:\n{}",
         faults.join("\n")
     );
-    let used: BTreeSet<usize> = found.iter().filter_map(meant).collect();
-    let stale: Vec<_> = (0..MEANT.len())
+    let used: BTreeSet<usize> = found.iter().filter_map(known).collect();
+    let stale: Vec<_> = (0..meant.len())
         .filter(|i| !used.contains(i))
-        .map(|i| MEANT[i])
+        .map(|i| meant[i])
         .collect();
     assert!(
         stale.is_empty(),
         "nothing breaks a rule here any more; delete: {stale:?}"
     );
+}
+
+#[test]
+fn every_component_keeps_the_design_rules() {
+    sweep(hold, MEANT);
 }
