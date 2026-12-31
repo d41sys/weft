@@ -579,3 +579,77 @@ fn a_chosen_items_wash_goes_as_the_light_comes_and_is_back_after() {
     }
     assert_eq!(red(&mut rt), WASHED.a);
 }
+
+#[test]
+fn where_the_theme_says_so_the_light_is_on_the_next_item_at_once() {
+    fn view(_: &(), _: &Cx) -> El<()> {
+        let rows = [("a", true), ("b", false), ("c", false)];
+        col().size(300.0, 300.0).child(col().hover_group().children(
+            rows.map(|(key, chosen)| {
+                item(key, chosen).animate(weft_core::motion::Motion::ease(0.1))
+            }),
+        ))
+    }
+    let mut rt = Runtime::new((), view, (300.0, 300.0), 1.0, false);
+    let theme = |mut t: weft_core::Theme| {
+        t.motion.light_slides = false;
+        t
+    };
+    rt.set_themes(
+        theme(weft_core::Theme::light()),
+        theme(weft_core::Theme::dark()),
+    );
+    rt.frame();
+    for key in ["b", "c", "b"] {
+        let (x, y) = centre(&mut rt, key);
+        rt.pointer_move(x, y);
+        let on = rt.rect_of(key).unwrap();
+        assert_eq!(fills(&mut rt, OVER), [on], "{key}");
+        assert!(fills(&mut rt, CHOSEN).is_empty(), "the chosen item yields");
+        assert!(!rt.is_moving(), "nothing is on its way");
+    }
+    rt.pointer_leave();
+    let chosen = rt.rect_of("a").unwrap();
+    assert_eq!(fills(&mut rt, CHOSEN), [chosen]);
+    assert!(fills(&mut rt, OVER).is_empty());
+}
+
+#[test]
+fn an_element_is_drawn_towards_the_pointer_with_no_view_run() {
+    static RUNS: AtomicUsize = AtomicUsize::new(0);
+    fn view(_: &(), _: &Cx) -> El<()> {
+        RUNS.fetch_add(1, Ordering::Relaxed);
+        el().size(300.0, 300.0).child(
+            el().key("eye")
+                .absolute()
+                .left(140.0)
+                .top(140.0)
+                .size(20.0, 20.0)
+                .fill(OVER)
+                .toward_pointer(5.0, 5.0)
+                .animate(weft_core::motion::Motion::ease(0.1)),
+        )
+    }
+    let mut rt = Runtime::new((), view, (300.0, 300.0), 1.0, false);
+    let at = |rt: &mut Runtime<()>| rt.rect_of("eye").unwrap();
+    rt.frame();
+    let rest = at(&mut rt);
+    let runs = RUNS.load(Ordering::Relaxed);
+    let look = |rt: &mut Runtime<()>, x: f32, y: f32| {
+        rt.pointer_move(x, y);
+        rt.advance(0.5);
+        assert!(!rt.is_moving(), "a pointer at rest draws nothing");
+        let r = at(rt);
+        (r.x - rest.x, r.y - rest.y)
+    };
+    let (far, up) = look(&mut rt, 299.0, 150.0);
+    assert!(far > 2.5 && far <= 5.0 && up.abs() < 0.01, "{far} {up}");
+    let (near, _) = look(&mut rt, 165.0, 150.0);
+    assert!(near > 0.0 && near < far, "{near} {far}");
+    let (left, down) = look(&mut rt, 1.0, 299.0);
+    assert!(left < -1.5 && down > 1.5, "{left} {down}");
+    rt.pointer_leave();
+    rt.advance(0.5);
+    assert_eq!(at(&mut rt), rest);
+    assert_eq!(RUNS.load(Ordering::Relaxed), runs);
+}

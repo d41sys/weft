@@ -761,6 +761,8 @@ pub(crate) struct Props {
     /// The theme of the element and what is in it, when it is not the one around it (`Cx::themed`).
     pub theme: Option<Rc<Theme>>,
     pub translate: Point,
+    /// How far it is drawn towards the pointer at most, across and down (`toward_pointer`).
+    pub toward: Option<Point>,
     pub scale: Point,
     /// Turns the element about its centre, in radians clockwise.
     pub rotate: f32,
@@ -1006,6 +1008,7 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             ignore_pointer: false,
             focus_ring: None,
             translate: Point::ZERO,
+            toward: None,
             scale: Point::new(1.0, 1.0),
             rotate: 0.0,
             rotate_x: 0.0,
@@ -1949,6 +1952,17 @@ impl<S> El<S> {
     #[track_caller]
     pub fn translate(mut self, x: f32, y: f32) -> Self {
         self.p().translate = Point::new(x, y);
+        self
+    }
+
+    /// Draws the element, and what is in it, up to `(x, y)` px towards the pointer from where it
+    /// is, wherever in the window the pointer is: the eyes of a face that looks at it. The nearer
+    /// the pointer, the less. It goes there on its `animate` (without one it stays where it is),
+    /// and back once the pointer has left the window. The runtime does it alone, with no view run,
+    /// and draws nothing while the pointer rests. Under reduced motion the element stays put.
+    #[track_caller]
+    pub fn toward_pointer(mut self, x: f32, y: f32) -> Self {
+        self.p().toward = Some(Point::new(x, y));
         self
     }
 
