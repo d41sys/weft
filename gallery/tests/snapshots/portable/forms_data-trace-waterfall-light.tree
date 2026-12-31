@@ -583,42 +583,43 @@ generic @0,0,1100,900 hov
            listitem #trace-waterfall-demo:legend:1 @362.92,582,37.5,16 lb="core"
             generic @362.92,586,8,8
             text @376.92,582,23.5,16 t="core"
-           listitem #trace-waterfall-demo:legend:2 @412.42,582,58.1,16 lb="coretext"
+           listitem #trace-waterfall-demo:legend:2 @412.42,582,57.43,16 lb="coretext"
             generic @412.42,586,8,8
-            text @426.42,582,44.1,16 t="coretext"
-           listitem #trace-waterfall-demo:legend:3 @482.52,582,45.97,16 lb="layout"
-            generic @482.52,586,8,8
-            text @496.52,582,31.97,16 t="layout"
-           listitem #trace-waterfall-demo:legend:4 @540.49,582,34.23,16 lb="gpu"
-            generic @540.49,586,8,8
-            text @554.49,582,20.23,16 t="gpu"
-           listitem #trace-waterfall-demo:legend:5 @586.72,582,51.47,16 lb="display"
-            generic @586.72,586,8,8
-            text @600.72,582,37.47,16 t="display"
-         generic @302,606,756,1
-         generic #trace-waterfall-demo:detail @302,607,756,132
-          generic #trace-waterfall-demo:detail:metal @302,607,756,132
-           generic @314,619,732,20
-            text @314,621,85.99,16 t="metal.encode"
-            generic @407.99,619,38.23,20
-             text @416.99,622,20.23,14 t="gpu"
-           generic @314,651,732,32
-            generic @314,651,51.06,32
-             text @314,651,51.06,14 t="Duration"
-             text @314,667,51.06,16 t="0.78 ms"
-            generic @397.06,651,59.47,32
-             text @397.06,651,59.47,14 t="Start"
-             text @397.06,667,59.47,16 t="+1.50 ms"
-            generic @488.53,651,61.8,32
-             text @488.53,651,61.8,14 t="Of the trace"
-             text @488.53,667,61.8,16 t="32.6%"
-           generic @314,695,732,32
-            generic @314,695,732,14
-             text @314,695,132,14 t="draws"
-             text @458,695,588,14 t="412"
-            generic @314,713,732,14
-             text @314,713,132,14 t="pipeline"
-             text @458,713,588,14 t="rounded_rect"
+            text @426.42,582,43.43,16 t="coretext"
+           listitem #trace-waterfall-demo:legend:3 @481.84,582,45.97,16 lb="layout"
+            generic @481.84,586,8,8
+            text @495.84,582,31.97,16 t="layout"
+           listitem #trace-waterfall-demo:legend:4 @539.81,582,34.23,16 lb="gpu"
+            generic @539.81,586,8,8
+            text @553.81,582,20.23,16 t="gpu"
+           listitem #trace-waterfall-demo:legend:5 @586.04,582,51.47,16 lb="display"
+            generic @586.04,586,8,8
+            text @600.04,582,37.47,16 t="display"
+         generic #trace-waterfall-demo:detail @302,606,756,133
+          generic @302,606,756,133
+           generic @302,606,756,1
+           generic #trace-waterfall-demo:detail:metal @302,607,756,132
+            generic @314,619,732,20
+             text @314,621,85.99,16 t="metal.encode"
+             generic @407.99,619,38.23,20
+              text @416.99,622,20.23,14 t="gpu"
+            generic @314,651,732,32
+             generic @314,651,51.06,32
+              text @314,651,51.06,14 t="Duration"
+              text @314,667,51.06,16 t="0.78 ms"
+             generic @397.06,651,59.47,32
+              text @397.06,651,59.47,14 t="Start"
+              text @397.06,667,59.47,16 t="+1.50 ms"
+             generic @488.53,651,61.8,32
+              text @488.53,651,61.8,14 t="Of the trace"
+              text @488.53,667,61.8,16 t="32.6%"
+            generic @314,695,732,32
+             generic @314,695,732,14
+              text @314,695,132,14 t="draws"
+              text @458,695,588,14 t="412"
+             generic @314,713,732,14
+              text @314,713,132,14 t="pipeline"
+              text @458,713,588,14 t="rounded_rect"
         text #trace-waterfall-note @301,752,758,18 t="Selected span metal"
       generic @301,782,758,40
        generic @301,782,758,18

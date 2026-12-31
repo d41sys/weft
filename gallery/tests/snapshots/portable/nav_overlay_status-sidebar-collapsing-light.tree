@@ -204,24 +204,37 @@ generic @0,0,1100,900 hov
             button #sidebar-demo:toggle @314.72,267,24,24 lb="Collapse sidebar" tab
              image @319.72,272,14,14 deco
            generic @301,299,52,340 sc=0,0,0,0 end
-            generic #sidebar-demo:sec:pinned:wrap @309,307,36,74
-             list #sidebar-demo:sec:pinned:rows @309,305.66,36,74 lb="Pinned"
-              listitem #sidebar-demo:row:inbox @309,305.66,36,36 lb="Inbox" tab
-               image @319,315.66,16,16 deco
-              listitem #sidebar-demo:row:deploys @309,343.66,36,36 lb="Deploys" tab
-               image @319,353.66,16,16 deco
-               status @330,346.66,12,12 lb="Live"
-                generic @330,346.66,12,12
-                 generic @333,349.66,6,6
-            generic @309,385,36,1
-            generic #sidebar-demo:sec:projects:wrap @309,390,36,112
-             list #sidebar-demo:sec:projects:rows @309,390,36,112 lb="Projects"
-              listitem #sidebar-demo:row:atlas @309,390,44.37,36.42 lb="Atlas" tab
-               image @319,400,16,16 deco
-              listitem #sidebar-demo:row:beacon @309,428.42,44.37,36.42 lb="Beacon" tab
-               image @319,438.42,16,16 deco
-              listitem #sidebar-demo:row:cinder @309,466.84,44.37,36.42 lb="Cinder" tab
-               image @319,476.84,16,16 deco
+            generic @309,307,36,55.71
+             generic #sidebar-demo:sec:pinned:head @309,307,36,9.91
+              generic #sidebar-demo:sec:pinned:title @309,303.19,216,26 leave
+               button #sidebar-demo:section:pinned @309,303.19,216,22 lb="Pinned" leave
+                image #sidebar-demo:section:pinned:chevron @317,308.19,12,12 deco leave
+                text @335,307.19,182,14 t="Pinned" leave
+             generic #sidebar-demo:sec:pinned:wrap @309,316.91,36,45.8
+              list #sidebar-demo:sec:pinned:rows @309,315.57,36,74 lb="Pinned"
+               listitem #sidebar-demo:row:inbox @309,315.57,36,36 lb="Inbox" tab
+                image @319,325.57,16,16 deco
+               listitem #sidebar-demo:row:deploys @309,353.57,36,36 lb="Deploys" tab
+                image @319,363.57,16,16 deco
+                status @330,356.57,12,12 lb="Live"
+                 generic @330,356.57,12,12
+                  generic @333,359.57,6,6
+            generic @309,366.71,36,135.29
+             generic #sidebar-demo:sec:projects:head @309,366.71,36,13
+              generic #sidebar-demo:sec:projects:title @309,333.19,216,26 leave
+               button #sidebar-demo:section:projects @309,333.19,216,22 lb="Projects" leave
+                image #sidebar-demo:section:projects:chevron @317,338.19,12,12 deco leave
+                text @335,337.19,182,14 t="Projects" leave
+              generic #sidebar-demo:sec:projects:line @309,366.71,36,5
+               generic @309,366.71,36,1
+             generic #sidebar-demo:sec:projects:wrap @309,379.71,36,122.29
+              list #sidebar-demo:sec:projects:rows @309,379.71,36,112 lb="Projects"
+               listitem #sidebar-demo:row:atlas @309,379.71,44.37,36.42 lb="Atlas" tab
+                image @319,389.71,16,16 deco
+               listitem #sidebar-demo:row:beacon @309,418.13,44.37,36.42 lb="Beacon" tab
+                image @319,428.13,16,16 deco
+               listitem #sidebar-demo:row:cinder @309,456.55,44.37,36.42 lb="Cinder" tab
+                image @319,466.55,16,16 deco
          generic @433.59,259,625.41,380
           text @454.59,280,583.41,18 t="The project Cinder"
         text #sidebar-note @301,651,758,18 t="Opened cinder"

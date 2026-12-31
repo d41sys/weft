@@ -372,21 +372,24 @@ generic @0,0,1100,900
       generic @301,259,758,204
        generic @301,259,758,204
         generic #expandable-toolbar-demo @301,259,758,174
-         generic #expandable-toolbar-demo-panel-1 @314,272,732,106
-          generic @327,283,706,24
-           image @327,288,14,14 deco
-           text @349,287,42.47,16 t="Layout"
-           generic @399.47,295,601.53,0
-           button #expandable-toolbar-demo-close @1009,283,24,24 lb="Collapse toolbar panel" tab
-            image @1014,288,14,14 deco
-          text @327,315,706,16 t="Split the panels and set the density."
-          generic @327,339,706,28
-           button #expandable-toolbar-demo-act-0 @327,339,77.58,28 lb="Split right" tab
-            text @336,345,59.58,16 t="Split right"
-           button #expandable-toolbar-demo-act-1 @410.58,339,74.41,28 lb="Compact" tab
-            text @419.58,345,56.41,16 t="Compact"
-           button #expandable-toolbar-demo-act-2 @490.98,339,80.91,28 lb="Reset grid" tab
-            text @499.98,345,62.91,16 t="Reset grid"
+         generic #expandable-toolbar-demo-panel @314,272,732,116
+          generic @314,272,732,116
+           generic #expandable-toolbar-demo-panel-1 @314,272,732,106
+            generic @327,283,706,24
+             image @327,288,14,14 deco
+             text @349,287,42.47,16 t="Layout"
+             generic @399.47,295,601.53,0
+             button #expandable-toolbar-demo-close @1009,283,24,24 lb="Collapse toolbar panel" tab
+              image @1014,288,14,14 deco
+            text @327,315,706,16 t="Split the panels and set the density."
+            generic @327,339,706,28
+             button #expandable-toolbar-demo-act-0 @327,339,77.58,28 lb="Split right" tab
+              text @336,345,59.58,16 t="Split right"
+             button #expandable-toolbar-demo-act-1 @410.58,339,74.41,28 lb="Compact" tab
+              text @419.58,345,56.41,16 t="Compact"
+             button #expandable-toolbar-demo-act-2 @490.98,339,80.91,28 lb="Reset grid" tab
+              text @499.98,345,62.91,16 t="Reset grid"
+           generic @314,378,732,10
          toolbar #expandable-toolbar-demo-toolbar @314,388,732,32 lb="Quick actions"
           button #expandable-toolbar-demo-tool-0 @318,392,87.65,24 lb="Search" tab
            image @331,398,12,12 deco

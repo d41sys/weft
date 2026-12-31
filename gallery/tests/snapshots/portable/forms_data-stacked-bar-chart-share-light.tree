@@ -234,15 +234,21 @@ generic @0,0,1100,900 hov
         image #stacked-bar-chart-demo @301,-141,758,226 lb="Render time"
          generic @301,-141,758,226
           list #stacked-bar-chart-demo:legend @301,-141,758,16
-           listitem #stacked-bar-chart-demo:legend:0 @301,-141,49.42,16 lb="Layout"
+           listitem #stacked-bar-chart-demo:legend:0 @301,-141,71.06,16 lb="Layout"
             generic @301,-137,8,8
             text @315,-141,35.42,16 t="Layout"
-           listitem #stacked-bar-chart-demo:legend:1 @362.42,-141,36.61,16 lb="Text"
-            generic @362.42,-137,8,8
-            text @376.42,-141,22.61,16 t="Text"
-           listitem #stacked-bar-chart-demo:legend:2 @411.03,-141,37.42,16 lb="GPU"
-            generic @411.03,-137,8,8
-            text @425.03,-141,23.42,16 t="GPU"
+            generic @356.42,-141,15.64,16
+             text @356.42,-141,11,16 t="—"
+           listitem #stacked-bar-chart-demo:legend:1 @384.06,-141,58.25,16 lb="Text"
+            generic @384.06,-137,8,8
+            text @398.06,-141,22.61,16 t="Text"
+            generic @426.67,-141,15.64,16
+             text @426.67,-141,11,16 t="—"
+           listitem #stacked-bar-chart-demo:legend:2 @454.31,-141,59.06,16 lb="GPU"
+            generic @454.31,-137,8,8
+            text @468.31,-141,23.42,16 t="GPU"
+            generic @497.73,-141,15.64,16
+             text @497.73,-141,11,16 t="—"
           generic @301,-117,758,202
            generic @301,-117,758,180
             generic @301,-117,758,1
@@ -325,18 +331,24 @@ generic @0,0,1100,900 hov
         image #stacked-bar-chart-laid @301,361,758,232 lb="Render time" hov
          generic @301,361,758,232 hov
           list #stacked-bar-chart-laid:legend @301,361,758,24 hov
-           listitem @301,361,65.42,24
-            button #stacked-bar-chart-laid:legend:0 @301,361,65.42,24 lb="Layout" ck tab
+           listitem @301,361,93.88,24
+            button #stacked-bar-chart-laid:legend:0 @301,361,93.88,24 lb="Layout" ck tab
              generic @309,369,8,8
              text @323,365,35.42,16 t="Layout"
-           listitem @378.42,361,52.61,24
-            button #stacked-bar-chart-laid:legend:1 @378.42,361,52.61,24 lb="Text" ck tab
-             generic @386.42,369,8,8
-             text @400.42,365,22.61,16 t="Text"
-           listitem @443.03,361,53.42,24
-            button #stacked-bar-chart-laid:legend:2 @443.03,361,53.42,24 lb="GPU" ck tab
-             generic @451.03,369,8,8
-             text @465.03,365,23.42,16 t="GPU"
+             generic @364.42,365,22.46,16
+              text @364.42,365,11,16 t="—"
+           listitem @406.88,361,81.07,24
+            button #stacked-bar-chart-laid:legend:1 @406.88,361,81.07,24 lb="Text" ck tab
+             generic @414.88,369,8,8
+             text @428.88,365,22.61,16 t="Text"
+             generic @457.49,365,22.46,16
+              text @457.49,365,11,16 t="—"
+           listitem @499.95,361,81.88,24
+            button #stacked-bar-chart-laid:legend:2 @499.95,361,81.88,24 lb="GPU" ck tab
+             generic @507.95,369,8,8
+             text @521.95,365,23.42,16 t="GPU"
+             generic @551.37,365,22.46,16
+              text @551.37,365,11,16 t="—"
           generic @301,393,758,200
            generic @333,393,697,200
             generic @333,393,1,200
