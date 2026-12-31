@@ -762,6 +762,161 @@ mod tests {
         }
     }
 
+    /// The pixels of `texture`, 4 bytes each, row after row.
+    fn pixels(gpu: &Gpu, texture: &wgpu::Texture) -> Vec<u8> {
+        let (width, height) = (texture.width(), texture.height());
+        let row = (width * 4).next_multiple_of(wgpu::COPY_BYTES_PER_ROW_ALIGNMENT);
+        let pixels = gpu.device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("test pixels"),
+            size: u64::from(row * height),
+            usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+            mapped_at_creation: false,
+        });
+        let mut encoder = gpu.device.create_command_encoder(&Default::default());
+        encoder.copy_texture_to_buffer(
+            texture.as_image_copy(),
+            wgpu::TexelCopyBufferInfo {
+                buffer: &pixels,
+                layout: wgpu::TexelCopyBufferLayout {
+                    offset: 0,
+                    bytes_per_row: Some(row),
+                    rows_per_image: None,
+                },
+            },
+            texture.size(),
+        );
+        gpu.queue.submit(Some(encoder.finish()));
+        pixels.map_async(wgpu::MapMode::Read, .., |read| read.expect("the pixels"));
+        gpu.device
+            .poll(wgpu::PollType::wait_indefinitely())
+            .expect("the copy completes");
+        let bytes = pixels.slice(..).get_mapped_range().expect("the pixels");
+        let rows = bytes.chunks_exact(row as usize);
+        rows.flat_map(|r| &r[..width as usize * 4])
+            .copied()
+            .collect()
+    }
+
+    /// Frames of a scroll are drawn into the picture of the window itself. Each shows what a
+    /// renderer that never drew one before makes of it, as does a small change after them, which
+    /// has no frame before it to be drawn onto, and a frame that reads what is under a layer.
+    #[test]
+    fn a_frame_drawn_straight_into_its_target_is_the_one_that_is_copied() {
+        let Ok(gpu) = Gpu::headless() else {
+            eprintln!("no GPU adapter: skipped");
+            return;
+        };
+        let (device, queue) = (&gpu.device, &gpu.queue);
+        let format = wgpu::TextureFormat::Bgra8Unorm;
+        // Not a multiple of what the renderer rounds the size of its own textures to.
+        let (width, height) = (250, 130);
+        let target = || {
+            device.create_texture(&wgpu::TextureDescriptor {
+                label: Some("window picture"),
+                size: wgpu::Extent3d {
+                    width,
+                    height,
+                    depth_or_array_layers: 1,
+                },
+                mip_level_count: 1,
+                sample_count: 1,
+                dimension: wgpu::TextureDimension::D2,
+                format,
+                usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
+                view_formats: &[],
+            })
+        };
+        let list = |y: f32, dot: f32, glass: bool| {
+            let rect = |rect: Rect, radius: f32, color: Color| Cmd::Rect {
+                rect,
+                radii: Radii::all(radius),
+                paint: Paint::Solid(color),
+            };
+            let mut cmds: Vec<Cmd> = (0..8)
+                .map(|i| {
+                    let row = Rect::new(-2.0, i as f32 * 20.0 - y, 254.0, 17.3);
+                    rect(row, 5.0, Color::new(0.1 * i as f32, 0.5, 0.3, 0.8))
+                })
+                .collect();
+            cmds.push(rect(Rect::new(dot, 50.0, 9.0, 9.0), 4.5, Color::BLACK));
+            if glass {
+                cmds.push(Cmd::PushLayer(weft_gfx::Layer {
+                    id: 1,
+                    bounds: Rect::new(30.0, 30.0, 120.0, 60.0),
+                    radii: Radii::all(8.0),
+                    opacity: 0.9,
+                    transform: weft_base::Transform::IDENTITY.into(),
+                    blend: weft_base::BlendMode::Normal,
+                    filters: Vec::new(),
+                    effect: None,
+                    backdrop: vec![weft_base::Filter::Blur(4.0)],
+                }));
+                cmds.push(Cmd::PopLayer);
+            }
+            DisplayList {
+                cmds,
+                clear: Color::WHITE,
+                size: Size::new(250.0, 130.0),
+                scale: 1.0,
+            }
+        };
+        let mut fonts = FontSystem::new();
+        let mut renderer = Renderer::new(device, queue, format);
+        let mut timer = FrameTimer::new(device, queue);
+        let mut frame = |renderer: &mut Renderer, list: &DisplayList, timer: Option<&mut _>| {
+            let picture = target();
+            let view = Target::Here(picture.create_view(&Default::default()));
+            let (stats, timing) = renderer
+                .render_with_timing(device, queue, &mut fonts, list, view, width, height, timer);
+            (pixels(&gpu, &picture), stats, timing)
+        };
+        let (mut calls, mut damage) = (Vec::new(), Vec::new());
+        for (n, list) in [
+            list(0.0, 10.0, false),
+            list(1.5, 10.0, false),
+            list(3.0, 10.0, false),
+            list(3.0, 14.0, false),
+            list(3.0, 18.0, false),
+            list(4.5, 18.0, false),
+            list(6.0, 18.0, true),
+            list(7.5, 18.0, true),
+            list(9.0, 18.0, true),
+        ]
+        .iter()
+        .enumerate()
+        {
+            let (got, drawn, _) = frame(&mut renderer, list, None);
+            let mut new = Renderer::new(device, queue, format);
+            let (want, copied, _) = frame(&mut new, list, None);
+            assert!(got == want, "frame {n}");
+            calls.push(i64::from(copied.draw_calls) - i64::from(drawn.draw_calls));
+            damage.push(drawn.damage);
+        }
+        // The copy is one draw, the only one a frame that is drawn whole can do without.
+        assert_eq!(calls[..3], [0, 1, 1]);
+        // The first small change is drawn whole, onto the retained frame, and the next onto that.
+        assert_eq!(damage[3], Some(Rect::new(0.0, 0.0, 250.0, 130.0)));
+        assert!(damage[4].is_some_and(|d| d.w < 20.0), "{:?}", damage[4]);
+        let copied = calls[6..].iter().all(|&saved| saved <= 0);
+        assert!(copied, "the layer reads what is under it: {calls:?}");
+
+        let Some(timer) = timer.as_mut() else {
+            return;
+        };
+        for y in [20.0, 21.5] {
+            frame(&mut renderer, &list(y, 18.0, false), None);
+        }
+        let (.., timing) = frame(&mut renderer, &list(23.0, 18.0, false), Some(timer));
+        for _ in 0..2 {
+            device
+                .poll(wgpu::PollType::wait_indefinitely())
+                .expect("test work completes");
+            timer.poll(device, queue);
+        }
+        let ms = timing.expect("a timing").get().copied().flatten();
+        assert!(ms.is_some_and(|ms| ms > 0.0), "GPU elapsed time: {ms:?}");
+    }
+
     #[test]
     fn device_loss_wakes_a_waiting_host_once() {
         let Ok(mut gpu) = Gpu::headless() else {
@@ -933,34 +1088,9 @@ mod tests {
         assert_eq!(timing.is_some(), timer.is_some(), "the timer is free");
         assert!(render(&next, true, None).0.damage.is_some());
 
-        let row = (width * 4).next_multiple_of(wgpu::COPY_BYTES_PER_ROW_ALIGNMENT);
-        let pixels = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("late target pixels"),
-            size: u64::from(row * height),
-            usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
-            mapped_at_creation: false,
-        });
-        let mut encoder = device.create_command_encoder(&Default::default());
-        encoder.copy_texture_to_buffer(
-            texture.as_image_copy(),
-            wgpu::TexelCopyBufferInfo {
-                buffer: &pixels,
-                layout: wgpu::TexelCopyBufferLayout {
-                    offset: 0,
-                    bytes_per_row: Some(row),
-                    rows_per_image: None,
-                },
-            },
-            texture.size(),
-        );
-        queue.submit(Some(encoder.finish()));
-        pixels.map_async(wgpu::MapMode::Read, .., |read| read.expect("the pixels"));
-        device
-            .poll(wgpu::PollType::wait_indefinitely())
-            .expect("the copy completes");
-        let bytes = pixels.slice(..).get_mapped_range().expect("the pixels");
+        let bytes = pixels(&gpu, &texture);
         let at = |x: u32, y: u32| {
-            let i = (y * row + x * 4) as usize;
+            let i = ((y * width + x) * 4) as usize;
             [bytes[i], bytes[i + 1], bytes[i + 2]]
         };
         assert_eq!(at(2, 2), [0, 0, 0], "the ground of the next");

@@ -1084,7 +1084,7 @@ mod tests {
     #[cfg(not(target_family = "wasm"))]
     #[test]
     fn atlas_recycled_sdf_page_with_adjacent_opaque_block_has_zero_fringe() {
-        use crate::gpu::{FMT, GlyphInst, PASS_BYTES, Pipe};
+        use crate::gpu::{GlyphInst, PASS_BYTES, Pipe};
         use std::num::NonZeroU64;
 
         let Some((device, queue, gpu)) = test_gpu() else {
@@ -1153,7 +1153,7 @@ mod tests {
             mip_level_count: 1,
             sample_count: 1,
             dimension: wgpu::TextureDimension::D2,
-            format: FMT,
+            format: gpu.format,
             usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
             view_formats: &[],
         });

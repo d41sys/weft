@@ -180,6 +180,8 @@ fn what_a_frame_leaves_out_comes_with_those_after_it() {
         *cmds.last_mut().expect("the dot") = dot(frames as f32 * 4.0);
     }
     assert!(frames >= 10, "{frames} frames for 18 glyphs");
+    // The frame before may have been drawn past the one that is kept, which this brings up to it.
+    rig.draw(&list(cmds.clone()));
     assert!(rig.draw(&list(cmds.clone())).damage.is_none());
     let filled_in = rig.pixels();
     rig.renderer.release();

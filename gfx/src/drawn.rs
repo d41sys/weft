@@ -14,6 +14,7 @@ use wgpu::naga;
 
 use crate::{ImageData, NativeTexture, RendererId};
 
+/// Of the pictures of drawings. An effect draws into a layer, which has the renderer's own.
 const FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8Unorm;
 const DEPTH: wgpu::TextureFormat = wgpu::TextureFormat::Depth24Plus;
 const SAMPLES: u32 = 4;
@@ -48,9 +49,11 @@ impl<T: Clone> Kept<T> {
     }
 }
 
-/// The shaders one renderer compiles on a thread (`Renderer::compile_apart`).
-#[derive(Default)]
+/// What the shaders of one renderer draw onto, and those it compiles on a thread
+/// (`Renderer::compile_apart`).
 pub(crate) struct Apart {
+    /// The format of its layers.
+    layers: wgpu::TextureFormat,
     /// Tells the window to draw again; unset for a renderer that waits for its shaders.
     wake: OnceLock<Box<dyn Fn() + Send + Sync>>,
     /// Those being compiled, by the place each is at.
@@ -66,6 +69,15 @@ impl std::fmt::Debug for Apart {
 }
 
 impl Apart {
+    pub fn new(layers: wgpu::TextureFormat) -> Apart {
+        Apart {
+            layers,
+            wake: OnceLock::new(),
+            asked: Mutex::default(),
+            ready: AtomicBool::new(false),
+        }
+    }
+
     #[cfg_attr(target_family = "wasm", allow(unused_variables))]
     pub fn set_wake(&self, wake: impl Fn() + Send + Sync + 'static) {
         #[cfg(not(target_family = "wasm"))]
@@ -318,7 +330,7 @@ impl Shader {
     fn built(&self, renderer: &RendererId, device: &wgpu::Device) -> Option<Built> {
         self.0
             .built
-            .get(renderer, |_| true, || Some(self.build(device)))
+            .get(renderer, |_| true, || Some(self.build(renderer, device)))
     }
 
     /// What it is compiled to for `renderer`, or `None` while a thread compiles it, for a
@@ -344,7 +356,7 @@ impl Shader {
             .name("weft-gpu-drawing".into())
             .spawn(move || {
                 // Before the lock is taken: another window looks for its own in the same place.
-                let built = shader.build(&on);
+                let built = shader.build(&id, &on);
                 shader.0.built.get(&id, |_| true, || Some(built));
                 let apart = &id.0;
                 apart.asked().retain(|p| *p != place);
@@ -361,7 +373,7 @@ impl Shader {
         self.built(renderer, device)
     }
 
-    fn build(&self, device: &wgpu::Device) -> Built {
+    fn build(&self, renderer: &RendererId, device: &wgpu::Device) -> Built {
         let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("weft app shader"),
             source: wgpu::ShaderSource::Wgsl(self.0.source.as_str().into()),
@@ -439,7 +451,10 @@ impl Shader {
                 entry_point: Some("weft_fragment"),
                 compilation_options: Default::default(),
                 targets: &[Some(wgpu::ColorTargetState {
-                    format: FORMAT,
+                    format: match self.0.kind {
+                        Kind::Effect => renderer.0.layers,
+                        Kind::Picture | Kind::Mesh => FORMAT,
+                    },
                     blend: Some(wgpu::BlendState::PREMULTIPLIED_ALPHA_BLENDING),
                     write_mask: wgpu::ColorWrites::ALL,
                 })],
