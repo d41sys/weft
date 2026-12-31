@@ -5,7 +5,9 @@ use weft::{Align, Color, ColorExt, Cx, El, Key, Role, Theme, col, el, row, text}
 use crate::choice::Tone;
 use crate::look::{scaled, tone_color};
 
-/// A contribution activity heatmap arranged in columns (weeks) × rows (days).
+/// A contribution activity heatmap arranged in columns (weeks) × rows (days). For days that have
+/// a date, with the months over them and a day to choose, take a
+/// [`YearInDays`](crate::YearInDays).
 pub struct ContributionCalendar {
     key: Option<Key>,
     label: String,
@@ -15,6 +17,7 @@ pub struct ContributionCalendar {
     cell: f32,
     gap: f32,
     show_legend: bool,
+    thresholds: Option<[u32; 4]>,
 }
 
 impl ContributionCalendar {
@@ -32,7 +35,15 @@ impl ContributionCalendar {
             cell: 12.0,
             gap: 3.0,
             show_legend: true,
+            thresholds: None,
         }
+    }
+
+    /// The least count of each of the four shades, in place of quarters of the largest: the
+    /// same count then has the same shade in every calendar. A count under the first is empty.
+    pub fn thresholds(mut self, least: [u32; 4]) -> Self {
+        self.thresholds = Some(least);
+        self
     }
 
     /// Sets an element key.
@@ -78,7 +89,7 @@ impl ContributionCalendar {
             for row_idx in 0..self.rows {
                 let idx = col_idx * self.rows + row_idx;
                 let v = self.values.get(idx).copied().unwrap_or(0);
-                let lvl = bucket_level(v, max_v);
+                let lvl = shade_of(v, max_v, self.thresholds.as_ref());
                 week = week.child(
                     heat_cell(t, base, lvl, false)
                         .size(self.cell, self.cell)
@@ -148,6 +159,18 @@ pub(crate) fn heat_scale<S>(cx: &Cx, base: Color, less: &str, more: &str) -> El<
     legend.child(text(more).font_size(t.text.xs.size).color(c.text_muted))
 }
 
+/// The shade of `count`: by the least count of each when the app gave them, else by quarters of
+/// `max`.
+pub(crate) fn shade_of(count: u32, max: u32, least: Option<&[u32; 4]>) -> u8 {
+    match least {
+        Some(least) => least
+            .iter()
+            .rposition(|&l| count > 0 && count >= l)
+            .map_or(0, |i| i as u8 + 1),
+        None => bucket_level(count, max),
+    }
+}
+
 /// Maps a value in `0..=max` into a 5-level intensity bucket (`0..=4`).
 pub fn bucket_level(value: u32, max: u32) -> u8 {
     heat_level(f64::from(value), f64::from(max))
@@ -173,7 +196,16 @@ pub fn heat_level(value: f64, max: f64) -> u8 {
 
 #[cfg(test)]
 mod tests {
-    use super::{bucket_level, heat_level};
+    use super::{bucket_level, heat_level, shade_of};
+
+    #[test]
+    fn a_count_takes_the_highest_shade_whose_least_it_reaches() {
+        let least = [2, 5, 10, 20];
+        let shades = [0, 1, 2, 4, 5, 10, 19, 20, 900].map(|n| shade_of(n, 900, Some(&least)));
+        assert_eq!(shades, [0, 0, 1, 1, 2, 3, 3, 4, 4]);
+        // Nothing is empty even where the first shade starts at zero.
+        assert_eq!(shade_of(0, 9, Some(&[0, 1, 2, 3])), 0);
+    }
 
     #[test]
     fn heat_level_takes_quarters_of_the_largest_and_nothing_for_none() {
