@@ -95,5 +95,9 @@ web-sys = { workspace = true, features = [
 name = "media_mac"
 harness = false
 
+[[test]]
+name = "panel_mac"
+harness = false
+
 [lints]
 workspace = true

@@ -118,7 +118,7 @@ pub struct Inset {
 pub struct WindowInfo {
     /// Whether the window is in fullscreen mode.
     pub fullscreen: bool,
-    /// Whether the window is zoomed or maximized.
+    /// Whether the window is zoomed or maximized. Never on macOS for a window without a frame.
     pub zoomed: bool,
     /// Whether the window is minimized.
     pub minimised: bool,

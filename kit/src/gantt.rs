@@ -283,8 +283,13 @@ impl<S: 'static> GanttChart<S> {
         let row_h = scaled(t, 36.0);
         let snap_step = self.snap;
         let track_fixed_w = self.bucket_width.map(|bw| bw * total);
-        let est_track_w =
-            track_fixed_w.unwrap_or_else(|| (cx.size().0 - self.label_width - 96.0).max(240.0));
+        let scroll_key = format!("{key_str}:scroll");
+        let beside_track = self.label_width + 8.0 + t.spacing.s3 * 2.0;
+        // Nothing is dragged before the first layout, which says how wide the chart is.
+        let track_w = track_fixed_w.unwrap_or_else(|| {
+            let view_w = cx.horizontal_viewport(&scroll_key).map_or(0.0, |v| v.1);
+            (view_w - beside_track).max(1.0)
+        });
 
         let header = row()
             .w_full()
@@ -390,11 +395,11 @@ impl<S: 'static> GanttChart<S> {
                     let orig_start = task.start;
                     diamond = diamond
                         .cursor(Cursor::Grab)
-                        .on_drag_with(move |s, a, drag| {
+                        .on_drag_from_press(move |s, a, drag| {
                             if !matches!(drag.phase, DragPhase::Move | DragPhase::End) {
                                 return;
                             }
-                            let du = (drag.dx / est_track_w) * total;
+                            let du = (drag.dx / track_w) * total;
                             let next = snap_gantt_unit(orig_start + du, snap_step, 0.0, total);
                             mv(s, a, id.clone(), next, (next + 0.1).min(total));
                         });
@@ -467,18 +472,22 @@ impl<S: 'static> GanttChart<S> {
                     let id = task.id.clone();
                     let orig_s = task.start;
                     let dur = (task.end - task.start).max(snap_step);
-                    bar = bar.cursor(Cursor::Grab).on_drag_with(move |s, a, drag| {
-                        if !matches!(drag.phase, DragPhase::Move | DragPhase::End) {
-                            return;
-                        }
-                        let bar_w = drag.size.w.max(16.0);
-                        let track_px = (bar_w / w_frac).max(120.0);
-                        let du = (drag.dx / track_px) * total;
-                        let ns =
-                            snap_gantt_unit(orig_s + du, snap_step, 0.0, (total - dur).max(0.0));
-                        let ne = (ns + dur).min(total);
-                        mv(s, a, id.clone(), ns, ne);
-                    });
+                    bar = bar
+                        .cursor(Cursor::Grab)
+                        .on_drag_from_press(move |s, a, drag| {
+                            if !matches!(drag.phase, DragPhase::Move | DragPhase::End) {
+                                return;
+                            }
+                            let du = (drag.dx / track_w) * total;
+                            let ns = snap_gantt_unit(
+                                orig_s + du,
+                                snap_step,
+                                0.0,
+                                (total - dur).max(0.0),
+                            );
+                            let ne = (ns + dur).min(total);
+                            mv(s, a, id.clone(), ns, ne);
+                        });
                 }
                 if let Some(rz) = &self.on_resize {
                     let rz_l = Rc::clone(rz);
@@ -497,11 +506,11 @@ impl<S: 'static> GanttChart<S> {
                         .cursor(Cursor::ResizeX)
                         .hover_fill(bar_col.with_alpha(0.35))
                         .a11y_hidden(true)
-                        .on_drag_with(move |s, a, drag| {
+                        .on_drag_from_press(move |s, a, drag| {
                             if !matches!(drag.phase, DragPhase::Move | DragPhase::End) {
                                 return;
                             }
-                            let du = (drag.dx / est_track_w) * total;
+                            let du = (drag.dx / track_w) * total;
                             let ns = snap_gantt_unit(
                                 orig_s + du,
                                 snap_step,
@@ -520,11 +529,11 @@ impl<S: 'static> GanttChart<S> {
                         .cursor(Cursor::ResizeX)
                         .hover_fill(bar_col.with_alpha(0.35))
                         .a11y_hidden(true)
-                        .on_drag_with(move |s, a, drag| {
+                        .on_drag_from_press(move |s, a, drag| {
                             if !matches!(drag.phase, DragPhase::Move | DragPhase::End) {
                                 return;
                             }
-                            let du = (drag.dx / est_track_w) * total;
+                            let du = (drag.dx / track_w) * total;
                             let ne = snap_gantt_unit(
                                 orig_e + du,
                                 snap_step,
@@ -539,7 +548,7 @@ impl<S: 'static> GanttChart<S> {
                     let pr = Rc::clone(pr);
                     let id = task.id.clone();
                     let orig_p = task.progress;
-                    let est_bar_w = (est_track_w * w_frac).max(24.0);
+                    let bar_w = (track_w * w_frac).max(24.0);
                     let knob = el()
                         .key(format!("{key_str}:bar:{}:progress", task.id))
                         .absolute()
@@ -553,11 +562,11 @@ impl<S: 'static> GanttChart<S> {
                         .border(1.5, bar_col)
                         .cursor(Cursor::ResizeX)
                         .a11y_hidden(true)
-                        .on_drag_with(move |s, a, drag| {
+                        .on_drag_from_press(move |s, a, drag| {
                             if !matches!(drag.phase, DragPhase::Move | DragPhase::End) {
                                 return;
                             }
-                            let next = ((orig_p + drag.dx / est_bar_w) * 20.0).round() / 20.0;
+                            let next = ((orig_p + drag.dx / bar_w) * 20.0).round() / 20.0;
                             pr(s, a, id.clone(), next.clamp(0.0, 1.0));
                         });
                     bar = bar.child(knob);
@@ -661,12 +670,11 @@ impl<S: 'static> GanttChart<S> {
             .child(header)
             .child(Divider::horizontal().build(cx))
             .child(rows_col);
-        let body = if let Some(tw) = track_fixed_w {
-            let full_w = self.label_width + tw + t.spacing.s3 * 2.0 + 8.0;
-            row().w_full().scroll_x().child(body.w(full_w))
-        } else {
-            body
+        let body = match track_fixed_w {
+            Some(tw) => body.w(beside_track + tw),
+            None => body,
         };
+        let body = row().key(scroll_key).w_full().scroll_x().child(body);
 
         card_frame(t, CardStyle::Panel, col())
             .key(self.key)

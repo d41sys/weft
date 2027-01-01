@@ -754,6 +754,8 @@ pub(crate) struct Props {
     pub on_press: Option<Handler>,
     pub on_hover: Option<HoverHandler>,
     pub on_drag: Option<DragHandler>,
+    /// The `on_drag` of the press runs until the button goes up, whatever the view builds since.
+    pub drag_from_press: bool,
     /// Runs as the pointer moves over the element, with the point in its own box.
     pub on_pointer_move: Option<PointerMoveHandler>,
     /// What `on_pointer_move` reads at a point (`pointer_reads`).
@@ -1089,6 +1091,7 @@ fn plain(dir: Dir, text: Option<String>) -> Props {
         on_press: None,
         on_hover: None,
         on_drag: None,
+        drag_from_press: false,
         on_pointer_move: None,
         pointer_reads: 0,
         on_wheel: None,
@@ -2281,7 +2284,23 @@ impl<S: 'static> El<S> {
     /// `on_drag`, with the window to act on as the second argument.
     #[track_caller]
     pub fn on_drag_with(mut self, handler: impl Fn(&mut S, &mut Act, DragEvent) + 'static) -> Self {
-        self.p().on_drag = Some(Rc::new(move |s, a, e| handler(downcast_mut::<S>(s), a, e)));
+        let p = self.p();
+        p.on_drag = Some(Rc::new(move |s, a, e| handler(downcast_mut::<S>(s), a, e)));
+        p.drag_from_press = false;
+        self
+    }
+
+    /// `on_drag_with`, where the handler there was when the button went down hears the whole drag,
+    /// even when the view puts the element somewhere else meanwhile, or nowhere. What the handler captured is
+    /// then from before the drag: add `DragEvent::dx` and `dy` to it. With `on_drag_with` the
+    /// handler is a new one after every rebuild, and the same sum would count the way twice.
+    #[track_caller]
+    pub fn on_drag_from_press(
+        mut self,
+        handler: impl Fn(&mut S, &mut Act, DragEvent) + 'static,
+    ) -> Self {
+        self = self.on_drag_with(handler);
+        self.p().drag_from_press = true;
         self
     }
 

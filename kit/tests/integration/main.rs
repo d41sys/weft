@@ -82,6 +82,7 @@ mod reported;
 mod rich_text_editor;
 mod router;
 mod scene3d;
+mod schedule_drag;
 mod schema;
 mod schematic;
 mod scroll_fx;
