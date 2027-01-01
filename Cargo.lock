@@ -3794,7 +3794,6 @@ dependencies = [
  "foldhash 0.2.0",
  "gif",
  "image-webp",
- "objc2 0.6.5",
  "png",
  "resvg",
  "serde_json",

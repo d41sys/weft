@@ -2366,6 +2366,11 @@ impl Host {
         let Some(win) = self.wins.get_mut(&id) else {
             return;
         };
+        // winit says of every new window that it has no focus: nothing was lost by that, and a
+        // panel that closes when it loses the focus stays open.
+        if !focused && !win.focused {
+            return;
+        }
         if focused {
             win.sync_reduced_motion();
             win.sync_system();

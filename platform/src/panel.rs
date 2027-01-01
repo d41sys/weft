@@ -424,13 +424,13 @@ pub(crate) fn represented_file(window: &Window, path: Option<&std::path::Path>, 
 #[cfg(target_os = "macos")]
 mod imp {
     use std::cell::Cell;
-    use std::ffi::{CStr, c_void};
+    use std::ffi::CStr;
     use std::sync::{LazyLock, OnceLock};
 
     use objc2::declare::ClassBuilder;
-    use objc2::rc::Retained;
+    use objc2::rc::{Allocated, Retained};
     use objc2::runtime::{AnyClass, AnyObject, Bool, Imp, Sel};
-    use objc2::{ffi, msg_send, sel};
+    use objc2::{msg_send, sel};
     use objc2_foundation::{NSPoint, NSRect};
     use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
     use winit::window::Window;
@@ -500,67 +500,87 @@ mod imp {
         static NEXT: Cell<Option<&'static AnyClass>> = const { Cell::new(None) };
     }
 
-    type Allocate = unsafe extern "C-unwind" fn(&AnyClass, Sel, *mut c_void) -> *mut AnyObject;
+    type Init = unsafe extern "C-unwind" fn(
+        *mut AnyObject,
+        Sel,
+        NSRect,
+        usize,
+        usize,
+        Bool,
+    ) -> *mut AnyObject;
 
-    /// What `allocWithZone:` of the window classes did before `allocate`.
-    static BEFORE: OnceLock<Allocate> = OnceLock::new();
+    /// What the initializer of `NSWindow` did before `init`.
+    static BEFORE: OnceLock<Init> = OnceLock::new();
 
-    /// `allocWithZone:` of every window class: what it was, but for the one window of winit that
-    /// `made_as` makes a panel. AppKit gives some of its own windows another class the same way.
-    unsafe extern "C-unwind" fn allocate(
-        class: &AnyClass,
+    /// The initializer of `NSWindow`: what it was, but for the one window of winit that `made_as`
+    /// makes a panel. An initializer may give another object than the one it was called on, and
+    /// gives a panel here, whose own initializer then comes by with nothing in `NEXT`.
+    unsafe extern "C-unwind" fn init(
+        this: *mut AnyObject,
         sel: Sel,
-        zone: *mut c_void,
+        frame: NSRect,
+        mask: usize,
+        backing: usize,
+        defer: Bool,
     ) -> *mut AnyObject {
-        // winit's class has nothing of its own in the object, so nothing of it is missed.
-        let bare =
-            || class.superclass().map(AnyClass::instance_size) == Some(class.instance_size());
-        let made = (class.name() == c"WinitWindow" && bare())
-            .then(|| NEXT.take())
-            .flatten();
-        // SAFETY: an object of a window class with the one reference an `alloc` gives, or what
-        // was there before, asked as it was.
+        // SAFETY: an object that was allocated and not yet set up, which is this function's to
+        // use up: it goes to the initializer as it came, or is let go of, as macOS 27 was
+        // measured to allow for a window that was never set up. winit's class has no variable of its own, so winit
+        // misses none in the panel.
         unsafe {
-            match (made, BEFORE.get()) {
-                (None, Some(before)) => before(class, sel, zone),
-                _ => ffi::class_createInstance(made.unwrap_or(class), 0),
+            let class = (*this).class();
+            let bare =
+                || class.superclass().map(AnyClass::instance_size) == Some(class.instance_size());
+            let panel = (class.name() == c"WinitWindow" && bare())
+                .then(|| NEXT.take())
+                .flatten();
+            if let Some(panel) = panel {
+                drop(Retained::from_raw(this));
+                let panel: Allocated<AnyObject> = msg_send![panel, alloc];
+                let panel: Option<Retained<AnyObject>> = msg_send![
+                    panel,
+                    initWithContentRect: frame,
+                    styleMask: mask | NONACTIVATING_PANEL,
+                    backing: backing,
+                    defer: defer,
+                ];
+                return panel.map_or(std::ptr::null_mut(), Retained::into_raw);
+            }
+            match BEFORE.get() {
+                Some(before) => before(this, sel, frame, mask, backing, defer),
+                None => unreachable!("set before `init` is in its place"),
             }
         }
     }
 
-    /// Has `allocate` asked for every new window, from the first panel on.
-    fn ask_allocate() {
-        let sel = sel!(allocWithZone:);
-        let Some((window, method)) =
-            AnyClass::get(c"NSWindow").and_then(|c| Some((c, c.class_method(sel)?)))
-        else {
+    /// Puts `init` in its place, for the first panel. On the main thread, as all of windows is.
+    fn watch_init() {
+        let sel = sel!(initWithContentRect:styleMask:backing:defer:);
+        let Some(method) = AnyClass::get(c"NSWindow").and_then(|c| c.instance_method(sel)) else {
             return;
         };
-        BEFORE.get_or_init(|| {
-            // SAFETY: both functions have the arguments and the result of `allocWithZone:`, as
-            // the encoding says.
-            unsafe {
-                let before = std::mem::transmute::<Imp, Allocate>(method.implementation());
-                ffi::class_replaceMethod(
-                    std::ptr::from_ref(window.metaclass()).cast_mut(),
-                    sel,
-                    std::mem::transmute::<Allocate, Imp>(allocate),
-                    c"@@:^{_NSZone=}".as_ptr(),
-                );
-                before
+        if BEFORE.get().is_some() {
+            return;
+        }
+        // SAFETY: both functions have the arguments and the result of the initializer.
+        unsafe {
+            let before = std::mem::transmute::<Imp, Init>(method.implementation());
+            if BEFORE.set(before).is_ok() {
+                method.set_implementation(std::mem::transmute::<Init, Imp>(init));
             }
-        });
+        }
     }
 
     /// A window that does not activate the application has to be a panel, and winit makes none.
-    /// It is one from the start: winit and AppKit observe a window from when it is made, and an
+    /// It is one from the start. winit and AppKit observe a window from when it is made, and an
     /// observer that leaves a window whose class was changed since raises an exception, which
-    /// ends the program when the window closes.
+    /// ends the program when the window closes. And the window server is told only as a panel is
+    /// made that a click leaves the application as it is, not when the style is added later.
     pub(super) fn made_as<R>(options: &WindowOptions, make: impl FnOnce() -> R) -> R {
         if options.activating {
             return make();
         }
-        ask_allocate();
+        watch_init();
         NEXT.set(if options.takes_keys { *PANEL } else { *SIGN });
         let made = make();
         NEXT.set(None);
@@ -618,8 +638,6 @@ mod imp {
         unsafe {
             let panel: bool = msg_send![&*win, isKindOfClass: objc2::class!(NSPanel)];
             if panel {
-                let mask: usize = msg_send![&*win, styleMask];
-                let _: () = msg_send![&*win, setStyleMask: mask | NONACTIVATING_PANEL];
                 let _: () = msg_send![&*win, setBecomesKeyOnlyIfNeeded: Bool::NO];
                 // A panel goes away with its application unless told to stay, as a window does.
                 let _: () = msg_send![&*win, setHidesOnDeactivate: Bool::NO];
