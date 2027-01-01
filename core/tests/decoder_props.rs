@@ -1709,15 +1709,17 @@ fn an_svg_written_to_get_past_the_guards_is_refused() {
         let all = format!(r##"<use href="#{of}"/>"##).repeat(n);
         format!(r#"<g id="{of}{n}">{all}</g>"#)
     };
-    // `a` copied about 10,000 times.
+    // `a` copied 1,728 times, which is no reason to refuse it.
     let many = |a: &str| {
         format!(
             "<defs>{a}{}{}</defs>{}",
-            uses("a", 22),
-            uses("a22", 22),
-            uses("a2222", 21)
+            uses("a", 12),
+            uses("a12", 12),
+            uses("a1212", 12)
         )
     };
+    svg(&many(r#"<path id="a" d="M0 0h1v1z"/>"#)).expect("copies of a small path");
+    let named = |n: usize| again(n, &|i| format!(r#" x:a{i:x}="""#));
     let bodies = [
         (
             "a selector of many parts",
@@ -1789,6 +1791,23 @@ fn an_svg_written_to_get_past_the_guards_is_refused() {
                 r##"<tref href="#z"/>"##.repeat(600),
                 r##"<use href="#t"/>"##.repeat(29),
                 "<?a?>".repeat(21_000)
+            ),
+        ),
+        (
+            "copies of attributes of another namespace",
+            many(&format!(
+                r#"<path id="a" xmlns:x="u"{} d="M0 0h1v1z"/>"#,
+                named(8_000)
+            )),
+        ),
+        (
+            "copies of fonts past many attributes",
+            sheet(
+                &format!("g{{{}}}", "font:1px a;".repeat(4_500)),
+                &many(&format!(
+                    r#"<g id="a" xmlns:x="u"{}><path d="M0 0h1v1z"/></g>"#,
+                    named(800)
+                )),
             ),
         ),
         (
@@ -2019,7 +2038,7 @@ fn an_svg_written_to_get_past_the_guards_is_refused() {
                 &format!("*{}{{fill:red}}", "[zz]".repeat(1_000)),
                 &many(&format!(
                     r#"<path id="a" xmlns:x="u"{} zz="" d="M0 0h1v1z"/>"#,
-                    again(8_000, &|i| format!(r#" x:a{i:x}="""#))
+                    named(8_000)
                 )),
             ),
         ),
@@ -2042,6 +2061,9 @@ fn an_svg_written_to_get_past_the_guards_is_refused() {
     );
     assert!(flat.is_err());
 
+    let base64 = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut rng = Rng::new(7);
+    let font: String = (0..120_000).map(|_| *rng.choose(base64) as char).collect();
     // Ordinary drawings that are written in the same ways.
     for (what, body) in [
         (
@@ -2051,6 +2073,30 @@ fn an_svg_written_to_get_past_the_guards_is_refused() {
                 &again(300, &|i| {
                     format!(r#"<path class="cls-{}" d="M0 0h9v9z"/>"#, i * 4)
                 }),
+            ),
+        ),
+        (
+            "a map of many colours",
+            sheet(
+                &again(300, &|i| format!(".st{i}{{fill:#{i:03};}}")),
+                &again(2_200, &|i| {
+                    format!(r#"<path class="st{}" d="M0 0h9v9z"/>"#, i % 300)
+                }),
+            ),
+        ),
+        (
+            "what a drawing program keeps for its corners",
+            format!(
+                r#"<defs xmlns:i="http://www.inkscape.org/namespaces/inkscape"><i:path-effect effect="fillet_chamfer" nodesatellites_param="{}"/></defs><path d="M0 0h9v9z"/>"#,
+                "F,0,0,1,0,0,0,1 @ ".repeat(300)
+            ),
+        ),
+        (
+            "a label in HTML with a picture",
+            format!(
+                r#"<foreignObject><div xmlns="http://www.w3.org/1999/xhtml" style="{}"><img src="data:image/png;base64,{}"/></div></foreignObject><path d="M0 0h9v9z"/>"#,
+                "color:red;".repeat(500),
+                "A".repeat(5_000)
             ),
         ),
         (
@@ -2115,7 +2161,7 @@ fn an_svg_written_to_get_past_the_guards_is_refused() {
             sheet(
                 &format!(
                     "@font-face{{font-family:A;src:url(\"data:font/woff;base64,{}\")}}.a{{fill:red}}",
-                    "A".repeat(60_000)
+                    font
                 ),
                 r#"<path class="a" d="M0 0h9v9z"/>"#,
             ),

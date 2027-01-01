@@ -18,7 +18,7 @@ pub(super) const MAX_NESTING: usize = 48;
 /// Largest permitted count of `<use>` elements.
 const MAX_USE_ELEMENTS: usize = 256;
 /// How much may be made: an element is `ELEMENT`, an arc 1, and so are 8 other segments of a path,
-/// 4 bytes of its attributes and 16 steps of holding it against the selectors (`Css`). What is
+/// 4 bytes of its attributes and 64 steps of holding it against the selectors (`Css`). What is
 /// referred to counts once for every time it is made.
 const MAX_MADE: u64 = 1 << 17;
 /// Making an element takes some times as long as cutting an arc.
@@ -28,9 +28,9 @@ const MAX_MATCHES: u64 = 1 << 22;
 /// Most declarations times selectors in the style sheets: the parser gives each selector of a list
 /// its own copy of the declarations.
 const MAX_RULES: usize = 1 << 20;
-/// Most places for a mistake in the style sheets, times their bytes: for each the parser counts the
-/// letters before it.
-const MAX_MISTAKES: usize = 1 << 28;
+/// Most letters the parser may go through in the style sheets to say where a mistake is
+/// (`mistakes`).
+const MAX_MISTAKES: u64 = 200_000_000;
 /// Most comments in the style sheets. One after another in a selector are each a call inside the one
 /// before.
 const MAX_COMMENTS: usize = 256;
@@ -50,7 +50,8 @@ const MAX_VALUE: usize = 1 << 10;
 /// seconds and gigabytes.
 const MAX_NUMBER: f64 = 1e9;
 
-/// Elements the SVG library passes over, with their attributes.
+/// Elements of SVG the library passes over, with their attributes. So it does all those of another
+/// namespace.
 const UNREAD: [&str; 9] = [
     "animate",
     "animateColor",
@@ -63,7 +64,8 @@ const UNREAD: [&str; 9] = [
     "title",
 ];
 
-/// The namespaces whose attributes the SVG library reads, beside none.
+/// The namespaces whose attributes the SVG library reads, beside none. Of elements it reads only
+/// those of the first, and of none.
 const NAMESPACES: [&str; 3] = [
     "http://www.w3.org/2000/svg",
     "http://www.w3.org/1999/xlink",
@@ -87,7 +89,6 @@ pub(super) fn check(doc: &Document<'_>) -> Result<(), String> {
                 .collect()
         })
         .collect();
-    let bytes: usize = styles.iter().map(String::len).sum();
     // None of them is without its mark, and one in a comment or a string counts as well. A sheet
     // may end in the middle of one. A `;` is no such mark: the parser goes without it.
     let count = |marks: &[u8]| -> usize {
@@ -97,10 +98,10 @@ pub(super) fn check(doc: &Document<'_>) -> Result<(), String> {
     // A rule has one selector more than it has commas, so all the copies there can be are fewer
     // than this.
     let (selectors, declarations) = (count(b","), count(b":"));
-    let wrong: usize = styles.iter().map(|s| mistakes(s)).sum();
+    let wrong: u64 = styles.iter().map(|s| mistakes(s)).sum();
     let comments: usize = styles.iter().map(|s| s.matches("/*").count()).sum();
     if selectors.saturating_mul(declarations) > MAX_RULES
-        || wrong.saturating_mul(bytes) > MAX_MISTAKES
+        || wrong > MAX_MISTAKES
         || comments > MAX_COMMENTS
     {
         return Err("the style sheets are too long".into());
@@ -118,21 +119,26 @@ pub(super) fn check(doc: &Document<'_>) -> Result<(), String> {
     Source::read(doc, &sheet)?.weigh(0, 0).map(|_| ())
 }
 
-/// The most mistakes the parser may find in this CSS. A selector, a declaration and a rule with an
-/// `@` may each end in one, and in a value a `#` and a number are first tried as the start of a name.
-fn mistakes(css: &str) -> usize {
-    let (mut found, mut before) = (1, b' ');
-    for byte in css.bytes() {
-        found += usize::from(match byte {
+/// The most letters the parser may go through in this CSS to say where a mistake is: for each, all
+/// that are before it. A selector, a declaration and a rule with an `@` may each end in one, and in
+/// a value a `#` and a number are first tried as the start of a name. Each is made before the mark
+/// of the next, so it counts as being there.
+fn mistakes(css: &str) -> u64 {
+    let (mut letters, mut before) = (0u64, b' ');
+    for (at, byte) in css.bytes().enumerate() {
+        let mark = match byte {
             b',' | b'{' | b':' | b'@' | b'#' | b'+' | b'.' => true,
             // Not those inside a name.
             b'-' => !(before.is_ascii_alphabetic() || before == b'_'),
             b'0'..=b'9' => !(before.is_ascii_alphanumeric() || matches!(before, b'_' | b'-')),
             _ => false,
-        });
+        };
+        if mark {
+            letters += at as u64;
+        }
         before = byte;
     }
-    found
+    letters + css.len() as u64
 }
 
 /// A paint or a marker, which an element takes from the one it is in.
@@ -244,7 +250,8 @@ impl Source {
         }
         let mut styled = 0usize;
         let mut all_steps = 0u64;
-        let all_nodes = doc.descendants().count();
+        let all_attributes: usize = nodes.iter().map(|n| n.attributes().len()).sum();
+        let all = doc.descendants().count() + all_attributes;
         let (mut relative, mut sets_font, mut paints_as_shape) = (false, false, false);
         let mut elements: Vec<Element> = Vec::with_capacity(nodes.len());
         for (at, node) in nodes.iter().enumerate() {
@@ -271,12 +278,15 @@ impl Source {
                 steps: 0,
             };
             // The library does not read these, whatever they say.
-            if UNREAD.contains(&name) {
+            let space = node.tag_name().namespace();
+            if UNREAD.contains(&name) || space.is_some_and(|s| s != NAMESPACES[0]) {
                 let all = node.attributes().map(|a| a.value().len() as u64);
                 element.bytes += all.sum::<u64>();
                 elements.push(element);
                 continue;
             }
+            // Each is looked at, of whatever namespace.
+            element.bytes += node.attributes().len() as u64 / 2;
             let is_round = matches!(name, "circle" | "ellipse" | "rect");
             let mut own_relative = false;
             let mut declare = |name: &str, value: &str| {
@@ -296,6 +306,9 @@ impl Source {
                     declare(name, attribute.value())?;
                 }
             }
+            // Each declaration is looked for in the attributes there are: a font as its 14 parts.
+            let mut searches = 0u64;
+            let parts = |name: &str| if name == "font" { 14 } else { 1 };
             let steps = Cell::new(0);
             for rule in &sheet.rules {
                 steps.set(steps.get() + 1);
@@ -311,15 +324,18 @@ impl Source {
                     if styled > MAX_STYLED {
                         return Err("the style sheets give its elements too much".into());
                     }
+                    searches += parts(d.name);
                     declare(d.name, d.value)?;
                 }
             }
             for d in DeclarationTokenizer::from(node.attribute("style").unwrap_or_default()) {
+                searches += parts(d.name);
                 declare(d.name, d.value)?;
             }
+            element.bytes += searches * node.attributes().len() as u64 / 16;
             if name == "tref" {
                 // It is looked for in all of the file, and again for every copy.
-                element.bytes += (all_nodes / 16) as u64;
+                element.bytes += (all / 16) as u64;
             }
             // The library is given no picture, and an `<a>` is a group.
             if matches!(
@@ -388,7 +404,7 @@ impl Source {
             + segments / 8
             + element.bytes / 4
             + element.outline / 64
-            + element.steps / 16;
+            + element.steps / 64;
         let mut all_segments = segments;
         let mut depth = 0;
         // What is made only where it is referred to counts here as well: a `<use>` copies it.
@@ -543,7 +559,7 @@ impl Element {
             };
             self.bytes += (name.len() + read.len() + carried.len() / 16) as u64;
             if name == "style" {
-                self.bytes += (mistakes(value) * value.len() / 64) as u64;
+                self.bytes += mistakes(value) / 64;
             }
         }
         let most = match name {
