@@ -327,6 +327,8 @@ fn matrix_page(s: &App, cx: &Cx) -> El<App> {
 fn barcode_page(s: &App, cx: &Cx) -> El<App> {
     let t = cx.theme();
     let m = &s.library.codes;
+    // The longest codes have to fit a narrow page, and they stand beside the others.
+    let module = if crate::narrow(cx) { 1.0 } else { MODULE };
     let tile = |name: &str, kind: BarcodeKind, value: &str| {
         named(
             cx,
@@ -336,7 +338,7 @@ fn barcode_page(s: &App, cx: &Cx) -> El<App> {
                 .module(if kind == BarcodeKind::Itf14 || kind == BarcodeKind::Itf {
                     1.0
                 } else {
-                    MODULE
+                    module
                 })
                 .build(cx),
         )
@@ -373,6 +375,7 @@ fn barcode_page(s: &App, cx: &Cx) -> El<App> {
                 Barcode::new("bar-addon", "Book", "9783161484100")
                     .kind(BarcodeKind::Ean13)
                     .addon("52495")
+                    .module(module)
                     .build(cx),
             ),
             tile("EAN-8", BarcodeKind::Ean8, "9638507"),

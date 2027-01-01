@@ -1,8 +1,8 @@
 //! Corners, shadows, opacity, clipping, gradients, blur and transforms.
 
-use weft::{Align, BlendMode, Color, ColorExt, Shadow, Theme, col, el, row, text};
+use weft::{Align, BlendMode, Color, ColorExt, Cx, Shadow, Theme, col, el, row, text};
 
-use super::parts::{View, caption, ink_on, section, tag, tile};
+use super::parts::{View, caption, columns, ink_on, samples, section, tag, tile};
 use super::paths;
 
 /// A demo box with its name under it.
@@ -86,7 +86,8 @@ fn corners(t: &Theme) -> View {
     )
 }
 
-fn shadows(t: &Theme) -> View {
+fn shadows(cx: &Cx) -> View {
+    let t = cx.theme();
     let c = &t.colors;
     let item = |name: &str, shadow: weft::Shadow| {
         labelled(
@@ -123,13 +124,13 @@ fn shadows(t: &Theme) -> View {
         col()
             .gap(t.spacing.s3)
             .child(
-                tray(row())
+                tray(samples(cx))
                     .child(item("low", t.shadows.low))
                     .child(item("mid", t.shadows.mid))
                     .child(item("high", t.shadows.high)),
             )
             .child(
-                tray(row())
+                tray(samples(cx))
                     .child(stacked(
                         "shadows-pair",
                         "low + high",
@@ -153,7 +154,8 @@ fn shadows(t: &Theme) -> View {
     )
 }
 
-fn opacity(t: &Theme) -> View {
+fn opacity(cx: &Cx) -> View {
+    let t = cx.theme();
     let c = &t.colors;
     let item = |pct: u32| {
         labelled(
@@ -178,7 +180,7 @@ fn opacity(t: &Theme) -> View {
         col()
             .gap(t.spacing.s2)
             .child(
-                row()
+                samples(cx)
                     .gap(t.spacing.s3)
                     .child(item(100))
                     .child(item(70))
@@ -225,7 +227,8 @@ fn clipping(t: &Theme) -> View {
 }
 
 /// Inset shadows: drawn inside the box, over its fill, as a pressed-in field or a well.
-fn inset(t: &Theme) -> View {
+fn inset(cx: &Cx) -> View {
+    let t = cx.theme();
     let c = &t.colors;
     let ink = t.shadows.high.color.with_alpha(0.4);
     let item = |key: &str, name: &str, shadows: Vec<Shadow>| {
@@ -246,7 +249,7 @@ fn inset(t: &Theme) -> View {
         col()
             .gap(t.spacing.s3)
             .child(
-                row()
+                samples(cx)
                     .gap(t.spacing.s3)
                     .child(item(
                         "inset-top",
@@ -272,7 +275,8 @@ fn inset(t: &Theme) -> View {
 }
 
 /// Linear and radial gradients as backgrounds, with their corners rounded.
-fn gradients(t: &Theme) -> View {
+fn gradients(cx: &Cx) -> View {
+    let t = cx.theme();
     let c = &t.colors;
     let swatch = |key: &str, name: &str, shape: View| {
         labelled(
@@ -287,7 +291,7 @@ fn gradients(t: &Theme) -> View {
         col()
             .gap(t.spacing.s3)
             .child(
-                row()
+                samples(cx)
                     .gap(t.spacing.s3)
                     .child(swatch(
                         "grad-linear",
@@ -310,7 +314,7 @@ fn gradients(t: &Theme) -> View {
                     )),
             )
             .child(
-                row()
+                samples(cx)
                     .gap(t.spacing.s3)
                     .child(swatch(
                         "grad-conic",
@@ -339,7 +343,8 @@ fn gradients(t: &Theme) -> View {
 }
 
 /// Frosted glass over stripes, two boxes that multiply, and boxes turned and scaled.
-fn glass_and_transforms(t: &Theme) -> View {
+fn glass_and_transforms(cx: &Cx) -> View {
+    let t = cx.theme();
     let c = &t.colors;
     let stripes = [c.accent, c.success, c.warning, c.danger];
     let stage = |blur: f32, key: &str| {
@@ -397,7 +402,7 @@ fn glass_and_transforms(t: &Theme) -> View {
         col()
             .gap(t.spacing.s3)
             .child(
-                row()
+                samples(cx)
                     .gap(t.spacing.s4)
                     .child(labelled(t, "no blur", stage(0.0, "glass-clear")))
                     .child(labelled(t, "backdrop_blur(6)", stage(6.0, "glass-blurred"))),
@@ -417,7 +422,7 @@ fn glass_and_transforms(t: &Theme) -> View {
                     )),
             )
             .child(
-                row()
+                samples(cx)
                     .gap(t.spacing.s4)
                     .child(turned(
                         "turn-rotated",
@@ -446,29 +451,26 @@ fn glass_and_transforms(t: &Theme) -> View {
     )
 }
 
-pub fn surfaces(t: &Theme) -> View {
+pub fn surfaces(cx: &Cx) -> View {
+    let t = cx.theme();
     let s = &t.spacing;
-    row()
-        .gap(s.s4)
-        .align(Align::Start)
-        .child(
-            col()
-                .w(0.0)
-                .grow(1.0)
-                .gap(s.s4)
-                .child(corners(t))
-                .child(opacity(t))
-                .child(gradients(t)),
-        )
-        .child(
-            col()
-                .w(0.0)
-                .grow(1.0)
-                .gap(s.s4)
-                .child(shadows(t))
-                .child(clipping(t))
-                .child(paths::clips(t))
-                .child(inset(t))
-                .child(glass_and_transforms(t)),
-        )
+    columns(
+        cx,
+        col()
+            .w(0.0)
+            .grow(1.0)
+            .gap(s.s4)
+            .child(corners(t))
+            .child(opacity(cx))
+            .child(gradients(cx)),
+        col()
+            .w(0.0)
+            .grow(1.0)
+            .gap(s.s4)
+            .child(shadows(cx))
+            .child(clipping(t))
+            .child(paths::clips(cx))
+            .child(inset(cx))
+            .child(glass_and_transforms(cx)),
+    )
 }

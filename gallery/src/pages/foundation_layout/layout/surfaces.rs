@@ -1075,12 +1075,15 @@ pub fn book(s: &App, cx: &Cx) -> El<App> {
         })
         .collect();
     let spreads = pages.len().div_ceil(2);
+    // Two pages and the frame round them. A narrower page is taller, so its words still fit.
+    let page_w = (stage_w(cx, 402.0) - 2.0) * 0.5;
+    let page_h = (200.0 * 260.0 / page_w).min(330.0);
     let demo = col()
         .gap(t.spacing.s2)
         .align(Align::Center)
         .child(
             Book::new("book-demo", "Field notes", pages)
-                .page_size(200.0, 260.0)
+                .page_size(page_w, page_h)
                 .labels("Previous spread", "Next spread")
                 .bind(&ls.book, |s: &mut App| &mut st(s).book)
                 .build(cx),

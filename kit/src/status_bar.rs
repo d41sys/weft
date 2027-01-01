@@ -2,8 +2,9 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, el, icon, row};
+use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, el, icon, row, wrap_row};
 
+use crate::breakpoint::is_narrow;
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::look::{Action, Inset, Press, Pressing, held, hover, pressable};
@@ -168,29 +169,36 @@ impl<S: 'static> StatusBar<S> {
         let t = cx.theme();
 
         let nest = Inset::of(t);
-        let mut left = row().align(Align::Center).gap(nest.pad(1.0));
-        for item in self.leading {
-            left = left.child(item.build(cx));
-        }
-
-        let mut right = row().align(Align::Center).gap(nest.pad(1.0));
-        for item in self.trailing {
-            right = right.child(item.build(cx));
-        }
-
+        let group = |items: Vec<StatusBarItem<S>>| {
+            row()
+                .align(Align::Center)
+                .gap(nest.pad(1.0))
+                .children(items.into_iter().map(|item| item.build(cx)))
+        };
+        let inner = if is_narrow(cx) {
+            // One run of items on as many lines as they take, as far from every edge.
+            wrap_row().pad(nest.pad(1.0)).gap(nest.pad(1.0)).children(
+                self.leading
+                    .into_iter()
+                    .chain(self.trailing)
+                    .map(|item| item.build(cx)),
+            )
+        } else {
+            row()
+                .pad_xy(nest.pad(1.0), 0.0)
+                .child(group(self.leading))
+                .child(el().grow(1.0))
+                .child(group(self.trailing))
+        };
         let mut bar = card_frame(
             t,
             CardStyle::Sunken,
-            row()
+            inner
                 .w_full()
                 .min_h(nest.frame(ITEM_H))
                 .shrink(0.0)
                 .align(Align::Center)
-                .pad_xy(nest.pad(1.0), 0.0)
-                .role(Role::ContentInfo)
-                .child(left)
-                .child(el().grow(1.0))
-                .child(right),
+                .role(Role::ContentInfo),
         );
         bar = bar.radius(nest.outer());
         if let Some(k) = self.key {

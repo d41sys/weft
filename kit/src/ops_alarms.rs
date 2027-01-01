@@ -14,6 +14,7 @@ use weft::{
     Point, Rect, Role, Theme, col, el, icon, path, row, text,
 };
 
+use crate::breakpoint::{is_narrow, row_or_wrap, scrolled_if_narrow};
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
@@ -686,7 +687,8 @@ impl<S: 'static> Annunciator<S> {
         }
     }
 
-    /// Sets the number of columns in the fixed grid (default `4`, clamped `1..=8`).
+    /// Sets the number of columns in the fixed grid (default `4`, clamped `1..=8`); a narrow
+    /// window shows two at most.
     pub fn columns(mut self, columns: usize) -> Self {
         self.columns = columns.clamp(1, 8);
         self
@@ -704,6 +706,11 @@ impl<S: 'static> Annunciator<S> {
         let c = &t.colors;
         let k = self.key.as_str().to_owned();
         let counts = count_alarms(&self.alarms);
+        let columns = if is_narrow(cx) {
+            self.columns.min(2)
+        } else {
+            self.columns
+        };
 
         // Panel header bar
         let mut header_right = row().align(Align::Center).gap(8.0);
@@ -726,7 +733,7 @@ impl<S: 'static> Annunciator<S> {
             .wrap(false),
         );
 
-        let header = row()
+        let header = row_or_wrap(cx)
             .w_full()
             .align(Align::Center)
             .justify(Justify::SpaceBetween)
@@ -762,13 +769,13 @@ impl<S: 'static> Annunciator<S> {
                     ),
             );
         } else {
-            for chunk in self.alarms.chunks(self.columns) {
+            for chunk in self.alarms.chunks(columns) {
                 let mut r = row().w_full().gap(8.0);
                 for alarm in chunk {
                     let tile = build_annunciator_tile(cx, &k, alarm, self.on_acknowledge.as_ref());
                     r = r.child(tile);
                 }
-                for _ in chunk.len()..self.columns {
+                for _ in chunk.len()..columns {
                     r = r.child(el().w(0.0).grow(1.0).a11y_hidden(true));
                 }
                 grid = grid.child(r);
@@ -827,15 +834,17 @@ fn build_annunciator_tile<S: 'static>(
         AlarmState::Normal => (c.sunken, 1.0, c.line, c.line),
     };
 
+    // Two tiles on a line in a narrow window leave the longest badge a little less room.
+    let gap = if is_narrow(cx) { t.spacing.s1 } else { 6.0 };
     let top_row = row()
         .w_full()
         .align(Align::Center)
         .justify(Justify::SpaceBetween)
-        .gap(6.0)
+        .gap(gap)
         .child(
             row()
                 .align(Align::Center)
-                .gap(6.0)
+                .gap(gap)
                 .child(
                     AlarmMark::new(alarm.priority, alarm.state)
                         .size(16.0)
@@ -1050,7 +1059,7 @@ impl<S: 'static> AlarmList<S> {
             "{} unacknowledged · {} active",
             counts.unacknowledged, counts.active
         );
-        let header = row()
+        let header = row_or_wrap(cx)
             .w_full()
             .pad_xy(14.0, 11.0)
             .align(Align::Center)
@@ -1116,7 +1125,7 @@ impl<S: 'static> AlarmList<S> {
             .pad_xy(14.0, 8.0)
             .align(Align::Center)
             .fill(c.sunken)
-            .child(filters);
+            .child(scrolled_if_narrow(cx, format!("{k}:filter-strip"), filters));
 
         // 3. Table column header strip
         let col_head = |words: &str| {
@@ -1167,7 +1176,8 @@ impl<S: 'static> AlarmList<S> {
 
         // 4. Sorted & filtered rows
         let mut rows_col = col().w_full();
-        if visible_indices.is_empty() {
+        let none = visible_indices.is_empty();
+        if none {
             rows_col = rows_col.child(
                 row()
                     .w_full()
@@ -1372,23 +1382,31 @@ impl<S: 'static> AlarmList<S> {
 
         let sep = || Divider::horizontal().build(cx).a11y_hidden(true);
 
-        card_frame(
-            t,
-            CardStyle::Raised,
-            col()
-                .key(self.key)
-                .role(Role::Region)
-                .label(self.label)
-                .w_full()
-                .clip()
-                .child(header)
-                .child(sep())
-                .child(filter_bar)
-                .child(sep())
-                .child(table_header)
-                .child(sep())
-                .child(rows_col),
-        )
+        let card = col()
+            .key(self.key)
+            .role(Role::Region)
+            .label(self.label)
+            .w_full()
+            .clip()
+            .child(header)
+            .child(sep())
+            .child(filter_bar)
+            .child(sep());
+        let card = match (is_narrow(cx), none) {
+            (false, _) => card.child(table_header).child(sep()).child(rows_col),
+            // Words alone need no columns over them, nor the width of the table.
+            (true, true) => card.child(rows_col),
+            (true, false) => card.child(scrolled_if_narrow(
+                cx,
+                format!("{k}:columns"),
+                col()
+                    .w(720.0)
+                    .child(table_header)
+                    .child(sep())
+                    .child(rows_col),
+            )),
+        };
+        card_frame(t, CardStyle::Raised, card)
     }
 }
 

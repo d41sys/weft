@@ -9,6 +9,7 @@ use weft::{
     icon, row, text,
 };
 
+use crate::breakpoint::{is_narrow, row_or_col, row_or_wrap, scrolled_if_narrow};
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::Tone;
@@ -266,6 +267,7 @@ impl<S: 'static> DesignSystemGallery<S> {
                 )
         };
 
+        let strip = format!("{}-systems-strip", self.key);
         let sys_name_apply = active_sys.name.clone();
         let mut apply_btn = pressable(
             t,
@@ -292,7 +294,7 @@ impl<S: 'static> DesignSystemGallery<S> {
             apply_btn = apply_btn.on_press_with(move |s, a| cb(s, a, sys_name_apply.clone()));
         }
 
-        let live_bar = row()
+        let live_bar = row_or_wrap(cx)
             .w_full()
             .pad_xy(14.0, 12.0)
             .gap(12.0)
@@ -344,9 +346,9 @@ impl<S: 'static> DesignSystemGallery<S> {
                 .w_full()
                 .pad(t.spacing.s4)
                 .gap(12.0)
-                .child(tabs)
+                .child(scrolled_if_narrow(cx, strip, tabs))
                 .child(
-                    row()
+                    row_or_wrap(cx)
                         .w_full()
                         .gap(8.0)
                         .child(swatch_chip("Primary", &active_sys.accent_hex, btn_bg))
@@ -507,7 +509,9 @@ impl<S: 'static> TokenParityTable<S> {
             (Some(TokenGroup::Type), "Type"),
         ];
 
-        let mut bar = row().gap(4.0).wrap(true).align(Align::Center).grow(1.0);
+        let narrow = is_narrow(cx);
+        let bar = row_or_wrap(cx).gap(4.0).align(Align::Center);
+        let mut bar = if narrow { bar.w_full() } else { bar.grow(1.0) };
         for (idx, (grp, lbl)) in filters.into_iter().enumerate() {
             let mut chip = Tag::new(lbl)
                 .key(format!("{}-flt-{idx}", self.key))
@@ -620,6 +624,23 @@ impl<S: 'static> TokenParityTable<S> {
             );
         }
 
+        let table = col()
+            .gap(0.0)
+            .child(Divider::horizontal().build(cx))
+            .child(header_row)
+            .child(Divider::horizontal().build(cx))
+            .child(list);
+        // A narrow window scrolls to the columns it has no room for.
+        let table = scrolled_if_narrow(
+            cx,
+            format!("{}-columns", self.key),
+            if narrow {
+                table.w(460.0)
+            } else {
+                table.w_full()
+            },
+        );
+
         card_frame(
             t,
             CardStyle::Raised,
@@ -631,7 +652,7 @@ impl<S: 'static> TokenParityTable<S> {
                 .pad(t.spacing.s4)
                 .gap(10.0)
                 .child(
-                    row()
+                    row_or_wrap(cx)
                         .w_full()
                         .align(Align::Center)
                         .gap(10.0)
@@ -651,15 +672,7 @@ impl<S: 'static> TokenParityTable<S> {
                                 }),
                         ),
                 )
-                .child(
-                    col()
-                        .w_full()
-                        .gap(0.0)
-                        .child(Divider::horizontal().build(cx))
-                        .child(header_row)
-                        .child(Divider::horizontal().build(cx))
-                        .child(list),
-                ),
+                .child(table),
         )
     }
 }
@@ -799,6 +812,7 @@ impl<S: 'static> TransactionLedger<S> {
         let t = cx.theme();
         let c = &t.colors;
         let net = ledger_net_total(&self.entries, self.filter);
+        let narrow = is_narrow(cx);
 
         let tabs_spec: [(Option<LedgerStatus>, &str); 4] = [
             (None, "All"),
@@ -847,6 +861,18 @@ impl<S: 'static> TransactionLedger<S> {
                 format!("-${:.2}", e.amount_usd.abs())
             };
             let id_owned = e.id.clone();
+            let status = Tag::new(e.status.label()).tone(e.status.tone()).build(cx);
+            let amount = text(amt_str)
+                .family(Family::Mono)
+                .font_size(t.text.sm.size)
+                .weight(t.text.weight.semibold)
+                .color(if e.amount_usd >= 0.0 {
+                    c.success
+                } else {
+                    c.text_strong
+                })
+                .text_align(TextAlign::Right)
+                .shrink(0.0);
             let line = row()
                 .w_full()
                 .pad_xy(10.0, 9.0)
@@ -863,12 +889,27 @@ impl<S: 'static> TransactionLedger<S> {
                                 .color(c.text_strong),
                         )
                         .child(
-                            text(e.category.clone())
-                                .font_size(t.text.xs.size)
-                                .color(c.text_muted),
+                            text(if narrow {
+                                format!("{} · {}", e.category, e.date)
+                            } else {
+                                e.category.clone()
+                            })
+                            .font_size(t.text.xs.size)
+                            .color(c.text_muted),
                         ),
+                );
+            let line = if narrow {
+                // The date is by the category, and the status under the amount.
+                line.child(
+                    col()
+                        .shrink(0.0)
+                        .align(Align::End)
+                        .gap(t.spacing.s1)
+                        .child(amount)
+                        .child(status.align_self(Align::End)),
                 )
-                .child(
+            } else {
+                line.child(
                     text(e.date.clone())
                         .family(Family::Mono)
                         .font_size(t.text.xs.size)
@@ -881,22 +922,10 @@ impl<S: 'static> TransactionLedger<S> {
                         .w(66.0)
                         .shrink(0.0)
                         .justify(Justify::Center)
-                        .child(Tag::new(e.status.label()).tone(e.status.tone()).build(cx)),
+                        .child(status),
                 )
-                .child(
-                    text(amt_str)
-                        .family(Family::Mono)
-                        .font_size(t.text.sm.size)
-                        .weight(t.text.weight.semibold)
-                        .color(if e.amount_usd >= 0.0 {
-                            c.success
-                        } else {
-                            c.text_strong
-                        })
-                        .w(82.0)
-                        .text_align(TextAlign::Right)
-                        .shrink(0.0),
-                );
+                .child(amount.w(82.0))
+            };
             let mut item = Card::new()
                 .key(format!("{}-row-{}", self.key, e.id))
                 .style(CardStyle::Ghost)
@@ -917,6 +946,7 @@ impl<S: 'static> TransactionLedger<S> {
             format!("-${:.2}", net.abs())
         };
 
+        let strip = format!("{}-status-strip", self.key);
         card_frame(
             t,
             CardStyle::Raised,
@@ -928,17 +958,19 @@ impl<S: 'static> TransactionLedger<S> {
                 .pad(t.spacing.s4)
                 .gap(10.0)
                 .child(
-                    row()
+                    row_or_wrap(cx)
                         .w_full()
                         .align(Align::Center)
                         .gap(10.0)
-                        .child(tabs)
-                        .child(el().grow(1.0))
+                        .child(scrolled_if_narrow(cx, strip, tabs))
+                        .children((!narrow).then(|| el().grow(1.0)))
                         .child(
                             text(format!("{} entries", visible.len()))
                                 .font_size(t.text.xs.size)
                                 .color(c.text_muted),
                         )
+                        // On the line under the tabs the count is at the start, the sum at the end.
+                        .children(narrow.then(|| el().grow(1.0)))
                         .child(
                             text(net_str)
                                 .family(Family::Mono)
@@ -1043,7 +1075,13 @@ impl<S: 'static> McpCatalogCard<S> {
         let t = cx.theme();
         let c = &t.colors;
 
-        let mut rail = col().w(205.0).shrink(0.0).gap(4.0);
+        let narrow = is_narrow(cx);
+        let mut rail = if narrow {
+            col().w_full()
+        } else {
+            col().w(205.0).shrink(0.0)
+        }
+        .gap(4.0);
         for (i, tool) in self.tools.iter().enumerate() {
             let mut item = Button::new(format!("{}-tool-{i}", self.key), tool.name.clone())
                 .variant(ButtonVariant::Ghost)
@@ -1080,85 +1118,88 @@ impl<S: 'static> McpCatalogCard<S> {
         }
         let run_btn = run_btn.build(cx).label("Run visual QA check");
 
-        let detail = col()
-            .grow(1.0)
-            .gap(10.0)
-            .pad(12.0)
-            .radius(t.radii.medium)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .child(
-                row()
-                    .w_full()
-                    .align(Align::Center)
-                    .gap(8.0)
-                    .child(
-                        text(active_tool.name.clone())
-                            .family(Family::Mono)
-                            .font_size(t.text.sm.size)
-                            .weight(t.text.weight.semibold)
-                            .color(c.text_strong)
-                            .grow(1.0),
-                    )
-                    .child(run_btn),
-            )
-            .child(
-                text(active_tool.summary.clone())
-                    .font_size(t.text.sm.size)
-                    .color(c.text_body),
-            )
-            .child(
-                row()
-                    .w_full()
-                    .pad_xy(10.0, 8.0)
-                    .radius(t.radii.small)
-                    .fill(c.page)
-                    .border(1.0, c.line)
-                    .child(
-                        text(active_tool.invocation.clone())
-                            .family(Family::Mono)
-                            .font_size(t.text.xs.size)
-                            .color(c.text_strong),
-                    ),
-            )
-            .child(
-                row()
-                    .w_full()
-                    .align(Align::Center)
-                    .gap(8.0)
-                    .child(
-                        icon(if self.verified {
-                            Builtin::CircleCheck
-                        } else {
-                            Builtin::Compass
-                        })
-                        .size(14.0)
-                        .color(if self.verified {
-                            c.success
-                        } else {
-                            c.text_muted
-                        })
-                        .el(),
-                    )
-                    .child(
-                        text(if self.verified {
-                            active_tool.qa_result.clone()
-                        } else {
-                            "Ready to verify token contract and contrast thresholds.".to_string()
-                        })
+        let detail = if narrow {
+            col().w_full()
+        } else {
+            col().grow(1.0)
+        }
+        .gap(10.0)
+        .pad(12.0)
+        .radius(t.radii.medium)
+        .fill(c.sunken)
+        .border(1.0, c.line)
+        .child(
+            row_or_wrap(cx)
+                .w_full()
+                .align(Align::Center)
+                .gap(8.0)
+                .child(
+                    text(active_tool.name.clone())
+                        .family(Family::Mono)
+                        .font_size(t.text.sm.size)
+                        .weight(t.text.weight.semibold)
+                        .color(c.text_strong)
+                        .grow(1.0),
+                )
+                .child(run_btn),
+        )
+        .child(
+            text(active_tool.summary.clone())
+                .font_size(t.text.sm.size)
+                .color(c.text_body),
+        )
+        .child(
+            row()
+                .w_full()
+                .pad_xy(10.0, 8.0)
+                .radius(t.radii.small)
+                .fill(c.page)
+                .border(1.0, c.line)
+                .child(
+                    text(active_tool.invocation.clone())
+                        .family(Family::Mono)
                         .font_size(t.text.xs.size)
-                        .color(if self.verified {
-                            c.success
-                        } else {
-                            c.text_muted
-                        }),
-                    ),
-            );
+                        .color(c.text_strong),
+                ),
+        )
+        .child(
+            row()
+                .w_full()
+                .align(Align::Center)
+                .gap(8.0)
+                .child(
+                    icon(if self.verified {
+                        Builtin::CircleCheck
+                    } else {
+                        Builtin::Compass
+                    })
+                    .size(14.0)
+                    .color(if self.verified {
+                        c.success
+                    } else {
+                        c.text_muted
+                    })
+                    .el(),
+                )
+                .child(
+                    text(if self.verified {
+                        active_tool.qa_result.clone()
+                    } else {
+                        "Ready to verify token contract and contrast thresholds.".to_string()
+                    })
+                    .font_size(t.text.xs.size)
+                    .color(if self.verified {
+                        c.success
+                    } else {
+                        c.text_muted
+                    }),
+                ),
+        );
 
         card_frame(
             t,
             CardStyle::Raised,
-            row()
+            row_or_col(cx)
                 .key(self.key)
                 .role(Role::Region)
                 .label("MCP design system catalog")

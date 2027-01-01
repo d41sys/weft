@@ -6,7 +6,7 @@ use weft::{
     Align, Cx, ImageFit, Role, VideoPhase, VideoState, col, el, format_time, row, text, video,
 };
 
-use super::parts::{Kind, View, button, caption, section, well};
+use super::parts::{Kind, View, button, caption, samples, section, well};
 use crate::App;
 
 /// A line of what a thing is doing, which a script reads.
@@ -57,7 +57,7 @@ fn clip(s: &App, cx: &Cx) -> View {
             move |s, a| a.video_caption(&s.engine.clip, track),
         )
     };
-    let tracks = row()
+    let tracks = samples(cx)
         .gap(t.spacing.s2)
         .child(choice("clip-caption-off".into(), "Captions off", None))
         .children(
@@ -85,23 +85,26 @@ fn clip(s: &App, cx: &Cx) -> View {
              pauses the clip, and so does less motion for one that plays by itself.",
         ));
 
+    let picture = video::<App>(&s.engine.clip)
+        .key("clip-video")
+        .fit(ImageFit::Contain)
+        .radius(t.radii.medium)
+        .label("A short clip of generated frames")
+        .captions(cx);
     section(
         t,
         "Captions",
-        row()
-            .gap(t.spacing.s5)
-            .child(
-                well(t).child(
-                    video::<App>(&s.engine.clip)
-                        .key("clip-video")
-                        .size(320.0, 180.0)
-                        .fit(ImageFit::Contain)
-                        .radius(t.radii.medium)
-                        .label("A short clip of generated frames")
-                        .captions(cx),
-                ),
-            )
-            .child(controls.w(0.0).grow(1.0)),
+        if crate::narrow(cx) {
+            col()
+                .gap(t.spacing.s3)
+                .child(well(t).child(picture.w_full().aspect(16.0 / 9.0)))
+                .child(controls)
+        } else {
+            row()
+                .gap(t.spacing.s5)
+                .child(well(t).child(picture.size(320.0, 180.0)))
+                .child(controls.w(0.0).grow(1.0))
+        },
     )
 }
 

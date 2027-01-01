@@ -453,7 +453,8 @@ impl<S: 'static> Board<S> {
             .children(y_title.map(words))
             .child(across.child(plot));
         if !self.x_ticks.is_empty() {
-            let wide = scaled(t, 120.0);
+            // Less in a narrow window, or the box of a word near the end goes past it.
+            let wide = scaled(t, 120.0).min(narrow_room(cx) * 0.25);
             let under: Vec<El<S>> = if self.x_named {
                 let at: Vec<f32> = self.x_ticks.iter().map(|(x, _)| *x).collect();
                 self.x_ticks

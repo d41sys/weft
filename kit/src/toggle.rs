@@ -5,6 +5,7 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Cx, El, Key, Nav, Role, col, row};
 
+use crate::breakpoint::row_or_wrap;
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::choice::Tone;
 use crate::divider::Divider;
@@ -331,7 +332,15 @@ impl<S: 'static> ToggleGroup<S> {
             .attached
             .unwrap_or(self.variant == ButtonVariant::Outline);
         let nest = Inset::of(t);
-        let mut strip = if self.vertical { col() } else { row() }
+        let strip = if self.vertical {
+            col().shrink(0.0)
+        } else if attached {
+            row().shrink(0.0)
+        } else {
+            // Buttons apart from each other may take a second line.
+            row_or_wrap(cx)
+        };
+        let mut strip = strip
             .key(self.key.clone())
             .role(Role::Group)
             .label(self.label)
@@ -340,7 +349,6 @@ impl<S: 'static> ToggleGroup<S> {
             } else {
                 Align::Center
             })
-            .shrink(0.0)
             .arrow_nav(if self.vertical {
                 Nav::Vertical
             } else {

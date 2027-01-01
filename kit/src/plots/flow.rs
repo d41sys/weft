@@ -4,7 +4,7 @@ use std::f32::consts::{FRAC_PI_2, TAU};
 
 use weft::{ColorExt, Cx, El, Family, Key, Path, Point, el, row, text};
 
-use super::board::{Board, Common, Mark, WIDE, Wide, board_builders, named_color};
+use super::board::{Board, Common, Mark, WIDE, Wide, board_builders, named_color, narrow_room};
 use super::stats::amount;
 use crate::chart_parts::LegendEntry;
 use crate::data_theme::{run_along, run_outward};
@@ -331,7 +331,9 @@ impl<S: 'static> SankeyChart<S> {
                         .wrap(false),
                 )
                 .children(total);
-            let (wide, high) = (scaled(t, 220.0), scaled(t, 20.0));
+            // No wider than the way to the next column, so none goes past the end of the plot.
+            let apart = (narrow_room(cx) / last as f32 - 24.0).max(1.0);
+            let (wide, high) = (scaled(t, 220.0).min(apart), scaled(t, 20.0));
             let name = row()
                 .absolute()
                 .start_frac(at)

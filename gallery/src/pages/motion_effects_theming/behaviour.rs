@@ -1,6 +1,6 @@
 //! Behaviour: focus that stays inside, arrow keys across a collection, words for tools only, and sounds.
 
-use weft::{Align, Builtin, Cx, El, Role, col, icon, row};
+use weft::{Align, Builtin, Cx, El, Role, col, icon, row, wrap_row};
 use weft_kit::{
     Button, ButtonSize, ButtonVariant, Card, CardStyle, FocusTrap, ListNav, OptionRow, RovingAxis,
     RovingFocus, RovingOutcome, Switch, Tag, Text, TextInk, Tone, TypeSize, UiSound, UiSounds,
@@ -160,7 +160,7 @@ pub fn arrow_navigation(s: &App, cx: &Cx) -> El<App> {
     let t = cx.theme();
     let st = &s.motion_effects_theming.behaviour;
     // The fourth tool is disabled: the arrows step over it.
-    let toolbar = row()
+    let toolbar = wrap_row()
         .key("arrow-nav-toolbar")
         .role(Role::Toolbar)
         .gap(t.spacing.s1)

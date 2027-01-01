@@ -1,7 +1,36 @@
 //! [`Breakpoint`] and [`Responsive`]: the widths a layout changes at, and a value that changes
 //! with them.
 
-use weft::Cx;
+use weft::{Cx, El, Key, col, row, wrap_row};
+
+/// Whether the window is a phone's or as narrow: what stands side by side in a component has no
+/// room there.
+pub(crate) fn is_narrow(cx: &Cx) -> bool {
+    Layout::of(cx).at_most(Breakpoint::S)
+}
+
+/// A row whose children go on to the next line in a narrow window.
+pub(crate) fn row_or_wrap<S>(cx: &Cx) -> El<S> {
+    if is_narrow(cx) { wrap_row() } else { row() }
+}
+
+/// A row that is a column in a narrow window.
+pub(crate) fn row_or_col<S>(cx: &Cx) -> El<S> {
+    if is_narrow(cx) { col() } else { row() }
+}
+
+/// `strip` as it is, or in a narrow window in an area keyed `key` that it scrolls sideways in.
+pub(crate) fn scrolled_if_narrow<S>(cx: &Cx, key: impl Into<Key>, strip: El<S>) -> El<S> {
+    if !is_narrow(cx) {
+        return strip;
+    }
+    row()
+        .key(key)
+        .w_full()
+        .scroll_x()
+        .hide_bar_x()
+        .child(strip.shrink(0.0))
+}
 
 /// A band of widths. Each one holds at its width and below; [`Breakpoint::Xl`] is the base above
 /// all of them. A value set for a wider band holds for the narrower ones until one of them names

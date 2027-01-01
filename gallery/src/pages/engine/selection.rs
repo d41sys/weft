@@ -3,7 +3,7 @@
 
 use weft::{Align, Cx, Justify, Theme, col, el, row, text};
 
-use super::parts::{Kind, View, button, caption, section, switch, tag};
+use super::parts::{Kind, View, button, caption, samples, section, switch, tag};
 use crate::App;
 
 /// The reply: paragraphs, a list in a list, a table and a fence, so that a copy has something to
@@ -33,7 +33,8 @@ pub(super) fn said(t: &Theme, key: &str, words: &str) -> View {
     let c = &t.colors;
     row().justify(Justify::End).child(
         col()
-            .w(400.0)
+            .w_full()
+            .max_w(400.0)
             .pad_xy(t.spacing.s3, t.spacing.s2)
             .fill(c.sunken)
             .radius(t.radii.large)
@@ -43,7 +44,7 @@ pub(super) fn said(t: &Theme, key: &str, words: &str) -> View {
 
 pub fn selection(s: &App, cx: &Cx) -> View {
     let t = cx.theme();
-    let bar = row()
+    let bar = samples(cx)
         .gap(t.spacing.s2)
         .align(Align::Center)
         .unselectable()
@@ -63,7 +64,8 @@ pub fn selection(s: &App, cx: &Cx) -> View {
             false,
             |_: &mut App, a| a.copy_selection_markdown(),
         ))
-        .child(el().grow(1.0))
+        // Where the bar wraps, the switch starts a line as the buttons do.
+        .children((!crate::narrow(cx)).then(|| el().grow(1.0)))
         .child(
             row()
                 .gap(t.spacing.s2)

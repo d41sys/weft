@@ -15,6 +15,7 @@ use weft::{
 };
 
 use crate::board::finite_f32;
+use crate::breakpoint::{is_narrow, row_or_wrap};
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::Tone;
@@ -489,7 +490,7 @@ impl<S: 'static> Scrubber<S> {
         let ph_frac = ((ph - win_start) / eff_span).clamp(0.0, 1.0) as f32;
 
         // Top transport & zoom header bar
-        let mut header = row().w_full().align(Align::Center).gap(8.0);
+        let mut header = row_or_wrap(cx).w_full().align(Align::Center).gap(8.0);
         if let Some(toggle) = self.on_toggle_play {
             header = header.child(
                 IconButton::new(
@@ -588,7 +589,8 @@ impl<S: 'static> Scrubber<S> {
 
         // Time ruler + track lanes
         let gutter_w = 104.0_f32;
-        let ticks = 5usize;
+        // A narrow window has room for three times along the ruler.
+        let ticks = if is_narrow(cx) { 2usize } else { 5 };
         let tick_ms = eff_span / ticks as f64;
         let whole = |ms: f64| ((ms / 100.0).round() as u64).is_multiple_of(10);
         let ticks_in_tenths = !(0..=ticks).all(|i| whole(win_start + i as f64 * tick_ms));
@@ -2234,7 +2236,7 @@ impl<S: 'static> MediaLibrary<S> {
             .child(view_toggle);
 
         // Kind filter pills strip
-        let mut filter_row = row().w_full().align(Align::Center).gap(6.0);
+        let mut filter_row = row_or_wrap(cx).w_full().align(Align::Center).gap(6.0);
         let mk_kind_pill = |kid: &str, label: String, target: Option<MediaKind>| -> El<S> {
             let mut pill = Tag::new(label.clone())
                 .key(format!("{k}:{kid}"))
@@ -2339,7 +2341,7 @@ impl<S: 'static> MediaLibrary<S> {
         } else {
             match self.view_mode {
                 MediaViewMode::Grid => {
-                    let cols = 3usize;
+                    let cols = if is_narrow(cx) { 2usize } else { 3 };
                     let mut grid = col().w_full().gap(10.0);
                     for chunk in filtered_indices.chunks(cols) {
                         let mut grid_row = row().w_full().gap(10.0);
@@ -2407,9 +2409,15 @@ impl<S: 'static> MediaLibrary<S> {
                                         .gap(6.0)
                                         .child(
                                             text(
-                                                asset.dimensions.clone().unwrap_or_else(|| {
-                                                    asset.kind.label().to_string()
-                                                }),
+                                                // Two on a line have no room for its size on
+                                                // screen by its size on disk.
+                                                asset
+                                                    .dimensions
+                                                    .clone()
+                                                    .filter(|_| !is_narrow(cx))
+                                                    .unwrap_or_else(|| {
+                                                        asset.kind.label().to_string()
+                                                    }),
                                             )
                                             .grow(1.0)
                                             .font_size(t.text.xs.size)
@@ -2490,19 +2498,20 @@ impl<S: 'static> MediaLibrary<S> {
                                     .color(c.text_strong)
                                     .max_lines(1),
                             )
-                            .child(
+                            // A narrow window keeps the room for the name; the icon says the kind.
+                            .children((!is_narrow(cx)).then(|| {
                                 Tag::new(asset.kind.label())
                                     .tone(tone)
                                     .size(TagSize::Small)
-                                    .build(cx),
-                            )
-                            .child(
+                                    .build(cx)
+                            }))
+                            .children((!is_narrow(cx)).then(|| {
                                 text(asset.dimensions.clone().unwrap_or_default())
                                     .font_size(t.text.xs.size)
                                     .family(Family::Mono)
                                     .color(c.text_muted)
-                                    .shrink(0.0),
-                            )
+                                    .shrink(0.0)
+                            }))
                             .child(
                                 text(asset.size.clone())
                                     .font_size(t.text.xs.size)

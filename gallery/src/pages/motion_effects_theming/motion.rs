@@ -656,7 +656,7 @@ pub fn card_folder(s: &App, cx: &Cx) -> El<App> {
                 "Open and close",
                 staged(
                     cx,
-                    row()
+                    wrap_row()
                         .w_full()
                         .gap(t.spacing.s6)
                         .align(Align::End)

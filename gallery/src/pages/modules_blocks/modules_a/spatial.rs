@@ -140,6 +140,10 @@ pub fn canvas(s: &App, cx: &Cx) -> El<App> {
         format!("Chosen: {}", m.board.selection.join(", "))
     };
     let b = m.transform;
+    // The stage is in a card, whose padding and border are 15 px a side. The targets keep their
+    // places across it.
+    let artboard = stage_w(cx, 690.0) - 30.0;
+    let across = artboard / 660.0;
     DocPage::of("canvas")
         .example(
             Example::new(
@@ -189,12 +193,12 @@ Board::new("board", "Artboard", &s.board, |s: &mut App| &mut s.board)
                     .gap(t.spacing.s2)
                     .child(
                         TransformHandles::new("canvas-transform-stage", "Artboard", m.transform)
-                            .size(stage_w(cx, 660.0), 260.0)
+                            .size(artboard, 260.0)
                             .snap_threshold(10.0)
                             .selection_label("Hero")
                             .targets([
-                                ("Nav", CanvasBox::new(24.0, 40.0, 120.0, 80.0)),
-                                ("Panel", CanvasBox::new(480.0, 40.0, 150.0, 120.0)),
+                                ("Nav", CanvasBox::new(24.0 * across, 40.0, 120.0 * across, 80.0)),
+                                ("Panel", CanvasBox::new(480.0 * across, 40.0, 150.0 * across, 120.0)),
                             ])
                             .on_change(|s: &mut App, _, next| st(s).transform = next)
                             .build(cx),
@@ -457,8 +461,8 @@ pub fn schematic(s: &App, cx: &Cx) -> El<App> {
                 col()
                     .w_full()
                     .gap(t.spacing.s2)
-                    .child(
-                        Schematic::new("schematic-main", "Cooling loop", 16, 8)
+                    .child({
+                        let drawing = Schematic::new("schematic-main", "Cooling loop", 16, 8)
                             .cell(40.0)
                             .model(&m.schematic, |s: &mut App| &mut st(s).schematic)
                             .line(SchematicLine::new("tank", "pump").arrow(true))
@@ -467,8 +471,15 @@ pub fn schematic(s: &App, cx: &Cx) -> El<App> {
                             .callout((13.0, 1.0), "Return to tank")
                             .title_row("Drawing", "CL-01")
                             .title_row("Rev", "C")
-                            .build(cx),
-                    )
+                            .build(cx);
+                        if crate::narrow(cx) {
+                            // The drawing keeps its size, and the window scrolls across it.
+                            let sheet = row().key("schematic-sheet").w_full().scroll_x();
+                            sheet.child(drawing.shrink(0.0))
+                        } else {
+                            drawing
+                        }
+                    })
                     .child(readout(cx, "schematic-selected", chosen)),
             )
             .description(

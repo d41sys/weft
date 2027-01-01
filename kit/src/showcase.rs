@@ -10,6 +10,7 @@ use weft::{
 };
 
 use crate::avatar::Avatar;
+use crate::breakpoint::{is_narrow, row_or_col};
 use crate::button::{ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
@@ -484,7 +485,7 @@ impl StepItem {
 /// Horizontal multi-step wizard progress indicator with connecting hairline tracks. A change of
 /// step moves: the track behind a step that is done fills toward the next, the step's mark
 /// turns from a ring into a filled disc as its check draws itself in, and the halo round the
-/// current step slides to the new one.
+/// current step slides to the new one. A narrow window has the steps under each other.
 pub struct Steps<S = ()> {
     key: Key,
     items: Vec<StepItem>,
@@ -512,12 +513,13 @@ impl<S: 'static> Steps<S> {
         let t = cx.theme();
         let c = &t.colors;
         let key = self.key.as_str().to_string();
-        let mut bar = row()
+        let narrow = is_narrow(cx);
+        let mut bar = row_or_col(cx)
             .key(self.key.clone())
             .role(Role::Group)
             .label("Progress steps")
             .w_full()
-            .align(Align::Center)
+            .align(if narrow { Align::Start } else { Align::Center })
             .gap(t.spacing.s2);
 
         // The check of a done step, drawn from its short arm to the end of its long one.
@@ -643,24 +645,25 @@ impl<S: 'static> Steps<S> {
             if i + 1 < total {
                 // The track to the next step, and the accent that fills it from this end once
                 // this step is done (and drains back when it is not).
-                bar = bar.child(
-                    row()
-                        .grow(1.0)
-                        .min_w(12.0)
-                        .h(2.0)
+                let track = if narrow {
+                    // Under the middle of the dot, which is 24 px wide.
+                    col().w(2.0).h(12.0).margin_start(11.0)
+                } else {
+                    row().grow(1.0).min_w(12.0).h(2.0)
+                };
+                bar = bar.child(track.radius(t.radii.pill).fill(c.line).clip().child({
+                    let fill = el()
+                        .key(format!("{key}:line{i}"))
                         .radius(t.radii.pill)
-                        .fill(c.line)
-                        .clip()
-                        .child({
-                            let fill = el()
-                                .key(format!("{key}:line{i}"))
-                                .h_full()
-                                .radius(t.radii.pill)
-                                .fill(c.accent)
-                                .animate(Motion::ease(LINE_FILL));
-                            if done { fill.w_full() } else { fill.w(0.0) }
-                        }),
-                );
+                        .fill(c.accent)
+                        .animate(Motion::ease(LINE_FILL));
+                    match (narrow, done) {
+                        (false, true) => fill.h_full().w_full(),
+                        (false, false) => fill.h_full().w(0.0),
+                        (true, true) => fill.w_full().h_full(),
+                        (true, false) => fill.w_full().h(0.0),
+                    }
+                }));
             }
         }
         bar
