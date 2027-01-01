@@ -581,9 +581,11 @@ fn list<S: 'static>(
     let p = &cx.t.prose;
     let gap = if tight { p.gap_tight } else { p.gap };
     let last = start.unwrap_or(1) + items.len().saturating_sub(1) as u64;
-    let digits = last.to_string().len() as f32;
     let width = if start.is_some() {
-        p.marker_w + 8.0 * (digits - 1.0).max(0.0)
+        let digits = cx.w.formats.number(last as f64, 0).chars().count() as f32;
+        // As wide as the longest number with its dot is in the size of the text.
+        let number = cx.t.text.md.size * (0.66 * digits + 0.34);
+        number.max(p.marker_w + 8.0 * (digits - 1.0))
     } else {
         p.marker_w
     };
