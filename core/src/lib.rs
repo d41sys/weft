@@ -509,7 +509,7 @@ impl Scene for RuntimeCore {
     }
 
     fn closed(&mut self) {
-        RuntimeCore::was_closed(self);
+        RuntimeCore::closed_by_host(self);
     }
 
     fn poll(&mut self) {
