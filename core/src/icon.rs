@@ -338,11 +338,13 @@ fn unescape_xml_attr(raw: &str) -> String {
 fn parse_tag_attrs(
     attrs: &[u8],
     is_use: bool,
-    font_sized: bool,
+    sets_font: bool,
     elem_idx: usize,
     ids: &mut HashMap<String, Vec<usize>>,
     refs: &mut Vec<String>,
 ) -> Result<(), String> {
+    let mut by_font = false;
+    let mut has_view = false;
     let mut pos = 0usize;
     while pos < attrs.len() {
         while pos < attrs.len() && is_xml_ws(attrs[pos]) {
@@ -421,12 +423,28 @@ fn parse_tag_attrs(
             if value.contains('%') && !numbers_within(value.as_bytes(), MAX_PERCENT) {
                 return Err(format!("a size is over {MAX_PERCENT}%"));
             }
-            if font_sized && (value.contains("em") || value.contains("ex")) {
-                return Err("a shape is measured by a font size of the SVG's own".into());
-            }
+            by_font |= value.contains("em") || value.contains("ex");
+            has_view |= attr_name == b"viewBox" && is_view_box(&value);
         }
     }
+    // Font sizes multiply from element to element, so what an `em` comes to is not known here. The
+    // outermost `<svg>` may be sized by one: with a view, nothing inside is measured by that size.
+    if sets_font && by_font && !(elem_idx == 0 && has_view) {
+        return Err("a shape is measured by a font size of the SVG's own".into());
+    }
     Ok(())
+}
+
+/// Whether `value` is four numbers with a width and a height over zero. Stricter than the parser,
+/// which goes by the size of the element when it finds no view.
+fn is_view_box(value: &str) -> bool {
+    let mut numbers = value
+        .split(|c: char| c == ',' || c.is_ascii_whitespace())
+        .filter(|n| !n.is_empty())
+        .map(|n| n.parse::<f32>().ok().filter(|n| n.is_finite()));
+    let view = [(); 4].map(|()| numbers.next().flatten());
+    matches!(view, [Some(_), Some(_), Some(w), Some(h)] if w > 0.0 && h > 0.0)
+        && numbers.next().is_none()
 }
 
 /// Whether no number in `text` is over `most`, signs aside.
@@ -617,9 +635,7 @@ fn validate_svg_structure(src: &str) -> Result<(), String> {
         let is_non_rendered = is_defs || local == b"symbol";
         let elem_idx = elems.len();
         let mut refs = Vec::new();
-        // Font sizes multiply from element to element, so what an `em` comes to is not known here.
-        let font_sized = sets_font && local != b"svg";
-        parse_tag_attrs(attrs, is_use, font_sized, elem_idx, &mut ids, &mut refs)?;
+        parse_tag_attrs(attrs, is_use, sets_font, elem_idx, &mut ids, &mut refs)?;
         if let Some(&parent) = stack.last() {
             elems[parent].children.push(elem_idx);
         }

@@ -1451,6 +1451,22 @@ fn an_svg_with_huge_coordinates_is_refused_or_drawn() {
     );
     let nested = format!(r#"{open}<ellipse rx="50%" ry="50%"/>{close}"#);
     assert!(Icon::from_svg("arc", &svg(24.0, &nested)).is_err());
+    // Percentages go by the size of the `<svg>` they are in, and that by a font size: of one inside
+    // another, and of the outermost when it has no view of its own.
+    let sized = r#"font-size="1e36" width="1em" height="1em""#;
+    let round = r#"<ellipse rx="50%" ry="50%"/>"#;
+    let inside = svg(24.0, &format!("<svg {sized}>{round}</svg>"));
+    let xmlns = r#"xmlns="http://www.w3.org/2000/svg""#;
+    for source in [
+        inside,
+        format!("<svg {xmlns} {sized}>{round}</svg>"),
+        format!(r#"<svg {xmlns} {sized} viewBox="none">{round}</svg>"#),
+    ] {
+        let why = Icon::from_svg("arc", &source)
+            .expect_err(&source)
+            .to_string();
+        assert!(why.contains("font size"), "{why}: {source}");
+    }
     let back = r#"<rect x="-50%" y="-50%" width="200%" height="200%" rx="50%"/>"#;
     assert!(Icon::from_svg("back", &svg(24.0, back)).is_ok());
     let em = r#"<rect width="2em" height="1.5em" rx=".1e1"/>"#;
