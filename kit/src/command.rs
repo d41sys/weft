@@ -508,9 +508,17 @@ impl<S: 'static> Command<S> {
             .font_size(crate::look::input_font_size(t))
             .color(c.text_strong)
             .on_change(move |s, _, v: &str| get(s).set_query(v));
-        let search_input = if asked.is_some() && self.model.query.is_empty() {
+        let search_input = if asked.is_some() {
             search_input.on_key_with(move |s, _, ev: &KeyEvent| {
-                ev.key == "Backspace" && ev.mods == Mods::default() && get(s).back()
+                if ev.mods != Mods::default() {
+                    return false;
+                }
+                match ev.key.as_str() {
+                    "Backspace" => get(s).query.is_empty() && get(s).back(),
+                    // There is no answer to take: it is not for what is under the palette.
+                    "Enter" => true,
+                    _ => false,
+                }
             })
         } else {
             search_input
@@ -654,6 +662,17 @@ impl<S: 'static> Command<S> {
             card = card.border(1.0, c.accent);
         } else if self.floating {
             card = card.border(1.0, overlay_border(t));
+        }
+
+        if asked.is_some() {
+            // From the button that goes back too, Escape goes back and does not close the palette.
+            card = card.on_key_with(move |s, a, ev: &KeyEvent| {
+                let back = ev.key == "Escape" && ev.mods == Mods::default() && get(s).back();
+                if back {
+                    a.focus(search_key.clone());
+                }
+                back
+            });
         }
 
         card.key(self.key)

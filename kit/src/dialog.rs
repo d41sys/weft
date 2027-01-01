@@ -125,6 +125,18 @@ impl<S: 'static> Dialog<S> {
             .stops
             .filter(|_| self.edge == Some(Edge::Bottom))
             .map(|stops| stops.measured((h - 40.0).max(120.0)));
+        // A sheet that goes away in the hand is let go: opened again it is at its stop.
+        let on_dismiss = match (&stops, self.on_dismiss) {
+            (Some(stops), Some(f)) => {
+                let get = stops.get;
+                let f: Action<S> = Rc::new(move |s, a| {
+                    get(s).held = None;
+                    f(s, a);
+                });
+                Some(f)
+            }
+            (_, f) => f,
+        };
         let scroll_body = self.scroll_body || stops.is_some();
 
         let dim = overlay()
@@ -157,7 +169,7 @@ impl<S: 'static> Dialog<S> {
             .align(Align::Start)
             .gap(t.spacing.s3)
             .child(title_stack);
-        if let (Some(label), Some(f)) = (&self.close_label, &self.on_dismiss) {
+        if let (Some(label), Some(f)) = (&self.close_label, &on_dismiss) {
             let f = Rc::clone(f);
             head = head.child(
                 IconButton::new(format!("{key}:close"), label.clone(), Builtin::Close)
@@ -185,11 +197,11 @@ impl<S: 'static> Dialog<S> {
             let strip = row().w_full().h(t.spacing.s5).shrink(0.0).center();
             body = body.child(match &stops {
                 None => strip.child(bar),
-                Some(stops) => stops.grip(&key, strip, bar, &self.on_dismiss),
+                Some(stops) => stops.grip(&key, strip, bar, &on_dismiss),
             });
         }
         if let Some(stops) = &stops {
-            head = head.on_drag_with(stops.drag(false, &self.on_dismiss));
+            head = head.on_drag_from_press(stops.drag(false, &on_dismiss));
         }
         body = body.child(head);
         // What scrolls goes to the end of the panel: the room under it is the last of what
@@ -306,7 +318,7 @@ impl<S: 'static> Dialog<S> {
                     .exit(slide(t.motion.fast))
             }
         };
-        if let Some(f) = self.on_dismiss {
+        if let Some(f) = on_dismiss {
             panel = panel.on_dismiss_with(move |s, a| f(s, a));
         }
         if let Some(k) = self.initial_focus {
@@ -497,7 +509,8 @@ impl<S: 'static> Measured<S> {
             })
     }
 
-    /// What a drag of the sheet does. A press that did not move goes to the next stop, and
+    /// What a drag of the sheet does, for `on_drag_from_press`: the sheet may be closed in the
+    /// hand, and its end is heard then too. A press that did not move goes to the next stop, and
     /// round from the last to the first, when it is on the `grip`.
     fn drag(
         &self,
@@ -508,6 +521,11 @@ impl<S: 'static> Measured<S> {
         let on_dismiss = on_dismiss.clone();
         move |s, a, e| {
             let model = get(s);
+            // No box any more: the app closed the sheet in the hand, which lets go of it.
+            let gone = e.size.w <= 0.0;
+            if gone && model.held.take().is_some() {
+                return;
+            }
             match e.phase {
                 DragPhase::Start => {
                     let from = heights[at];
@@ -522,6 +540,10 @@ impl<S: 'static> Measured<S> {
                 }
                 DragPhase::Move => match &mut model.held {
                     Some(held) if held.moved || e.dy.abs() >= SLOP => {
+                        if !held.moved {
+                            // What the hand took it by, the close button too, is not pressed.
+                            a.cancel_press();
+                        }
                         held.moved = true;
                         held.h = held.from - e.dy;
                     }
@@ -594,7 +616,7 @@ impl<S: 'static> Measured<S> {
             } else {
                 Cursor::Grab
             })
-            .on_drag_with(self.drag(true, on_dismiss))
+            .on_drag_from_press(self.drag(true, on_dismiss))
             .child(slider)
     }
 }

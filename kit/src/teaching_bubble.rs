@@ -101,7 +101,7 @@ impl<S: 'static> TeachingBubble<S> {
     }
 
     /// Drawn as what floats over a dimmed window: the line and the corner of a popover instead
-    /// of the tone's.
+    /// of the tone's. A press on its words leaves the focus in it, so it still hears Escape.
     pub(crate) fn floating(mut self) -> Self {
         self.floating = true;
         self
@@ -244,6 +244,9 @@ impl<S: 'static> TeachingBubble<S> {
                 text(self.body).font_size(t.text.sm.size).color(c.text_body),
             ))
             .child(footer);
+        if floating {
+            root = root.focusable();
+        }
         if let Some(dismiss_cb) = self.on_dismiss {
             root = root.on_key_with(move |s, a, ev: &KeyEvent| {
                 if ev.key == "Escape"

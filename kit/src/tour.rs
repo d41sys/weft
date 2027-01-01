@@ -13,6 +13,10 @@ use crate::teaching_bubble::TeachingBubble;
 const PAD: f32 = 8.0;
 /// The room between the light and the card, px.
 const CARD_GAP: f32 = 8.0;
+/// How thick the dim is round the light, px: more than any window, from an element scrolled far
+/// out of it too. It does not follow the size of the window, for the line of a box changes at
+/// once where its place and size slide: the light would close, or the dim open, in between.
+const REACH: f32 = 16384.0;
 /// The width of the card, px.
 const CARD_W: f32 = 320.0;
 
@@ -118,9 +122,11 @@ pub struct TourLabels {
 type OnEnd<S> = Rc<dyn Fn(&mut S, &mut Act, bool)>;
 
 /// A tour of a window, a step at a time. The light and the card slide from one step to the next
-/// and follow their element when it moves. What is under the tour takes no press and no key until
-/// it ends; a press on the dim does nothing, so that a slip of the hand does not end it, and
-/// Escape or the close button does. The focus goes to Next, and comes back when the tour ends.
+/// and follow their element when it moves. What is under the tour takes no press and no focus
+/// until it ends; a press on the dim does nothing, so that a slip of the hand does not end it,
+/// and Escape or the close button does. The focus goes to Next, and comes back when the tour
+/// ends. As from any dialog, a key the card does not take goes on to the root, the shortcuts and
+/// the window's own handler.
 ///
 /// ```
 /// use weft::{Cx, El, col, el};
@@ -191,7 +197,7 @@ impl<S: 'static> Tour<S> {
             return Vec::new();
         };
         let t = cx.theme();
-        let (w, h) = cx.size();
+        let (w, _) = cx.size();
         let get = self.get;
         let step = &self.steps[at];
         let labels = self.labels;
@@ -199,7 +205,6 @@ impl<S: 'static> Tour<S> {
         // The dim is the line of one box that lies over the element, thick enough to cover the
         // window from wherever the element is: what is inside the line is the light. So it is
         // one element, whose place, size and corner slide.
-        let reach = w.max(h).max(1.0) * 4.0;
         let (pad, corner) = match step.target {
             Some(_) => (PAD, step.radius.unwrap_or(t.radii.medium) + PAD),
             None => (0.0, 0.0),
@@ -207,9 +212,9 @@ impl<S: 'static> Tour<S> {
         let mut light = overlay()
             .key(format!("{}:light", self.key))
             .passive()
-            .over_anchor(reach + pad)
-            .border(reach, scrim_for(cx))
-            .radius(reach + corner)
+            .over_anchor(REACH + pad)
+            .border(REACH, scrim_for(cx))
+            .radius(REACH + corner)
             .a11y_hidden(true)
             .animate(expand_spring())
             .enter(Transition::fade(Motion::ease(t.motion.normal)))

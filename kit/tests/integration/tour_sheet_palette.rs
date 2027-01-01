@@ -30,11 +30,17 @@ struct Ui {
     palette: CommandModel,
     chosen: Vec<String>,
     ran: Vec<(String, Vec<String>)>,
+    /// The keys that came to the root.
+    leaked: Vec<String>,
 }
 
 fn view(s: &Ui, cx: &Cx) -> El<Ui> {
     let mut root = col()
         .size(800.0, 600.0)
+        .on_key(|s: &mut Ui, ev| {
+            s.leaked.push(ev.key.clone());
+            false
+        })
         .child(button("start"))
         .child(el().h(200.0))
         .child(button("target"));
@@ -66,7 +72,9 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
             "Sheet height",
         );
         if s.closes {
-            sheet = sheet.on_dismiss(|s: &mut Ui, _| s.sheet = false);
+            sheet = sheet
+                .close_label("Close")
+                .on_dismiss(|s: &mut Ui, _| s.sheet = false);
         }
         root = root.children(sheet.child(button("inside")).build(cx));
     }
@@ -157,6 +165,36 @@ fn a_press_on_the_dim_keeps_the_tour_and_escape_after_it_ends_it() {
     assert!(!rt.state().tour.is_open());
     assert_eq!(rt.state().ended, [false]);
     assert_eq!(focused(&rt), "start", "the focus comes back");
+}
+
+#[test]
+fn escape_ends_the_tour_after_a_press_on_the_words_of_its_card() {
+    for words in ["tour:card:title:0", "tour:card:body:0"] {
+        let mut rt = toured();
+        let (x, y) = middle(&mut rt, words);
+        rt.press_at(x, y);
+        key(&mut rt, "Escape");
+        rt.advance(1.0);
+        assert!(!rt.state().tour.is_open(), "{words}");
+        assert!(rt.state().leaked.is_empty(), "{:?}", rt.state().leaked);
+        assert_eq!(focused(&rt), "start");
+    }
+}
+
+#[test]
+fn the_light_keeps_its_size_while_the_window_changes_its_own() {
+    let mut rt = toured();
+    key(&mut rt, "Enter");
+    rt.advance(1.0);
+    let light = rect(&mut rt, "tour:light");
+    for size in [(1600.0, 900.0), (500.0, 400.0)] {
+        rt.resize(size, 1.0);
+        for _ in 0..20 {
+            rt.advance(1.0 / 60.0);
+            let now = rect(&mut rt, "tour:light");
+            assert_eq!((now.w, now.h), (light.w, light.h));
+        }
+    }
 }
 
 #[test]
@@ -262,6 +300,45 @@ fn a_sheet_pulled_far_under_its_lowest_stop_closes_when_it_can() {
 }
 
 #[test]
+fn a_sheet_closed_in_the_hand_opens_again_at_its_stop() {
+    for by_app in [false, true] {
+        let mut rt = sheet(true);
+        let (x, y) = middle(&mut rt, "sheet:grip");
+        rt.pointer_down(x, y);
+        rt.pointer_move(x, y + 90.0);
+        rt.advance(0.1);
+        if by_app {
+            rt.update(|s, _| s.sheet = false);
+        } else {
+            key(&mut rt, "Escape");
+        }
+        rt.advance(1.0);
+        assert!(!rt.state().sheet);
+        rt.pointer_up(x, y + 20.0);
+        rt.update(|s, _| s.sheet = true);
+        assert_eq!(tall(&mut rt), 300.0, "closed by the app: {by_app}");
+        assert_eq!(rect(&mut rt, "sheet").y, 300.0);
+    }
+}
+
+#[test]
+fn a_sheet_dragged_by_its_close_button_is_not_closed() {
+    let mut rt = sheet(true);
+    let (x, y) = middle(&mut rt, "sheet:close");
+    rt.pointer_down(x, y);
+    for i in 1..=10 {
+        rt.pointer_move(x, y - 15.0 * i as f32);
+        rt.advance(1.0 / 60.0);
+    }
+    rt.advance(0.5);
+    rt.pointer_up(x, y - 150.0);
+    assert_eq!(tall(&mut rt), 560.0);
+    assert!(rt.state().sheet);
+    rt.press_key("sheet:close");
+    assert!(!rt.state().sheet);
+}
+
+#[test]
 fn the_grip_is_a_slider_and_a_press_on_it_goes_round_the_stops() {
     let mut rt = sheet(true);
     let grip = node(&mut rt, "sheet:grip");
@@ -306,8 +383,10 @@ fn a_command_asks_its_questions_and_runs_with_the_answers() {
     rt.advance(1.0);
     // Words are asked for: nothing typed is no answer.
     rt.type_text("   ");
+    rt.update(|s, _| s.leaked.clear());
     key(&mut rt, "Enter");
     assert!(rt.state().ran.is_empty());
+    assert!(rt.state().leaked.is_empty(), "{:?}", rt.state().leaked);
     rt.type_text("Loom ");
     key(&mut rt, "Enter");
     let answers = vec!["Home".to_string(), "Loom".to_string()];
@@ -355,6 +434,15 @@ fn the_back_button_goes_back_and_leaves_the_focus_in_the_field() {
     assert_eq!(node(&mut rt, "cmd:back")["name"], "Back: Move project…");
     rt.press_key("cmd:back");
     rt.advance(1.0);
+    assert_eq!(rt.state().palette.asking(), None);
+    assert_eq!(focused(&rt), "cmd:search");
+    // Escape on the button is the same way back.
+    rt.press_key("cmd:item:move");
+    rt.advance(1.0);
+    rt.focus("cmd:back");
+    key(&mut rt, "Escape");
+    rt.advance(1.0);
+    assert!(rt.state().palette.is_open());
     assert_eq!(rt.state().palette.asking(), None);
     assert_eq!(focused(&rt), "cmd:search");
 }
