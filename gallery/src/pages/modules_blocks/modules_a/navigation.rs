@@ -1,10 +1,10 @@
 //! Finding and moving: Kbar (the command palette), MegaMenu, HeadingNav and HeadingLink.
 
-use weft::{Align, Builtin, Cx, El, col, row};
+use weft::{Align, Builtin, Cx, El, Popup, col, row};
 use weft_kit::{
-    AnchorToc, Button, Card, CardStyle, Command, CommandGroup, CommandItem, CommandPalette,
-    HeadingLink, MegaCard, MegaGroup, MegaLink, MegaMenu, MegaSection, Text, TextInk, TocHeading,
-    TypeSize,
+    AnchorToc, Button, ButtonVariant, Card, CardStyle, Command, CommandAsk, CommandGroup,
+    CommandItem, CommandModel, CommandPalette, Heading, HeadingLink, MegaCard, MegaGroup, MegaLink,
+    MegaMenu, MegaSection, Text, TextInk, TocHeading, TypeSize,
 };
 
 use super::st;
@@ -122,11 +122,197 @@ CommandPalette::new(
             )
             .note("Keywords match as well as the label; a disabled item is shown but cannot run."),
         )
+        .example(
+            Example::new(
+                "kbar-asks",
+                "Commands that ask",
+                open_palette(cx, "kbar-asks-open", "Open and ask", &m.palette_asks, |s| {
+                    st(s).palette_asks.open()
+                }),
+            )
+            .description("A command can ask for what it needs in the same box, one question at a time. Escape, or Backspace in the empty field, goes back.")
+            .code(
+                r#"CommandItem::new("invite", "Invite someone…").asks([
+    CommandAsk::choice("Person", "Who to invite", ["Ada Lovelace", "Grace Hopper"]),
+    CommandAsk::choice("Role", "What they can do", ["Can view", "Can edit"]),
+]);
+CommandItem::new("rename", "Rename project…")
+    .asks([CommandAsk::text("New name", "Type a name")]);
+// on the Command:
+.on_run("Back", |s: &mut App, _, id, answers| s.run(&id, &answers))"#,
+            ),
+        )
+        .example(
+            Example::new(
+                "kbar-preview",
+                "Preview",
+                open_palette(
+                    cx,
+                    "kbar-preview-open",
+                    "Open with a preview",
+                    &m.palette_preview,
+                    |s| st(s).palette_preview.open(),
+                ),
+            )
+            .description("What the lit item is about, beside the list. Neither side changes size as the light moves.")
+            .code(
+                r#"Command::new("find", &s.find, |s: &mut App| &mut s.find)
+    .group(CommandGroup::new("Notes", notes))
+    .preview(|id, cx| Some(note_preview(id, cx)))"#,
+            )
+            .note("In a window under 560 px there is only the list."),
+        )
         .build(s, cx)
 }
 
+/// A button that opens a palette.
+fn open_palette(
+    cx: &Cx,
+    key: &str,
+    words: &str,
+    model: &CommandModel,
+    open: fn(&mut App),
+) -> El<App> {
+    row().child(
+        Button::new(key.to_string(), words)
+            .variant(ButtonVariant::Secondary)
+            .on_press(move |s: &mut App, _| open(s))
+            .build(cx)
+            .has_popup(Popup::Dialog)
+            .expanded(model.is_open()),
+    )
+}
+
+/// The palette that is open, with its scrim.
+pub fn palettes(s: &App, cx: &Cx) -> Vec<El<App>> {
+    let m = &s.modules_blocks.modules_a;
+    if m.palette_asks.is_open() {
+        asks_palette(m, cx)
+    } else if m.palette_preview.is_open() {
+        preview_palette(m, cx)
+    } else {
+        palette(s, cx)
+    }
+}
+
+fn asks_palette(m: &super::ModulesAState, cx: &Cx) -> Vec<El<App>> {
+    let project = [
+        CommandItem::new("invite", "Invite someone…")
+            .icon(Builtin::Users)
+            .asks([
+                CommandAsk::choice(
+                    "Person",
+                    "Who to invite",
+                    ["Ada Lovelace", "Grace Hopper", "Alan Turing"],
+                ),
+                CommandAsk::choice(
+                    "Role",
+                    "What they can do",
+                    ["Can view", "Can comment", "Can edit"],
+                ),
+            ]),
+        CommandItem::new("rename", "Rename project…")
+            .icon(Builtin::Pencil)
+            .asks([CommandAsk::text("New name", "Type a name")]),
+        CommandItem::new("archive", "Archive project").icon(Builtin::Folder),
+    ];
+    CommandPalette::new(
+        "kbar-ask-dialog",
+        Command::new("kbar-ask", &m.palette_asks, |s: &mut App| {
+            &mut st(s).palette_asks
+        })
+        .empty_text("Nothing matches.")
+        .max_height(120.0)
+        .group(CommandGroup::new("Project", project))
+        .on_select(|s: &mut App, _, id| {
+            let m = st(s);
+            m.command_last = format!("Ran {id}");
+            m.palette_asks.close();
+        })
+        .on_run("Back", |s: &mut App, _, id, answers| {
+            let m = st(s);
+            m.command_last = format!("Ran {id}: {}", answers.join(", "));
+            m.palette_asks.close();
+        }),
+    )
+    .on_dismiss(|s: &mut App, _| st(s).palette_asks.close())
+    .build(cx)
+    .into()
+}
+
+/// A note: its id, title, who wrote it last, and how it begins.
+const NOTES: [(&str, &str, &str, &str); 4] = [
+    (
+        "release",
+        "Release plan",
+        "Ada Lovelace, today",
+        "The build is frozen on Thursday. What is not merged by then waits for the next one. The notes are written from the merged changes, and read by someone who did not write them.",
+    ),
+    (
+        "review",
+        "Design review",
+        "Grace Hopper, yesterday",
+        "The sheet keeps its stop when it is closed. The grip is easier to find than the edge was, so the edge no longer takes the drag.",
+    ),
+    (
+        "onboarding",
+        "Onboarding",
+        "Alan Turing, on Monday",
+        "A new person should have the project running in an hour. This page is what they read first; everything else is linked from it.",
+    ),
+    (
+        "ideas",
+        "Ideas to come back to",
+        "Barbara Liskov, in May",
+        "Things worth trying once the release is out.",
+    ),
+];
+
+fn preview_palette(m: &super::ModulesAState, cx: &Cx) -> Vec<El<App>> {
+    let notes = NOTES.map(|(id, title, ..)| CommandItem::new(id, title).icon(Builtin::File));
+    CommandPalette::new(
+        "kbar-preview-dialog",
+        Command::new("kbar-find", &m.palette_preview, |s: &mut App| {
+            &mut st(s).palette_preview
+        })
+        .placeholder("Find a note…")
+        .empty_text("No note matches.")
+        .max_height(168.0)
+        .group(CommandGroup::new("Notes", notes))
+        .preview(|id, cx| {
+            let (_, title, by, words) = NOTES.into_iter().find(|n| n.0 == id)?;
+            let t = cx.theme();
+            Some(
+                col()
+                    .w_full()
+                    .gap(t.spacing.s3)
+                    .child(
+                        col()
+                            .gap(4.0)
+                            .child(Heading::new(title).size(TypeSize::Md).build(cx))
+                            .child(
+                                Text::new(by)
+                                    .size(TypeSize::Xs)
+                                    .ink(TextInk::Muted)
+                                    .build(cx),
+                            ),
+                    )
+                    .child(Text::new(words).size(TypeSize::Sm).wrap(true).build(cx)),
+            )
+        })
+        .on_select(|s: &mut App, _, id| {
+            let m = st(s);
+            m.command_last = format!("Opened {id}");
+            m.palette_preview.close();
+        }),
+    )
+    .on_dismiss(|s: &mut App, _| st(s).palette_preview.close())
+    .build(cx)
+    .into()
+}
+
 /// The palette and its scrim while it is open.
-pub fn palette(s: &App, cx: &Cx) -> Vec<El<App>> {
+fn palette(s: &App, cx: &Cx) -> Vec<El<App>> {
     let m = &s.modules_blocks.modules_a;
     if !m.palette.is_open() {
         return Vec::new();

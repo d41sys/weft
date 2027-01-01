@@ -2649,6 +2649,7 @@ fn layer_dependency_boundaries_are_respected() {
                 "titlebar",
                 "toast",
                 "toolbar",
+                "tour",
                 "tooltip",
             ],
         ),

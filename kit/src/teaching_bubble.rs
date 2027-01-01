@@ -4,11 +4,14 @@
 
 use std::rc::Rc;
 
+use weft::motion::{Motion, Transition};
 use weft::{Act, Align, Builtin, Cx, El, Key, KeyEvent, Role, col, el, icon, row, text};
 
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::choice::Tone;
-use crate::look::{Action, slip_spring, tone_color, tone_tint};
+use crate::look::{
+    Action, Travel, overlay_border, overlay_radius, slip_spring, switch_in, tone_color, tone_tint,
+};
 
 /// A step-by-step guided onboarding coachmark card.
 pub struct TeachingBubble<S> {
@@ -21,6 +24,8 @@ pub struct TeachingBubble<S> {
     tone: Tone,
     next_label: Option<String>,
     back_label: String,
+    close_label: String,
+    floating: bool,
     on_next: Option<Action<S>>,
     on_back: Option<Action<S>>,
     on_dismiss: Option<Action<S>>,
@@ -43,6 +48,8 @@ impl<S: 'static> TeachingBubble<S> {
             tone: Tone::Accent,
             next_label: None,
             back_label: "Back".to_string(),
+            close_label: "Dismiss tip".to_string(),
+            floating: false,
             on_next: None,
             on_back: None,
             on_dismiss: None,
@@ -72,6 +79,31 @@ impl<S: 'static> TeachingBubble<S> {
     /// Overrides the primary button copy (defaults to `"Next"` or `"Done"` on the final step).
     pub fn next_label(mut self, label: impl Into<String>) -> Self {
         self.next_label = Some(label.into());
+        self
+    }
+
+    /// Overrides the words of the Back button (default `"Back"`).
+    pub fn back_label(mut self, label: impl Into<String>) -> Self {
+        self.back_label = label.into();
+        self
+    }
+
+    /// Overrides what tools call the corner close button (default `"Dismiss tip"`).
+    pub fn close_label(mut self, label: impl Into<String>) -> Self {
+        self.close_label = label.into();
+        self
+    }
+
+    /// No icon before the title.
+    pub(crate) fn plain(mut self) -> Self {
+        self.icon = None;
+        self
+    }
+
+    /// Drawn as what floats over a dimmed window: the line and the corner of a popover instead
+    /// of the tone's.
+    pub(crate) fn floating(mut self) -> Self {
+        self.floating = true;
         self
     }
 
@@ -116,17 +148,30 @@ impl<S: 'static> TeachingBubble<S> {
                     .child(icon(g).size(15.0).color(tone_col).el()),
             );
         }
-        header = header.child(
+        // The words of a step take the place of the last one's; the frame and the buttons stay.
+        // In a card that moves as they change, the last ones would be left behind: they just go.
+        let floating = self.floating;
+        let swap = |part: &str, words: El<S>| {
+            let key = format!("{key_str}:{part}:{}", self.step);
+            let words = switch_in(key, Travel::Swap, t, words);
+            if floating {
+                words.exit(Transition::fade(Motion::ease(0.0)))
+            } else {
+                words
+            }
+        };
+        header = header.child(swap(
+            "title",
             text(self.title.clone())
                 .font_size(t.text.md.size)
                 .weight(t.text.weight.semibold)
                 .color(c.text_strong)
                 .grow(1.0),
-        );
+        ));
         if let Some(dismiss_cb) = &self.on_dismiss {
             let dismiss_cb = Rc::clone(dismiss_cb);
             header = header.child(
-                IconButton::new(format!("{key_str}:close"), "Dismiss tip", Builtin::Close)
+                IconButton::new(format!("{key_str}:close"), self.close_label, Builtin::Close)
                     .size(ButtonSize::XSmall)
                     .tone(Tone::Neutral)
                     .on_press(move |s, a| dismiss_cb(s, a))
@@ -177,6 +222,11 @@ impl<S: 'static> TeachingBubble<S> {
         }
         footer = footer.child(next_btn.build(cx));
 
+        let (line, corner) = if self.floating {
+            (overlay_border(t), overlay_radius(t))
+        } else {
+            (tone_col.with_alpha(0.55), t.radii.medium)
+        };
         let mut root = col()
             .key(self.key)
             .role(Role::Region)
@@ -186,10 +236,13 @@ impl<S: 'static> TeachingBubble<S> {
             .pad(t.spacing.s4)
             .gap(t.spacing.s3)
             .fill(c.raised)
-            .border(1.0, tone_col.with_alpha(0.55))
-            .radius(t.radii.medium)
+            .border(1.0, line)
+            .radius(corner)
             .child(header)
-            .child(text(self.body).font_size(t.text.sm.size).color(c.text_body))
+            .child(swap(
+                "body",
+                text(self.body).font_size(t.text.sm.size).color(c.text_body),
+            ))
             .child(footer);
         if let Some(dismiss_cb) = self.on_dismiss {
             root = root.on_key_with(move |s, a, ev: &KeyEvent| {

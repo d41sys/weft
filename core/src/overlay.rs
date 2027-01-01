@@ -62,6 +62,9 @@ pub(crate) struct OverlaySpec {
     pub on_dismiss: Option<Handler>,
     /// At least as wide as the anchor.
     pub match_width: bool,
+    /// It lies over its anchor and this many px past every side of it, wherever that is, instead
+    /// of beside it and inside the window.
+    pub over: Option<f32>,
     /// A press outside it closes it (`on_dismiss`) and then goes on to what it is on, as if the
     /// overlay had not been there; unless it is on the anchor, which closes it and goes no
     /// further, so that the button that opened it does not open it again.
@@ -87,6 +90,7 @@ impl OverlaySpec {
         self.anchor == other.anchor
             && self.placement == other.placement
             && self.match_width == other.match_width
+            && self.over == other.over
     }
 }
 
@@ -135,6 +139,7 @@ pub fn overlay<S>() -> El<S> {
         focus: None,
         on_dismiss: None,
         match_width: false,
+        over: None,
         press_through: false,
         submenu: None,
         hover_through: None,
@@ -247,6 +252,16 @@ impl<S> El<S> {
     #[track_caller]
     pub fn match_anchor_width(mut self) -> Self {
         self.spec().match_width = true;
+        self
+    }
+
+    /// The overlay lies over its anchor, as big as it and `outset` px more on every side, and is
+    /// found again when the anchor moves or changes size: a mark round an element, or the light a
+    /// tour leaves on it. It is not kept inside the window, its own size and `placement` count for
+    /// nothing, and with no anchor to lie over it is round the middle of the window.
+    #[track_caller]
+    pub fn over_anchor(mut self, outset: f32) -> Self {
+        self.spec().over = Some(outset);
         self
     }
 

@@ -7,7 +7,8 @@ mod status;
 
 use weft::{Cx, El};
 use weft_kit::{
-    Edge, EmojiPickerModel, HoverModel, PopoverFormState, StackAlert, Toasts, Tone, TooltipModel,
+    Edge, EmojiPickerModel, HoverModel, PopoverFormState, SheetModel, StackAlert, Toasts, Tone,
+    TooltipModel, TourModel,
 };
 
 use crate::App;
@@ -23,6 +24,9 @@ pub struct State {
     pub alert: Option<bool>,
     /// Sheet: the edge of the sheet that is open, and whether it is the one with a footer.
     pub sheet: Option<(Edge, bool)>,
+    /// Sheet: whether the one with stops is open, and the stop it is at.
+    pub stops_open: bool,
+    pub stops: SheetModel,
     /// Tooltip and InfoTip: the bound tips.
     pub tooltip: TooltipModel,
     pub info_tip: TooltipModel,
@@ -51,6 +55,8 @@ pub struct State {
     pub emoji_reaction: Option<String>,
     /// TeachingBubble: the step of the tour.
     pub tour_step: usize,
+    /// Tour: where the tour of this window is.
+    pub tour: TourModel,
 
     // Status
     /// ProgressBar and ProgressCircle: how far the live examples have got.
@@ -86,6 +92,8 @@ impl Default for State {
             dialog_name: "Weft".into(),
             alert: None,
             sheet: None,
+            stops_open: false,
+            stops: SheetModel::new(1),
             tooltip: TooltipModel::new(),
             info_tip: TooltipModel::new(),
             hover_side: HoverModel::new(),
@@ -105,6 +113,7 @@ impl Default for State {
             emoji_react: EmojiPickerModel::new(),
             emoji_reaction: None,
             tour_step: 0,
+            tour: TourModel::new(),
             progress: 0.4,
             skeleton_loaded: false,
             tag_filters: [true, false, true, false],
@@ -138,6 +147,7 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
         "toast" => overlays::toast(s, cx),
         "emoji-picker" => overlays::emoji_picker(s, cx),
         "teaching-bubble" => overlays::teaching_bubble(s, cx),
+        "tour" => overlays::tour(s, cx),
         "spinner" => status::spinner(s, cx),
         "skeleton" => status::skeleton(s, cx),
         "progress-bar" => status::progress_bar(s, cx),
@@ -163,6 +173,7 @@ pub fn overlays(id: &str, s: &App, cx: &Cx) -> Vec<El<App>> {
         "alert-dialog" => overlays::alert_dialog_overlay(s, cx),
         "sheet" => overlays::sheet_overlay(s, cx),
         "toast" => vec![overlays::toast_stack(s, cx)],
+        "tour" => overlays::tour_overlay(s, cx),
         _ => Vec::new(),
     }
 }

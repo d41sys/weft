@@ -104,6 +104,7 @@ mod text_scale_batch2;
 mod text_scale_final;
 mod theme_style;
 mod tile_map;
+mod tour_sheet_palette;
 mod tree;
 mod tree_menu_link_a11y;
 mod tree_overlays_a11y;
