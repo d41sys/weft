@@ -220,13 +220,20 @@ impl<S: 'static> Tour<S> {
             .enter(Transition::fade(Motion::ease(t.motion.normal)))
             .exit(Transition::fade(Motion::ease(t.motion.fast)));
 
+        let card_key = format!("{}:card", self.key);
+        let edge_key = format!("{}:edge", self.key);
+        let next_key = format!("{card_key}:next");
         // Goes to step `i`: brings its element into view and reads its words out, for the focus
-        // stays where it is.
+        // stays where it is. The first step has no Back to keep it: there it goes to Next.
         let go = |i: usize| {
             let to = &self.steps[i];
+            let focus = (i == 0).then(|| next_key.clone());
             let (target, said) = (to.target.clone(), format!("{}. {}", to.title, to.body));
             move |s: &mut S, a: &mut Act| {
                 get(s).step = Some(i);
+                if let Some(key) = &focus {
+                    a.focus(key.clone());
+                }
                 if let Some(key) = &target {
                     a.glide_into_view(key.clone());
                 }
@@ -242,8 +249,6 @@ impl<S: 'static> Tour<S> {
                 }
             }
         };
-        let card_key = format!("{}:card", self.key);
-        let edge_key = format!("{}:edge", self.key);
         let mut bubble = TeachingBubble::new(card_key.clone(), &step.title, &step.body)
             .step(at, self.steps.len())
             .back_label(labels.back)
@@ -273,7 +278,7 @@ impl<S: 'static> Tour<S> {
             .placement(Placement::default().side(step.side).gap(PAD + CARD_GAP))
             .w(CARD_W)
             .max_w((w - 32.0).max(120.0))
-            .initial_focus(format!("{card_key}:next"))
+            .initial_focus(next_key.clone())
             .animate(expand_spring())
             .enter(dialog_enter(t))
             .exit(dialog_exit(t))

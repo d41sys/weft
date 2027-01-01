@@ -182,6 +182,32 @@ fn escape_ends_the_tour_after_a_press_on_the_words_of_its_card() {
 }
 
 #[test]
+fn going_back_to_the_first_step_leaves_the_focus_in_the_tour() {
+    for by_key in [true, false] {
+        let mut rt = toured();
+        key(&mut rt, "Enter");
+        rt.advance(1.0);
+        rt.update(|s, _| s.leaked.clear());
+        if by_key {
+            rt.focus("tour:card:back");
+            key(&mut rt, "Enter");
+        } else {
+            let (x, y) = middle(&mut rt, "tour:card:back");
+            rt.press_at(x, y);
+        }
+        rt.advance(1.0);
+        assert_eq!(rt.state().tour.step(), Some(0));
+        assert_eq!(focused(&rt), "tour:card:next");
+        rt.update(|s, _| s.leaked.clear());
+        key(&mut rt, "Escape");
+        rt.advance(1.0);
+        assert!(!rt.state().tour.is_open());
+        assert!(rt.state().leaked.is_empty(), "{:?}", rt.state().leaked);
+        assert_eq!(focused(&rt), "start");
+    }
+}
+
+#[test]
 fn the_light_keeps_its_size_while_the_window_changes_its_own() {
     let mut rt = toured();
     key(&mut rt, "Enter");
