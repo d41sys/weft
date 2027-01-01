@@ -59,6 +59,9 @@ const MAX_DRAWN_NODES: usize = 4 * MAX_TREE_NODES;
 /// Largest permitted number in the shape of an element. The parser cuts an arc into more pieces
 /// the larger its radius is: with one of 1e36 it takes seconds and gigabytes.
 const MAX_NUMBER: f64 = 1e9;
+/// Largest permitted percentage in the size of an element: those of an `<svg>` in an `<svg>`
+/// multiply.
+const MAX_PERCENT: f64 = 200.0;
 
 /// Why an SVG was not made into an icon.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -414,6 +417,9 @@ fn parse_tag_attrs(
             let value = unescape_xml_attr(raw);
             if !numbers_within(value.as_bytes(), MAX_NUMBER) {
                 return Err(format!("a number in a shape is over {MAX_NUMBER}"));
+            }
+            if value.contains('%') && !numbers_within(value.as_bytes(), MAX_PERCENT) {
+                return Err(format!("a size is over {MAX_PERCENT}%"));
             }
             if font_sized && (value.contains("em") || value.contains("ex")) {
                 return Err("a shape is measured by a font size of the SVG's own".into());

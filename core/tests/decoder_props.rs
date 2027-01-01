@@ -1445,6 +1445,14 @@ fn an_svg_with_huge_coordinates_is_refused_or_drawn() {
     let whole = r#"<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
         viewBox="0 0 1e37 1e37"><ellipse rx="50%" ry="50%"/></svg>"#;
     assert!(Icon::from_svg("arc", whole).is_err());
+    let (open, close) = (
+        r#"<svg width="1e9%" height="1e9%">"#.repeat(5),
+        "</svg>".repeat(5),
+    );
+    let nested = format!(r#"{open}<ellipse rx="50%" ry="50%"/>{close}"#);
+    assert!(Icon::from_svg("arc", &svg(24.0, &nested)).is_err());
+    let back = r#"<rect x="-50%" y="-50%" width="200%" height="200%" rx="50%"/>"#;
+    assert!(Icon::from_svg("back", &svg(24.0, back)).is_ok());
     let em = r#"<rect width="2em" height="1.5em" rx=".1e1"/>"#;
     assert!(Icon::from_svg("em", &svg(24.0, em)).is_ok());
     let sized = r#"<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" font-size="16"
