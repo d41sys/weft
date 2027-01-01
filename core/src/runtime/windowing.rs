@@ -95,13 +95,26 @@ impl RuntimeCore {
 
     /// The host's way of opening and closing windows.
     pub(crate) fn set_windows(&mut self, windows: weft_platform::Windows) {
-        self.children.host = Some(windows);
+        self.children.attach(windows);
     }
 
-    /// The person or the app closed this window: it is not open any more.
+    /// The person or the app closed this window: it is not open any more. Told twice when a
+    /// handler closes it: by the handler, and by the host once it is gone. One that was opened
+    /// later has nothing left to show that it plays or records, so it stops; the first may be
+    /// closed while the application goes on.
     pub(crate) fn was_closed(&mut self) {
         if let Some(open) = &self.open {
             open.set(false);
+            self.stop_media();
+        }
+    }
+
+    /// The host has taken the window away, and will not call it again: what it has to be told,
+    /// the recording that just ended, it is told now.
+    pub(crate) fn closed_by_host(&mut self) {
+        self.was_closed();
+        if self.open.is_some() {
+            self.deliver_events();
         }
     }
 
@@ -118,7 +131,7 @@ impl RuntimeCore {
     /// first. The links, files and answers to notifications the system hands to the application
     /// stay with the first, and a speller or a media backend that was set is kept.
     pub(crate) fn join_system(&mut self, app_id: Option<&str>) {
-        if self.shell.system {
+        if std::mem::replace(&mut self.shell.joined, true) {
             return;
         }
         self.shell.system = true;
@@ -241,7 +254,10 @@ mod tests {
     use crate::runtime::Clipboard;
     use crate::spell::WordList;
     use crate::{Cx, El, col};
-    use weft_platform::media::fake::Fake;
+    use weft_platform::media::{
+        AudioPlayer, Backend, MediaError, Permission as MicrophonePermission, Recorder, Source,
+        VideoDecoder,
+    };
 
     fn view(_: &(), _: &Cx) -> El<()> {
         col()
@@ -288,20 +304,69 @@ mod tests {
         assert_eq!(on_system(&window), (false, false, false, false, false));
     }
 
+    /// A backend of the app's own, told from any other by what it says of the microphone.
+    struct Own;
+
+    impl Backend for Own {
+        fn open_video(&self, _: &Source) -> Result<Box<dyn VideoDecoder>, MediaError> {
+            Err(MediaError::Unsupported)
+        }
+
+        fn open_audio(&self, _: &Source) -> Result<Box<dyn AudioPlayer>, MediaError> {
+            Err(MediaError::Unsupported)
+        }
+
+        fn microphone_permission(&self) -> MicrophonePermission {
+            MicrophonePermission::Denied
+        }
+
+        fn request_microphone(&self, _: Box<dyn FnOnce(MicrophonePermission) + Send>) {}
+
+        fn start_recording(&self, _: f64) -> Result<Box<dyn Recorder>, MediaError> {
+            Err(MediaError::Unsupported)
+        }
+    }
+
     #[test]
     fn a_later_window_keeps_the_backend_and_the_speller_the_app_set() {
         let silent = Window::new("Silent", (100.0, 100.0), (), view);
         let window = Window::new("Second", (100.0, 100.0), (), view);
-        window.runtime().use_media_backend(Box::new(Fake::new()));
+        window.runtime().use_media_backend(Box::new(Own));
         window.runtime().use_speller(Arc::new(WordList::new()));
         silent.runtime().remove_speller();
         let mut main = opener(true);
         main.open_window(&window);
         main.open_window(&silent);
+        window.runtime().update(|_, a| a.request_microphone());
+        assert_eq!(
+            window.runtime().recorder_state().permission,
+            MicrophonePermission::Denied
+        );
         assert!(matches!(
             window.runtime().core.spell.as_ref().map(|s| &s.run),
             Some(crate::spell::Run::Inline)
         ));
         assert!(silent.runtime().core.spell.is_none());
+    }
+
+    #[test]
+    fn a_later_window_on_the_system_shell_already_gets_the_rest() {
+        let window = Window::new("Second", (100.0, 100.0), (), view);
+        window.runtime().core.shell.system = true;
+        opener(true).open_window(&window);
+        assert_eq!(on_system(&window), (true, true, true, true, true));
+    }
+
+    #[test]
+    fn a_window_opened_before_the_host_is_there_is_shown_by_it() {
+        let window = Window::new("Second", (100.0, 100.0), (), view);
+        let closed = Window::new("Closed", (100.0, 100.0), (), view);
+        let mut main = opener(false);
+        main.open_window(&window);
+        main.open_window(&closed);
+        main.close_window(closed.id());
+        main.core.set_windows(weft_platform::Windows::new());
+        assert!(window.runtime().core.children.host.is_some());
+        assert!(closed.runtime().core.children.host.is_none());
     }
 }
