@@ -20,10 +20,14 @@
 //! A [`Window`] is made with its state and view and opened with `Act::open_window` (or
 //! `Runtime::open_window`). It is closed by the person, by `Act::close_window` from any window's
 //! handler, or by `Act::close` from its own. Each window has its own `Runtime`: its own focus,
-//! scroll positions, theme and clipboard choice. The app ends when the last window closes (unless
-//! the first window's runtime keeps it running: `Runtime::set_keep_running`). A runtime that has
-//! no window of the system (a test, a script) keeps what it opens in memory, so the same code
-//! runs headless and `Window::runtime` shows what the window would.
+//! scroll positions and theme. It copies, plays, checks spelling and asks for files through the
+//! system when the window that opens it does, except for a speller or a media backend set on
+//! [`Window::runtime`] before; links and answers to notifications go to the first window. When
+//! a window opened later closes, its videos pause, its sounds stop and its recording ends; opened
+//! again, it has its videos paused. The app ends when the last window closes (unless the first
+//! window's runtime keeps it running: `Runtime::set_keep_running`). A runtime that has no window of the system (a test, a script)
+//! keeps what it opens in memory, so the same code runs headless and `Window::runtime` shows what
+//! the window would.
 //!
 //! A window can be a panel: `level` raises it above the other windows, `borderless` takes its
 //! frame away, `non_activating` shows it without bringing the application forward (and
@@ -265,6 +269,14 @@ impl<T: 'static> Window<T> {
             size: self.size,
             scene,
             open: Rc::clone(&self.open),
+            join_system: {
+                let runtime = Rc::clone(&self.runtime);
+                Rc::new(move |app_id| {
+                    if let Ok(mut runtime) = runtime.try_borrow_mut() {
+                        runtime.join_system(app_id);
+                    }
+                })
+            },
         }
     }
 }
@@ -282,6 +294,9 @@ impl<T> Window<T> {
     }
 }
 
+/// Puts a window on the system, under the id of the app.
+type JoinSystem = Rc<dyn Fn(Option<&str>)>;
+
 /// A window to open, with the type of its state forgotten: what a handler's request holds.
 #[derive(Clone)]
 pub(crate) struct Opening {
@@ -290,6 +305,28 @@ pub(crate) struct Opening {
     size: (f32, f32),
     scene: SharedScene,
     open: Rc<Cell<bool>>,
+    /// `RuntimeCore::join_system` of its runtime.
+    join_system: JoinSystem,
+}
+
+impl Opening {
+    /// Has the window use the system, as the application `app_id`.
+    pub fn join_system(&self, app_id: Option<&str>) {
+        (self.join_system)(app_id);
+    }
+
+    /// Asks `host` for a window that shows it.
+    fn show(&self, host: &Windows) {
+        if let Ok(mut scene) = self.scene.try_borrow_mut() {
+            scene.attach_windows(host.clone());
+        }
+        host.open(
+            self.id,
+            self.title.clone(),
+            weft_base::Size::new(self.size.0, self.size.1),
+            Rc::clone(&self.scene),
+        );
+    }
 }
 
 impl std::fmt::Debug for Opening {
@@ -327,19 +364,20 @@ impl Children {
         opening.open.set(true);
         if let Ok(mut scene) = opening.scene.try_borrow_mut() {
             scene.share_fonts(fonts);
-            if let Some(host) = &self.host {
-                scene.attach_windows(host.clone());
-            }
         }
         if let Some(host) = &self.host {
-            host.open(
-                opening.id,
-                opening.title.clone(),
-                weft_base::Size::new(opening.size.0, opening.size.1),
-                Rc::clone(&opening.scene),
-            );
+            opening.show(host);
         }
         self.open.push(opening);
+    }
+
+    /// The host is there: what was opened before it (in `setup` of `run_with`) is shown.
+    pub fn attach(&mut self, host: Windows) {
+        self.forget_closed();
+        if self.host.is_none() {
+            self.open.iter().for_each(|opening| opening.show(&host));
+        }
+        self.host = Some(host);
     }
 
     /// Asks the host to close this runtime's own window.
@@ -354,6 +392,10 @@ impl Children {
         if let Some(at) = self.open.iter().position(|o| o.id == id) {
             let opening = self.open.remove(at);
             opening.open.set(false);
+            // A host says so as well, when it has taken the window away.
+            if let Ok(mut scene) = opening.scene.try_borrow_mut() {
+                scene.closed();
+            }
         }
         if let Some(host) = &self.host {
             host.close(id);

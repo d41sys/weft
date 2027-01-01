@@ -2,7 +2,11 @@
 
 use std::rc::Rc;
 
-use weft_core::{Cx, El, HotKeyEvent, HotKeyId, Runtime, Window, WindowId, col, text};
+use weft_core::media::fake::Fake;
+use weft_core::media::{MicrophonePermission, Phase, RecordingEvent};
+use weft_core::{
+    Cx, El, HotKeyEvent, HotKeyId, Runtime, Sound, Video, Window, WindowId, col, text, video,
+};
 
 struct Main {
     opened: u32,
@@ -771,4 +775,103 @@ fn window_laid_out_before_opening_adopts_parent_fonts_and_invalidates_stale_keys
             })
             .is_some()
     );
+}
+
+struct Studio {
+    clip: Video,
+    sound: Sound,
+    heard: Vec<&'static str>,
+}
+
+fn studio() -> Window<Studio> {
+    let state = Studio {
+        clip: Video::from_bytes(vec![0; 4], "mp4"),
+        sound: Sound::from_bytes(vec![0; 4], "wav"),
+        heard: Vec::new(),
+    };
+    let window = Window::new("Studio", (240.0, 160.0), state, |s: &Studio, _| {
+        col().child(video(&s.clip).w(100.0).h(60.0)).child(
+            text("Done")
+                .key("done")
+                .on_press_with(|_: &mut Studio, a| a.close()),
+        )
+    });
+    window.runtime().on_recording(|s, _, e| {
+        s.heard.push(match e {
+            RecordingEvent::Started => "started",
+            RecordingEvent::Finished(_) => "finished",
+            _ => return,
+        });
+    });
+    window
+}
+
+/// Plays a video and a sound in the window, and records.
+fn busy(window: &Window<Studio>) -> Fake {
+    let fake = window.runtime().fake_media().cloned().expect("no system");
+    fake.set_permission(MicrophonePermission::Granted);
+    let mut rt = window.runtime();
+    rt.frame();
+    rt.update(|s, a| {
+        a.video_play(&s.clip);
+        a.sound_play(&s.sound);
+        a.record_start();
+    });
+    for _ in 0..5 {
+        rt.advance(0.1);
+        rt.frame();
+    }
+    assert!(rt.recorder_state().active);
+    assert_eq!(rt.state().heard, ["started"]);
+    fake
+}
+
+fn playing(window: &Window<Studio>) -> bool {
+    let rt = window.runtime();
+    rt.video_state(&rt.state().clip)
+        .is_some_and(|v| v.phase == Phase::Playing)
+}
+
+/// How often each of the three was told to end.
+fn ends(fake: &Fake) -> [usize; 3] {
+    let calls = fake.calls();
+    ["video-pause", "audio-stop", "record-finish"]
+        .map(|end| calls.iter().filter(|c| *c == end).count())
+}
+
+#[test]
+fn a_window_that_closes_stops_what_plays_and_what_records() {
+    let window = studio();
+    let mut main = main_rt();
+    main.open_window(&window);
+    let fake = busy(&window);
+    assert!(playing(&window));
+    assert_eq!(ends(&fake), [0, 0, 0]);
+
+    main.close_window(window.id());
+    assert!(ends(&fake).iter().all(|n| *n > 0), "{:?}", fake.calls());
+    assert!(!window.runtime().recorder_state().active);
+    // What was recorded is not lost.
+    assert_eq!(window.runtime().state().heard, ["started", "finished"]);
+
+    // Opened again, it is as it was left, and quiet.
+    main.open_window(&window);
+    window.runtime().advance(0.5);
+    window.runtime().frame();
+    assert!(!playing(&window));
+    assert!(!window.runtime().recorder_state().active);
+}
+
+#[test]
+fn a_window_that_closes_itself_stops_them_once() {
+    let window = studio();
+    let mut main = main_rt();
+    main.open_window(&window);
+    let fake = busy(&window);
+    assert!(window.runtime().press_key("done"));
+    main.close_window(window.id());
+    assert_eq!(ends(&fake)[2], 1);
+    window.runtime().advance(0.1);
+    assert_eq!(window.runtime().state().heard, ["started", "finished"]);
+    assert!(!playing(&window));
 }

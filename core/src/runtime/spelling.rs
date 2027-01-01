@@ -15,6 +15,7 @@ impl RuntimeCore {
     /// window: tests and scripts. A window has the system's checker on a thread of its own
     /// (`use_system_speller`).
     pub fn use_speller(&mut self, speller: Arc<dyn Speller>) {
+        self.spell_chosen = true;
         self.spell = Some(Service {
             speller,
             run: Run::Inline,
@@ -26,6 +27,7 @@ impl RuntimeCore {
     /// `finish_spelling`, the way an answer comes back from a thread some time after the
     /// question: what changed in between shows that an answer for old text is not used.
     pub fn use_speller_deferred(&mut self, speller: Arc<dyn Speller>) {
+        self.spell_chosen = true;
         self.spell = Some(Service {
             speller,
             run: Run::Deferred(Vec::new()),
@@ -43,6 +45,7 @@ impl RuntimeCore {
     /// Installs `speller` on a thread of its own: the fields are checked there and the answers
     /// are taken in by `finish_spelling` (a window does it when its event loop is woken).
     pub fn use_speller_thread(&mut self, speller: Arc<dyn Speller>) {
+        self.spell_chosen = true;
         let Some(worker) = Worker::spawn(Arc::clone(&speller)) else {
             // No thread to be had: the text goes unchecked rather than the frame waiting.
             self.spell = None;
@@ -60,6 +63,7 @@ impl RuntimeCore {
 
     /// Stops checking: the marks go.
     pub fn remove_speller(&mut self) {
+        self.spell_chosen = true;
         self.spell = None;
         self.spell_reset();
     }
