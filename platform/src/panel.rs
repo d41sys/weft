@@ -127,6 +127,9 @@ pub struct WindowOptions {
     /// not (a panel) still takes the keys when it is clicked or shown, and leaves the windows
     /// of other programs where they are.
     pub activating: bool,
+    /// The window takes the keys when it is shown or clicked. Only a window that does not
+    /// activate can do without: a sign over the program the person types in.
+    pub takes_keys: bool,
     /// Initial placement strategy when the window opens.
     pub place: WindowPlace,
     /// Whether the user can resize the window.
@@ -153,6 +156,7 @@ impl Default for WindowOptions {
             level: WindowLevel::Normal,
             borderless: false,
             activating: true,
+            takes_keys: true,
             place: WindowPlace::System,
             resizable: true,
             title_bar: TitleBar::Standard,
@@ -376,6 +380,17 @@ pub(crate) fn center(window: &Window) {
     imp::center(window);
 }
 
+/// Makes a window with `make`, as the kind of window its options ask for.
+pub(crate) fn made_as<R>(options: &WindowOptions, make: impl FnOnce() -> R) -> R {
+    #[cfg(target_os = "macos")]
+    return imp::made_as(options, make);
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = options;
+        make()
+    }
+}
+
 /// Sets what the options say about `window`, which is not shown yet.
 pub(crate) fn prepare(window: &Window, options: &WindowOptions) {
     imp::prepare(window, options);
@@ -408,11 +423,13 @@ pub(crate) fn represented_file(window: &Window, path: Option<&std::path::Path>, 
 
 #[cfg(target_os = "macos")]
 mod imp {
-    use std::sync::LazyLock;
+    use std::cell::Cell;
+    use std::ffi::CStr;
+    use std::sync::{LazyLock, OnceLock};
 
     use objc2::declare::ClassBuilder;
-    use objc2::rc::Retained;
-    use objc2::runtime::{AnyClass, AnyObject, Bool, Sel};
+    use objc2::rc::{Allocated, Retained};
+    use objc2::runtime::{AnyClass, AnyObject, Bool, Imp, Sel};
     use objc2::{msg_send, sel};
     use objc2_foundation::{NSPoint, NSRect};
     use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
@@ -442,23 +459,28 @@ mod imp {
         Bool::NO
     }
 
-    /// A panel that can take the keys and is never the main window. `None` when the system has
-    /// no such class.
-    static PANEL: LazyLock<Option<&'static AnyClass>> = LazyLock::new(|| {
-        let mut b = ClassBuilder::new(c"WeftPanel", AnyClass::get(c"NSPanel")?)?;
+    /// A panel that is never the main window, and can take the keys or cannot. `None` when the
+    /// system has no such class.
+    fn panel_class(
+        name: &CStr,
+        key: extern "C" fn(*mut AnyObject, Sel) -> Bool,
+    ) -> Option<&'static AnyClass> {
+        let mut b = ClassBuilder::new(name, AnyClass::get(c"NSPanel")?)?;
         // SAFETY: the functions have the arguments and results their selectors have.
         unsafe {
-            b.add_method(
-                sel!(canBecomeKeyWindow),
-                yes as extern "C" fn(*mut AnyObject, Sel) -> Bool,
-            );
+            b.add_method(sel!(canBecomeKeyWindow), key);
             b.add_method(
                 sel!(canBecomeMainWindow),
                 no as extern "C" fn(*mut AnyObject, Sel) -> Bool,
             );
         }
         Some(b.register())
-    });
+    }
+
+    static PANEL: LazyLock<Option<&'static AnyClass>> =
+        LazyLock::new(|| panel_class(c"WeftPanel", yes));
+    static SIGN: LazyLock<Option<&'static AnyClass>> =
+        LazyLock::new(|| panel_class(c"WeftSign", no));
 
     pub(super) fn ns_window(window: &Window) -> Option<Retained<AnyObject>> {
         let handle = window.window_handle().ok()?;
@@ -473,20 +495,96 @@ mod imp {
         }
     }
 
-    /// The window becomes an instance of the panel class that does not activate the application.
-    /// Done only when the panel class adds nothing to the size of the window's own, so that the
-    /// object has room for all it has.
-    fn into_panel(win: &AnyObject) -> bool {
-        let Some(panel) = *PANEL else {
-            return false;
-        };
-        if panel.instance_size() > win.class().instance_size() {
-            return false;
+    thread_local! {
+        /// The class the next window of winit is made with, in place of winit's own.
+        static NEXT: Cell<Option<&'static AnyClass>> = const { Cell::new(None) };
+    }
+
+    type Init = unsafe extern "C-unwind" fn(
+        *mut AnyObject,
+        Sel,
+        NSRect,
+        usize,
+        usize,
+        Bool,
+    ) -> *mut AnyObject;
+
+    /// What the initializer of `NSWindow` did before `init`.
+    static BEFORE: OnceLock<Init> = OnceLock::new();
+
+    /// The initializer of `NSWindow`: what it was, but for the one window of winit that `made_as`
+    /// makes a panel. An initializer may give another object than the one it was called on, and
+    /// gives a panel here, whose own initializer then comes by with nothing in `NEXT`.
+    unsafe extern "C-unwind" fn init(
+        this: *mut AnyObject,
+        sel: Sel,
+        frame: NSRect,
+        mask: usize,
+        backing: usize,
+        defer: Bool,
+    ) -> *mut AnyObject {
+        // SAFETY: an object that was allocated and not yet set up, which is this function's to
+        // use up: it goes to the initializer as it came, or is let go of, as macOS 27 was
+        // measured to allow for a window that was never set up. winit's class has no variable of its own, so winit
+        // misses none in the panel.
+        unsafe {
+            let class = (*this).class();
+            let bare =
+                || class.superclass().map(AnyClass::instance_size) == Some(class.instance_size());
+            let panel = (class.name() == c"WinitWindow" && bare())
+                .then(|| NEXT.take())
+                .flatten();
+            if let Some(panel) = panel {
+                drop(Retained::from_raw(this));
+                let panel: Allocated<AnyObject> = msg_send![panel, alloc];
+                let panel: Option<Retained<AnyObject>> = msg_send![
+                    panel,
+                    initWithContentRect: frame,
+                    styleMask: mask | NONACTIVATING_PANEL,
+                    backing: backing,
+                    defer: defer,
+                ];
+                return panel.map_or(std::ptr::null_mut(), Retained::into_raw);
+            }
+            match BEFORE.get() {
+                Some(before) => before(this, sel, frame, mask, backing, defer),
+                None => unreachable!("set before `init` is in its place"),
+            }
         }
-        // SAFETY: the class is a subclass of `NSPanel`, which is of `NSWindow`, as the window's
-        // class is, and has no variable of its own (checked above by size).
-        unsafe { AnyObject::set_class(win, panel) };
-        true
+    }
+
+    /// Puts `init` in its place, for the first panel. On the main thread, as all of windows is.
+    fn watch_init() {
+        let sel = sel!(initWithContentRect:styleMask:backing:defer:);
+        let Some(method) = AnyClass::get(c"NSWindow").and_then(|c| c.instance_method(sel)) else {
+            return;
+        };
+        if BEFORE.get().is_some() {
+            return;
+        }
+        // SAFETY: both functions have the arguments and the result of the initializer.
+        unsafe {
+            let before = std::mem::transmute::<Imp, Init>(method.implementation());
+            if BEFORE.set(before).is_ok() {
+                method.set_implementation(std::mem::transmute::<Init, Imp>(init));
+            }
+        }
+    }
+
+    /// A window that does not activate the application has to be a panel, and winit makes none.
+    /// It is one from the start. winit and AppKit observe a window from when it is made, and an
+    /// observer that leaves a window whose class was changed since raises an exception, which
+    /// ends the program when the window closes. And the window server is told only as a panel is
+    /// made that a click leaves the application as it is, not when the style is added later.
+    pub(super) fn made_as<R>(options: &WindowOptions, make: impl FnOnce() -> R) -> R {
+        if options.activating {
+            return make();
+        }
+        watch_init();
+        NEXT.set(if options.takes_keys { *PANEL } else { *SIGN });
+        let made = make();
+        NEXT.set(None);
+        made
     }
 
     pub(super) fn screens() -> Vec<Screen> {
@@ -538,16 +636,15 @@ mod imp {
         };
         // SAFETY: plain getters and setters of the window, on the main thread.
         unsafe {
-            if !options.activating && into_panel(&win) {
-                let mask: usize = msg_send![&*win, styleMask];
-                let _: () = msg_send![&*win, setStyleMask: mask | NONACTIVATING_PANEL];
+            let panel: bool = msg_send![&*win, isKindOfClass: objc2::class!(NSPanel)];
+            if panel {
                 let _: () = msg_send![&*win, setBecomesKeyOnlyIfNeeded: Bool::NO];
+                // A panel goes away with its application unless told to stay, as a window does.
+                let _: () = msg_send![&*win, setHidesOnDeactivate: Bool::NO];
             }
             if options.level != super::WindowLevel::Normal {
                 let _: () = msg_send![&*win, setLevel: options.level.raw()];
-                // A raised window stays when the application is not the active one, and shows on
-                // every space and above a full screen window.
-                let _: () = msg_send![&*win, setHidesOnDeactivate: Bool::NO];
+                // A raised window shows on every space and above a full screen window.
                 let behaviour: usize = msg_send![&*win, collectionBehavior];
                 let _: () = msg_send![
                     &*win,
@@ -633,7 +730,7 @@ mod tests {
     fn the_defaults_are_an_ordinary_window() {
         let o = WindowOptions::default();
         assert_eq!(o.level, WindowLevel::Normal);
-        assert!(!o.borderless && o.activating && o.resizable);
+        assert!(!o.borderless && o.activating && o.takes_keys && o.resizable);
         assert_eq!(o.place, WindowPlace::System);
         assert_eq!(o.title_bar, TitleBar::Standard);
         assert!(o.material.is_none() && o.remember.is_none() && o.traffic_lights.is_none());

@@ -1294,7 +1294,11 @@ impl Win {
             fullscreen,
             // A window that cannot be resized cannot be zoomed, and asking macOS makes it
             // resizable and fixed again, a round trip to the window server on every frame.
-            zoomed: window.is_resizable() && window.is_maximized(),
+            // The same with one that has no frame, where each round trip also brings an event
+            // that asks again, without end.
+            zoomed: window.is_resizable()
+                && !(cfg!(target_os = "macos") && self.options.borderless)
+                && window.is_maximized(),
             minimised: window.is_minimized().unwrap_or(false),
             focused: self.focused,
             inset: if fullscreen {
@@ -1893,7 +1897,7 @@ impl Host {
             (attrs.with_canvas(Some(canvas.canvas.clone())), canvas)
         };
         let window = Arc::new(
-            el.create_window(attrs)
+            panel::made_as(&options, || el.create_window(attrs))
                 .map_err(|e| format!("cannot create the window: {e}"))?,
         );
         if let Some(icon) = &options.app_icon {
@@ -2362,6 +2366,11 @@ impl Host {
         let Some(win) = self.wins.get_mut(&id) else {
             return;
         };
+        // winit says of every new window that it has no focus: nothing was lost by that, and a
+        // panel that closes when it loses the focus stays open.
+        if !focused && !win.focused {
+            return;
+        }
         if focused {
             win.sync_reduced_motion();
             win.sync_system();

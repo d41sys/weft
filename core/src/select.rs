@@ -71,8 +71,9 @@ pub(crate) struct SelectionAction {
 
 impl<S: 'static> El<S> {
     /// Adds an item to the menu a secondary click opens on selected text, after Copy: `label`
-    /// is its name, and `handler` gets what is selected as Markdown, the string
-    /// [`Act::copy_selection_markdown`] would copy. The clipboard is left alone. An element has
+    /// is its name, and `handler` gets what is selected as plain text, the string Cmd+C
+    /// ([`Act::copy_selection`]) would copy: cut where the selection is, with the marks of list
+    /// items and a tab between the cells of a table. The clipboard is left alone. An element has
     /// one such item; a second call takes the place of the first.
     ///
     /// The item is there when all that is selected is in this element; of elements inside each
@@ -83,7 +84,7 @@ impl<S: 'static> El<S> {
     /// The selection is read when the item is chosen: when it has gone by then, or has grown out
     /// of the element, or the element has gone, `handler` does not run. The string has no limit
     /// on its length. Rows of a list that are not built give their
-    /// [`row_text`](El::row_text), not their Markdown, so put this on each message of a
+    /// [`row_text`](El::row_text), so put this on each message of a
     /// conversation rather than on the list. Give the messages keys, as a selection follows them.
     #[track_caller]
     pub fn selection_action(

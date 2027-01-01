@@ -5,7 +5,7 @@ use serde_json::Value;
 use weft::{Cx, El, Runtime, col, list, text};
 use weft_md::Markdown;
 
-const REPLY: &str = "A **bold** claim here.\n\n- first item\n- second *item*\n  - nested\n\n```rust\nlet a = 1;\nlet b = 2;\n```\n\nThe end.";
+const REPLY: &str = "A **bold** claim of $\\alpha$ here.\n\n- first item\n- second *item*\n  - nested\n\n```rust\nlet a = 1;\nlet b = 2;\n```\n\nThe end.";
 
 struct Message {
     id: u32,
@@ -117,9 +117,10 @@ fn choose_quote(rt: &mut Runtime<Chat>) {
 }
 
 #[test]
-fn the_handler_gets_what_the_markdown_copy_gives_and_the_clipboard_is_left_alone() {
+fn the_handler_gets_what_a_copy_gives_and_the_clipboard_is_left_alone() {
     let mut rt = chat(&[REPLY]);
     let r = rt.rect_of("m0").unwrap();
+    let all = rt.state().messages[0].md.plain_text();
     let mut seen: Vec<String> = Vec::new();
     // Every way of dragging between points of a grid over the message: words of a paragraph, a
     // part of the bold ones, items, the code whole and cut.
@@ -135,7 +136,7 @@ fn the_handler_gets_what_the_markdown_copy_gives_and_the_clipboard_is_left_alone
             if rt.selected_text().is_none_or(|t| t.is_empty()) {
                 continue;
             }
-            assert!(rt.copy_selection_markdown());
+            assert!(rt.copy_selection());
             let expected = rt.clipboard().unwrap();
             let writes = rt.clipboard_change_count();
             // A point the selection covers: one of its ends.
@@ -151,16 +152,16 @@ fn the_handler_gets_what_the_markdown_copy_gives_and_the_clipboard_is_left_alone
             let got = rt.update(|s, _| s.quoted.pop());
             let (_, got) = got.expect("the handler ran");
             assert_eq!(got, expected);
+            assert!(all.contains(&got), "{got:?} is a piece of the message");
             assert_eq!(rt.clipboard_change_count(), writes);
             seen.push(got);
         }
     }
     let saw = |test: fn(&str) -> bool| seen.iter().any(|s| test(s));
-    assert!(saw(|s| s == REPLY), "all of it");
+    assert!(seen.contains(&all), "all of it");
     assert!(saw(|s| s.starts_with("- second")), "from an item on");
-    assert!(saw(|s| s.ends_with("```")), "the code to its end");
     assert!(
-        saw(|s| s.contains("let b") && !s.contains("```")),
+        saw(|s| s.contains("let b") && !s.contains("let a")),
         "a part of the code"
     );
 }
@@ -239,7 +240,7 @@ fn an_item_works_when_new_messages_have_carried_the_text_out_of_the_view() {
     }
     assert!(rt.rect_of("m0").is_none(), "the rows around it are gone");
     choose_quote(&mut rt);
-    assert_eq!(rt.state().quoted, [(1, "**another** message".to_string())]);
+    assert_eq!(rt.state().quoted, [(1, "another message".to_string())]);
     rt.frame();
     assert!(rt.rect_of("m1").is_none(), "nothing holds the row any more");
 }
