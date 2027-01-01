@@ -13,6 +13,7 @@
 
 use std::collections::HashMap;
 use std::fmt;
+use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, LazyLock, RwLock};
 
@@ -31,35 +32,23 @@ const MAX_SIZE: f32 = 1024.0;
 /// The most device pixels a bitmap has on a side; a larger box is drawn from a bitmap of this
 /// size, stretched.
 const MAX_RASTER: u32 = 1024;
+/// An SVG too costly to draw with this many pixels on its longest side is refused.
+const LEAST_RASTER: u32 = 256;
 /// Bytes of bitmaps kept; the least recently used are dropped past it (one bitmap is always kept).
 const BUDGET: usize = 4 << 20;
 /// SVG source longer than this, in bytes, is refused.
 const MAX_SOURCE: usize = 128 << 10;
-/// Elements nested deeper than this are refused.
-const MAX_NESTING: usize = 48;
-/// Largest permitted `<use>` reference count before parsing (blocks exponential `<use>` bombs).
-const MAX_USE_ELEMENTS: usize = 256;
+/// Most namespace declarations in the source of an SVG.
+const MAX_NAMESPACES: usize = 128;
 /// Largest permitted expanded usvg node count.
 const MAX_TREE_NODES: usize = 4_096;
 /// Largest permitted intrinsic SVG viewBox/document side.
 const MAX_VIEWBOX_SIDE: f32 = 16_384.0;
 /// Smallest permitted intrinsic SVG viewBox/document side (prevents non-finite raster scale).
 const MIN_VIEWBOX_SIDE: f32 = 1e-3;
-/// How far from the origin anything drawn may be, in longest sides of the view. Much further out
-/// (some 500,000) the rasteriser's fixed point fails, and it panics in a release build too.
-const MAX_REACH: f32 = 4_096.0;
-/// How wide and how high one tile of a pattern may be drawn, in longest sides of the view. Each is
-/// a picture of its own: a tile of a million sides asks for petabytes, and that ends the process.
-const MAX_TILE: f32 = 4.0;
-/// How many pictures the size of the drawing may be held at once: one for each group drawn apart,
-/// clip, mask and pattern that is inside another.
-const MAX_LAYERS: usize = 12;
-/// How many nodes may be drawn, those of a clip, a mask or a pattern once for every use of it.
-const MAX_DRAWN_NODES: usize = 4 * MAX_TREE_NODES;
-/// Largest permitted number in the shape of an element, and radius of an arc. The parser cuts an
-/// arc into more pieces the larger its radius is: some 50 at this one, and with one of 1e36 it takes
-/// seconds and gigabytes.
-const MAX_NUMBER: f64 = 1e9;
+
+mod cost;
+mod source;
 
 /// Why an SVG was not made into an icon.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -80,6 +69,8 @@ struct Inner {
     /// The drawing points a way (an arrow, a chevron): it is turned about in a box laid out
     /// right to left.
     mirror: bool,
+    /// The most pixels it is drawn with on a side: fewer than `MAX_RASTER` when that takes long.
+    most: u32,
 }
 
 /// A vector picture made from SVG source. Cloning shares it; the SVG is parsed once, when the
@@ -105,8 +96,9 @@ impl fmt::Debug for Icon {
 
 impl Icon {
     /// Parses `svg`. `name` is what the icon is called in messages. An error, not a panic,
-    /// when the SVG is malformed, too long (128 KiB), nested too deep, has no size or draws
-    /// thousands of times further out than that size (or has a number over 1e9 in a shape).
+    /// when the SVG is malformed, too long (128 KiB), nested too deep, has no size, draws
+    /// thousands of times further out than that size (or has a number over 1e9), or
+    /// would take seconds, or gigabytes, to parse or to draw.
     pub fn from_svg(name: &str, svg: &str) -> Result<Icon, IconError> {
         static NEXT: AtomicU64 = AtomicU64::new(1);
         let fail = |why: String| IconError(format!("icon `{name}`: {why}"));
@@ -119,9 +111,24 @@ impl Icon {
         if contains_ascii_case_insensitive(svg.as_bytes(), b"<!entity") {
             return Err(fail("XML entity declarations are not permitted".into()));
         }
-        validate_svg_structure(svg).map_err(&fail)?;
-        let opt = options();
-        let tree = usvg::Tree::from_str(svg, &opt).map_err(|e| fail(e.to_string()))?;
+        // Each element that declares one copies all those around it, and looks through them for each.
+        if svg.matches("xmlns").count() > MAX_NAMESPACES {
+            return Err(fail(format!(
+                "more than {MAX_NAMESPACES} namespace declarations are not permitted"
+            )));
+        }
+        let xml = usvg::roxmltree::ParsingOptions {
+            allow_dtd: true,
+            ..Default::default()
+        };
+        let doc = usvg::roxmltree::Document::parse_with_options(svg, xml)
+            .map_err(|e| fail(e.to_string()))?;
+        source::check(&doc).map_err(&fail)?;
+        // Whether the box of a mask, a filter or a pattern is one the library can have depends on
+        // the shape it is for, and it panics on one it cannot.
+        let tree = catch_unwind(|| usvg::Tree::from_xmltree(&doc, &options()))
+            .map_err(|_| fail("the SVG has a part of no size".into()))?
+            .map_err(|e| fail(e.to_string()))?;
         let s = tree.size();
         if !(s.width().is_finite()
             && s.height().is_finite()
@@ -138,19 +145,20 @@ impl Icon {
                 "the SVG expands to more than {MAX_TREE_NODES} nodes"
             )));
         }
-        let mut bounds = Bounds {
-            side: s.width().max(s.height()),
-            left: MAX_DRAWN_NODES,
-            layers: 0,
-        };
-        bounds
-            .group(tree.root(), Transform::identity())
-            .map_err(|why| fail(why.into()))?;
+        // As large as it can be drawn in reasonable time.
+        let mut most = MAX_RASTER;
+        while let Err(why) = cost::check(&tree, most as f32) {
+            if most <= LEAST_RASTER {
+                return Err(fail(why.into()));
+            }
+            most /= 2;
+        }
         Ok(Icon(Arc::new(Inner {
             id: NEXT.fetch_add(1, Ordering::Relaxed),
             name: name.to_string(),
             tree,
             mirror: false,
+            most,
         })))
     }
 
@@ -169,6 +177,7 @@ impl Icon {
             name: self.0.name.clone(),
             tree: self.0.tree.clone(),
             mirror: true,
+            most: self.0.most,
         }))
     }
 
@@ -186,14 +195,15 @@ impl Icon {
     /// The icon drawn, in its own colours, into a bitmap of exactly `width` by `height` px,
     /// fitted and centred with its proportions kept. The pixels are premultiplied RGBA; a tinted
     /// icon uses only their opacity, which is its coverage. `None` for a size of 0 or more than
-    /// 1024 px on a side.
+    /// 1024 px on a side, or 512 or 256 for an SVG with filters or layers that take long to draw
+    /// larger; an element stretches the largest one.
     pub fn rasterize(&self, width: u32, height: u32) -> Option<Arc<ImageData>> {
         self.raster(width, height, false)
     }
 
     /// `rasterize`, turned about left for right when `flip`.
     fn raster(&self, width: u32, height: u32, flip: bool) -> Option<Arc<ImageData>> {
-        if width == 0 || height == 0 || width > MAX_RASTER || height > MAX_RASTER {
+        if width == 0 || height == 0 || width.max(height) > self.0.most {
             return None;
         }
         let (tw, th) = self.view_size();
@@ -217,14 +227,18 @@ impl Icon {
                 .post_scale(-1.0, 1.0)
                 .post_translate(width as f32, 0.0);
         }
-        resvg::render(&self.0.tree, transform, &mut pixmap.as_mut());
+        // `cost::check` refuses what is known to make it panic; an icon is not worth the app.
+        catch_unwind(AssertUnwindSafe(|| {
+            resvg::render(&self.0.tree, transform, &mut pixmap.as_mut());
+        }))
+        .ok()?;
         Some(ImageData::new(width, height, pixmap.take()))
     }
 }
 
 fn options() -> usvg::Options<'static> {
     usvg::Options {
-        max_depth: MAX_NESTING as u32,
+        max_depth: source::MAX_NESTING as u32,
         // The SVG is the whole of what an icon is: it names no file and no picture.
         image_href_resolver: usvg::ImageHrefResolver {
             resolve_data: Box::new(|_, _, _| None),
@@ -232,485 +246,6 @@ fn options() -> usvg::Options<'static> {
         },
         ..usvg::Options::default()
     }
-}
-
-struct XmlElem {
-    children: Vec<usize>,
-    refs: Vec<String>,
-    is_defs: bool,
-    is_non_rendered: bool,
-}
-
-#[derive(Clone, Copy)]
-enum Visit {
-    Unvisited,
-    Visiting,
-    Visited { nodes: usize, depth: usize },
-}
-
-enum ExpansionError {
-    Cycle,
-    TooDeep,
-    TooManyNodes,
-}
-
-fn is_xml_ws(b: u8) -> bool {
-    matches!(b, b' ' | b'\t' | b'\r' | b'\n')
-}
-
-fn xml_local_name(name: &[u8]) -> &[u8] {
-    match name.iter().rposition(|&c| c == b':') {
-        Some(p) => &name[p + 1..],
-        None => name,
-    }
-}
-
-fn is_use_tag(tag_name: &[u8]) -> bool {
-    xml_local_name(tag_name).eq_ignore_ascii_case(b"use")
-}
-
-/// Where a declaration ends, and whether it holds declarations of its own.
-fn skip_declaration(b: &[u8], mut i: usize) -> (usize, bool) {
-    let mut quote = 0u8;
-    while i < b.len() {
-        let c = b[i];
-        if quote != 0 {
-            if c == quote {
-                quote = 0;
-            }
-        } else if c == b'"' || c == b'\'' {
-            quote = c;
-        } else if c == b'[' {
-            return (i, true);
-        } else if c == b'>' {
-            return (i + 1, false);
-        }
-        i += 1;
-    }
-    (b.len(), false)
-}
-
-fn unescape_xml_attr(raw: &str) -> String {
-    if !raw.contains('&') {
-        return raw.to_string();
-    }
-    let mut out = String::with_capacity(raw.len());
-    let mut rest = raw;
-    while let Some(amp) = rest.find('&') {
-        out.push_str(&rest[..amp]);
-        rest = &rest[amp + 1..];
-        let Some(semi) = rest.find(';') else {
-            out.push('&');
-            break;
-        };
-        let entity = &rest[..semi];
-        let decoded = match entity {
-            "amp" => Some('&'),
-            "lt" => Some('<'),
-            "gt" => Some('>'),
-            "quot" => Some('"'),
-            "apos" => Some('\''),
-            _ if entity.starts_with("#x") || entity.starts_with("#X") => {
-                u32::from_str_radix(&entity[2..], 16)
-                    .ok()
-                    .and_then(char::from_u32)
-            }
-            _ if entity.starts_with('#') => {
-                entity[1..].parse::<u32>().ok().and_then(char::from_u32)
-            }
-            _ => None,
-        };
-        if let Some(ch) = decoded {
-            out.push(ch);
-            rest = &rest[semi + 1..];
-        } else {
-            out.push('&');
-        }
-    }
-    out.push_str(rest);
-    out
-}
-
-/// Reads the attributes of an element, and says whether a radius is a part of the view or of the
-/// font size.
-fn parse_tag_attrs(
-    attrs: &[u8],
-    is_use: bool,
-    elem_idx: usize,
-    ids: &mut HashMap<String, Vec<usize>>,
-    refs: &mut Vec<String>,
-) -> Result<bool, String> {
-    let mut relative = false;
-    let mut pos = 0usize;
-    while pos < attrs.len() {
-        while pos < attrs.len() && is_xml_ws(attrs[pos]) {
-            pos += 1;
-        }
-        if pos >= attrs.len() {
-            break;
-        }
-        let name_start = pos;
-        while pos < attrs.len()
-            && !is_xml_ws(attrs[pos])
-            && attrs[pos] != b'='
-            && attrs[pos] != b'/'
-            && attrs[pos] != b'>'
-        {
-            pos += 1;
-        }
-        let attr_name = &attrs[name_start..pos];
-        if attr_name.is_empty() {
-            pos += 1;
-            continue;
-        }
-        while pos < attrs.len() && is_xml_ws(attrs[pos]) {
-            pos += 1;
-        }
-        if pos >= attrs.len() || attrs[pos] != b'=' {
-            continue;
-        }
-        pos += 1;
-        while pos < attrs.len() && is_xml_ws(attrs[pos]) {
-            pos += 1;
-        }
-        if pos >= attrs.len() {
-            break;
-        }
-        let quote = attrs[pos];
-        if quote != b'"' && quote != b'\'' {
-            continue;
-        }
-        pos += 1;
-        let val_start = pos;
-        while pos < attrs.len() && attrs[pos] != quote {
-            pos += 1;
-        }
-        let val_bytes = &attrs[val_start..pos];
-        if pos < attrs.len() {
-            pos += 1;
-        }
-        let local = xml_local_name(attr_name);
-        if local == b"id" {
-            if let Ok(raw) = std::str::from_utf8(val_bytes) {
-                let id = unescape_xml_attr(raw);
-                if !id.is_empty() {
-                    ids.entry(id).or_default().push(elem_idx);
-                }
-            }
-        } else if is_use
-            && local == b"href"
-            && let Ok(raw) = std::str::from_utf8(val_bytes)
-        {
-            let decoded = unescape_xml_attr(raw);
-            if let Some(target) = decoded.trim().strip_prefix('#')
-                && !target.is_empty()
-            {
-                refs.push(target.to_string());
-            }
-        } else if matches!(
-            local,
-            b"d" | b"r" | b"rx" | b"ry" | b"width" | b"height" | b"viewBox"
-        ) && let Ok(raw) = std::str::from_utf8(val_bytes)
-        {
-            let value = unescape_xml_attr(raw);
-            if numbers(value.as_bytes()).any(|n| n > MAX_NUMBER) {
-                return Err(format!("a number in a shape is over {MAX_NUMBER}"));
-            }
-            match local {
-                b"d" if !arcs_within(&value, MAX_NUMBER) => {
-                    return Err(format!("the radius of an arc comes to over {MAX_NUMBER}"));
-                }
-                b"r" | b"rx" | b"ry" => {
-                    relative |= ["%", "em", "ex"].iter().any(|u| value.contains(u));
-                }
-                _ => {}
-            }
-        }
-    }
-    Ok(relative)
-}
-
-/// Whether no arc of the path `d` has a radius over `most`. An arc too small to join its ends is
-/// made larger, by as much as half their distance over its shorter radius.
-fn arcs_within(d: &str, most: f64) -> bool {
-    use svgtypes::PathSegment as P;
-    let (mut start, mut at) = ((0.0, 0.0), (0.0, 0.0));
-    // The parser of the SVG too draws a path up to its first mistake.
-    for segment in svgtypes::PathParser::from(d).map_while(Result::ok) {
-        let from = at;
-        let to = |abs: bool, x: f64, y: f64| {
-            if abs {
-                (x, y)
-            } else {
-                (from.0 + x, from.1 + y)
-            }
-        };
-        match segment {
-            P::MoveTo { abs, x, y } => {
-                at = to(abs, x, y);
-                start = at;
-            }
-            P::LineTo { abs, x, y }
-            | P::CurveTo { abs, x, y, .. }
-            | P::SmoothCurveTo { abs, x, y, .. }
-            | P::Quadratic { abs, x, y, .. }
-            | P::SmoothQuadratic { abs, x, y } => at = to(abs, x, y),
-            P::HorizontalLineTo { abs, x } => at.0 = to(abs, x, 0.0).0,
-            P::VerticalLineTo { abs, y } => at.1 = to(abs, 0.0, y).1,
-            P::ClosePath { .. } => at = start,
-            P::EllipticalArc {
-                abs, rx, ry, x, y, ..
-            } => {
-                at = to(abs, x, y);
-                let (long, short) = (rx.abs().max(ry.abs()), rx.abs().min(ry.abs()));
-                let half = (at.0 - from.0).hypot(at.1 - from.1) / 2.0;
-                // With a radius of 1e-5 or less it is drawn as a line.
-                if short > 1e-5 && long * (half / short).max(1.0) > most {
-                    return false;
-                }
-            }
-        }
-    }
-    true
-}
-
-/// The numbers in `text`, without their signs.
-fn numbers(text: &[u8]) -> impl Iterator<Item = f64> + '_ {
-    let digits = |mut i: usize| {
-        while text.get(i).is_some_and(u8::is_ascii_digit) {
-            i += 1;
-        }
-        i
-    };
-    let mut i = 0;
-    std::iter::from_fn(move || {
-        while i < text.len() {
-            let start = i;
-            i = digits(i);
-            if text.get(i) == Some(&b'.') {
-                i = digits(i + 1);
-            }
-            if i == start {
-                i += 1;
-                continue;
-            }
-            // An `e` with no digits after it starts a unit: `2em`.
-            if matches!(text.get(i), Some(b'e' | b'E')) {
-                let sign = usize::from(matches!(text.get(i + 1), Some(b'+' | b'-')));
-                let end = digits(i + 1 + sign);
-                if end > i + 1 + sign {
-                    i = end;
-                }
-            }
-            let number = std::str::from_utf8(&text[start..i]).ok();
-            if let Some(n) = number.and_then(|n| n.parse().ok()) {
-                return Some(n);
-            }
-        }
-        None
-    })
-}
-
-fn eval_expansion(
-    idx: usize,
-    current_depth: usize,
-    elems: &[XmlElem],
-    ids: &HashMap<String, Vec<usize>>,
-    state: &mut [Visit],
-) -> Result<(usize, usize), ExpansionError> {
-    if current_depth >= MAX_NESTING {
-        return Err(ExpansionError::TooDeep);
-    }
-    match state[idx] {
-        Visit::Visiting => return Err(ExpansionError::Cycle),
-        Visit::Visited { nodes, depth } => {
-            if current_depth.saturating_add(depth) > MAX_NESTING {
-                return Err(ExpansionError::TooDeep);
-            }
-            return Ok((nodes, depth));
-        }
-        Visit::Unvisited => state[idx] = Visit::Visiting,
-    }
-    let mut nodes = 1usize;
-    let mut max_child_depth = 0usize;
-    for &child in &elems[idx].children {
-        if elems[child].is_non_rendered {
-            continue;
-        }
-        let (cn, cd) = eval_expansion(child, current_depth + 1, elems, ids, state)?;
-        nodes = nodes.saturating_add(cn);
-        if nodes > MAX_TREE_NODES {
-            return Err(ExpansionError::TooManyNodes);
-        }
-        max_child_depth = max_child_depth.max(cd);
-    }
-    if !elems[idx].refs.is_empty() {
-        let mut max_ref_nodes = 0usize;
-        let mut max_ref_depth = 0usize;
-        for target_id in &elems[idx].refs {
-            if let Some(targets) = ids.get(target_id) {
-                for &t in targets {
-                    let (tn, td) = eval_expansion(t, current_depth + 1, elems, ids, state)?;
-                    max_ref_nodes = max_ref_nodes.max(tn);
-                    max_ref_depth = max_ref_depth.max(td);
-                }
-            }
-        }
-        nodes = nodes.saturating_add(max_ref_nodes);
-        if nodes > MAX_TREE_NODES {
-            return Err(ExpansionError::TooManyNodes);
-        }
-        max_child_depth = max_child_depth.max(max_ref_depth);
-    }
-    let depth = 1usize.saturating_add(max_child_depth);
-    if current_depth.saturating_add(depth) > MAX_NESTING {
-        return Err(ExpansionError::TooDeep);
-    }
-    state[idx] = Visit::Visited { nodes, depth };
-    Ok((nodes, depth))
-}
-
-/// Pre-parse structural guard: bounds element nesting, `<use>` / `<prefix:use>` counts, cyclic
-/// references, memoized expanded node count and the numbers of shapes before `usvg::Tree::from_str` runs.
-fn validate_svg_structure(src: &str) -> Result<(), String> {
-    let b = src.as_bytes();
-    let find = |from: usize, pat: &[u8]| {
-        b[from.min(b.len())..]
-            .windows(pat.len())
-            .position(|w| w == pat)
-            .map_or(b.len(), |p| from + p + pat.len())
-    };
-    let mut elems: Vec<XmlElem> = Vec::new();
-    let mut ids: HashMap<String, Vec<usize>> = HashMap::new();
-    let mut stack: Vec<usize> = Vec::new();
-    let mut use_count = 0usize;
-    let mut relative = false;
-    let mut views = 0usize;
-    let mut i = 0usize;
-    while i < b.len() {
-        if b[i] != b'<' {
-            i += 1;
-            continue;
-        }
-        if b[i..].starts_with(b"<!--") {
-            i = find(i + 4, b"-->");
-            continue;
-        }
-        if b[i..].starts_with(b"<![CDATA[") {
-            i = find(i + 9, b"]]>");
-            continue;
-        }
-        if b[i..].starts_with(b"<?") {
-            i = find(i + 2, b"?>");
-            continue;
-        }
-        if b[i..].starts_with(b"<!") {
-            let (end, nested) = skip_declaration(b, i + 2);
-            if nested {
-                // Its comments and quotes could hide the rest of the SVG from what follows.
-                return Err("declarations in the document type are not permitted".into());
-            }
-            i = end;
-            continue;
-        }
-        let next = b.get(i + 1).copied();
-        let mut j = i + 1;
-        let mut quote = 0u8;
-        while j < b.len() {
-            let c = b[j];
-            if quote != 0 {
-                if c == quote {
-                    quote = 0;
-                }
-            } else if c == b'"' || c == b'\'' {
-                quote = c;
-            } else if c == b'>' {
-                break;
-            }
-            j += 1;
-        }
-        if next == Some(b'/') {
-            stack.pop();
-            i = j.saturating_add(1);
-            continue;
-        }
-        let name_start = i + 1;
-        let mut name_end = name_start;
-        while name_end < j && !is_xml_ws(b[name_end]) && b[name_end] != b'/' && b[name_end] != b'>'
-        {
-            name_end += 1;
-        }
-        let tag_name = &b[name_start..name_end];
-        if tag_name.is_empty() {
-            i = j.saturating_add(1);
-            continue;
-        }
-        let is_use = is_use_tag(tag_name);
-        if is_use {
-            use_count += 1;
-            if use_count > MAX_USE_ELEMENTS {
-                return Err(format!(
-                    "more than {MAX_USE_ELEMENTS} `<use>` elements are not permitted"
-                ));
-            }
-        }
-        let self_closing = j < b.len() && j > i + 1 && b[j - 1] == b'/';
-        let attrs_end = if self_closing { j - 1 } else { j };
-        let attrs = if name_end < attrs_end {
-            &b[name_end..attrs_end]
-        } else {
-            &[]
-        };
-        let local = xml_local_name(tag_name);
-        let is_defs = local == b"defs";
-        let is_non_rendered = is_defs || local == b"symbol";
-        let elem_idx = elems.len();
-        let mut refs = Vec::new();
-        let by_part = parse_tag_attrs(attrs, is_use, elem_idx, &mut ids, &mut refs)?;
-        relative |= by_part && matches!(local, b"circle" | b"ellipse" | b"rect");
-        views += usize::from(matches!(local, b"svg" | b"symbol"));
-        if let Some(&parent) = stack.last() {
-            elems[parent].children.push(elem_idx);
-        }
-        elems.push(XmlElem {
-            children: Vec::new(),
-            refs,
-            is_defs,
-            is_non_rendered,
-        });
-        if !self_closing {
-            stack.push(elem_idx);
-            if stack.len() > MAX_NESTING {
-                return Err(format!("elements nest deeper than {MAX_NESTING} levels"));
-            }
-        }
-        i = j.saturating_add(1);
-    }
-
-    // Views and font sizes multiply from one element to the next, so what a part of one comes to is
-    // known only where there is one view and no font size. That name can be written with character
-    // references in a `style`.
-    let sets_font = || contains_ascii_case_insensitive(b, b"font") || src.contains("&#");
-    if relative && (views > 1 || sets_font()) {
-        return Err(
-            "a radius is relative to a view or a font size that is not the outermost".into(),
-        );
-    }
-
-    let mut state = vec![Visit::Unvisited; elems.len()];
-    for idx in 0..elems.len() {
-        if elems[idx].is_defs {
-            continue;
-        }
-        eval_expansion(idx, 0, &elems, &ids, &mut state).map_err(|err| match err {
-            ExpansionError::Cycle => "cyclic `<use>` references are not permitted".into(),
-            ExpansionError::TooDeep => format!("elements nest deeper than {MAX_NESTING} levels"),
-            ExpansionError::TooManyNodes => {
-                format!("the SVG expands to more than {MAX_TREE_NODES} nodes")
-            }
-        })?;
-    }
-    Ok(())
 }
 
 fn contains_ascii_case_insensitive(haystack: &[u8], needle: &[u8]) -> bool {
@@ -735,121 +270,6 @@ fn count_tree_nodes(group: &usvg::Group, count: &mut usize) -> bool {
         }
     }
     true
-}
-
-/// Goes through what the rasteriser will draw, with the transforms it will use, and stops at what
-/// it has no way to draw.
-struct Bounds {
-    /// The longest side of the view.
-    side: f32,
-    /// How many more nodes may be drawn.
-    left: usize,
-    /// How many pictures are held where it is now.
-    layers: usize,
-}
-
-impl Bounds {
-    /// What `group` holds, drawn `at`. The transforms are put together as the rasteriser does it:
-    /// the absolute ones of the parser leave out how a pattern is fitted to its tile.
-    fn group(&mut self, group: &usvg::Group, at: Transform) -> Result<(), &'static str> {
-        for node in group.children() {
-            self.left = self
-                .left
-                .checked_sub(1)
-                .ok_or("the SVG draws its clips, masks and patterns too many times")?;
-            match node {
-                usvg::Node::Group(g) => {
-                    let at = at.pre_concat(g.transform());
-                    let apart = usize::from(g.should_isolate());
-                    self.layered(apart, |s| {
-                        s.group(g, at)?;
-                        s.around(g, at)
-                    })?;
-                }
-                usvg::Node::Path(p) => {
-                    self.reach(p.stroke_bounding_box(), at)?;
-                    let fill = p.fill().map(usvg::Fill::paint);
-                    let stroke = p.stroke().map(usvg::Stroke::paint);
-                    for paint in fill.into_iter().chain(stroke) {
-                        if let usvg::Paint::Pattern(pattern) = paint {
-                            self.pattern(pattern, at)?;
-                        }
-                    }
-                }
-                usvg::Node::Image(_) | usvg::Node::Text(_) => {}
-            }
-        }
-        Ok(())
-    }
-
-    fn layered(
-        &mut self,
-        more: usize,
-        inside: impl FnOnce(&mut Self) -> Result<(), &'static str>,
-    ) -> Result<(), &'static str> {
-        self.layers += more;
-        if self.layers > MAX_LAYERS {
-            return Err("the SVG puts too many layers inside one another");
-        }
-        inside(self)?;
-        self.layers -= more;
-        Ok(())
-    }
-
-    /// What clips and masks `group`, whose own content is drawn `at`.
-    fn around(&mut self, group: &usvg::Group, at: Transform) -> Result<(), &'static str> {
-        // One that is clipped or masked itself is held while the next is drawn.
-        let mut held = 0;
-        let mut clip = group.clip_path();
-        while let Some(c) = clip {
-            held += 1;
-            let at = at.pre_concat(c.transform());
-            self.layered(held, |s| s.group(c.root(), at))?;
-            clip = c.clip_path();
-        }
-        held = 0;
-        let mut mask = group.mask();
-        while let Some(m) = mask {
-            held += 1;
-            self.reach(Some(m.rect().to_rect()), at)?;
-            self.layered(held, |s| s.group(m.root(), at))?;
-            mask = m.mask();
-        }
-        for filter in group.filters() {
-            for primitive in filter.primitives() {
-                if let usvg::filter::Kind::Image(image) = primitive.kind() {
-                    self.group(image.root(), at)?;
-                }
-            }
-        }
-        Ok(())
-    }
-
-    fn pattern(&mut self, pattern: &usvg::Pattern, at: Transform) -> Result<(), &'static str> {
-        let (sx, sy) = at.pre_concat(pattern.transform()).get_scale();
-        let (w, h) = (pattern.rect().width() * sx, pattern.rect().height() * sy);
-        let most = self.side * MAX_TILE;
-        // Not `>`: what is not a number is refused too.
-        if !(w <= most && h <= most) {
-            return Err("a tile of a pattern is too large");
-        }
-        self.layered(1, |s| {
-            s.group(pattern.root(), Transform::from_scale(sx, sy))
-        })
-    }
-
-    fn reach(&self, drawn: Option<tiny_skia::Rect>, at: Transform) -> Result<(), &'static str> {
-        let most = self.side * MAX_REACH;
-        drawn
-            .and_then(|b| b.transform(at))
-            .filter(|b| {
-                [b.left(), b.top(), b.right(), b.bottom()]
-                    .iter()
-                    .all(|v| v.abs() <= most)
-            })
-            .map(|_| ())
-            .ok_or("the SVG draws too far outside its view")
-    }
 }
 
 /// An icon an element shows, as the kept tree holds it.
@@ -1029,11 +449,9 @@ pub(crate) fn draw(
     if !(dw >= 1.0 && dh >= 1.0) {
         return;
     }
-    let exact = dw <= MAX_RASTER as f32 && dh <= MAX_RASTER as f32;
-    let (w, h) = (
-        dw.min(MAX_RASTER as f32) as u32,
-        dh.min(MAX_RASTER as f32) as u32,
-    );
+    let most = paint.icon.0.most as f32;
+    let exact = dw <= most && dh <= most;
+    let (w, h) = (dw.min(most) as u32, dh.min(most) as u32);
     let Some(image) = cache.get(&paint.icon, w, h, paint.mirror && rtl) else {
         return;
     };
@@ -1393,6 +811,19 @@ impl From<Builtin> for Icon {
 mod tests {
     use super::*;
 
+    fn check(svg: &str) -> Result<(), String> {
+        let doc = usvg::roxmltree::Document::parse(svg).map_err(|e| e.to_string())?;
+        source::check(&doc)
+    }
+
+    #[test]
+    fn the_built_in_icons_are_drawn_at_every_size() {
+        for &built_in in Builtin::ALL {
+            let icon = Icon::from(built_in);
+            assert_eq!(icon.0.most, MAX_RASTER, "{}", icon.name());
+        }
+    }
+
     #[test]
     fn pre_parse_guard_rejects_exponential_use_bomb_quickly() {
         let mut svg =
@@ -1408,7 +839,7 @@ mod tests {
         svg.push_str(r##"</defs><use href="#g8"/></svg>"##);
         assert!(svg.len() < 4096);
         let t0 = std::time::Instant::now();
-        let err = validate_svg_structure(&svg).expect_err("10^8 bomb must fail pre-parse");
+        let err = check(&svg).expect_err("10^8 bomb must fail pre-parse");
         let elapsed = t0.elapsed();
         assert!(err.contains("nodes"), "unexpected error: {err}");
         assert!(
@@ -1426,7 +857,7 @@ mod tests {
             ns_bomb.push_str(r##"<s:use href="#r"/>"##);
         }
         ns_bomb.push_str("</svg>");
-        assert!(validate_svg_structure(&ns_bomb).is_err());
+        assert!(check(&ns_bomb).is_err());
 
         // Comments and CDATA containing `<use/>` must not count against MAX_USE_ELEMENTS.
         let mut commented =
@@ -1439,16 +870,16 @@ mod tests {
             commented.push_str(r##"<s:use href="#r"/>"##);
         }
         commented.push_str(r##"]]><rect width="10" height="10"/></svg>"##);
-        assert!(validate_svg_structure(&commented).is_ok());
+        assert!(check(&commented).is_ok());
     }
 
     #[test]
     fn pre_parse_guard_rejects_cycles_and_entity_obfuscated_bombs() {
         let self_cycle = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><defs><g id="a"><use href="#a"/></g></defs><use href="#a"/></svg>"##;
-        assert!(validate_svg_structure(self_cycle).is_err());
+        assert!(check(self_cycle).is_err());
 
-        let mutual_cycle = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><defs><g id="a"><use xlink:href="#b"/></g><g id="b"><use href="#a"/></g></defs><use href="#a"/></svg>"##;
-        assert!(validate_svg_structure(mutual_cycle).is_err());
+        let mutual_cycle = r##"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24"><defs><g id="a"><use xlink:href="#b"/></g><g id="b"><use href="#a"/></g></defs><use href="#a"/></svg>"##;
+        assert!(check(mutual_cycle).is_err());
 
         // Entity-obfuscated `#g{k}` in href still triggers the expansion guard.
         let mut obf =
@@ -1462,6 +893,6 @@ mod tests {
             obf.push_str("</g>");
         }
         obf.push_str(r##"</defs><use href="&#x23;g6"/></svg>"##);
-        assert!(validate_svg_structure(&obf).is_err());
+        assert!(check(&obf).is_err());
     }
 }
