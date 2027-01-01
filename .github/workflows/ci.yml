@@ -4,16 +4,18 @@ on:
     branches: [main]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
-# A push to a pull request ends the run of the commit before it. Each commit of main runs.
+# A push to a pull request ends the run of the commit before it. Each commit of main runs. A
+# draft is a group of its own: what was pushed to it may be told of after it became ready.
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  group: ci-${{ github.event.pull_request.number || github.run_id }}-${{ github.event.pull_request.draft }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   check:
-    # A draft waits: `scripts/land.sh` takes no check that was skipped.
-    if: ${{ !github.event.pull_request.draft }}
     runs-on: macos-latest
     steps:
+      # A draft is red at once. Were the job skipped, GitHub would count it as passed.
+      - if: ${{ github.event.pull_request.draft }}
+        run: echo "A draft is not checked. Mark it ready for review." && exit 1
       - uses: actions/checkout@v4
       - uses: Swatinem/rust-cache@v2
       # `make security` refuses to run without cargo-deny; the version is the one used on the Mac.
@@ -29,11 +31,13 @@ jobs:
           name: gallery-macos
           path: dist/*.zip
   web:
-    if: ${{ !github.event.pull_request.draft }}
     # Not Linux, whose runners have no GPU: Chrome's software one takes half an hour for the pages.
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
+      # As above.
+      - if: ${{ github.event.pull_request.draft }}
+        run: echo "A draft is not checked. Mark it ready for review." && exit 1
       - uses: actions/checkout@v4
       # For the toolchain rust-toolchain.toml names.
       - run: rustup target add wasm32-unknown-unknown
