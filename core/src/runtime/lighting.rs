@@ -8,6 +8,7 @@
 use weft_base::BlendMode;
 
 use super::RuntimeCore;
+use crate::el::Role;
 use crate::keep::{self, Node, NodeId};
 use crate::motion::Glow;
 use crate::paint;
@@ -81,10 +82,15 @@ fn wash(n: &Node) -> Option<weft_base::Color> {
 const WASH: f32 = 0.5;
 
 /// Whether the light can slide to or from item `n`: it has a motion, and no more than a wash of
-/// its own.
+/// its own. A handle between two items is not one of them: it lights up where it is, and the
+/// light goes past it from the one to the other.
 pub(super) fn slides(n: &Node) -> bool {
     let p = &n.props;
-    p.animate.is_some() && wash(n).is_none_or(|c| c.a <= WASH) && p.gradient.is_none() && unmoved(n)
+    p.role != Some(Role::Splitter)
+        && p.animate.is_some()
+        && wash(n).is_none_or(|c| c.a <= WASH)
+        && p.gradient.is_none()
+        && unmoved(n)
 }
 
 /// The nearest node around both `a` and `b` (either may be it), when all that is between it and
