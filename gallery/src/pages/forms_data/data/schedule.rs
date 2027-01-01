@@ -1,6 +1,6 @@
 //! The CalendarSchedule page: a week and a day of meetings on an hour grid.
 
-use weft::{Cx, El, col, row};
+use weft::{Cx, El, col, wrap_row};
 use weft_kit::foundations::{Travel, switch_in};
 use weft_kit::{CalendarEvent, CalendarSchedule, ScheduleDay, Segmented, Tone};
 
@@ -164,7 +164,7 @@ pub fn calendar_schedule(s: &App, cx: &Cx) -> El<App> {
                 stack(
                     cx,
                     [
-                        row().gap(t.spacing.s2).child(view).child(density),
+                        wrap_row().gap(t.spacing.s2).child(view).child(density),
                         panel,
                         note(
                             s,

@@ -11,7 +11,7 @@ use weft_kit::{
 
 use super::{cell, st};
 use crate::App;
-use crate::doc::{DocPage, Example, readout};
+use crate::doc::{DocPage, Example, readout, stage_w};
 
 const PLACES_ALONG: [(&str, Place); 4] = [
     ("Start", Place::Start),
@@ -654,7 +654,7 @@ pub fn line(s: &App, cx: &Cx) -> El<App> {
         );
 
     let labelled = col()
-        .w(320.0)
+        .w(stage_w(cx, 320.0))
         .gap(t.spacing.s3)
         .child(
             Button::new("line-email", "Continue with email")
@@ -1148,7 +1148,7 @@ pub fn grip(s: &App, cx: &Cx) -> El<App> {
         );
     let tasks = ["Write the release notes", "Record the demo", "Tag v0.4"];
     let rows = col()
-        .w(360.0)
+        .w(stage_w(cx, 360.0))
         .gap(t.spacing.s2)
         .children(tasks.map(|words| {
             Card::new()

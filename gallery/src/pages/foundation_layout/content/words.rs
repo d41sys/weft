@@ -9,7 +9,7 @@ use weft_kit::{
 };
 
 use crate::App;
-use crate::doc::{DocPage, Example, readout};
+use crate::doc::{DocPage, Example, readout, stage_w};
 
 const SIZES: [(TypeSize, &str); 5] = [
     (TypeSize::Xl, "Xl"),
@@ -636,7 +636,7 @@ pub fn list(s: &App, cx: &Cx) -> El<App> {
                     .item(ListItem::new("pear", "Pears"))
                     .item(ListItem::new("plum", "Plums"))
                     .build(cx)
-                    .w(360.0),
+                    .w(stage_w(cx, 360.0)),
             )
             .code(
                 r#"List::new("fruit", "Fruit")
@@ -652,7 +652,7 @@ pub fn list(s: &App, cx: &Cx) -> El<App> {
                 "Rich and selectable rows",
                 col()
                     .gap(t.spacing.s3)
-                    .child(picker.build(cx).w(380.0))
+                    .child(picker.build(cx).w(stage_w(cx, 380.0)))
                     .child(readout(
                         cx,
                         "list-pick-note",
@@ -695,7 +695,7 @@ pub fn list(s: &App, cx: &Cx) -> El<App> {
                             .disabled(true),
                     )
                     .build(cx)
-                    .w(380.0),
+                    .w(stage_w(cx, 380.0)),
             )
             .code(
                 r#"List::new("settings", "Settings")

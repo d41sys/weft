@@ -10,7 +10,7 @@ use weft_kit::{
 };
 
 use super::staged;
-use crate::doc::{DocPage, Example, readout};
+use crate::doc::{DocPage, Example, readout, stage_w};
 use crate::{App, GRADIENTS};
 
 /// The models of the Theming pages.
@@ -116,7 +116,7 @@ fn part(s: &App, cx: &Cx) -> El<App> {
         let t = cx.theme();
         col()
             .key("theme-part")
-            .w(320.0)
+            .w(stage_w(cx, 320.0))
             .gap(t.spacing.s3)
             .pad(t.spacing.s4)
             .radius(t.radii.large)

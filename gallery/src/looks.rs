@@ -408,3 +408,31 @@ pub(crate) fn sweep<R: Copy + Ord + Debug + Send + Sync>(
 fn every_component_keeps_the_design_rules() {
     sweep(hold, MEANT);
 }
+
+/// What on `entry`'s page runs past the side of a window as wide as a phone.
+fn hold_narrow(entry: &'static Entry, faults: &mut BTreeSet<Fault<Wide>>) {
+    const PHONE: f32 = 390.0;
+    let mut rt = page(entry);
+    rt.resize((PHONE, 900.0), 1.0);
+    settle(&mut rt);
+    let all = rt.looks();
+    // What a box around it cuts off ends where that box does, short of the window.
+    let over = |l: &Look| {
+        l.shown.w > 0.0 && l.rect.right() > PHONE + SAME && l.shown.right() > PHONE - SAME
+    };
+    for i in 0..all.len() {
+        if over(&all[i]) && is_on(entry, &all, i) && !around(&all, i).any(over) {
+            let what = format!("{} px wide, to {}", all[i].rect.w, all[i].rect.right());
+            faults.insert((entry.id, name(&all, i), Wide, what));
+        }
+    }
+}
+
+/// It runs past the side of the window.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+struct Wide;
+
+#[test]
+fn no_page_runs_past_the_side_of_a_phone() {
+    sweep(hold_narrow, &[]);
+}

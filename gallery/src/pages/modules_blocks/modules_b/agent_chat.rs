@@ -416,12 +416,17 @@ fn reply_to(st: &mut AgentChatState, msg: &Outgoing) {
     st.sent += 1;
     let n = st.sent;
     st.chat.user(format!("sent-{n}"), msg);
-    st.chat.begin_reply(format!("reply-{n}"));
+    answer_sent(st, &format!("reply-{n}"));
+}
+
+/// The demo's answer to any message, as the reply `id`.
+fn answer_sent(st: &mut AgentChatState, id: &str) {
+    st.chat.begin_reply(id);
     st.chat.stream(
-        &format!("reply-{n}"),
+        id,
         "This page plays a script, so it cannot act on that, but the message is in the transcript.",
     );
-    st.chat.finish_reply(&format!("reply-{n}"));
+    st.chat.finish_reply(id);
 }
 
 fn words() -> AgentChatWords {
@@ -614,6 +619,31 @@ pub fn agent_chat(s: &App, cx: &Cx) -> El<App> {
             st.chat.set_status(TurnStatus::new("Testing", "0s"));
             step(st);
         })
+        .on_copy_reply("Copy reply", |s: &mut App, a, id| {
+            if let Some(AgentBody::Reply { text, .. }) = chat_of(s).get(&id) {
+                a.copy(text.plain_text());
+                ac(s).note = "Copied the reply".into();
+            }
+        })
+        .on_regenerate("Regenerate", |s: &mut App, _, id| {
+            let st = ac(s);
+            if st.playing {
+                return;
+            }
+            if id == "answer" {
+                // The script streams its answer again, in the same place.
+                st.beat = SCRIPT
+                    .iter()
+                    .position(|b| matches!(b, Beat::Reply))
+                    .unwrap_or(0);
+                st.at = 0;
+                st.playing = true;
+                st.chat.set_status(TurnStatus::new("Writing", "0s"));
+            } else {
+                answer_sent(st, &id);
+            }
+            st.note = "Writing the reply again".into();
+        })
         .on_attach(|s: &mut App, _| {
             let n = chat_of(s).composer().attachments().len() + 1;
             chat_mut(s)
@@ -753,6 +783,8 @@ pub fn agent_chat(s: &App, cx: &Cx) -> El<App> {
     .on_send(|s, _, msg| s.agent.send(msg))
     .on_stop(|s, _| s.agent.stop())
     .on_approval(|s, _, asked, choice| s.agent.answer(asked, choice))
+    .on_copy_reply("Copy reply", |s, a, id| a.copy(s.agent.words(&id)))
+    .on_regenerate("Regenerate", |s, _, id| s.agent.again(&id))
     .build(s, cx)
 
 // As the agent works:
