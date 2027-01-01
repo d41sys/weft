@@ -41,6 +41,8 @@ pub struct Look {
     pub cut: bool,
     /// It is on its way out.
     pub leaving: bool,
+    /// It is dragged to give what is beside it more room or less (`Role::Splitter`).
+    pub handle: bool,
 }
 
 /// The part of `r` that is in `to`; where none is, it has no size.
@@ -87,6 +89,7 @@ impl RuntimeCore {
                     folds: p.a11y.expanded.filter(|_| !off && p.a11y.popup.is_none()),
                     cut: !tip && n.text.as_ref().is_some_and(|t| t.truncated),
                     leaving: self.is_leaving(i),
+                    handle: p.role == Some(crate::el::Role::Splitter),
                 }
             })
             .collect()
