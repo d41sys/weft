@@ -68,8 +68,7 @@ impl RuntimeCore {
     /// Opens `window` on the event loop: the same as `Act::open_window`, for a place that has the
     /// runtime (`setup` of `run_with`, a test).
     pub fn open_window<T: 'static>(&mut self, window: &Window<T>) {
-        let fonts = self.fonts();
-        self.children.open(window.opening(), fonts);
+        self.open_asked(window.opening());
     }
 
     /// Closes the window with this id, as `Act::close_window` does.
@@ -109,7 +108,31 @@ impl RuntimeCore {
     /// Opens (`opening`) or closes what a handler asked for.
     pub(crate) fn open_asked(&mut self, opening: Opening) {
         let fonts = self.fonts();
+        if self.shell.system {
+            opening.join_system(self.shell.app_id.as_deref());
+        }
         self.children.open(opening, fonts);
+    }
+
+    /// Goes over to the system, for a window opened by one that is on it, as `run` does for the
+    /// first. The links, files and answers to notifications the system hands to the application
+    /// stay with the first, and a speller or a media backend that was set is kept.
+    pub(crate) fn join_system(&mut self, app_id: Option<&str>) {
+        if self.shell.system {
+            return;
+        }
+        self.shell.system = true;
+        if self.shell.app_id.is_none() {
+            self.shell.app_id = app_id.map(str::to_owned);
+        }
+        self.use_system_clipboard();
+        self.use_system_files();
+        if self.fake_media().is_some() {
+            self.use_system_media();
+        }
+        if !self.spell_chosen {
+            self.use_system_speller();
+        }
     }
 
     /// `Act::close`, `Act::close_window`.
@@ -209,5 +232,76 @@ impl<S: 'static> Runtime<S> {
             proxy.send(move |s: &mut S, a: &mut Act| on_event(s, a, event));
         });
         self.core.register_hotkey_raw(chord, press)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::runtime::Clipboard;
+    use crate::spell::WordList;
+    use crate::{Cx, El, col};
+    use weft_platform::media::fake::Fake;
+
+    fn view(_: &(), _: &Cx) -> El<()> {
+        col()
+    }
+
+    fn opener(system: bool) -> Runtime<()> {
+        let mut rt = Runtime::new((), view, (100.0, 100.0), 1.0, false);
+        // Not `use_system_shell`, which takes what the system hands to this process.
+        rt.core.shell.system = system;
+        rt.core.shell.app_id = Some("com.example.test".into());
+        rt
+    }
+
+    fn on_system(window: &Window<()>) -> (bool, bool, bool, bool, bool) {
+        let rt = window.runtime();
+        (
+            matches!(rt.core.clipboard, Clipboard::System),
+            rt.core.system_files,
+            rt.core.shell.system,
+            rt.fake_media().is_none(),
+            rt.core.spell.is_some(),
+        )
+    }
+
+    #[test]
+    fn a_later_window_uses_the_system_when_the_one_that_opens_it_does() {
+        let window = Window::new("Second", (100.0, 100.0), (), view);
+        opener(true).open_window(&window);
+        assert_eq!(on_system(&window), (true, true, true, true, true));
+        assert_eq!(
+            window.runtime().core.shell.app_id.as_deref(),
+            Some("com.example.test")
+        );
+
+        let third = Window::new("Third", (100.0, 100.0), (), view);
+        window.runtime().open_window(&third);
+        assert_eq!(on_system(&third), (true, true, true, true, true));
+    }
+
+    #[test]
+    fn a_window_opened_by_a_test_stays_in_memory() {
+        let window = Window::new("Second", (100.0, 100.0), (), view);
+        opener(false).open_window(&window);
+        assert_eq!(on_system(&window), (false, false, false, false, false));
+    }
+
+    #[test]
+    fn a_later_window_keeps_the_backend_and_the_speller_the_app_set() {
+        let silent = Window::new("Silent", (100.0, 100.0), (), view);
+        let window = Window::new("Second", (100.0, 100.0), (), view);
+        window.runtime().use_media_backend(Box::new(Fake::new()));
+        window.runtime().use_speller(Arc::new(WordList::new()));
+        silent.runtime().remove_speller();
+        let mut main = opener(true);
+        main.open_window(&window);
+        main.open_window(&silent);
+        assert!(matches!(
+            window.runtime().core.spell.as_ref().map(|s| &s.run),
+            Some(crate::spell::Run::Inline)
+        ));
+        assert!(silent.runtime().core.spell.is_none());
     }
 }

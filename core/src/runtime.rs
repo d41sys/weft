@@ -346,6 +346,8 @@ pub struct RuntimeCore {
     a11y: crate::a11y::State,
     /// The spelling checker, when there is one (see `spell`).
     spell: Option<crate::spell::Service>,
+    /// The speller was set, or taken away: a window that opens keeps it.
+    spell_chosen: bool,
     /// What wakes the window when the checker's thread has an answer.
     spell_waker: Option<weft_platform::Waker>,
     /// The light and the dark theme the app chose, which the scheme picks from; none means the
@@ -855,6 +857,7 @@ impl RuntimeCore {
             browse_goal: None,
             a11y: Default::default(),
             spell: None,
+            spell_chosen: false,
             spell_waker: None,
             themes: None,
             proxy: Arc::new(Shared::new()),
