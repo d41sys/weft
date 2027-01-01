@@ -300,6 +300,14 @@ expect gantt-chart-note text = "Selected task kit"
 move -10 -10
 settle
 snapshot forms_data-gantt-chart-light
+# The end of the first bar goes with the pointer, 102 px to the right.
+expect gantt-chart-demo:bar:core w < 260
+drag 728 375 830 375
+settle
+expect gantt-chart-demo:bar:core w > 350
+expect gantt-chart-demo:bar:core w < 365
+move -10 -10
+settle
 
 press nav:/dates/calendar-schedule
 settle
@@ -315,3 +323,9 @@ press calendar-schedule-view:1
 settle
 expect-a11y calendar-schedule-view:1 states contains checked
 expect-a11y calendar-schedule-demo name = "Wednesday 9 December"
+# An event beside another one goes to the day and the hour the pointer is at.
+press calendar-schedule-view:0
+settle
+drag 395 530 885 634
+settle
+expect calendar-schedule-note text = "Moved Design token review to Fri 12:00"

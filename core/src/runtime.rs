@@ -178,6 +178,8 @@ const LAYOUT_PASSES: usize = 12;
 struct Drag {
     id: NodeId,
     start: Point,
+    /// The handler of the whole drag, for an element with `on_drag_from_press`.
+    held: Option<crate::el::DragHandler>,
 }
 
 type ViewFn = Box<dyn Fn(&AnyState, &Cx) -> RawEl>;
@@ -1987,6 +1989,8 @@ impl RuntimeCore {
             drag: drag.map(|i| Drag {
                 id: self.nodes[i].id,
                 start: p,
+                held: (self.nodes[i].props.on_drag.clone())
+                    .filter(|_| self.nodes[i].props.drag_from_press),
             }),
             field: field.map(|i| self.nodes[i].id),
             clicks,
@@ -2948,9 +2952,10 @@ impl RuntimeCore {
         let Some(d) = self.press.as_ref().and_then(|p| p.drag.as_ref()) else {
             return;
         };
-        let handler = self
-            .index_of(d.id)
-            .and_then(|i| self.nodes[i].props.on_drag.clone());
+        let handler = d.held.clone().or_else(|| {
+            self.index_of(d.id)
+                .and_then(|i| self.nodes[i].props.on_drag.clone())
+        });
         let at = self.index_of(d.id).map(|i| self.on_screen(i));
         let rtl = self.index_of(d.id).is_some_and(|i| self.nodes[i].rtl);
         let mods = self.press.as_ref().map_or(Mods::default(), |p| p.mods);
@@ -3852,7 +3857,7 @@ impl RuntimeCore {
             .press
             .as_ref()
             .and_then(|p| p.drag.as_ref())
-            .is_some_and(|d| !alive(self, d.id));
+            .is_some_and(|d| d.held.is_none() && !alive(self, d.id));
         if let Some(press) = &mut self.press {
             if target_gone {
                 press.target = None;
