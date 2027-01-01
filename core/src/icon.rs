@@ -51,6 +51,9 @@ const MAX_REACH: f32 = 4_096.0;
 /// How wide and how high one tile of a pattern may be drawn, in longest sides of the view. Each is
 /// a picture of its own: a tile of a million sides asks for petabytes, and that ends the process.
 const MAX_TILE: f32 = 4.0;
+/// How many pictures the size of the drawing may be held at once: one for each group drawn apart,
+/// clip, mask and pattern that is inside another.
+const MAX_LAYERS: usize = 12;
 /// How many nodes may be drawn, those of a clip, a mask or a pattern once for every use of it.
 const MAX_DRAWN_NODES: usize = 4 * MAX_TREE_NODES;
 /// Largest permitted number in the shape of an element. The parser cuts an arc into more pieces
@@ -137,6 +140,7 @@ impl Icon {
         let mut bounds = Bounds {
             side: s.width().max(s.height()),
             left: MAX_DRAWN_NODES,
+            layers: 0,
         };
         bounds
             .group(tree.root(), Transform::identity())
@@ -402,8 +406,10 @@ fn parse_tag_attrs(
             {
                 refs.push(target.to_string());
             }
-        } else if matches!(local, b"d" | b"r" | b"rx" | b"ry" | b"width" | b"height")
-            && let Ok(raw) = std::str::from_utf8(val_bytes)
+        } else if matches!(
+            local,
+            b"d" | b"r" | b"rx" | b"ry" | b"width" | b"height" | b"viewBox"
+        ) && let Ok(raw) = std::str::from_utf8(val_bytes)
         {
             let value = unescape_xml_attr(raw);
             if !numbers_within(value.as_bytes(), MAX_NUMBER) {
@@ -673,10 +679,13 @@ struct Bounds {
     side: f32,
     /// How many more nodes may be drawn.
     left: usize,
+    /// How many pictures are held where it is now.
+    layers: usize,
 }
 
 impl Bounds {
-    /// `at` is where the tree that `group` is in is drawn.
+    /// What `group` holds, drawn `at`. The transforms are put together as the rasteriser does it:
+    /// the absolute ones of the parser leave out how a pattern is fitted to its tile.
     fn group(&mut self, group: &usvg::Group, at: Transform) -> Result<(), &'static str> {
         for node in group.children() {
             self.left = self
@@ -685,12 +694,15 @@ impl Bounds {
                 .ok_or("the SVG draws its clips, masks and patterns too many times")?;
             match node {
                 usvg::Node::Group(g) => {
-                    self.group(g, at)?;
-                    self.around(g, at.pre_concat(g.abs_transform()))?;
+                    let at = at.pre_concat(g.transform());
+                    let apart = usize::from(g.should_isolate());
+                    self.layered(apart, |s| {
+                        s.group(g, at)?;
+                        s.around(g, at)
+                    })?;
                 }
                 usvg::Node::Path(p) => {
-                    self.reach(p.abs_stroke_bounding_box(), at)?;
-                    let at = at.pre_concat(p.abs_transform());
+                    self.reach(p.stroke_bounding_box(), at)?;
                     let fill = p.fill().map(usvg::Fill::paint);
                     let stroke = p.stroke().map(usvg::Stroke::paint);
                     for paint in fill.into_iter().chain(stroke) {
@@ -705,17 +717,37 @@ impl Bounds {
         Ok(())
     }
 
+    fn layered(
+        &mut self,
+        more: usize,
+        inside: impl FnOnce(&mut Self) -> Result<(), &'static str>,
+    ) -> Result<(), &'static str> {
+        self.layers += more;
+        if self.layers > MAX_LAYERS {
+            return Err("the SVG puts too many layers inside one another");
+        }
+        inside(self)?;
+        self.layers -= more;
+        Ok(())
+    }
+
     /// What clips and masks `group`, whose own content is drawn `at`.
     fn around(&mut self, group: &usvg::Group, at: Transform) -> Result<(), &'static str> {
+        // One that is clipped or masked itself is held while the next is drawn.
+        let mut held = 0;
         let mut clip = group.clip_path();
         while let Some(c) = clip {
-            self.group(c.root(), at.pre_concat(c.transform()))?;
+            held += 1;
+            let at = at.pre_concat(c.transform());
+            self.layered(held, |s| s.group(c.root(), at))?;
             clip = c.clip_path();
         }
+        held = 0;
         let mut mask = group.mask();
         while let Some(m) = mask {
+            held += 1;
             self.reach(Some(m.rect().to_rect()), at)?;
-            self.group(m.root(), at)?;
+            self.layered(held, |s| s.group(m.root(), at))?;
             mask = m.mask();
         }
         for filter in group.filters() {
@@ -736,7 +768,9 @@ impl Bounds {
         if !(w <= most && h <= most) {
             return Err("a tile of a pattern is too large");
         }
-        self.group(pattern.root(), Transform::from_scale(sx, sy))
+        self.layered(1, |s| {
+            s.group(pattern.root(), Transform::from_scale(sx, sy))
+        })
     }
 
     fn reach(&self, drawn: Option<tiny_skia::Rect>, at: Transform) -> Result<(), &'static str> {

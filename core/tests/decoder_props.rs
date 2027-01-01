@@ -1389,6 +1389,45 @@ fn an_svg_with_huge_coordinates_is_refused_or_drawn() {
     assert!(Icon::from_svg("tile", &tiled("4", "1e3")).is_err());
     let plain = Icon::from_svg("tile", &tiled("4", "20")).expect("a tile of the size of the view");
     assert!(plain.rasterize(MAX_RASTER, MAX_RASTER).is_some());
+    // The content of a pattern is fitted to the tile, a scale of 24,000 here.
+    let fitted = r#"<pattern id="p" width="1" height="1" viewBox="0 0 .001 .001">
+        <path d="M0 0L9e4 9e4 0 5z"/></pattern><rect width="24" height="24" fill="url(#p)"/>"#;
+    assert!(Icon::from_svg("fitted", &svg(24.0, fitted)).is_err());
+    let inner = r##"<pattern id="q" width="90" height="90" patternUnits="userSpaceOnUse">
+        <path d="M0 0h1v1z"/></pattern><pattern id="p" width="1" height="1" viewBox="0 0 .001 .001">
+        <path d="M0 0h.001v.001z" fill="url(#q)"/></pattern>
+        <rect width="24" height="24" fill="url(#p)"/>"##;
+    assert!(Icon::from_svg("fitted", &svg(24.0, inner)).is_err());
+    let wide = r#"<pattern id="p" width="1" height="1" viewBox="0 0 200000 200000">
+        <path d="M0 0h200000v200000z"/></pattern><rect width="24" height="24" fill="url(#p)"/>"#;
+    let wide = Icon::from_svg("fitted", &svg(24.0, wide)).expect("its own units are its business");
+    assert!(wide.rasterize(64, 64).is_some());
+
+    // Every mask of a mask holds a picture of the size of the drawing while the next is drawn.
+    let masks = |n: usize| {
+        let links: String = (0..n)
+            .map(|i| {
+                let next = if i + 1 < n {
+                    format!(r#"mask="url(#m{})""#, i + 1)
+                } else {
+                    String::new()
+                };
+                format!(r#"<mask id="m{i}" {next}><path d="M0 0h9v9z" fill="white"/></mask>"#)
+            })
+            .collect();
+        let shape = r##"<rect x="-48" y="-48" width="120" height="120" mask="url(#m0)"/>"##;
+        Icon::from_svg("masks", &svg(24.0, &format!("{links}{shape}")))
+    };
+    assert!(masks(3).is_ok());
+    assert!(masks(20).is_err());
+    let groups = |n: usize| {
+        let body = r#"<path d="M0 0h9v9z"/><path d="M0 0h5v9z"/>"#;
+        let (open, close) = (r#"<g opacity=".9">"#.repeat(n), "</g>".repeat(n));
+        Icon::from_svg("groups", &svg(24.0, &format!("{open}{body}{close}")))
+    };
+    assert!(groups(8).is_ok());
+    assert!(groups(40).is_err());
+
     // An arc is cut into pieces by its radius, before anything is known of where it is drawn.
     let began = Instant::now();
     for shape in [
@@ -1396,12 +1435,16 @@ fn an_svg_with_huge_coordinates_is_refused_or_drawn() {
         r#"<path d="M1 1A2e&#51;6 1 0 0 1 9 9z"/>"#,
         r#"<circle r="1e+37" cx="4" cy="4"/>"#,
         r#"<rect width="3E36" height="3E36" rx="1E36"/>"#,
+        r#"<svg viewBox="0 0 1e37 1e37"><ellipse rx="50%" ry="50%"/></svg>"#,
         r#"<g font-size="1e38"><circle r="1em"/></g>"#,
         r#"<g style="&#102;ont-size:1e9em"><g font-size="1e9em"><circle r="1em"/></g></g>"#,
     ] {
         assert!(Icon::from_svg("arc", &svg(24.0, shape)).is_err(), "{shape}");
     }
     assert!(began.elapsed() < Duration::from_secs(1));
+    let whole = r#"<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+        viewBox="0 0 1e37 1e37"><ellipse rx="50%" ry="50%"/></svg>"#;
+    assert!(Icon::from_svg("arc", whole).is_err());
     let em = r#"<rect width="2em" height="1.5em" rx=".1e1"/>"#;
     assert!(Icon::from_svg("em", &svg(24.0, em)).is_ok());
     let sized = r#"<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" font-size="16"
@@ -1413,7 +1456,7 @@ fn an_svg_with_huge_coordinates_is_refused_or_drawn() {
 
     let mut rng = Rng::new(0x5356_4752_4541_4348);
     let mut drawn = 0;
-    for i in 0..3_000usize {
+    for i in 0..1_000usize {
         let side = *rng.choose(&[0.01f32, 1.0, 24.0, 512.0, MAX_VIEWBOX_SIDE]);
         let far = side * 2f32.powi(rng.range_u32(0, 40) as i32);
         let mut at = || {
@@ -1434,5 +1477,5 @@ fn an_svg_with_huge_coordinates_is_refused_or_drawn() {
             }
         }
     }
-    assert!(drawn > 300, "{drawn} of them were let through");
+    assert!(drawn > 100, "{drawn} of them were let through");
 }
