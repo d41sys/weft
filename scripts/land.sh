@@ -23,7 +23,7 @@ LOOKS+='|^core/src/runtime/|^platform/src/(chrome|menu|panel|scene)'
 PICTURES='\.(png|tree|wgsl|metal|svg|ttf|icns|ico)$'
 GATE='^(\.github|\.cargo|scripts)/|(^|/)(Makefile|AGENTS\.md|CLAUDE\.md|CODEBASE-FIRST\.md|clippy\.toml|rustfmt\.toml|\.gitignore|build\.rs)$|^gallery/src/looks\.rs$'
 DEPS='(^|/)(Cargo\.(toml|lock)|deny\.toml|rust-toolchain\.toml)$'
-UNTRUSTED='^(core/src/image|md/src/html|platform/src/.*clipboard|platform/src/heic|fuzz/)'
+UNTRUSTED='^(core/src/(image|icon\.rs)|md/src/html|platform/src/.*clipboard|platform/src/heic|fuzz/)'
 TESTS='(^|/)(tests|benches)/|(^|/)tests\.rs$|\.weft$'
 
 die() { echo "land: $*" >&2; exit 1; }

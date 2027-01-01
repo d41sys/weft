@@ -1,0 +1,43 @@
+name: fuzz
+on:
+  schedule:
+    # Mondays, 03:17 UTC.
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: Seconds for each target
+        default: "600"
+permissions:
+  contents: read
+jobs:
+  fuzz:
+    # A Mac, as the system decodes pictures there.
+    runs-on: macos-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      # The toolchain scripts/fuzz.sh names.
+      - run: rustup toolchain install "$(sed -n 's/^nightly=//p' scripts/fuzz.sh)" --profile minimal
+      # Built here: it is not released for a Mac with Apple silicon.
+      - run: cargo install cargo-fuzz --version 0.13.2 --locked
+      # What the runs before found goes on from week to week. A cache is never written twice, so
+      # each run leaves one of its own and takes the newest.
+      - uses: actions/cache/restore@v4
+        with:
+          path: fuzz/corpus
+          key: fuzz-corpus-${{ github.run_id }}
+          restore-keys: fuzz-corpus-
+      - run: make fuzz FUZZ_SECONDS="$SECONDS_EACH"
+        env:
+          SECONDS_EACH: ${{ inputs.seconds || '600' }}
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: fuzz/corpus
+          key: fuzz-corpus-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: fuzz-artifacts
+          path: fuzz/artifacts

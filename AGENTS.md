@@ -28,6 +28,8 @@ It is the gate the `check` job of CI runs. Narrower targets while iterating:
 
 `make web` is the gate of the web job of CI and not a part of `make check`: clippy for wasm, a debug build, and every page of the gallery opened in headless Chrome with nothing in the console. Run it for a change to the web's code or to a shader; it needs the tools `scripts/build-web.sh` names, Node and Chrome.
 
+`make fuzz` runs the fuzz targets and is not a part of `make check` either: the `fuzz` workflow runs it every week. Run it for a change to a decoder of untrusted input; `fuzz/README.md` says what it needs and what to do when a target fails.
+
 A new gate goes in the `Makefile`, never only in `.github/workflows/ci.yml`. CI runs both on macOS only: a change under `platform/` or `text/` for Linux, iOS or Android is checked by nothing, here or there, so build it for that target yourself and say so in the pull request.
 
 ## Layout
@@ -36,7 +38,7 @@ The crate table and dependency diagram are at the top of `README.md`. Dependenci
 
 ## Rules
 
-- Every `unsafe` block carries a `// SAFETY:` comment that says why it is sound.
+- The `// SAFETY:` comment of an `unsafe` block says why it is sound; that there is one, clippy checks.
 - Untrusted input (pictures, SVG, Markdown, clipboard HTML and RTF) is bounded before it is decoded, and has a fuzz target in `fuzz/`. A new decoder gets both.
 - No `[patch.crates-io]` and no new dependency that takes the closure to 250 crates; `scripts/check-security.sh` refuses both.
 - Library code reads development variables (`WEFT_*`) only through `weft_base::dev::var`, so a release build ignores them.

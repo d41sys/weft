@@ -1358,3 +1358,188 @@ fn runtime_decoded_images_preserve_strict_premultiplied_alpha() {
     assert_eq!(px[3], 100);
     assert_eq!(px[0], 100);
 }
+
+/// A number in a path is as large as its author likes. What is drawn far outside the view is an
+/// error when the icon is made; what is let through is drawn with no panic at any size.
+#[test]
+fn an_svg_with_huge_coordinates_is_refused_or_drawn() {
+    let svg = |side: f32, body: &str| {
+        format!(
+            r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {side} {side}">{body}</svg>"#
+        )
+    };
+    // Found by the fuzz target `svg`.
+    let crash = r#"<path d="M16.5 4.37.018-1111111110-.19-507"/>"#;
+    assert!(Icon::from_svg("far", &svg(24.0, crash)).is_err());
+    let clipped = r##"<clipPath id="c"><path d="M0 0L9e8 9e8L0 5z"/></clipPath>
+        <rect width="24" height="24" clip-path="url(#c)"/>"##;
+    assert!(Icon::from_svg("far", &svg(24.0, clipped)).is_err());
+    // A tile is a picture of its own, and is drawn at the scale of what it fills.
+    let tiled = |side: &str, outer: &str| {
+        svg(
+            24.0,
+            &format!(
+                r##"<pattern id="p" width="{side}" height="{side}" patternUnits="userSpaceOnUse">
+                <rect width="2" height="2"/></pattern>
+                <g transform="scale({outer})"><path d="M0 0h1v1h-1z" fill="url(#p)"/></g>"##
+            ),
+        )
+    };
+    assert!(Icon::from_svg("tile", &tiled("1e8", "1")).is_err());
+    assert!(Icon::from_svg("tile", &tiled("4", "1e3")).is_err());
+    let plain = Icon::from_svg("tile", &tiled("4", "20")).expect("a tile of the size of the view");
+    assert!(plain.rasterize(MAX_RASTER, MAX_RASTER).is_some());
+    // The content of a pattern is fitted to the tile, a scale of 24,000 here.
+    let fitted = r#"<pattern id="p" width="1" height="1" viewBox="0 0 .001 .001">
+        <path d="M0 0L9e4 9e4 0 5z"/></pattern><rect width="24" height="24" fill="url(#p)"/>"#;
+    assert!(Icon::from_svg("fitted", &svg(24.0, fitted)).is_err());
+    let inner = r##"<pattern id="q" width="90" height="90" patternUnits="userSpaceOnUse">
+        <path d="M0 0h1v1z"/></pattern><pattern id="p" width="1" height="1" viewBox="0 0 .001 .001">
+        <path d="M0 0h.001v.001z" fill="url(#q)"/></pattern>
+        <rect width="24" height="24" fill="url(#p)"/>"##;
+    assert!(Icon::from_svg("fitted", &svg(24.0, inner)).is_err());
+    let wide = r#"<pattern id="p" width="1" height="1" viewBox="0 0 200000 200000">
+        <path d="M0 0h200000v200000z"/></pattern><rect width="24" height="24" fill="url(#p)"/>"#;
+    let wide = Icon::from_svg("fitted", &svg(24.0, wide)).expect("its own units are its business");
+    assert!(wide.rasterize(64, 64).is_some());
+
+    // Every mask of a mask holds a picture of the size of the drawing while the next is drawn.
+    let masks = |n: usize| {
+        let links: String = (0..n)
+            .map(|i| {
+                let next = if i + 1 < n {
+                    format!(r#"mask="url(#m{})""#, i + 1)
+                } else {
+                    String::new()
+                };
+                format!(r#"<mask id="m{i}" {next}><path d="M0 0h9v9z" fill="white"/></mask>"#)
+            })
+            .collect();
+        let shape = r##"<rect x="-48" y="-48" width="120" height="120" mask="url(#m0)"/>"##;
+        Icon::from_svg("masks", &svg(24.0, &format!("{links}{shape}")))
+    };
+    assert!(masks(3).is_ok());
+    assert!(masks(20).is_err());
+    let groups = |n: usize| {
+        let body = r#"<path d="M0 0h9v9z"/><path d="M0 0h5v9z"/>"#;
+        let (open, close) = (r#"<g opacity=".9">"#.repeat(n), "</g>".repeat(n));
+        Icon::from_svg("groups", &svg(24.0, &format!("{open}{body}{close}")))
+    };
+    assert!(groups(8).is_ok());
+    assert!(groups(40).is_err());
+
+    // An arc is cut into pieces by its radius, before anything is known of where it is drawn.
+    let began = Instant::now();
+    for shape in [
+        r#"<path d="M1 1a4.5 4.5 0 0 1-6-199999999999999999999999999999999999999969 1.5v3z"/>"#,
+        r#"<path d="M1 1A2e&#51;6 1 0 0 1 9 9z"/>"#,
+        r#"<circle r="1e+37" cx="4" cy="4"/>"#,
+        r#"<rect width="3E36" height="3E36" rx="1E36"/>"#,
+        r#"<svg viewBox="0 0 1e37 1e37"><ellipse rx="50%" ry="50%"/></svg>"#,
+        r#"<g font-size="1e38"><circle r="1em"/></g>"#,
+        r#"<g style="&#102;ont-size:1e9em"><g font-size="1e9em"><circle r="1em"/></g></g>"#,
+    ] {
+        assert!(Icon::from_svg("arc", &svg(24.0, shape)).is_err(), "{shape}");
+    }
+    assert!(began.elapsed() < Duration::from_secs(1));
+    let whole = r#"<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+        viewBox="0 0 1e37 1e37"><ellipse rx="50%" ry="50%"/></svg>"#;
+    assert!(Icon::from_svg("arc", whole).is_err());
+    let (open, close) = (
+        r#"<svg width="1e9%" height="1e9%">"#.repeat(5),
+        "</svg>".repeat(5),
+    );
+    let nested = format!(r#"{open}<ellipse rx="50%" ry="50%"/>{close}"#);
+    assert!(Icon::from_svg("arc", &svg(24.0, &nested)).is_err());
+    // Percentages go by the size of the `<svg>` they are in, and that by a font size: of one inside
+    // another, and of the outermost when it has no view of its own.
+    let sized = r#"font-size="1e36" width="1em" height="1em""#;
+    let round = r#"<ellipse rx="50%" ry="50%"/>"#;
+    let inside = svg(24.0, &format!("<svg {sized}>{round}</svg>"));
+    let xmlns = r#"xmlns="http://www.w3.org/2000/svg""#;
+    for source in [
+        inside,
+        format!("<svg {xmlns} {sized}>{round}</svg>"),
+        format!(r#"<svg {xmlns} {sized} viewBox="0,,0 24 24">{round}</svg>"#),
+        svg(
+            24.0,
+            &format!(
+                r##"<symbol id="s" viewBox="0 0 1e9 1e9">{round}</symbol><use href="#s" width="200%"/>"##
+            ),
+        ),
+    ] {
+        let why = Icon::from_svg("arc", &source)
+            .expect_err(&source)
+            .to_string();
+        assert!(why.contains("relative"), "{why}: {source}");
+    }
+    // A comment in the document type could hide all that follows from the checks.
+    let hidden = format!(
+        r#"<!DOCTYPE svg [<!-- ' -->]>{}"#,
+        svg(24.0, r#"<ellipse rx="1e37" ry="1e37"/>"#)
+    );
+    assert!(Icon::from_svg("doctype", &hidden).is_err());
+    let typed = format!(
+        r#"<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">{}"#,
+        svg(24.0, r#"<circle r="50%"/>"#)
+    );
+    assert!(Icon::from_svg("doctype", &typed).is_ok());
+    // Radii too small to join the ends are made larger: to 5e22 in the first two.
+    for d in [
+        "M0 0a1e9 2e-5 0 0 1 0 1e9",
+        "M0 0h5v5zm1 1A1e9 2e-5 0 01.5 9e8",
+        "M9e8 0H-9e8V5a1 .1 0 0 0 1e9 1",
+    ] {
+        let clip = format!(
+            r##"<defs><clipPath id="c" clipPathUnits="objectBoundingBox"><path d="{d}"/></clipPath>
+            </defs><rect width="1" height="1" clip-path="url(#c)"/>"##
+        );
+        let why = Icon::from_svg("small", &svg(24.0, &clip)).expect_err(d);
+        assert!(why.to_string().contains("radius"), "{why}: {d}");
+    }
+    for plain in [
+        r#"<path d="M2 2a1 1 0 011 1a1 1 0 0 0 1-1a.1.1 0 0 1 9 0A0 0 0 0 1 9 9a8 8 0 01-8 8z"/>"#,
+        r#"<symbol id="s" viewBox="0 0 9 9"/><radialGradient id="g" cx="50%" cy="50%" r="50%"><stop
+            stop-color="red"/></radialGradient><path d="M0 0h24v24z&#xA;" fill="url(#g)"/>"#,
+    ] {
+        Icon::from_svg("plain", &svg(24.0, plain)).expect(plain);
+    }
+    let glow = r#"<filter id="f" x="-100%" y="-100%" width="300%" height="300%">
+        <feGaussianBlur stdDeviation="2"/></filter><circle r="9" filter="url(#f)"/>"#;
+    assert!(Icon::from_svg("glow", &svg(24.0, glow)).is_ok());
+    let back = r#"<rect x="-50%" y="-50%" width="200%" height="200%" rx="50%"/>"#;
+    assert!(Icon::from_svg("back", &svg(24.0, back)).is_ok());
+    let em = r#"<rect width="2em" height="1.5em" rx=".1e1"/>"#;
+    assert!(Icon::from_svg("em", &svg(24.0, em)).is_ok());
+    let sized = r#"<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" font-size="16"
+        viewBox="0 0 24 24"><rect width="9" height="9"/></svg>"#;
+    assert!(Icon::from_svg("em", sized).is_ok());
+    // A little outside is how icons are drawn.
+    let bleeds = r#"<rect x="-240" y="-240" width="480" height="480"/>"#;
+    assert!(Icon::from_svg("bleeds", &svg(24.0, bleeds)).is_ok());
+
+    let mut rng = Rng::new(0x5356_4752_4541_4348);
+    let mut drawn = 0;
+    for i in 0..1_000usize {
+        let side = *rng.choose(&[0.01f32, 1.0, 24.0, 512.0, MAX_VIEWBOX_SIDE]);
+        let far = side * 2f32.powi(rng.range_u32(0, 40) as i32);
+        let mut at = || {
+            let unit = rng.range_u32(0, 2_000_000) as f32 / 1_000_000.0 - 1.0;
+            unit * if rng.bool() { far } else { side }
+        };
+        let p: [f32; 8] = std::array::from_fn(|_| at());
+        let d = format!(
+            "M{} {}C{} {} {} {} {} {}z",
+            p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7]
+        );
+        let stroke = ["", r#" fill="none" stroke="red""#][i % 2];
+        let source = svg(side, &format!(r#"<path d="{d}"{stroke}/>"#));
+        if let Ok(icon) = Icon::from_svg("far", &source) {
+            drawn += 1;
+            for size in [16, MAX_RASTER] {
+                let _ = icon.rasterize(size, size);
+            }
+        }
+    }
+    assert!(drawn > 100, "{drawn} of them were let through");
+}

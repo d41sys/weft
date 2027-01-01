@@ -12,7 +12,7 @@ make check
 
 It runs `fmt`, `lint`, `security`, `test-land`, `test`, `portable` and `smoke`, in that order, and is what the `check` job of CI runs. Read the exit code of `make` itself (`make check > log 2>&1; echo $?`), not of a pipe behind it.
 
-`make check` proves a change on macOS with CoreText and Metal. The `web` job of CI, on macOS too, runs `make web`: clippy for wasm, a debug build of the gallery, and every page of it opened in headless Chrome (`scripts/check-web.mjs`), which fails on a page that does not come up and on a warning or an error in the console. It does not look at the pictures, and WebGL2 is not run. Nothing checks Linux, iOS or Android: the code for them and the bundle scripts, but for the macOS one, are unverified until those jobs come back. Only the text engine they share is compared, on the Mac: `make portable` runs the scripts on it (see [Snapshots](#snapshots)).
+`make check` proves a change on macOS with CoreText and Metal. The `web` job of CI, on macOS too, runs `make web`: clippy for wasm, a debug build of the gallery, and every page of it opened in headless Chrome (`scripts/check-web.mjs`), which fails on a page that does not come up and on a warning or an error in the console. It does not look at the pictures, and WebGL2 is not run. Nothing checks Linux, iOS or Android on a change: the code for them and the bundle scripts, but for the macOS one, are unverified until those jobs come back. Only the text engine they share is compared, on the Mac: `make portable` runs the scripts on it (see [Snapshots](#snapshots)).
 
 ## The seven layers
 
@@ -20,10 +20,10 @@ It runs `fmt`, `lint`, `security`, `test-land`, `test`, `portable` and `smoke`, 
 |---|---|---|---|
 | 1 | Codebase shape | 15 crates whose dependencies point down from the apps to `weft-base`; no dead code; no unconditional `#[allow(dead_code)]` | clippy `dead_code` under `-D warnings`; the crate table and diagram in `README.md` |
 | 2 | Static analysis | rustfmt; clippy on every target with warnings as errors; toolchain pinned to 1.92.0 in `rust-toolchain.toml` | `make fmt`, `make lint` |
-| 3 | Testing | Unit tests; scripts (`*.weft`) that drive each page and compare a tree and a picture with a golden, and the tree again on the portable text engine; mutated-corpus smoke tests of the decoders | `make test`, `make portable` |
-| 4 | Formal methods | Four fuzz targets in `fuzz/` for the decoders of untrusted input: Markdown, pictures, SVG, clipboard | Run by hand on nightly; not in `make check` or CI |
-| 5 | Runtime | `// SAFETY:` on every `unsafe` block; untrusted input bounded before it is decoded; `WEFT_*` development variables read only through `weft_base::dev::var`, so a release build ignores them | Review; `scripts/check-security.sh` for the dependency rules |
-| 6 | Feedback loop | One command at the root; CI calls the same command; `Cargo.lock` committed and `--locked` everywhere; `cargo deny` for advisories, bans, licences and sources | `make check`, `make web`, `.github/workflows/ci.yml`, `deny.toml` |
+| 3 | Testing | Unit tests; property tests of the decoders; scripts (`*.weft`) that drive each page and compare a tree and a picture with a golden, and the tree again on the portable text engine; mutated-corpus smoke tests of the decoders | `make test`, `make portable` |
+| 4 | Formal methods | Four fuzz targets in `fuzz/` for the decoders of untrusted input: Markdown, pictures, SVG, clipboard | `make fuzz`, every week in `.github/workflows/fuzz.yml`; not in `make check` |
+| 5 | Runtime | `// SAFETY:` on every `unsafe` block; untrusted input bounded before it is decoded; `WEFT_*` development variables read only through `weft_base::dev::var`, so a release build ignores them | clippy `undocumented_unsafe_blocks` for the comment, review for what it says; `scripts/check-security.sh` for the dependency rules |
+| 6 | Feedback loop | One command at the root; CI calls the same command; `Cargo.lock` committed and `--locked` everywhere; `cargo deny` for advisories, bans, licences and sources | `make check`, `make web`, `make fuzz`, `.github/workflows/`, `deny.toml` |
 | 7 | Agent judgment | `AGENTS.md`: the procedure, the targets, the rules a machine cannot check yet | Review of the diff |
 
 ## Every change: clean, check, verify, review
@@ -103,22 +103,20 @@ It has a `MEANT` of its own. Its clock is its own too, so it says nothing of how
 
 ## Status
 
-`make check` is green on macOS: 2031 tests, the dependency closure of `weft-gallery` at 151 crates (limit 250), `cargo deny` clean.
+`make check` is green on macOS, the dependency closures are under their limit of 250 crates, and `cargo deny` passes.
 
 | # | Layer | State | Debt |
 |---|---|---|---|
-| 1 | Shape | Clippy clean with no dead code | `mod insets` and `mod softkeys` in `platform/src/lib.rs` and `Turn` in `platform/src/drive/mod.rs` carry an unconditional `#[allow(dead_code)]`; they are used on other systems, so each needs a `cfg_attr`. `core/src/runtime.rs` is 3951 lines |
-| 2 | Static | rustfmt and clippy enforced | `[workspace.lints.clippy]` is empty: no lint beyond the defaults is turned on |
-| 3 | Testing | Unit, script and snapshot tests | No property tests for the parsers and decoders (Markdown, SVG, pictures, clipboard) |
-| 4 | Formal | Four fuzz targets | They never run automatically. No model of the stateful parts (focus, overlays, the frame loop) |
-| 5 | Runtime | `SAFETY` comments on the `unsafe` blocks | Six `debug_assert`s outside tests; invariants are mostly unstated. Nothing checks that an `unsafe` block has its comment |
-| 6 | Feedback | CI runs `make check`, with the same `cargo deny` as on the Mac, and `make web` | No job for Linux, iOS or Android. When they were removed the iOS and Android builds did not compile. `RUSTSEC-2026-0206` (`rustybuzz` unmaintained) is ignored in `deny.toml` until the shaper is replaced |
+| 1 | Shape | Clippy clean with no dead code, and no unconditional `#[allow(dead_code)]` in the sources | `core/src/runtime.rs` is over 4,800 lines |
+| 2 | Static | rustfmt and clippy enforced | One lint beyond the defaults is turned on, `undocumented_unsafe_blocks` |
+| 3 | Testing | Unit, property, script and snapshot tests | |
+| 4 | Formal | Four fuzz targets, run every week | No model of the stateful parts (focus, overlays, the frame loop) |
+| 5 | Runtime | Clippy refuses an `unsafe` block with no `SAFETY` comment | Invariants are mostly unstated |
+| 6 | Feedback | CI runs `make check`, with the same `cargo deny` as on the Mac, and `make web` | No job for Linux, iOS or Android. `weft-platform` passes `cargo check` for Linux and iOS, and `weft-mobile` for iOS, from a Mac; Android needs the NDK and was not tried. Two advisories are ignored in `deny.toml`, each with its reason and what ends it |
 | 7 | Judgment | `AGENTS.md` | No skill for the recurring jobs (regenerating goldens, adding a decoder) |
 
 ## Next, in order
 
-1. Give the three unconditional `#[allow(dead_code)]` a `cfg_attr`, checked on the targets that use the code.
-2. Property tests for the Markdown, SVG, picture and clipboard decoders: no panic, and output within the stated bounds, for any input.
-3. Run the fuzz targets on a schedule in CI.
-4. A check that every `unsafe` block has a `// SAFETY:` comment, so that rule leaves `AGENTS.md`.
-5. Before a job for another system comes back: make its build compile (`weft-platform` for iOS, `weft-mobile` for Android).
+1. A job that runs `cargo check` for Linux and iOS: both pass today, and nothing keeps them so.
+2. The same for Android, once its build is known to compile.
+3. Split `core/src/runtime.rs`.
