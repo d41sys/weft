@@ -6,10 +6,11 @@
 //! not copy how: it counts all of them, or refuses the document. An SVG that is counted for too
 //! much is drawn by no one; one counted for too little hangs the app.
 
-use std::collections::{HashMap, HashSet};
+use std::cell::Cell;
+use std::collections::HashMap;
 
 use resvg::usvg::roxmltree::{Document, Node};
-use simplecss::{AttributeOperator, DeclarationTokenizer, PseudoClass, StyleSheet};
+use simplecss::{AttributeOperator, DeclarationTokenizer, PseudoClass, Rule, StyleSheet};
 use svgtypes::IRI;
 
 /// Elements nested deeper than this are refused, those of a reference inside what refers to them.
@@ -17,32 +18,50 @@ pub(super) const MAX_NESTING: usize = 48;
 /// Largest permitted count of `<use>` elements.
 const MAX_USE_ELEMENTS: usize = 256;
 /// How much may be made: an element is `ELEMENT`, an arc 1, and so are 8 other segments of a path,
-/// 4 bytes of its attributes and 16 selectors it is held against. What is referred to counts once
-/// for every time it is made.
+/// 4 bytes of its attributes and 16 steps of holding it against the selectors (`Css`). What is
+/// referred to counts once for every time it is made.
 const MAX_MADE: u64 = 1 << 17;
 /// Making an element takes some times as long as cutting an arc.
 const ELEMENT: u64 = 6;
-/// How many elements may be held against how many selectors in this file, with the steps up the
-/// tree that takes.
+/// Most steps it may take to hold every element of this file against every selector.
 const MAX_MATCHES: u64 = 1 << 22;
-/// Longest text of all the style sheets together, and the most declarations times selectors in
-/// it: the parser gives each selector of a list its own copy of the declarations.
-const MAX_SHEETS: usize = 32 << 10;
+/// Most declarations times selectors in the style sheets: the parser gives each selector of a list
+/// its own copy of the declarations.
 const MAX_RULES: usize = 1 << 20;
-/// How many elements a selector may name one inside another. Each is looked for from every place
-/// the one before was found at.
-const MAX_PARTS: u32 = 3;
+/// Most places for a mistake in the style sheets, times their bytes: for each the parser counts the
+/// letters before it.
+const MAX_MISTAKES: usize = 1 << 28;
+/// Most comments in the style sheets. One after another in a selector are each a call inside the one
+/// before.
+const MAX_COMMENTS: usize = 256;
+/// Most spaces in a selector, one or two of which are at every step from one element to another.
+/// Each step is one more call inside the one before.
+const MAX_SPACES: usize = 128;
 /// Most bytes of declarations the rules may give the elements of this file.
 const MAX_STYLED: usize = 1 << 24;
 /// Longest `style` attribute. A mistake in one is looked for from its start.
 const MAX_STYLE: usize = 4 << 10;
 /// Longest value of an attribute that is neither the outline of a shape nor only carried along.
+/// What is not known to be one of those is held to this, so a new one of the library's is too.
 const MAX_VALUE: usize = 1 << 10;
 /// Largest permitted number in an attribute, and radius of an arc. One that is too large for the
 /// library's own numbers makes it panic. It cuts an
 /// arc into more pieces the larger its radius is: some 50 at this one, and with one of 1e36 it takes
 /// seconds and gigabytes.
 const MAX_NUMBER: f64 = 1e9;
+
+/// Elements the SVG library passes over, with their attributes.
+const UNREAD: [&str; 9] = [
+    "animate",
+    "animateColor",
+    "animateMotion",
+    "animateTransform",
+    "desc",
+    "metadata",
+    "script",
+    "set",
+    "title",
+];
 
 /// The namespaces whose attributes the SVG library reads, beside none.
 const NAMESPACES: [&str; 3] = [
@@ -68,17 +87,21 @@ pub(super) fn check(doc: &Document<'_>) -> Result<(), String> {
                 .collect()
         })
         .collect();
-    let count = |byte: u8| -> usize {
-        let of = |s: &String| s.bytes().filter(|b| *b == byte).count();
-        styles.iter().map(of).sum::<usize>() + styles.len()
+    let bytes: usize = styles.iter().map(String::len).sum();
+    // None of them is without its mark, and one in a comment or a string counts as well. A sheet
+    // may end in the middle of one. A `;` is no such mark: the parser goes without it.
+    let count = |marks: &[u8]| -> usize {
+        let of = |s: &String| 1 + s.bytes().filter(|b| marks.contains(b)).count();
+        styles.iter().map(of).sum()
     };
-    // Without the long pieces, which are pictures and fonts put in whole: those are passed over.
-    let length = |s: &String| -> usize {
-        let pieces = s.split([';', '{', '}', ',']).map(|p| p.len() + 1);
-        pieces.filter(|n| *n <= MAX_VALUE).sum()
-    };
-    if styles.iter().map(length).sum::<usize>() > MAX_SHEETS
-        || (count(b',') + count(b'{')).saturating_mul(count(b';')) > MAX_RULES
+    // A rule has one selector more than it has commas, so all the copies there can be are fewer
+    // than this.
+    let (selectors, declarations) = (count(b","), count(b":"));
+    let wrong: usize = styles.iter().map(|s| mistakes(s)).sum();
+    let comments: usize = styles.iter().map(|s| s.matches("/*").count()).sum();
+    if selectors.saturating_mul(declarations) > MAX_RULES
+        || wrong.saturating_mul(bytes) > MAX_MISTAKES
+        || comments > MAX_COMMENTS
     {
         return Err("the style sheets are too long".into());
     }
@@ -86,8 +109,30 @@ pub(super) fn check(doc: &Document<'_>) -> Result<(), String> {
     for text in &styles {
         sheet.parse_more(text);
     }
+    // As a selector writes itself: ` > ` between two of its steps.
+    let spaces = |r: &Rule<'_>| r.selector.to_string().matches(' ').count();
+    if sheet.rules.iter().any(|r| spaces(r) > MAX_SPACES) {
+        return Err("a selector of a style sheet has too many parts".into());
+    }
     // All the others are inside the outermost one.
     Source::read(doc, &sheet)?.weigh(0, 0).map(|_| ())
+}
+
+/// The most mistakes the parser may find in this CSS. A selector, a declaration and a rule with an
+/// `@` may each end in one, and in a value a `#` and a number are first tried as the start of a name.
+fn mistakes(css: &str) -> usize {
+    let (mut found, mut before) = (1, b' ');
+    for byte in css.bytes() {
+        found += usize::from(match byte {
+            b',' | b'{' | b':' | b'@' | b'#' | b'+' | b'.' => true,
+            // Not those inside a name.
+            b'-' => !(before.is_ascii_alphabetic() || before == b'_'),
+            b'0'..=b'9' => !(before.is_ascii_alphanumeric() || matches!(before, b'_' | b'-')),
+            _ => false,
+        });
+        before = byte;
+    }
+    found
 }
 
 /// A paint or a marker, which an element takes from the one it is in.
@@ -123,6 +168,9 @@ struct Element {
     bytes: u64,
     /// Bytes of its outline, which are read once more for every copy.
     outline: u64,
+    /// The steps it took to hold it against the selectors. A copy is held against them again, where
+    /// it is in the file.
+    steps: u64,
 }
 
 /// The outline of an element.
@@ -157,8 +205,6 @@ struct Source {
     copies: bool,
     /// A marker may be painted as the shape it is on, and then has the paints made once more.
     paints_as_shape: bool,
-    /// What it takes to hold one element against all the selectors.
-    matching: u64,
 }
 
 /// The elements with an id: `None` for an id that several have, where the library takes one of
@@ -196,36 +242,9 @@ impl Source {
                 "more than {MAX_USE_ELEMENTS} `<use>` elements are not permitted"
             ));
         }
-        // What one step of a selector may have to go through: the attributes of an element, the
-        // words of the one it asks for, and the comments and texts before an element.
-        let asked = asked_for(sheet);
-        let words = nodes
-            .iter()
-            .flat_map(Node::attributes)
-            .filter(|a| asked.contains(a.name()))
-            .map(|a| a.value().len())
-            .max();
-        let mut longest = 0;
-        for node in &nodes {
-            longest = longest.max(node.attributes().len());
-            let mut run = 0;
-            for child in node.children() {
-                run = if child.is_element() { 0 } else { run + 1 };
-                longest = longest.max(run);
-            }
-        }
-        let step = 1 + (words.unwrap_or(0) + longest) as u64 / 32;
-        // A copy is as deep as all it is inside of.
-        let deepest = match uses {
-            0 => depths.iter().copied().max().unwrap_or(1),
-            _ => MAX_NESTING,
-        };
-        let matching = matching(sheet, deepest as u64)?.saturating_mul(step);
-        if matching.saturating_mul(nodes.len() as u64) > MAX_MATCHES {
-            return Err("the style sheets have too many rules for its elements".into());
-        }
-
         let mut styled = 0usize;
+        let mut all_steps = 0u64;
+        let all_nodes = doc.descendants().count();
         let (mut relative, mut sets_font, mut paints_as_shape) = (false, false, false);
         let mut elements: Vec<Element> = Vec::with_capacity(nodes.len());
         for (at, node) in nodes.iter().enumerate() {
@@ -249,7 +268,15 @@ impl Source {
                 shape: Shape::default(),
                 bytes: other.map(|t| 4 + t.text().map_or(0, str::len) as u64).sum(),
                 outline: 0,
+                steps: 0,
             };
+            // The library does not read these, whatever they say.
+            if UNREAD.contains(&name) {
+                let all = node.attributes().map(|a| a.value().len() as u64);
+                element.bytes += all.sum::<u64>();
+                elements.push(element);
+                continue;
+            }
             let is_round = matches!(name, "circle" | "ellipse" | "rect");
             let mut own_relative = false;
             let mut declare = |name: &str, value: &str| {
@@ -269,11 +296,16 @@ impl Source {
                     declare(name, attribute.value())?;
                 }
             }
-            for rule in sheet
-                .rules
-                .iter()
-                .filter(|r| r.selector.matches(&Css(*node)))
-            {
+            let steps = Cell::new(0);
+            for rule in &sheet.rules {
+                steps.set(steps.get() + 1);
+                let applies = rule.selector.matches(&Css(*node, &steps));
+                if all_steps + steps.get() > MAX_MATCHES {
+                    return Err("the style sheets have too many rules for its elements".into());
+                }
+                if !applies {
+                    continue;
+                }
                 for d in &rule.declarations {
                     styled += d.name.len() + d.value.len() + 8;
                     if styled > MAX_STYLED {
@@ -284,6 +316,10 @@ impl Source {
             }
             for d in DeclarationTokenizer::from(node.attribute("style").unwrap_or_default()) {
                 declare(d.name, d.value)?;
+            }
+            if name == "tref" {
+                // It is looked for in all of the file, and again for every copy.
+                element.bytes += (all_nodes / 16) as u64;
             }
             // The library is given no picture, and an `<a>` is a group.
             if matches!(
@@ -303,6 +339,8 @@ impl Source {
                 }
             }
             relative |= own_relative;
+            element.steps = steps.get();
+            all_steps += element.steps;
             if element.is_shape && !matches!(name, "path" | "polyline" | "polygon") {
                 // Four corners, or as many arcs. The radius may be in inches, or of a large view.
                 let radius = match own_relative {
@@ -325,7 +363,6 @@ impl Source {
             elements,
             copies: uses > 0,
             paints_as_shape,
-            matching,
         })
     }
 
@@ -351,7 +388,7 @@ impl Source {
             + segments / 8
             + element.bytes / 4
             + element.outline / 64
-            + self.matching / 16;
+            + element.steps / 16;
         let mut all_segments = segments;
         let mut depth = 0;
         // What is made only where it is referred to counts here as well: a `<use>` copies it.
@@ -435,37 +472,6 @@ impl Source {
     }
 }
 
-/// The names of the attributes the selectors ask for.
-fn asked_for(sheet: &StyleSheet<'_>) -> HashSet<String> {
-    let mut names = HashSet::new();
-    for rule in &sheet.rules {
-        // A class is written out as an attribute too: `[class~='a']`.
-        for part in rule.selector.to_string().split('[').skip(1) {
-            let name = part.split(['=', '~', '|', ']']).next();
-            names.extend(name.map(str::to_owned));
-        }
-    }
-    names
-}
-
-/// What it takes to hold one element, `deepest` levels deep, against every selector.
-fn matching(sheet: &StyleSheet<'_>, deepest: u64) -> Result<u64, String> {
-    let mut all = 0u64;
-    for rule in &sheet.rules {
-        let selector = rule.selector.to_string();
-        // As it writes itself, only the parts one inside another have a lone space between them. A
-        // space in a value counts for one more.
-        let selector = selector.replace(" > ", ">").replace(" + ", "+");
-        let inside = selector.matches(' ').count() as u32;
-        if inside >= MAX_PARTS {
-            return Err("a selector of a style sheet has too many parts".into());
-        }
-        let parts = 1 + selector.matches(['>', '+', '[', ':']).count() as u64;
-        all = all.saturating_add(deepest.pow(inside).saturating_mul(parts));
-    }
-    Ok(all)
-}
-
 /// The one element with the id `id`, if there is one.
 fn holder(ids: &Ids<'_>, id: &str) -> Result<Option<usize>, String> {
     match ids.get(id) {
@@ -477,8 +483,8 @@ fn holder(ids: &Ids<'_>, id: &str) -> Result<Option<usize>, String> {
     }
 }
 
-/// The elements the `url(#id)`s in `value` name. An error for one written in a way that the
-/// library may read as something else.
+/// The elements the `url(#id)`s in `value` name. One of another file names none, and is an error
+/// when it is written in a way that the library may read as something else.
 fn targets(value: &str, ids: &Ids<'_>) -> Result<Vec<usize>, String> {
     let mut found = Vec::new();
     let mut rest = value;
@@ -487,12 +493,14 @@ fn targets(value: &str, ids: &Ids<'_>) -> Result<Vec<usize>, String> {
         if !after.trim_start().starts_with('(') {
             continue;
         }
-        let (id, end) = after
+        let (link, end) = after
             .strip_prefix('(')
             .and_then(|r| r.split_once(')'))
-            .and_then(|(inside, end)| Some((plain_id(inside)?, end)))
+            .and_then(|(inside, end)| Some((plain_link(inside)?, end)))
             .ok_or("a reference is not written as `url(#id)`")?;
-        found.extend(holder(ids, id)?);
+        if let Some(id) = link.strip_prefix('#') {
+            found.extend(holder(ids, id)?);
+        }
         rest = end;
     }
     Ok(found)
@@ -507,15 +515,19 @@ fn after_url(text: &str) -> Option<&str> {
     Some(&text[at + 3..])
 }
 
-/// The id in `#id`, `'#id'` or `"#id"`, or `None` for anything less plain.
-fn plain_id(text: &str) -> Option<&str> {
+/// The link in `#id`, `'#id'` or `"#id"`, or in `https://a.b/c#id` written in the same ways, and
+/// `None` for anything less plain.
+fn plain_link(text: &str) -> Option<&str> {
     let text = text.trim();
     let bare = ['\'', '"']
         .iter()
         .find_map(|q| text.strip_prefix(*q)?.strip_suffix(*q))
-        .unwrap_or(text);
+        .unwrap_or(text)
+        .trim();
     let odd = |c: char| matches!(c, '(' | '\'' | '"' | '\\') || c.is_whitespace();
-    bare.trim().strip_prefix('#').filter(|id| !id.contains(odd))
+    let plain =
+        bare.starts_with('#') || bare.starts_with("https://") || bare.starts_with("http://");
+    (plain && !bare.contains(odd)).then_some(bare)
 }
 
 impl Element {
@@ -530,9 +542,14 @@ impl Element {
                 _ => (value, ""),
             };
             self.bytes += (name.len() + read.len() + carried.len() / 16) as u64;
+            if name == "style" {
+                self.bytes += (mistakes(value) * value.len() / 64) as u64;
+            }
         }
         let most = match name {
             "d" | "points" | "href" | "class" | "id" | "title" => usize::MAX,
+            // Where a drawing program keeps its own file.
+            "content" => usize::MAX,
             "style" => MAX_STYLE,
             _ if name.starts_with("data-") || name.starts_with("aria-") => usize::MAX,
             _ => MAX_VALUE,
@@ -604,28 +621,57 @@ fn pieces(radius: f64) -> u64 {
     (1.1163 * radius / 0.1).powf(1.0 / 6.0).ceil().max(4.0) as u64
 }
 
-/// An element as the rules of a style sheet see it, the same way as in the SVG library.
-struct Css<'a, 'input>(Node<'a, 'input>);
+/// An element as the rules of a style sheet see it, the same way as in the SVG library, and a count
+/// of what looking at it took. Past `MAX_MATCHES` it matches nothing, and has no parent and nothing
+/// before it, which ends the search.
+struct Css<'a, 'input>(Node<'a, 'input>, &'a Cell<u64>);
+
+impl Css<'_, '_> {
+    fn took(&self, steps: usize) {
+        self.1.set(self.1.get() + 1 + steps as u64 / 8);
+    }
+
+    fn goes_on(&self) -> bool {
+        self.1.get() <= MAX_MATCHES
+    }
+}
 
 impl simplecss::Element for Css<'_, '_> {
     fn parent_element(&self) -> Option<Self> {
-        self.0.parent_element().map(Css)
+        self.took(0);
+        let parent = self.0.parent_element().filter(|_| self.goes_on());
+        parent.map(|p| Css(p, self.1))
     }
 
     fn prev_sibling_element(&self) -> Option<Self> {
-        self.0.prev_sibling_element().map(Css)
+        // Past the comments and the texts before it.
+        let mut passed = 0;
+        let mut before = self.0.prev_siblings().skip(1).inspect(|_| passed += 1);
+        let found = before.find(Node::is_element);
+        drop(before);
+        self.took(passed);
+        found.filter(|_| self.goes_on()).map(|p| Css(p, self.1))
     }
 
     fn has_local_name(&self, name: &str) -> bool {
+        self.took(name.len());
         self.0.tag_name().name() == name
     }
 
     fn attribute_matches(&self, name: &str, operator: AttributeOperator<'_>) -> bool {
-        self.0.attribute(name).is_some_and(|v| operator.matches(v))
+        let value = self.0.attribute(name);
+        // Names of one length are compared to the end.
+        let same = self.0.attributes().filter(|a| a.name().len() == name.len());
+        let names = same.count() * name.len() + self.0.attributes().len();
+        self.took(names + value.map_or(0, str::len));
+        self.goes_on() && value.is_some_and(|v| operator.matches(v))
     }
 
     fn pseudo_class_matches(&self, class: PseudoClass<'_>) -> bool {
-        matches!(class, PseudoClass::FirstChild) && self.prev_sibling_element().is_none()
+        self.took(0);
+        matches!(class, PseudoClass::FirstChild)
+            && self.prev_sibling_element().is_none()
+            && self.goes_on()
     }
 }
 

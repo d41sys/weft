@@ -1733,6 +1733,71 @@ fn an_svg_written_to_get_past_the_guards_is_refused() {
                 "",
             ),
         ),
+        // Nothing but a `:` is in every declaration.
+        (
+            "declarations with nothing between them",
+            sheet(
+                &format!("{}*{{{}}}", "*,".repeat(16_000), "a:b*".repeat(24_000)),
+                "",
+            ),
+        ),
+        (
+            "declarations of one rule with nothing between them",
+            sheet(&format!("*{{{}}}", "a:b*".repeat(32_000)), ""),
+        ),
+        (
+            "rules that are only an `@`",
+            sheet(&"@ ".repeat(60_000), ""),
+        ),
+        (
+            "a value of nothing but `#`",
+            sheet(&format!("z{{a:{}}}", "#".repeat(120_000)), ""),
+        ),
+        (
+            "a value of numbers with nothing between them",
+            sheet(&format!("z{{a:{}}}", "1-1-".repeat(30_000)), ""),
+        ),
+        (
+            "a selector of comments",
+            sheet(&format!("a{}{{b:c}}", "/**/".repeat(30_000)), ""),
+        ),
+        (
+            "copies of a style with a mistake in every letter",
+            format!(
+                r##"<g id="a" style="a:{}/*"/>{}"##,
+                "#".repeat(4_000),
+                r##"<use href="#a"/>"##.repeat(120)
+            ),
+        ),
+        (
+            "a long name held against another",
+            sheet(
+                &format!("[{}b] * * * * * * *{{x:y}}", "n".repeat(50_000)),
+                &format!(
+                    r#"<g {}a="">{}{}{}</g>"#,
+                    "n".repeat(50_000),
+                    "<g>".repeat(19),
+                    "<g/>".repeat(4),
+                    "</g>".repeat(19)
+                ),
+            ),
+        ),
+        (
+            "texts looked for in a long file",
+            format!(
+                r##"<text id="t">{}</text>{}{}"##,
+                r##"<tref href="#z"/>"##.repeat(600),
+                r##"<use href="#t"/>"##.repeat(29),
+                "<?a?>".repeat(21_000)
+            ),
+        ),
+        (
+            "a selector as long as a row of elements",
+            sheet(
+                &format!("{}*{{fill:red}}", "*+".repeat(30_000)),
+                &"<g/>".repeat(15_000),
+            ),
+        ),
         (
             "one id on many elements",
             format!(
@@ -1980,6 +2045,27 @@ fn an_svg_written_to_get_past_the_guards_is_refused() {
     // Ordinary drawings that are written in the same ways.
     for (what, body) in [
         (
+            "a long style sheet without a space or a `;`",
+            sheet(
+                &again(1_200, &|i| format!(".cls-{i}{{fill:#fff}}")),
+                &again(300, &|i| {
+                    format!(r#"<path class="cls-{}" d="M0 0h9v9z"/>"#, i * 4)
+                }),
+            ),
+        ),
+        (
+            "an animation of a long outline",
+            format!(
+                r#"<path d="M0 0h9v9z"><animate attributeName="d" values="M0 0{};M0 0{}"/></path>"#,
+                steps(400),
+                steps(400)
+            ),
+        ),
+        (
+            "an arrow of a page on the web",
+            r#"<path d="M0 0h9v9z" fill="none" marker-end="url(https://a.b/c?d=e#arrow)"/>"#.into(),
+        ),
+        (
             "a marker on all paths, its own as well",
             r#"<style>path{marker-end:url(#m)}</style><marker id="m"><path d="M0 0h2v2z"/></marker><path d="M0 0h9v9"/>"#
                 .to_string(),
@@ -2038,4 +2124,18 @@ fn an_svg_written_to_get_past_the_guards_is_refused() {
         let made = svg(&body);
         assert!(made.is_ok(), "{what}: {:?}", made.err());
     }
+}
+
+/// What two common programs write: a flowchart, with the style sheet of its theme, and a drawing
+/// that holds the program's own file in an attribute.
+#[test]
+fn an_svg_of_a_diagram_program_is_drawn() {
+    let chart = include_str!("svg/flowchart.svg");
+    let icon = Icon::from_svg("chart", chart).expect("a flowchart");
+    assert!(icon.rasterize(256, 256).is_some());
+    let kept = format!(
+        r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" content="&lt;mxfile&gt;{}"><path d="M0 0h9v9z"/></svg>"#,
+        "7Vpbc5s4FP41ftwM4mLDo2O7".repeat(500)
+    );
+    Icon::from_svg("kept", &kept).expect("a drawing with its own file");
 }

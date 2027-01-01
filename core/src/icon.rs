@@ -99,6 +99,9 @@ impl Icon {
     /// when the SVG is malformed, too long (128 KiB), nested too deep, has no size, draws
     /// thousands of times further out than that size (or has a number over 1e9), or
     /// would take seconds, or gigabytes, to parse or to draw.
+    ///
+    /// A few of them are found only when the SVG library panics, which is caught. An app built with
+    /// `panic = "abort"` ends there, and so does one in a browser: it gives SVGs of its own only.
     pub fn from_svg(name: &str, svg: &str) -> Result<Icon, IconError> {
         static NEXT: AtomicU64 = AtomicU64::new(1);
         let fail = |why: String| IconError(format!("icon `{name}`: {why}"));
