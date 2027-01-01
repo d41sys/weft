@@ -39,6 +39,8 @@ pub(crate) struct Media {
     on_recording: Option<RecordingHandler>,
     /// A start was asked while the person had not been asked: it goes on when they answer.
     start_after: bool,
+    /// The window is being taken away: nothing starts to play or to record.
+    pub(super) gone: bool,
     /// A microphone permission prompt is already in flight.
     asking_permission: bool,
     /// What the view asked, and was told.
@@ -57,6 +59,7 @@ impl Media {
             rec: RecorderState::default(),
             on_recording: None,
             start_after: false,
+            gone: false,
             asking_permission: false,
             asks: Vec::new(),
         }
@@ -263,6 +266,9 @@ impl RuntimeCore {
             self.media_changed();
             return;
         }
+        if self.media.gone && matches!(call.cmd, VideoCmd::Play | VideoCmd::Toggle) {
+            return;
+        }
         let (reduced, hidden) = (self.reduced, self.hidden);
         let opened = self.media.videos.contains_key(&call.video.id);
         let p = self.player(&call.video);
@@ -303,6 +309,9 @@ impl RuntimeCore {
                 s.stop();
             }
             self.media_changed();
+            return;
+        }
+        if self.media.gone && call.cmd == SoundCmd::Play {
             return;
         }
         let backend = &*self.media.backend;
@@ -350,6 +359,7 @@ impl RuntimeCore {
         use crate::media::RecordCmd;
         match cmd {
             RecordCmd::Stop => self.stop_recording(),
+            RecordCmd::Start if self.media.gone => {}
             RecordCmd::Start | RecordCmd::Permission => {
                 if cmd == RecordCmd::Start && self.media.recorder.is_some() {
                     return;

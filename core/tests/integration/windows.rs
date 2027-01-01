@@ -875,3 +875,29 @@ fn a_window_that_closes_itself_stops_them_once() {
     assert_eq!(window.runtime().state().heard, ["started", "finished"]);
     assert!(!playing(&window));
 }
+
+#[test]
+fn a_window_that_records_one_piece_after_another_stops_when_it_closes() {
+    let window = studio();
+    window.runtime().on_recording(|s, a, e| match e {
+        RecordingEvent::Started => s.heard.push("started"),
+        RecordingEvent::Finished(_) => {
+            s.heard.push("finished");
+            a.record_start();
+            a.sound_play(&s.sound);
+        }
+        _ => {}
+    });
+    let mut main = main_rt();
+    main.open_window(&window);
+    busy(&window);
+    window.runtime().update(|_, a| a.record_stop());
+    window.runtime().advance(0.1);
+    assert!(window.runtime().recorder_state().active, "the next piece");
+    main.close_window(window.id());
+    window.runtime().advance(0.1);
+    assert!(!window.runtime().recorder_state().active);
+    assert!(!playing(&window));
+    let pieces = ["started", "finished", "started", "finished"];
+    assert_eq!(window.runtime().state().heard, pieces);
+}
