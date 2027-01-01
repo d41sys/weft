@@ -41,5 +41,12 @@ zune-jpeg.workspace = true
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
 dioxus-devtools = { version = "0.7.10", default-features = false, optional = true }
 
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+objc2.workspace = true
+
+[[test]]
+name = "panel_mac"
+harness = false
+
 [lints]
 workspace = true

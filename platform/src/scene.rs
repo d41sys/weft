@@ -1294,7 +1294,11 @@ impl Win {
             fullscreen,
             // A window that cannot be resized cannot be zoomed, and asking macOS makes it
             // resizable and fixed again, a round trip to the window server on every frame.
-            zoomed: window.is_resizable() && window.is_maximized(),
+            // The same with one that has no frame, where each round trip also brings an event
+            // that asks again, without end.
+            zoomed: window.is_resizable()
+                && !(cfg!(target_os = "macos") && self.options.borderless)
+                && window.is_maximized(),
             minimised: window.is_minimized().unwrap_or(false),
             focused: self.focused,
             inset: if fullscreen {
@@ -1893,7 +1897,7 @@ impl Host {
             (attrs.with_canvas(Some(canvas.canvas.clone())), canvas)
         };
         let window = Arc::new(
-            el.create_window(attrs)
+            panel::made_as(&options, || el.create_window(attrs))
                 .map_err(|e| format!("cannot create the window: {e}"))?,
         );
         if let Some(icon) = &options.app_icon {

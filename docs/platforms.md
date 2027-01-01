@@ -40,7 +40,7 @@ For host hazards and porting checklists, see [PORTING.md](../PORTING.md).
 | Release GPU memory when hidden | Yes | Yes | No | Vulkan (GLES) | Metal |
 | Menu bar | Native | None; host handles chords | None; host handles chords | None (`Unsupported`) | None (`Unsupported`) |
 | Window level, borderless, placement | Yes | X11 yes; Wayland compositor-managed | No | No | No |
-| Non-activating panel window | Yes | Opens inactive only | No | No | No |
+| Non-activating panel window, with or without the keys | Yes | Opens inactive only | No | No | No |
 | Status item & Dock badge | Yes | No | No | No | No |
 | System-wide hotkeys | Yes | No (`Err`) | No (`Err`) | No (`Err`) | No (`Err`) |
 | Spell checking & suggestions | Yes (`NSSpellChecker`) | No | No | No | No |

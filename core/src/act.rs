@@ -737,9 +737,9 @@ impl Act {
     /// app, behind the windows of other programs, or minimised to the Dock: it comes out of the
     /// Dock, goes above the others, takes the keys, and the application becomes the active one
     /// (a window that does not activate, `Window::non_activating`, leaves the application as it
-    /// is). A window that is in front already is left alone. An id that is not open is ignored,
-    /// except that of the first window, which is opened again if it was closed
-    /// (`show_main_window`).
+    /// is, and one that takes no keys, `Window::takes_no_keys`, leaves them too). A window that
+    /// is in front already is left alone. An id that is not open is ignored, except that of the
+    /// first window, which is opened again if it was closed (`show_main_window`).
     pub fn bring_window_forward(&mut self, id: WindowId) {
         self.requests.push(Request::BringForward(id));
     }
