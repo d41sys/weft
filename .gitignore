@@ -3,3 +3,7 @@
 .DS_Store
 *.actual.png
 *.actual.tree
+/fuzz/target
+/fuzz/Cargo.lock
+/fuzz/corpus
+/fuzz/artifacts

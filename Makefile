@@ -1,7 +1,7 @@
 # The one gate on a Mac. The `check` job of CI runs `make check`; green here means green there.
 # The `web` job runs `make web`, which is apart from it as it needs more tools.
 # The toolchain is pinned in rust-toolchain.toml.
-.PHONY: check fmt lint security test-land test portable smoke web
+.PHONY: check fmt lint security test-land test portable smoke web fuzz
 
 # With it set every snapshot is written instead of compared, so the gate would prove nothing.
 ifeq ($(or $(filter check,$(MAKECMDGOALS)),$(if $(MAKECMDGOALS),,check))$(WEFT_UPDATE_SNAPSHOTS),check1)
@@ -49,3 +49,9 @@ web:
 	CLIPPY_CONF_DIR="$(CURDIR)/gallery/web" cargo clippy -p weft-gallery -p weft-platform --target wasm32-unknown-unknown --locked -- -D warnings
 	scripts/build-web.sh debug
 	node scripts/check-web.mjs "$${CARGO_TARGET_DIR:-target}/web/gallery"
+
+# Every fuzz target in turn, FUZZ_SECONDS each. The `fuzz` job of CI runs it every week. It needs
+# cargo-fuzz and the nightly toolchain scripts/fuzz.sh names.
+FUZZ_SECONDS ?= 60
+fuzz:
+	scripts/fuzz.sh $(FUZZ_SECONDS)
