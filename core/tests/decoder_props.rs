@@ -1453,7 +1453,7 @@ fn an_svg_with_huge_coordinates_is_refused_or_drawn() {
     assert!(Icon::from_svg("arc", &svg(24.0, &nested)).is_err());
     // Percentages go by the size of the `<svg>` they are in, and that by a font size: of one inside
     // another, and of the outermost when it has no view of its own.
-    let sized = r#"font-size="1e36" width="1em" height="1em""#;
+    let sized = r#"font-size="1e9" width="1em" height="1em""#;
     let round = r#"<ellipse rx="50%" ry="50%"/>"#;
     let inside = svg(24.0, &format!("<svg {sized}>{round}</svg>"));
     let xmlns = r#"xmlns="http://www.w3.org/2000/svg""#;
@@ -1542,4 +1542,646 @@ fn an_svg_with_huge_coordinates_is_refused_or_drawn() {
         }
     }
     assert!(drawn > 100, "{drawn} of them were let through");
+}
+
+/// A few bytes can ask for hours of work, or for gigabytes: each of these held up the thread that
+/// drew it, or the one that made it. What ordinary drawings do with the same elements is drawn.
+#[test]
+fn an_svg_that_takes_too_long_is_refused() {
+    let svg = |body: &str| {
+        Icon::from_svg(
+            "slow",
+            &format!(r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">{body}</svg>"#),
+        )
+    };
+    let filtered = |region: &str, steps: &str| {
+        svg(&format!(
+            r##"<filter id="f" {region}>{steps}</filter><path d="M2 2h20v20z" filter="url(#f)"/>"##
+        ))
+    };
+    let squares = |n: usize| r#"<rect width="1" height="1"/>"#.repeat(n);
+    let line: String = (0..4_000)
+        .map(|i| format!("L{} {}", i % 24, i % 23))
+        .collect();
+    let arcs = "a1 1 0 0 1 1 1a1 1 0 0 1-1-1".repeat(3_500);
+    let dashes: String = (0..1_200)
+        .map(|i| format!(r#"<path d="M{} 0L24 {}L0 24L3 3z"/>"#, i % 24, i % 23))
+        .collect();
+    let patterns: String = (0..12)
+        .map(|i| {
+            let fill = format!(r#"<rect width="2" height="2" fill="url(#p{})"/>"#, i + 1);
+            format!(
+                r#"<pattern id="p{i}" width="4" height="4">{}</pattern>"#,
+                fill.repeat(20)
+            )
+        })
+        .collect();
+    let marker = format!(r#"<marker id="m">{}</marker>"#, squares(1_500));
+    let twice = |by: &str| {
+        // Every `<g>` has its two shapes filled by the next pattern, which they take from it.
+        let links: String = (0..18)
+            .map(|i| {
+                format!(
+                    r#"<g {}><pattern id="p{i}" width="4" height="4">{}</pattern></g>"#,
+                    by.replace('#', &format!("#p{}", i + 1)),
+                    squares(2)
+                )
+            })
+            .collect();
+        svg(&format!(r#"{links}<path d="M0 0h9v9z" fill="url(#p0)"/>"#))
+    };
+    for (what, made) in [
+        (
+            "morphology",
+            filtered("", r#"<feMorphology radius="9999"/>"#),
+        ),
+        (
+            "octaves",
+            filtered(
+                "",
+                r#"<feTurbulence baseFrequency=".1" numOctaves="2000000000"/>"#,
+            ),
+        ),
+        (
+            "blurs",
+            filtered("", &r#"<feGaussianBlur stdDeviation="1"/>"#.repeat(2_000)),
+        ),
+        (
+            "large steps",
+            filtered(
+                r#"x="-200%" y="-200%" width="500%" height="500%""#,
+                &"<feFlood/>".repeat(200),
+            ),
+        ),
+        (
+            "dashes",
+            svg(&format!(
+                r#"<g fill="none" stroke="red" stroke-dasharray=".01">{dashes}</g>"#
+            )),
+        ),
+        (
+            "patterns",
+            svg(&format!(
+                r#"{patterns}<path d="M0 0h9v9z" fill="url(#p0)"/>"#
+            )),
+        ),
+        ("taken patterns", twice(r#"fill="url(#)""#)),
+        ("styled patterns", twice(r#"style="fill:url( '#' ) red""#)),
+        (
+            "arcs in uses",
+            svg(&format!(
+                r##"<defs><path id="a" d="M0 0{arcs}"/></defs>{}"##,
+                r##"<use href="#a"/>"##.repeat(255)
+            )),
+        ),
+        (
+            "markers",
+            svg(&format!(
+                r#"{marker}<path marker-mid="url(#m)" d="M0 0{line}"/>"#
+            )),
+        ),
+        (
+            "markers of a style sheet",
+            svg(&format!(
+                r#"<style>g > .a{{marker:url(#m)}}</style>{marker}<g><path class="b a" d="M0 0{line}"/></g>"#
+            )),
+        ),
+        (
+            "markers through a use",
+            svg(&format!(
+                r##"{marker}<defs><path id="a" d="M0 0{line}"/></defs>
+                <g marker-mid="url(#m)"><use href="#a"/></g>"##
+            )),
+        ),
+        (
+            "clips",
+            svg(&format!(
+                r#"<clipPath id="c" clipPathUnits="objectBoundingBox">{}</clipPath>{}"#,
+                squares(1_000),
+                r#"<path d="M0 0h1v1z" clip-path="url(#c)"/>"#.repeat(1_000)
+            )),
+        ),
+        (
+            "groups",
+            svg(
+                &r#"<g opacity=".5"><path d="M0 0h24v24z"/><path d="M0 0h24v24z"/></g>"#
+                    .repeat(1_500),
+            ),
+        ),
+    ] {
+        assert!(made.is_err(), "{what}");
+    }
+
+    let shadow = r#"<feFlood flood-opacity="0" result="b"/><feColorMatrix in="SourceAlpha"/>
+        <feOffset dy="1"/><feGaussianBlur stdDeviation="1"/><feBlend in2="b" result="s"/>
+        <feBlend in="SourceGraphic" in2="s"/>"#;
+    let shadow = filtered("", shadow).expect("a shadow is ordinary");
+    assert!(shadow.rasterize(MAX_RASTER, MAX_RASTER).is_some());
+    // One that is slow only when it is large is drawn small.
+    let thick =
+        filtered("", r#"<feMorphology operator="dilate" radius="1"/>"#).expect("an outline");
+    assert!(thick.rasterize(64, 64).is_some());
+    assert!(thick.rasterize(MAX_RASTER, MAX_RASTER).is_none());
+    svg(&format!(
+        r##"<style>.l{{fill:none;stroke:#333;marker-end:url(#m)}}.g{{fill:url(#g)}}</style>
+        <linearGradient id="g"><stop/><stop offset="1"/></linearGradient>
+        <marker id="m"><path d="M0 0h2v2z"/></marker><path class="l" d="M0 0{line}"/>{}"##,
+        r#"<path class="g" d="M0 0h9v9z"/>"#.repeat(500)
+    ))
+    .expect("a chart with an arrow and gradients");
+}
+
+/// What a review found to get past the guards: each of these took minutes or gigabytes, or ended in
+/// a panic.
+#[test]
+fn an_svg_written_to_get_past_the_guards_is_refused() {
+    let svg = |body: &str| {
+        Icon::from_svg(
+            "past",
+            &format!(r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">{body}</svg>"#),
+        )
+    };
+    let again = |n: usize, part: &dyn Fn(usize) -> String| (0..n).map(part).collect::<String>();
+    let squares = |n: usize| r#"<rect width="1" height="1"/>"#.repeat(n);
+    let steps = |n: usize| "h1v1".repeat(n);
+    let sheet = |css: &str, body: &str| format!("<style>{css}</style>{body}");
+    let uses = |of: &str, n: usize| {
+        let all = format!(r##"<use href="#{of}"/>"##).repeat(n);
+        format!(r#"<g id="{of}{n}">{all}</g>"#)
+    };
+    // `a` copied 1,728 times, which is no reason to refuse it.
+    let many = |a: &str| {
+        format!(
+            "<defs>{a}{}{}</defs>{}",
+            uses("a", 12),
+            uses("a12", 12),
+            uses("a1212", 12)
+        )
+    };
+    svg(&many(r#"<path id="a" d="M0 0h1v1z"/>"#)).expect("copies of a small path");
+    let named = |n: usize| again(n, &|i| format!(r#" x:a{i:x}="""#));
+    let bodies = [
+        (
+            "a selector of many parts",
+            sheet(
+                &format!("q{}{{fill:red}}", " *".repeat(21)),
+                &format!("{}{}", "<g>".repeat(45), "</g>".repeat(45)),
+            ),
+        ),
+        (
+            "a list of selectors",
+            sheet(
+                &format!("{}*{{{}}}", "*,".repeat(12_000), "a:b;".repeat(1_900)),
+                "",
+            ),
+        ),
+        // Nothing but a `:` is in every declaration.
+        (
+            "declarations with nothing between them",
+            sheet(
+                &format!("{}*{{{}}}", "*,".repeat(16_000), "a:b*".repeat(24_000)),
+                "",
+            ),
+        ),
+        (
+            "declarations of one rule with nothing between them",
+            sheet(&format!("*{{{}}}", "a:b*".repeat(32_000)), ""),
+        ),
+        (
+            "rules that are only an `@`",
+            sheet(&"@ ".repeat(60_000), ""),
+        ),
+        (
+            "a value of nothing but `#`",
+            sheet(&format!("z{{a:{}}}", "#".repeat(120_000)), ""),
+        ),
+        (
+            "a value of numbers with nothing between them",
+            sheet(&format!("z{{a:{}}}", "1-1-".repeat(30_000)), ""),
+        ),
+        (
+            "a selector of comments",
+            sheet(&format!("a{}{{b:c}}", "/**/".repeat(30_000)), ""),
+        ),
+        (
+            "copies of a style with a mistake in every letter",
+            format!(
+                r##"<g id="a" style="a:{}/*"/>{}"##,
+                "#".repeat(4_000),
+                r##"<use href="#a"/>"##.repeat(120)
+            ),
+        ),
+        (
+            "a long name held against another",
+            sheet(
+                &format!("[{}b] * * * * * * *{{x:y}}", "n".repeat(50_000)),
+                &format!(
+                    r#"<g {}a="">{}{}{}</g>"#,
+                    "n".repeat(50_000),
+                    "<g>".repeat(19),
+                    "<g/>".repeat(4),
+                    "</g>".repeat(19)
+                ),
+            ),
+        ),
+        (
+            "texts looked for in a long file",
+            format!(
+                r##"<text id="t">{}</text>{}{}"##,
+                r##"<tref href="#z"/>"##.repeat(600),
+                r##"<use href="#t"/>"##.repeat(29),
+                "<?a?>".repeat(21_000)
+            ),
+        ),
+        (
+            "copies of attributes of another namespace",
+            many(&format!(
+                r#"<path id="a" xmlns:x="u"{} d="M0 0h1v1z"/>"#,
+                named(8_000)
+            )),
+        ),
+        (
+            "copies of fonts past many attributes",
+            sheet(
+                &format!("g{{{}}}", "font:1px a;".repeat(4_500)),
+                &many(&format!(
+                    r#"<g id="a" xmlns:x="u"{}><path d="M0 0h1v1z"/></g>"#,
+                    named(800)
+                )),
+            ),
+        ),
+        (
+            "a selector as long as a row of elements",
+            sheet(
+                &format!("{}*{{fill:red}}", "*+".repeat(30_000)),
+                &"<g/>".repeat(15_000),
+            ),
+        ),
+        (
+            "one id on many elements",
+            format!(
+                r#"<g mask="{}"/>{}"#,
+                "url(#a)".repeat(100),
+                r#"<g id="a"/>"#.repeat(5_000)
+            ),
+        ),
+        (
+            "long values for everything",
+            sheet(
+                &format!("{}*{{width:{}}}", "*,".repeat(9_000), "1 ".repeat(500)),
+                &"<g/>".repeat(200),
+            ),
+        ),
+        (
+            "a long style attribute",
+            format!(
+                r#"<path d="M0 0h1v1z" style="{}"/>"#,
+                "a:b;".repeat(31_000)
+            ),
+        ),
+        (
+            "a bracket in a quoted id",
+            again(30, &|i| {
+                let inside = format!(r#"<path d="M0 0h9v9z" mask="url('#m{})')"/>"#, i + 1);
+                format!(r#"<mask id="m{i})">{}</mask>"#, inside.repeat(2))
+            }) + r#"<mask id="m30)"/><path d="M0 0h9v9z" mask="url('#m0)')"/>"#,
+        ),
+        (
+            "a comment in the style sheet",
+            sheet(
+                &format!(
+                    "<!--/*-->{}",
+                    again(30, &|i| format!(".a{i}{{mask:url(#m{})}}", i + 1))
+                ),
+                &(again(30, &|i| {
+                    let inside = format!(r#"<path class="a{i}" d="M0 0h9v9z"/>"#);
+                    format!(r#"<mask id="m{i}">{}</mask>"#, inside.repeat(2))
+                }) + r#"<mask id="m30"/><path d="M0 0h9v9z" mask="url(#m0)"/>"#),
+            ),
+        ),
+        (
+            "a space before the bracket",
+            again(30, &|i| {
+                let inside = format!(r##"<feImage href="#e{}"/>"##, i + 1);
+                format!(
+                    r#"<filter id="f{i}">{}</filter><path id="e{i}" d="M0 0h9v9z" filter="url (#f{i})"/>"#,
+                    inside.repeat(2)
+                )
+            }) + r#"<path id="e30" d="M0 0h9v9z"/>"#,
+        ),
+        (
+            "a style sheet of another type",
+            format!(
+                r#"<style type="x">rect{{marker-mid:none}}</style><marker id="m">{}</marker><g marker-mid="url(#m)">{}</g>"#,
+                squares(1_000),
+                squares(1_000)
+            ),
+        ),
+        (
+            "a marker attribute that says none",
+            format!(
+                r#"<marker id="m">{}</marker><g marker-mid="url(#m)"><path marker="none" d="M0 0{}"/></g>"#,
+                squares(3_000),
+                steps(9_000)
+            ),
+        ),
+        (
+            "markers on rectangles",
+            format!(
+                r#"<marker id="m">{}</marker><g marker-mid="url(#m)">{}</g>"#,
+                squares(1_000),
+                squares(1_000)
+            ),
+        ),
+        (
+            "copies of many filters",
+            many(&format!(
+                r#"<path id="a" d="M0 0h1v1z" filter="{}"/>"#,
+                "blur(1) ".repeat(120)
+            )),
+        ),
+        (
+            "copies of a long style",
+            many(&format!(
+                r#"<path id="a" d="M0 0h1v1z" style="{}"/>"#,
+                "a:b;".repeat(1_000)
+            )),
+        ),
+        (
+            "copies of what is not drawn",
+            sheet(
+                &format!("{}*{{fill:red}}", "*,".repeat(15_000)),
+                &(r#"<g id="g0"><path d="M0 0h1v1z"/></g>"#.to_string()
+                    + &again(6, &|i| {
+                        let inside = format!(r##"<use href="#g{i}"/>"##).repeat(10);
+                        format!(r#"<g id="g{}"><defs>{inside}</defs></g>"#, i + 1)
+                    })
+                    + r##"<use href="#g6"/>"##),
+            ),
+        ),
+        (
+            "markers painted as their shape",
+            format!(
+                r#"<pattern id="p" width="9" height="9">{}</pattern>
+                <marker id="m"><path d="M0 0h1v1z" fill="context-fill"/></marker>
+                <path fill="url(#p)" marker-mid="url(#m)" d="M0 0{}"/>"#,
+                squares(1_000),
+                steps(2_700)
+            ),
+        ),
+        (
+            "a step of a filter as wide as the world",
+            r#"<filter id="f"><feFlood width="1e9"/></filter><path d="M2 2h20v20z" filter="url(#f)"/>"#
+                .into(),
+        ),
+        (
+            "a slanted group with a filter",
+            r#"<filter id="f"><feFlood/></filter><g transform="matrix(1 0 1 .001 0 0)" filter="url(#f)"><rect width="700" height="700"/></g>"#
+                .into(),
+        ),
+        (
+            "a thick outline on its side",
+            format!(
+                r#"<filter id="f">{}</filter><g transform="matrix(0 .001 -1 0 24 0)" filter="url(#f)"><path d="M0 0h24000v24h-24000z"/></g>"#,
+                r#"<feMorphology radius=".001 24"/>"#.repeat(60)
+            ),
+        ),
+        (
+            "a filter that wraps",
+            format!(
+                r#"<filter id="f" filterUnits="userSpaceOnUse" x="0" y="0" width=".01" height="24"><feConvolveMatrix order="25000 1" targetX="24999" edgeMode="wrap" kernelMatrix="{}"/></filter><path d="M0 0h24v24h-24z" filter="url(#f)"/>"#,
+                "1 ".repeat(25_000)
+            ),
+        ),
+        (
+            "a blur wider than can be counted",
+            r#"<filter id="f"><feGaussianBlur stdDeviation="1e9"/></filter><path d="M2 2h20v20z" filter="url(#f)"/>"#
+                .into(),
+        ),
+        (
+            "a selector of many conditions past comments",
+            sheet(
+                &format!("*{}{{fill:red}}", ":first-child".repeat(2_700)),
+                &many(&format!(
+                    r#"<g id="a">{}<path d="M0 0h1v1z"/></g>"#,
+                    "<!---->".repeat(11_500)
+                )),
+            ),
+        ),
+        (
+            "a class of another namespace",
+            sheet(
+                &format!("*{}{{fill:red}}", ".b".repeat(16_000)),
+                &many(&format!(
+                    r#"<path id="a" xmlns:x="u" x:class="{}b" d="M0 0h1v1z"/>"#,
+                    "a ".repeat(40_000)
+                )),
+            ),
+        ),
+        (
+            "a style of another namespace",
+            format!(
+                r#"<path xmlns:x="u" x:style="{}{}" d="M0 0h1v1z"/>"#,
+                " ".repeat(90_000),
+                "a:b;".repeat(4_000)
+            ),
+        ),
+        (
+            "many namespaces",
+            format!(
+                "<g {}>{}</g>",
+                again(6_200, &|i| format!(r#" xmlns:a{i}="u""#)),
+                r#"<b xmlns:z="u"/>"#.repeat(1_000)
+            ),
+        ),
+        (
+            "noise too fine for a number",
+            r#"<filter id="f"><feTurbulence baseFrequency="1e39"/></filter><path d="M0 0h9v9z" filter="url(#f)"/>"#
+                .into(),
+        ),
+        (
+            "an outline too thick for a number",
+            r#"<filter id="f"><feMorphology radius="1e39"/></filter><path d="M0 0h9v9z" filter="url(#f)"/>"#
+                .into(),
+        ),
+        (
+            "a filter that moves it out of the world",
+            r#"<filter id="f"><feOffset dx="1e9"/></filter><path d="M2 2h20v20z" filter="url(#f)"/>"#
+                .into(),
+        ),
+        (
+            "a shadow out of the world",
+            r#"<path d="M2 2h20v20z" filter="drop-shadow(1e9px 0 0)"/>"#.into(),
+        ),
+        (
+            "a mask too thin for where its shape is",
+            r#"<mask id="m" x="0" y="0" width=".001" height="1"><path d="M0 0h9v9z"/></mask><path d="M100000 0h1v1h-1z" mask="url(#m)"/>"#
+                .into(),
+        ),
+        (
+            "an outline too thick by its scales",
+            format!(
+                r#"<filter id="f" primitiveUnits="objectBoundingBox"><feMorphology radius="1e9"/></filter><g filter="url(#f)"><path transform="{}" d="M0 0h9v9z"/></g>"#,
+                "scale(1e9)".repeat(4)
+            ),
+        ),
+        (
+            "a long kind of picture",
+            many(&format!(
+                r#"<image id="a" href="data:a/b{},"/>"#,
+                again(12_000, &|i| format!(";{i:x}=b"))
+            )),
+        ),
+        (
+            "a condition past many attributes",
+            sheet(
+                &format!("*{}{{fill:red}}", "[zz]".repeat(1_000)),
+                &many(&format!(
+                    r#"<path id="a" xmlns:x="u"{} zz="" d="M0 0h1v1z"/>"#,
+                    named(8_000)
+                )),
+            ),
+        ),
+    ];
+    for (what, body) in &bodies {
+        let before = std::time::Instant::now();
+        assert!(svg(body).is_err(), "{what}");
+        let took = before.elapsed().as_secs();
+        assert!(took < 10, "{what} took {took} s to refuse");
+    }
+
+    // A view one unit high is drawn in the middle of a square, and so is all that is outside it.
+    let flat = Icon::from_svg(
+        "flat",
+        &format!(
+            r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1"><pattern id="p" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 0h2v2z"/></pattern><g id="a" fill="url(#p)">{}</g>{}</svg>"##,
+            r#"<path d="M-999-999h3e3v3e3h-3e3z"/>"#.repeat(130),
+            r##"<use href="#a"/>"##.repeat(29)
+        ),
+    );
+    assert!(flat.is_err());
+
+    let base64 = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut rng = Rng::new(7);
+    let font: String = (0..120_000).map(|_| *rng.choose(base64) as char).collect();
+    // Ordinary drawings that are written in the same ways.
+    for (what, body) in [
+        (
+            "a long style sheet without a space or a `;`",
+            sheet(
+                &again(1_200, &|i| format!(".cls-{i}{{fill:#fff}}")),
+                &again(300, &|i| {
+                    format!(r#"<path class="cls-{}" d="M0 0h9v9z"/>"#, i * 4)
+                }),
+            ),
+        ),
+        (
+            "a map of many colours",
+            sheet(
+                &again(300, &|i| format!(".st{i}{{fill:#{i:03};}}")),
+                &again(2_200, &|i| {
+                    format!(r#"<path class="st{}" d="M0 0h9v9z"/>"#, i % 300)
+                }),
+            ),
+        ),
+        (
+            "what a drawing program keeps for its corners",
+            format!(
+                r#"<defs xmlns:i="http://www.inkscape.org/namespaces/inkscape"><i:path-effect effect="fillet_chamfer" nodesatellites_param="{}"/></defs><path d="M0 0h9v9z"/>"#,
+                "F,0,0,1,0,0,0,1 @ ".repeat(300)
+            ),
+        ),
+        (
+            "a label in HTML with a picture",
+            format!(
+                r#"<foreignObject><div xmlns="http://www.w3.org/1999/xhtml" style="{}"><img src="data:image/png;base64,{}"/></div></foreignObject><path d="M0 0h9v9z"/>"#,
+                "color:red;".repeat(500),
+                "A".repeat(5_000)
+            ),
+        ),
+        (
+            "an animation of a long outline",
+            format!(
+                r#"<path d="M0 0h9v9z"><animate attributeName="d" values="M0 0{};M0 0{}"/></path>"#,
+                steps(400),
+                steps(400)
+            ),
+        ),
+        (
+            "an arrow of a page on the web",
+            r#"<path d="M0 0h9v9z" fill="none" marker-end="url(https://a.b/c?d=e#arrow)"/>"#.into(),
+        ),
+        (
+            "a marker on all paths, its own as well",
+            r#"<style>path{marker-end:url(#m)}</style><marker id="m"><path d="M0 0h2v2z"/></marker><path d="M0 0h9v9"/>"#
+                .to_string(),
+        ),
+        (
+            "an animation of its own shape",
+            r##"<path id="p" d="M0 0h9v9z"><animate href="#p" attributeName="opacity" to="0" dur="1s"/></path>"##
+                .into(),
+        ),
+        (
+            "groups clipped to nothing",
+            format!(
+                r#"<clipPath id="c"><path d="M0 0"/></clipPath>{}"#,
+                r#"<g clip-path="url(#c)"><path d="M0 0h24v24z"/></g>"#.repeat(100)
+            ),
+        ),
+        (
+            "styles as a drawing program writes them",
+            sheet(
+                &again(60, &|i| format!(".st{i},.cl{i}{{fill:#{i:03};stroke:none;opacity:.9;}}")),
+                &again(400, &|i| {
+                    format!(
+                        r#"<path class="st{}" d="M0 0{}z" style="fill-opacity:1;stroke-width:0.26;stroke-linecap:round;font-family:'Curly Sans'"/>"#,
+                        i % 60,
+                        steps(20)
+                    )
+                }),
+            ),
+        ),
+        (
+            "parts shared by uses",
+            format!(
+                r##"<defs><linearGradient id="g"><stop/><stop offset="1"/></linearGradient><linearGradient id="h" href="#g"/><path id="a" d="M0 0{}z" fill="url( '#h' ) red"/></defs>{}"##,
+                steps(40),
+                r##"<use href="#a" x="2"/>"##.repeat(200)
+            ),
+        ),
+        (
+            "a shape filled with a picture",
+            format!(
+                r##"<defs><path id="a" d="M0 0h9v9z"/><pattern id="p" width="1" height="1"><use href="#i"/></pattern><image id="i" href="data:image/png;base64,{}"/></defs><use fill="url(#p)" href="#a"/><path fill="#12e456" d="M0 0h1v1z"/>"##,
+                "A".repeat(60_000)
+            ),
+        ),
+        (
+            "a font put in whole",
+            sheet(
+                &format!(
+                    "@font-face{{font-family:A;src:url(\"data:font/woff;base64,{}\")}}.a{{fill:red}}",
+                    font
+                ),
+                r#"<path class="a" d="M0 0h9v9z"/>"#,
+            ),
+        ),
+    ] {
+        let made = svg(&body);
+        assert!(made.is_ok(), "{what}: {:?}", made.err());
+    }
+}
+
+/// What two common programs write: a flowchart, with the style sheet of its theme, and a drawing
+/// that holds the program's own file in an attribute.
+#[test]
+fn an_svg_of_a_diagram_program_is_drawn() {
+    let chart = include_str!("svg/flowchart.svg");
+    let icon = Icon::from_svg("chart", chart).expect("a flowchart");
+    assert!(icon.rasterize(256, 256).is_some());
+    let kept = format!(
+        r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" content="&lt;mxfile&gt;{}"><path d="M0 0h9v9z"/></svg>"#,
+        "7Vpbc5s4FP41ftwM4mLDo2O7".repeat(500)
+    );
+    Icon::from_svg("kept", &kept).expect("a drawing with its own file");
 }

@@ -93,6 +93,8 @@ pollster = "1.0.1"
 resvg = { version = "0.50", default-features = false }
 # The one resvg reads paths with.
 svgtypes = "0.16"
+# And style sheets.
+simplecss = "0.2"
 serde_json = "1.0.154"
 taffy = "0.15"
 unicode-bidi = "0.3"

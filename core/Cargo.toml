@@ -30,6 +30,7 @@ gif.workspace = true
 image-webp.workspace = true
 png.workspace = true
 resvg.workspace = true
+simplecss.workspace = true
 svgtypes.workspace = true
 serde_json.workspace = true
 taffy.workspace = true
