@@ -1460,13 +1460,46 @@ fn an_svg_with_huge_coordinates_is_refused_or_drawn() {
     for source in [
         inside,
         format!("<svg {xmlns} {sized}>{round}</svg>"),
-        format!(r#"<svg {xmlns} {sized} viewBox="none">{round}</svg>"#),
+        format!(r#"<svg {xmlns} {sized} viewBox="0,,0 24 24">{round}</svg>"#),
+        svg(
+            24.0,
+            &format!(
+                r##"<symbol id="s" viewBox="0 0 1e9 1e9">{round}</symbol><use href="#s" width="200%"/>"##
+            ),
+        ),
     ] {
         let why = Icon::from_svg("arc", &source)
             .expect_err(&source)
             .to_string();
-        assert!(why.contains("font size"), "{why}: {source}");
+        assert!(why.contains("relative"), "{why}: {source}");
     }
+    // A comment in the document type could hide all that follows from the checks.
+    let hidden = format!(
+        r#"<!DOCTYPE svg [<!-- ' -->]>{}"#,
+        svg(24.0, r#"<ellipse rx="1e37" ry="1e37"/>"#)
+    );
+    assert!(Icon::from_svg("doctype", &hidden).is_err());
+    let typed = format!(
+        r#"<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">{}"#,
+        svg(24.0, r#"<circle r="50%"/>"#)
+    );
+    assert!(Icon::from_svg("doctype", &typed).is_ok());
+    // Radii too small to join the ends are made larger: to 5e22 here.
+    let small = format!(
+        r##"<path id="a" d="M0 0{}"/>{}"##,
+        "a1e9 2e-5 0 0 1 0 1e9".repeat(100),
+        r##"<use href="#a"/>"##.repeat(255)
+    );
+    assert!(Icon::from_svg("small", &svg(24.0, &small)).is_err());
+    let rounds = format!(
+        r##"<path id="a" d="M2 2{}z"/>{}"##,
+        "a1 1 0 011 1a1 1 0 0 0 1-1".repeat(100),
+        r##"<use href="#a"/>"##.repeat(20)
+    );
+    assert!(Icon::from_svg("rounds", &svg(24.0, &rounds)).is_ok());
+    let glow = r#"<filter id="f" x="-100%" y="-100%" width="300%" height="300%">
+        <feGaussianBlur stdDeviation="2"/></filter><circle r="9" filter="url(#f)"/>"#;
+    assert!(Icon::from_svg("glow", &svg(24.0, glow)).is_ok());
     let back = r#"<rect x="-50%" y="-50%" width="200%" height="200%" rx="50%"/>"#;
     assert!(Icon::from_svg("back", &svg(24.0, back)).is_ok());
     let em = r#"<rect width="2em" height="1.5em" rx=".1e1"/>"#;

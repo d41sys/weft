@@ -59,9 +59,8 @@ const MAX_DRAWN_NODES: usize = 4 * MAX_TREE_NODES;
 /// Largest permitted number in the shape of an element. The parser cuts an arc into more pieces
 /// the larger its radius is: with one of 1e36 it takes seconds and gigabytes.
 const MAX_NUMBER: f64 = 1e9;
-/// Largest permitted percentage in the size of an element: those of an `<svg>` in an `<svg>`
-/// multiply.
-const MAX_PERCENT: f64 = 200.0;
+/// How many pieces of arcs count as one node of [`MAX_TREE_NODES`].
+const PIECES_A_NODE: f64 = 1_000.0;
 
 /// Why an SVG was not made into an icon.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -237,6 +236,8 @@ fn options() -> usvg::Options<'static> {
 }
 
 struct XmlElem {
+    /// How many nodes it counts as, without its children.
+    nodes: usize,
     children: Vec<usize>,
     refs: Vec<String>,
     is_defs: bool,
@@ -271,8 +272,8 @@ fn is_use_tag(tag_name: &[u8]) -> bool {
     xml_local_name(tag_name).eq_ignore_ascii_case(b"use")
 }
 
-fn skip_declaration(b: &[u8], mut i: usize) -> usize {
-    let mut in_bracket = false;
+/// Where a declaration ends, and whether it holds declarations of its own.
+fn skip_declaration(b: &[u8], mut i: usize) -> (usize, bool) {
     let mut quote = 0u8;
     while i < b.len() {
         let c = b[i];
@@ -282,16 +283,14 @@ fn skip_declaration(b: &[u8], mut i: usize) -> usize {
             }
         } else if c == b'"' || c == b'\'' {
             quote = c;
-        } else if !in_bracket && c == b'[' {
-            in_bracket = true;
-        } else if in_bracket && c == b']' {
-            in_bracket = false;
-        } else if !in_bracket && c == b'>' {
-            return i + 1;
+        } else if c == b'[' {
+            return (i, true);
+        } else if c == b'>' {
+            return (i + 1, false);
         }
         i += 1;
     }
-    b.len()
+    (b.len(), false)
 }
 
 fn unescape_xml_attr(raw: &str) -> String {
@@ -338,13 +337,11 @@ fn unescape_xml_attr(raw: &str) -> String {
 fn parse_tag_attrs(
     attrs: &[u8],
     is_use: bool,
-    sets_font: bool,
     elem_idx: usize,
     ids: &mut HashMap<String, Vec<usize>>,
     refs: &mut Vec<String>,
-) -> Result<(), String> {
-    let mut by_font = false;
-    let mut has_view = false;
+) -> Result<Shape, String> {
+    let mut shape = Shape::default();
     let mut pos = 0usize;
     while pos < attrs.len() {
         while pos < attrs.len() && is_xml_ws(attrs[pos]) {
@@ -417,38 +414,51 @@ fn parse_tag_attrs(
         ) && let Ok(raw) = std::str::from_utf8(val_bytes)
         {
             let value = unescape_xml_attr(raw);
-            if !numbers_within(value.as_bytes(), MAX_NUMBER) {
+            if numbers(value.as_bytes()).any(|n| n > MAX_NUMBER) {
                 return Err(format!("a number in a shape is over {MAX_NUMBER}"));
             }
-            if value.contains('%') && !numbers_within(value.as_bytes(), MAX_PERCENT) {
-                return Err(format!("a size is over {MAX_PERCENT}%"));
+            match local {
+                b"d" => shape.pieces += most_pieces(value.as_bytes()),
+                b"r" | b"rx" | b"ry" => {
+                    shape.relative |= ["%", "em", "ex"].iter().any(|u| value.contains(u));
+                }
+                _ => {}
             }
-            by_font |= value.contains("em") || value.contains("ex");
-            has_view |= attr_name == b"viewBox" && is_view_box(&value);
         }
     }
-    // Font sizes multiply from element to element, so what an `em` comes to is not known here. The
-    // outermost `<svg>` may be sized by one: with a view, nothing inside is measured by that size.
-    if sets_font && by_font && !(elem_idx == 0 && has_view) {
-        return Err("a shape is measured by a font size of the SVG's own".into());
+    Ok(shape)
+}
+
+/// What the attributes of an element say of its shape.
+#[derive(Default)]
+struct Shape {
+    /// The most pieces its arcs are cut into.
+    pieces: f64,
+    /// A radius is a part of the view, or of the font size.
+    relative: bool,
+}
+
+/// The most pieces the parser can cut the arcs of a path into. It goes by the radius, which it
+/// makes larger where an arc is too small to join its ends, by as much as their distance over the
+/// shorter radius; one of 1e-5 or less is drawn as a line.
+fn most_pieces(d: &[u8]) -> f64 {
+    if !d.iter().any(|c| matches!(c, b'a' | b'A')) {
+        return 0.0;
     }
-    Ok(())
+    let (mut count, mut sum, mut most) = (0.0f64, 0.0f64, 0.0f64);
+    for n in numbers(d) {
+        count += 1.0;
+        sum += n;
+        most = most.max(n);
+    }
+    let radius = most.max(most * 2.0 * sum / 1e-5);
+    let each = (1.2 * radius / 0.1).powf(1.0 / 6.0).max(4.0).ceil();
+    // Seven numbers make an arc, and the two flags can be written as one with what follows.
+    (count / 5.0).ceil() * each
 }
 
-/// Whether `value` is four numbers with a width and a height over zero. Stricter than the parser,
-/// which goes by the size of the element when it finds no view.
-fn is_view_box(value: &str) -> bool {
-    let mut numbers = value
-        .split(|c: char| c == ',' || c.is_ascii_whitespace())
-        .filter(|n| !n.is_empty())
-        .map(|n| n.parse::<f32>().ok().filter(|n| n.is_finite()));
-    let view = [(); 4].map(|()| numbers.next().flatten());
-    matches!(view, [Some(_), Some(_), Some(w), Some(h)] if w > 0.0 && h > 0.0)
-        && numbers.next().is_none()
-}
-
-/// Whether no number in `text` is over `most`, signs aside.
-fn numbers_within(text: &[u8], most: f64) -> bool {
+/// The numbers in `text`, without their signs.
+fn numbers(text: &[u8]) -> impl Iterator<Item = f64> + '_ {
     let digits = |mut i: usize| {
         while text.get(i).is_some_and(u8::is_ascii_digit) {
             i += 1;
@@ -456,33 +466,32 @@ fn numbers_within(text: &[u8], most: f64) -> bool {
         i
     };
     let mut i = 0;
-    while i < text.len() {
-        let start = i;
-        i = digits(i);
-        if text.get(i) == Some(&b'.') {
-            i = digits(i + 1);
-        }
-        if i == start {
-            i += 1;
-            continue;
-        }
-        // An `e` with no digits after it starts a unit: `2em`.
-        if matches!(text.get(i), Some(b'e' | b'E')) {
-            let sign = usize::from(matches!(text.get(i + 1), Some(b'+' | b'-')));
-            let end = digits(i + 1 + sign);
-            if end > i + 1 + sign {
-                i = end;
+    std::iter::from_fn(move || {
+        while i < text.len() {
+            let start = i;
+            i = digits(i);
+            if text.get(i) == Some(&b'.') {
+                i = digits(i + 1);
+            }
+            if i == start {
+                i += 1;
+                continue;
+            }
+            // An `e` with no digits after it starts a unit: `2em`.
+            if matches!(text.get(i), Some(b'e' | b'E')) {
+                let sign = usize::from(matches!(text.get(i + 1), Some(b'+' | b'-')));
+                let end = digits(i + 1 + sign);
+                if end > i + 1 + sign {
+                    i = end;
+                }
+            }
+            let number = std::str::from_utf8(&text[start..i]).ok();
+            if let Some(n) = number.and_then(|n| n.parse().ok()) {
+                return Some(n);
             }
         }
-        let number = std::str::from_utf8(&text[start..i]).ok();
-        if number
-            .and_then(|n| n.parse::<f64>().ok())
-            .is_some_and(|n| n > most)
-        {
-            return false;
-        }
-    }
-    true
+        None
+    })
 }
 
 fn eval_expansion(
@@ -505,7 +514,10 @@ fn eval_expansion(
         }
         Visit::Unvisited => state[idx] = Visit::Visiting,
     }
-    let mut nodes = 1usize;
+    let mut nodes = elems[idx].nodes;
+    if nodes > MAX_TREE_NODES {
+        return Err(ExpansionError::TooManyNodes);
+    }
     let mut max_child_depth = 0usize;
     for &child in &elems[idx].children {
         if elems[child].is_non_rendered {
@@ -558,8 +570,8 @@ fn validate_svg_structure(src: &str) -> Result<(), String> {
     let mut ids: HashMap<String, Vec<usize>> = HashMap::new();
     let mut stack: Vec<usize> = Vec::new();
     let mut use_count = 0usize;
-    // The name can be written with character references in a `style`.
-    let sets_font = contains_ascii_case_insensitive(b, b"font") || src.contains("&#");
+    let mut relative = false;
+    let mut views = 0usize;
     let mut i = 0usize;
     while i < b.len() {
         if b[i] != b'<' {
@@ -579,7 +591,12 @@ fn validate_svg_structure(src: &str) -> Result<(), String> {
             continue;
         }
         if b[i..].starts_with(b"<!") {
-            i = skip_declaration(b, i + 2);
+            let (end, nested) = skip_declaration(b, i + 2);
+            if nested {
+                // Its comments and quotes could hide the rest of the SVG from what follows.
+                return Err("declarations in the document type are not permitted".into());
+            }
+            i = end;
             continue;
         }
         let next = b.get(i + 1).copied();
@@ -635,11 +652,14 @@ fn validate_svg_structure(src: &str) -> Result<(), String> {
         let is_non_rendered = is_defs || local == b"symbol";
         let elem_idx = elems.len();
         let mut refs = Vec::new();
-        parse_tag_attrs(attrs, is_use, sets_font, elem_idx, &mut ids, &mut refs)?;
+        let shape = parse_tag_attrs(attrs, is_use, elem_idx, &mut ids, &mut refs)?;
+        relative |= shape.relative;
+        views += usize::from(matches!(local, b"svg" | b"symbol"));
         if let Some(&parent) = stack.last() {
             elems[parent].children.push(elem_idx);
         }
         elems.push(XmlElem {
+            nodes: 1 + (shape.pieces / PIECES_A_NODE) as usize,
             children: Vec::new(),
             refs,
             is_defs,
@@ -652,6 +672,16 @@ fn validate_svg_structure(src: &str) -> Result<(), String> {
             }
         }
         i = j.saturating_add(1);
+    }
+
+    // Views and font sizes multiply from one element to the next, so what a part of one comes to is
+    // known only where there is one view and no font size. That name can be written with character
+    // references in a `style`.
+    let sets_font = || contains_ascii_case_insensitive(b, b"font") || src.contains("&#");
+    if relative && (views > 1 || sets_font()) {
+        return Err(
+            "a radius is relative to a view or a font size that is not the outermost".into(),
+        );
     }
 
     let mut state = vec![Visit::Unvisited; elems.len()];
