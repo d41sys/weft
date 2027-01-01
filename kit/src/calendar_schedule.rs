@@ -1,5 +1,6 @@
 //! [`CalendarSchedule`]: a day or a week of timed events on an hour grid.
 
+use std::cell::Cell;
 use std::rc::Rc;
 
 use weft::{
@@ -154,6 +155,83 @@ const MIN_DAY_W: f32 = 96.0;
 const MIN_LANE_W: f32 = 72.0;
 /// Room above the first hour line, for its label.
 const TOP_PAD: f32 = 10.0;
+
+/// The events of each of the days, each with its lane and how many lanes its group has.
+fn placed(
+    events: &[CalendarEvent],
+    days: usize,
+    (first, last): (f32, f32),
+) -> Vec<Vec<(&CalendarEvent, usize, usize)>> {
+    (0..days)
+        .map(|d| {
+            let on_day: Vec<&CalendarEvent> = events
+                .iter()
+                .filter(|e| e.day == d && e.end > first && e.start < last)
+                .collect();
+            let spans: Vec<(u32, u32)> = on_day
+                .iter()
+                .map(|e| ((e.start * 60.0) as u32, (e.end * 60.0) as u32))
+                .collect();
+            on_day
+                .into_iter()
+                .zip(interval_columns(&spans))
+                .map(|(e, (lane, lanes))| (e, lane, lanes))
+                .collect()
+        })
+        .collect()
+}
+
+/// The widths of the days these events are on, in `room`: a day with events side by side gets
+/// room for each.
+fn widths_for(placed: &[Vec<(&CalendarEvent, usize, usize)>], room: f32) -> Vec<f32> {
+    let least: Vec<f32> = placed
+        .iter()
+        .map(|p| {
+            let lanes = p.iter().map(|&(_, _, n)| n).max().unwrap_or(1);
+            (lanes as f32 * MIN_LANE_W).max(MIN_DAY_W)
+        })
+        .collect();
+    day_widths(&least, room)
+}
+
+/// The day at `x` from the start of the first one when event `i` is on it: an event that leaves
+/// a day or comes to one can change how wide it is, and so which day is at `x`.
+fn day_under(
+    events: &mut [CalendarEvent],
+    i: usize,
+    x: f32,
+    days: usize,
+    hours: (f32, f32),
+    room: f32,
+) -> usize {
+    for _ in 0..days {
+        let mut end = 0.0;
+        let under = widths_for(&placed(events, days, hours), room)
+            .iter()
+            .position(|w| {
+                end += w;
+                x < end
+            })
+            .unwrap_or(days - 1);
+        if under == events[i].day {
+            break;
+        }
+        events[i].day = under;
+    }
+    events[i].day
+}
+
+/// What an event needs to know of the grid it is dragged on.
+struct Grid {
+    first: f32,
+    last: f32,
+    hour_h: f32,
+    days: usize,
+    /// How much room the days have together before they scroll.
+    room: f32,
+    /// All the events, when they can be moved.
+    events: Option<Rc<[CalendarEvent]>>,
+}
 
 /// The widths of the days, from the least each needs: what the room has, shared as evenly as
 /// those least widths let it be; the least widths when the room has less than they add up to.
@@ -328,36 +406,20 @@ impl<S: 'static> CalendarSchedule<S> {
         let body_h = (last - first) * hour_h + TOP_PAD * 2.0;
         let y_of = |h: f32| TOP_PAD + (h.clamp(first, last) - first) * hour_h;
         // Where the events of each day go: their lane and how many lanes their group has.
-        let placed: Vec<Vec<(&CalendarEvent, usize, usize)>> = (0..self.days.len())
-            .map(|d| {
-                let on_day: Vec<&CalendarEvent> = self
-                    .events
-                    .iter()
-                    .filter(|e| e.day == d && e.end > first && e.start < last)
-                    .collect();
-                let spans: Vec<(u32, u32)> = on_day
-                    .iter()
-                    .map(|e| ((e.start * 60.0) as u32, (e.end * 60.0) as u32))
-                    .collect();
-                on_day
-                    .into_iter()
-                    .zip(interval_columns(&spans))
-                    .map(|(e, (lane, lanes))| (e, lane, lanes))
-                    .collect()
-            })
-            .collect();
+        let placed = placed(&self.events, self.days.len(), (first, last));
         // The days share the width the view has, a day with events side by side getting room
         // for each, and scroll sideways under the hours, which stay at the start, when they do
         // not fit.
         let (offset, view_w) = cx.horizontal_viewport(&scroll_key).unwrap_or((0.0, 0.0));
-        let least: Vec<f32> = placed
-            .iter()
-            .map(|p| {
-                let lanes = p.iter().map(|&(_, _, n)| n).max().unwrap_or(1);
-                (lanes as f32 * MIN_LANE_W).max(MIN_DAY_W)
-            })
-            .collect();
-        let day_ws = day_widths(&least, view_w - GUTTER_W);
+        let grid = Grid {
+            first,
+            last,
+            hour_h,
+            days: self.days.len(),
+            room: view_w - GUTTER_W,
+            events: (self.on_move.as_ref()).map(|_| self.events.as_slice().into()),
+        };
+        let day_ws = widths_for(&placed, grid.room);
         let content_w = GUTTER_W + day_ws.iter().sum::<f32>();
         let pin = match cx.direction() {
             Some(Direction::Rtl) => -offset,
@@ -470,6 +532,7 @@ impl<S: 'static> CalendarSchedule<S> {
 
         // Each day: its column of lines, its events and, on its day, the line of now.
         let mut days = row().h(body_h);
+        let mut day_start = 0.0;
         for (d, (day, placed)) in self.days.iter().zip(placed).enumerate() {
             let day_w = day_ws[d];
             let mut column = el().w(day_w).shrink(0.0).h_full();
@@ -516,35 +579,23 @@ impl<S: 'static> CalendarSchedule<S> {
                     }
                 }
             }
-            let day_count = self.days.len();
             for (ev, lane, lanes) in placed {
                 let top = y_of(ev.start);
                 let h = (y_of(ev.end) - top).max(18.0);
                 // A block beside others has room for its title only.
                 let narrow = lanes > 1 && day_w / (lanes as f32) < 84.0;
-                let block = self.event(
-                    cx,
-                    &key,
-                    ev,
-                    h,
-                    narrow,
-                    &fmt,
-                    (first, last, hour_h, day_w, day_count),
-                );
-                let mut slot = row()
+                // Its lane and no more of the day, so that what is beside it takes the pointer. 2 px
+                // are between lanes, 2 before the first and 3 after the last.
+                let lane_w = (day_w - 3.0) / lanes as f32;
+                let start = 2.0 + lane as f32 * lane_w;
+                let block = self.event(cx, &key, ev, h, narrow, &fmt, &grid, day_start + start);
+                let slot = row()
                     .absolute()
-                    .start(2.0)
-                    .end(3.0)
+                    .start(start)
+                    .w((lane_w - 2.0).max(0.0))
                     .top(top + 1.0)
                     .h(h - 2.0)
-                    .gap(2.0);
-                if lane > 0 {
-                    slot = slot.child(el().w(0.0).grow(lane as f32));
-                }
-                slot = slot.child(block);
-                if lane + 1 < lanes {
-                    slot = slot.child(el().w(0.0).grow((lanes - lane - 1) as f32));
-                }
+                    .child(block);
                 column = column.child(slot);
             }
             if let Some((now_day, now_h)) = self.now
@@ -575,6 +626,7 @@ impl<S: 'static> CalendarSchedule<S> {
                     );
             }
             days = days.child(column);
+            day_start += day_w;
         }
         let mut body = row().w(content_w).h(body_h).child(gutter).child(days);
         if let Some((_, now_h)) = self.now
@@ -639,9 +691,18 @@ impl<S: 'static> CalendarSchedule<S> {
         h: f32,
         narrow: bool,
         fmt: &dyn Fn(f32) -> String,
-        grid: (f32, f32, f32, f32, usize),
+        grid: &Grid,
+        // How far its block is from the start of the first day.
+        left: f32,
     ) -> El<S> {
-        let (first, last, hour_h, day_w, day_count) = grid;
+        let &Grid {
+            first,
+            last,
+            hour_h,
+            days,
+            room,
+            ..
+        } = grid;
         let t = cx.theme();
         let c = &t.colors;
         let is_sel = self.selected.as_deref() == Some(ev.id.as_str());
@@ -718,25 +779,35 @@ impl<S: 'static> CalendarSchedule<S> {
             let id = ev.id.clone();
             block = block.on_press_with(move |s, a| f(s, a, id.clone()));
         }
-        if let Some(mv) = &self.on_move {
-            let mv = Rc::clone(mv);
-            let id = ev.id.clone();
-            let orig_day = ev.day;
-            let orig_start = ev.start;
+        if let Some((mv, events)) = self.on_move.as_ref().zip(grid.events.as_ref())
+            && let Some(i) = events.iter().position(|e| e.id == ev.id)
+        {
+            let (mv, events) = (Rc::clone(mv), Rc::clone(events));
             let dur = (ev.end - ev.start).max(0.25);
-            let day_w = day_w.max(32.0);
-            block = block.cursor(Cursor::Grab).on_drag_with(move |s, a, drag| {
-                if !matches!(drag.phase, DragPhase::Move | DragPhase::End) {
-                    return;
-                }
-                let dh = drag.dy / hour_h;
-                let new_start = snap_schedule_hour(orig_start + dh, first, (last - dur).max(first));
-                let new_end = (new_start + dur).min(last);
-                let dd = (drag.dx / day_w).round() as isize;
-                let max_day = day_count.saturating_sub(1) as isize;
-                let new_day = (orig_day as isize + dd).clamp(0, max_day) as usize;
-                mv(s, a, id.clone(), new_day, new_start, new_end);
-            });
+            // Where the press was, from the start of the first day.
+            let pressed = Cell::new(0.0);
+            block = block
+                .cursor(Cursor::Grab)
+                .on_drag_from_press(move |s, a, drag| {
+                    let (at, across) = if drag.rtl {
+                        (drag.size.w - drag.at.x, -drag.dx)
+                    } else {
+                        (drag.at.x, drag.dx)
+                    };
+                    if drag.phase == DragPhase::Start {
+                        pressed.set(left + at);
+                        return;
+                    }
+                    let mut moved = events.to_vec();
+                    let e = &mut moved[i];
+                    let latest = (last - dur).max(first);
+                    e.start = snap_schedule_hour(e.start + drag.dy / hour_h, first, latest);
+                    e.end = (e.start + dur).min(last);
+                    let (id, start, end) = (e.id.clone(), e.start, e.end);
+                    let x = pressed.get() + across;
+                    let day = day_under(&mut moved, i, x, days, (first, last), room);
+                    mv(s, a, id, day, start, end);
+                });
         }
         if let Some(rz) = &self.on_resize {
             let rz_top = Rc::clone(rz);
@@ -754,7 +825,7 @@ impl<S: 'static> CalendarSchedule<S> {
                 .h(6.0)
                 .cursor(Cursor::ResizeY)
                 .a11y_hidden(true)
-                .on_drag_with(move |s, a, drag| {
+                .on_drag_from_press(move |s, a, drag| {
                     if !matches!(drag.phase, DragPhase::Move | DragPhase::End) {
                         return;
                     }
@@ -774,7 +845,7 @@ impl<S: 'static> CalendarSchedule<S> {
                 .h(6.0)
                 .cursor(Cursor::ResizeY)
                 .a11y_hidden(true)
-                .on_drag_with(move |s, a, drag| {
+                .on_drag_from_press(move |s, a, drag| {
                     if !matches!(drag.phase, DragPhase::Move | DragPhase::End) {
                         return;
                     }
@@ -812,6 +883,28 @@ mod tests {
         assert_eq!(day_widths(&least, 600.0), [200.0, 200.0, 200.0]);
         // Too little room: each day at its least, and the days scroll.
         assert_eq!(day_widths(&least, 100.0), least);
+    }
+
+    #[test]
+    fn a_drag_finds_the_day_it_is_over_when_days_change_their_width() {
+        let event = |id: &str, day| CalendarEvent::new(id, day, 9.0, 10.0, id);
+        // Two side by side on day 0, which is 144 wide for it; the others are 96.
+        let week = [event("a", 0), event("b", 0), event("c", 3)];
+        let day = |x: f32| {
+            let mut events = week.to_vec();
+            let day = day_under(&mut events, 0, x, 5, (8.0, 18.0), 0.0);
+            // And what it gives is drawn under `x`.
+            let widths = widths_for(&placed(&events, 5, (8.0, 18.0)), 0.0);
+            let start: f32 = widths[..day].iter().sum();
+            let inside = (start..start + widths[day]).contains(&x);
+            assert!(inside || !(0.0..480.0).contains(&x), "{x}: {day}");
+            day
+        };
+        for x in 0..600 {
+            day(x as f32);
+        }
+        assert_eq!([10.0, 143.0, 145.0, 200.0, 300.0].map(day), [0, 0, 1, 2, 3]);
+        assert_eq!([-50.0, 9_999.0].map(day), [0, 4]);
     }
 
     #[test]

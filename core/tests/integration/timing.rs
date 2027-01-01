@@ -366,3 +366,40 @@ fn time_that_went_by_before_the_asking_is_no_part_of_the_wait() {
     });
     assert!(rt.is_dirty());
 }
+
+#[test]
+fn a_drag_from_the_press_keeps_its_handler_when_the_element_moves_or_goes() {
+    // The place of the box, in steps of 10 px, and how often its drag ended.
+    type Place = (i32, usize);
+    fn view(s: &Place, _: &Cx) -> El<Place> {
+        let (from, _) = *s;
+        let pad = || {
+            el().key("pad").size(60.0, 40.0).on_drag_from_press(
+                move |s: &mut Place, _, ev: DragEvent| {
+                    s.0 = from + (ev.dx / 10.0) as i32;
+                    s.1 += usize::from(ev.phase == DragPhase::End);
+                },
+            )
+        };
+        // Under another parent from 2 on, and nowhere at 4.
+        let side = |here: bool| col().children(here.then(pad));
+        col()
+            .child(side(from < 2).key("near"))
+            .child(side((2..4).contains(&from)).key("far"))
+    }
+    let mut rt = Runtime::new((0, 0), view, (300.0, 300.0), 1.0, false);
+    rt.frame();
+    rt.pointer_down(20.0, 20.0);
+    for (x, place) in [(30.0, 1), (40.0, 2), (60.0, 4), (50.0, 3), (30.0, 1)] {
+        rt.pointer_move(x, 20.0);
+        rt.frame();
+        assert_eq!(*rt.state(), (place, 0));
+    }
+    rt.pointer_up(30.0, 20.0);
+    assert_eq!(*rt.state(), (1, 1));
+    // The next drag starts from where this one left the box.
+    rt.frame();
+    rt.pointer_down(20.0, 20.0);
+    rt.pointer_move(30.0, 20.0);
+    assert_eq!(*rt.state(), (2, 1));
+}

@@ -390,22 +390,20 @@ generic @0,0,1100,900
                   text @370,442,122,14 t="Standup"
                  generic #calendar-schedule-demo:ev:standup-mon:resize-top @361,439,137,6
                  generic #calendar-schedule-demo:ev:standup-mon:resize-bottom @361,455,137,6
-               generic @360,490,139,76
-                button #calendar-schedule-demo:ev:tokens @360,490,71,76 lb="Design token review, 10:00–11:30" tab tip="Design token review · 10:00–11:30 · Studio 2"
+               generic @360,490,68.5,76
+                button #calendar-schedule-demo:ev:tokens @360,490,68.5,76 lb="Design token review, 10:00–11:30" tab tip="Design token review · 10:00–11:30 · Studio 2"
                  generic @361,491,3,74
-                 generic @368,491,59,74
-                  text @368,494,59,42 t="Design token review"
-                 generic #calendar-schedule-demo:ev:tokens:resize-top @361,491,69,6
-                 generic #calendar-schedule-demo:ev:tokens:resize-bottom @361,559,69,6
-                generic @433,490,66,76
-               generic @360,516,139,76
-                generic @360,516,66,76
-                button #calendar-schedule-demo:ev:metal @428,516,71,76 lb="Metal profiling, 10:30–12:00" tab tip="Metal profiling · 10:30–12:00"
-                 generic @429,517,3,74
-                 generic @436,517,59,74
-                  text @436,520,59,28 t="Metal profiling"
-                 generic #calendar-schedule-demo:ev:metal:resize-top @429,517,69,6
-                 generic #calendar-schedule-demo:ev:metal:resize-bottom @429,585,69,6
+                 generic @368,491,56.5,74
+                  text @368,494,56.5,42 t="Design token review"
+                 generic #calendar-schedule-demo:ev:tokens:resize-top @361,491,66.5,6
+                 generic #calendar-schedule-demo:ev:tokens:resize-bottom @361,559,66.5,6
+               generic @430.5,516,68.5,76
+                button #calendar-schedule-demo:ev:metal @430.5,516,68.5,76 lb="Metal profiling, 10:30–12:00" tab tip="Metal profiling · 10:30–12:00"
+                 generic @431.5,517,3,74
+                 generic @438.5,517,56.5,74
+                  text @438.5,520,56.5,28 t="Metal profiling"
+                 generic #calendar-schedule-demo:ev:metal:resize-top @431.5,517,66.5,6
+                 generic #calendar-schedule-demo:ev:metal:resize-bottom @431.5,585,66.5,6
               generic @502,375,96,540
                generic @502,375,1,540
                generic @502,385,96,1
@@ -531,30 +529,27 @@ generic @0,0,1100,900
                   text @610,560,122,14 t="11:00–12:00"
                  generic #calendar-schedule-demo:ev:rc:resize-top @601,543,137,6
                  generic #calendar-schedule-demo:ev:rc:resize-bottom @601,585,137,6
-               generic @600,620,139,50
-                button #calendar-schedule-demo:ev:lunch @600,620,71,50 lb="Lunch with Mara, 12:30–13:30" tab tip="Lunch with Mara · 12:30–13:30"
+               generic @600,620,68.5,50
+                button #calendar-schedule-demo:ev:lunch @600,620,68.5,50 lb="Lunch with Mara, 12:30–13:30" tab tip="Lunch with Mara · 12:30–13:30"
                  generic @601,621,3,48
-                 generic @608,621,59,48
-                  text @608,624,59,28 t="Lunch with Mara"
-                 generic #calendar-schedule-demo:ev:lunch:resize-top @601,621,69,6
-                 generic #calendar-schedule-demo:ev:lunch:resize-bottom @601,663,69,6
-                generic @673,620,66,50
-               generic @600,646,139,76
-                generic @600,646,66,76
-                button #calendar-schedule-demo:ev:review @668,646,71,76 lb="Code review, 13:00–14:30" tab tip="Code review · 13:00–14:30 · weft#436"
-                 generic @669,647,3,74
-                 generic @676,647,59,74
-                  text @676,650,59,28 t="Code review"
-                 generic #calendar-schedule-demo:ev:review:resize-top @669,647,69,6
-                 generic #calendar-schedule-demo:ev:review:resize-bottom @669,715,69,6
-               generic @600,698,139,102
-                button #calendar-schedule-demo:ev:pair @600,698,71,102 lb="Layout pairing, 14:00–16:00" tab tip="Layout pairing · 14:00–16:00 · Room 4"
+                 generic @608,621,56.5,48
+                  text @608,624,56.5,28 t="Lunch with Mara"
+                 generic #calendar-schedule-demo:ev:lunch:resize-top @601,621,66.5,6
+                 generic #calendar-schedule-demo:ev:lunch:resize-bottom @601,663,66.5,6
+               generic @670.5,646,68.5,76
+                button #calendar-schedule-demo:ev:review @670.5,646,68.5,76 lb="Code review, 13:00–14:30" tab tip="Code review · 13:00–14:30 · weft#436"
+                 generic @671.5,647,3,74
+                 generic @678.5,647,56.5,74
+                  text @678.5,650,56.5,28 t="Code review"
+                 generic #calendar-schedule-demo:ev:review:resize-top @671.5,647,66.5,6
+                 generic #calendar-schedule-demo:ev:review:resize-bottom @671.5,715,66.5,6
+               generic @600,698,68.5,102
+                button #calendar-schedule-demo:ev:pair @600,698,68.5,102 lb="Layout pairing, 14:00–16:00" tab tip="Layout pairing · 14:00–16:00 · Room 4"
                  generic @601,699,3,100
-                 generic @608,699,59,100
-                  text @608,702,59,28 t="Layout pairing"
-                 generic #calendar-schedule-demo:ev:pair:resize-top @601,699,69,6
-                 generic #calendar-schedule-demo:ev:pair:resize-bottom @601,793,69,6
-                generic @673,698,66,102
+                 generic @608,699,56.5,100
+                  text @608,702,56.5,28 t="Layout pairing"
+                 generic #calendar-schedule-demo:ev:pair:resize-top @601,699,66.5,6
+                 generic #calendar-schedule-demo:ev:pair:resize-bottom @601,793,66.5,6
                generic #calendar-schedule-demo:now @598,709,144,2
                generic @593,705,10,10
               generic @742,375,96,540
