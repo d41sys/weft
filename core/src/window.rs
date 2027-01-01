@@ -26,12 +26,13 @@
 //! runs headless and `Window::runtime` shows what the window would.
 //!
 //! A window can be a panel: `level` raises it above the other windows, `borderless` takes its
-//! frame away, `non_activating` shows it without bringing the application forward, `place` puts
-//! it on the screen the pointer is on (by its middle, or by any point of it: the top edge a sixth
-//! of the way down, say), `on_focus_lost` (or `close_on_focus_loss`) makes it go away when the
-//! person goes elsewhere, and `scheme` gives it a colour scheme of its own, which its frame
-//! follows. `Act::bring_window_forward` brings an open window in front of other programs' windows,
-//! or out of the Dock.
+//! frame away, `non_activating` shows it without bringing the application forward (and
+//! `takes_no_keys` without taking the keys from the program in front), `place` puts it on the
+//! screen the pointer is on (by its middle, or by any point of it: the top edge a sixth of the way
+//! down, say), `on_focus_lost` (or `close_on_focus_loss`) makes it go away when the person goes
+//! elsewhere, and `scheme` gives it a colour scheme of its own, which its frame follows.
+//! `Act::bring_window_forward` brings an open window in front of other programs' windows, or out
+//! of the Dock.
 //!
 //! ```
 //! use weft_core::{Anchor, Cx, El, Window, WindowLevel, WindowPlace, col, text};
@@ -141,6 +142,13 @@ impl<T: 'static> Window<T> {
     /// the program the person was in stay where they are. It still takes the keys.
     pub fn non_activating(self) -> Window<T> {
         self.options(|o| o.activating = false)
+    }
+
+    /// It never takes the keys, and does not activate the application either: a sign over the
+    /// program the person goes on typing in. Its buttons still hear the pointer. On macOS; any
+    /// other system opens it inactive, and a click may give it the keys.
+    pub fn takes_no_keys(self) -> Window<T> {
+        self.options(|o| (o.activating, o.takes_keys) = (false, false))
     }
 
     /// Where it appears when it opens.
