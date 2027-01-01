@@ -178,6 +178,8 @@ const LAYOUT_PASSES: usize = 12;
 struct Drag {
     id: NodeId,
     start: Point,
+    /// The element was laid out right to left: it may be gone before the drag is over.
+    rtl: bool,
     /// The handler of the whole drag, for an element with `on_drag_from_press`.
     held: Option<crate::el::DragHandler>,
 }
@@ -1989,6 +1991,7 @@ impl RuntimeCore {
             drag: drag.map(|i| Drag {
                 id: self.nodes[i].id,
                 start: p,
+                rtl: self.nodes[i].rtl,
                 held: (self.nodes[i].props.on_drag.clone())
                     .filter(|_| self.nodes[i].props.drag_from_press),
             }),
@@ -2957,10 +2960,9 @@ impl RuntimeCore {
                 .and_then(|i| self.nodes[i].props.on_drag.clone())
         });
         let at = self.index_of(d.id).map(|i| self.on_screen(i));
-        let rtl = self.index_of(d.id).is_some_and(|i| self.nodes[i].rtl);
         let mods = self.press.as_ref().map_or(Mods::default(), |p| p.mods);
         let ev = DragEvent {
-            rtl,
+            rtl: d.rtl,
             phase,
             dx: p.x - d.start.x,
             dy: p.y - d.start.y,

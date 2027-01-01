@@ -2,7 +2,7 @@
 //! has: the app stores the new place at every step, and the view is built again from it.
 
 use crate::common::rect;
-use weft::{Cx, El, Runtime, col, el, row};
+use weft::{Cx, Direction, El, Runtime, col, el, row};
 use weft_kit::{CalendarEvent, CalendarSchedule, GanttChart, GanttTask, ScheduleDay};
 
 struct Ui {
@@ -63,6 +63,15 @@ fn still(view: fn(&Ui, &Cx) -> El<Ui>) -> Runtime<Ui> {
     rt
 }
 
+/// `still`, laid out right to left.
+fn mirrored(view: fn(&Ui, &Cx) -> El<Ui>) -> Runtime<Ui> {
+    let mut rt = still(view);
+    rt.set_direction(Direction::Rtl);
+    rt.advance(1.0);
+    rt.frame();
+    rt
+}
+
 /// Drags the element `key` by `way` from a point `off` its middle, in `steps`, each of them drawn.
 fn dragged(
     view: fn(&Ui, &Cx) -> El<Ui>,
@@ -71,7 +80,16 @@ fn dragged(
     way: (f32, f32),
     steps: u16,
 ) -> Runtime<Ui> {
-    let mut rt = still(view);
+    dragged_in(still(view), key, off, way, steps)
+}
+
+fn dragged_in(
+    mut rt: Runtime<Ui>,
+    key: &str,
+    off: f32,
+    way: (f32, f32),
+    steps: u16,
+) -> Runtime<Ui> {
     let r = rect(&mut rt, key);
     let (x, y) = (r.x + r.w / 2.0 + off, r.y + r.h / 2.0);
     rt.pointer_down(x, y);
@@ -97,6 +115,16 @@ fn an_event_goes_as_far_as_the_pointer() {
         let across = dragged(schedule, "c:ev:e", 0.0, (day * 2.0, 40.0), steps);
         let e = &across.state().event;
         assert_eq!((e.day, e.start, e.end), (2, 10.0, 11.0), "{steps} steps");
+    }
+}
+
+/// The days go from right to left, and the event is another element under each of them.
+#[test]
+fn an_event_goes_through_the_days_right_to_left() {
+    let day = rect(&mut mirrored(schedule), "c:ev:e").w;
+    for steps in [1, 10] {
+        let rt = dragged_in(mirrored(schedule), "c:ev:e", 0.0, (-day * 2.0, 0.0), steps);
+        assert_eq!(rt.state().event.day, 2, "{steps} steps");
     }
 }
 
