@@ -16,7 +16,8 @@ use std::fmt;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, LazyLock, RwLock};
 
-use resvg::{tiny_skia, usvg};
+use resvg::tiny_skia::{self, Transform};
+use resvg::usvg;
 use weft_base::{Color, Radii, Rect};
 use weft_gfx::{Cmd, ImageData};
 
@@ -47,6 +48,11 @@ const MIN_VIEWBOX_SIDE: f32 = 1e-3;
 /// How far from the origin anything drawn may be, in longest sides of the view. Much further out
 /// (some 500,000) the rasteriser's fixed point fails, and it panics in a release build too.
 const MAX_REACH: f32 = 4_096.0;
+/// How wide and how high one tile of a pattern may be drawn, in longest sides of the view. Each is
+/// a picture of its own: a tile of a million sides asks for petabytes, and that ends the process.
+const MAX_TILE: f32 = 4.0;
+/// How many nodes may be drawn, those of a clip, a mask or a pattern once for every use of it.
+const MAX_DRAWN_NODES: usize = 4 * MAX_TREE_NODES;
 /// Largest permitted number in the shape of an element. The parser cuts an arc into more pieces
 /// the larger its radius is: with one of 1e36 it takes seconds and gigabytes.
 const MAX_NUMBER: f64 = 1e9;
@@ -128,9 +134,13 @@ impl Icon {
                 "the SVG expands to more than {MAX_TREE_NODES} nodes"
             )));
         }
-        if !within_reach(&tree, s.width().max(s.height()) * MAX_REACH) {
-            return Err(fail("the SVG draws too far outside its view".into()));
-        }
+        let mut bounds = Bounds {
+            side: s.width().max(s.height()),
+            left: MAX_DRAWN_NODES,
+        };
+        bounds
+            .group(tree.root(), Transform::identity())
+            .map_err(|why| fail(why.into()))?;
         Ok(Icon(Arc::new(Inner {
             id: NEXT.fetch_add(1, Ordering::Relaxed),
             name: name.to_string(),
@@ -196,7 +206,7 @@ impl Icon {
             return None;
         }
         let mut pixmap = tiny_skia::Pixmap::new(width, height)?;
-        let mut transform = tiny_skia::Transform::from_scale(s, s).post_translate(off_x, off_y);
+        let mut transform = Transform::from_scale(s, s).post_translate(off_x, off_y);
         if flip {
             transform = transform
                 .post_scale(-1.0, 1.0)
@@ -321,6 +331,7 @@ fn unescape_xml_attr(raw: &str) -> String {
 fn parse_tag_attrs(
     attrs: &[u8],
     is_use: bool,
+    font_sized: bool,
     elem_idx: usize,
     ids: &mut HashMap<String, Vec<usize>>,
     refs: &mut Vec<String>,
@@ -393,9 +404,14 @@ fn parse_tag_attrs(
             }
         } else if matches!(local, b"d" | b"r" | b"rx" | b"ry" | b"width" | b"height")
             && let Ok(raw) = std::str::from_utf8(val_bytes)
-            && !numbers_within(unescape_xml_attr(raw).as_bytes(), MAX_NUMBER)
         {
-            return Err(format!("a number in a shape is over {MAX_NUMBER}"));
+            let value = unescape_xml_attr(raw);
+            if !numbers_within(value.as_bytes(), MAX_NUMBER) {
+                return Err(format!("a number in a shape is over {MAX_NUMBER}"));
+            }
+            if font_sized && (value.contains("em") || value.contains("ex")) {
+                return Err("a shape is measured by a font size of the SVG's own".into());
+            }
         }
     }
     Ok(())
@@ -512,6 +528,8 @@ fn validate_svg_structure(src: &str) -> Result<(), String> {
     let mut ids: HashMap<String, Vec<usize>> = HashMap::new();
     let mut stack: Vec<usize> = Vec::new();
     let mut use_count = 0usize;
+    // The name can be written with character references in a `style`.
+    let sets_font = contains_ascii_case_insensitive(b, b"font") || src.contains("&#");
     let mut i = 0usize;
     while i < b.len() {
         if b[i] != b'<' {
@@ -587,7 +605,9 @@ fn validate_svg_structure(src: &str) -> Result<(), String> {
         let is_non_rendered = is_defs || local == b"symbol";
         let elem_idx = elems.len();
         let mut refs = Vec::new();
-        parse_tag_attrs(attrs, is_use, elem_idx, &mut ids, &mut refs)?;
+        // Font sizes multiply from element to element, so what an `em` comes to is not known here.
+        let font_sized = sets_font && local != b"svg";
+        parse_tag_attrs(attrs, is_use, font_sized, elem_idx, &mut ids, &mut refs)?;
         if let Some(&parent) = stack.last() {
             elems[parent].children.push(elem_idx);
         }
@@ -646,33 +666,91 @@ fn count_tree_nodes(group: &usvg::Group, count: &mut usize) -> bool {
     true
 }
 
-/// Whether every path of `tree`, and of what clips, masks and fills its paths, is drawn no
-/// further than `reach` from the origin.
-fn within_reach(tree: &usvg::Tree, reach: f32) -> bool {
-    let plain = tiny_skia::Transform::identity();
-    let clips = tree.clip_paths().iter().map(|c| (c.root(), c.transform()));
-    let masks = tree.masks().iter().map(|m| (m.root(), plain));
-    let fills = tree.patterns().iter().map(|p| (p.root(), p.transform()));
-    std::iter::once((tree.root(), plain))
-        .chain(clips)
-        .chain(masks)
-        .chain(fills)
-        .all(|(group, placed)| group_within_reach(group, placed, reach))
+/// Goes through what the rasteriser will draw, with the transforms it will use, and stops at what
+/// it has no way to draw.
+struct Bounds {
+    /// The longest side of the view.
+    side: f32,
+    /// How many more nodes may be drawn.
+    left: usize,
 }
 
-fn group_within_reach(group: &usvg::Group, placed: tiny_skia::Transform, reach: f32) -> bool {
-    group.children().iter().all(|node| match node {
-        usvg::Node::Group(g) => group_within_reach(g, placed, reach),
-        usvg::Node::Path(p) => p
-            .abs_stroke_bounding_box()
-            .and_then(|b| b.transform(placed))
-            .is_some_and(|b| {
+impl Bounds {
+    /// `at` is where the tree that `group` is in is drawn.
+    fn group(&mut self, group: &usvg::Group, at: Transform) -> Result<(), &'static str> {
+        for node in group.children() {
+            self.left = self
+                .left
+                .checked_sub(1)
+                .ok_or("the SVG draws its clips, masks and patterns too many times")?;
+            match node {
+                usvg::Node::Group(g) => {
+                    self.group(g, at)?;
+                    self.around(g, at.pre_concat(g.abs_transform()))?;
+                }
+                usvg::Node::Path(p) => {
+                    self.reach(p.abs_stroke_bounding_box(), at)?;
+                    let at = at.pre_concat(p.abs_transform());
+                    let fill = p.fill().map(usvg::Fill::paint);
+                    let stroke = p.stroke().map(usvg::Stroke::paint);
+                    for paint in fill.into_iter().chain(stroke) {
+                        if let usvg::Paint::Pattern(pattern) = paint {
+                            self.pattern(pattern, at)?;
+                        }
+                    }
+                }
+                usvg::Node::Image(_) | usvg::Node::Text(_) => {}
+            }
+        }
+        Ok(())
+    }
+
+    /// What clips and masks `group`, whose own content is drawn `at`.
+    fn around(&mut self, group: &usvg::Group, at: Transform) -> Result<(), &'static str> {
+        let mut clip = group.clip_path();
+        while let Some(c) = clip {
+            self.group(c.root(), at.pre_concat(c.transform()))?;
+            clip = c.clip_path();
+        }
+        let mut mask = group.mask();
+        while let Some(m) = mask {
+            self.reach(Some(m.rect().to_rect()), at)?;
+            self.group(m.root(), at)?;
+            mask = m.mask();
+        }
+        for filter in group.filters() {
+            for primitive in filter.primitives() {
+                if let usvg::filter::Kind::Image(image) = primitive.kind() {
+                    self.group(image.root(), at)?;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn pattern(&mut self, pattern: &usvg::Pattern, at: Transform) -> Result<(), &'static str> {
+        let (sx, sy) = at.pre_concat(pattern.transform()).get_scale();
+        let (w, h) = (pattern.rect().width() * sx, pattern.rect().height() * sy);
+        let most = self.side * MAX_TILE;
+        // Not `>`: what is not a number is refused too.
+        if !(w <= most && h <= most) {
+            return Err("a tile of a pattern is too large");
+        }
+        self.group(pattern.root(), Transform::from_scale(sx, sy))
+    }
+
+    fn reach(&self, drawn: Option<tiny_skia::Rect>, at: Transform) -> Result<(), &'static str> {
+        let most = self.side * MAX_REACH;
+        drawn
+            .and_then(|b| b.transform(at))
+            .filter(|b| {
                 [b.left(), b.top(), b.right(), b.bottom()]
                     .iter()
-                    .all(|v| v.abs() <= reach)
-            }),
-        usvg::Node::Image(_) | usvg::Node::Text(_) => true,
-    })
+                    .all(|v| v.abs() <= most)
+            })
+            .map(|_| ())
+            .ok_or("the SVG draws too far outside its view")
+    }
 }
 
 /// An icon an element shows, as the kept tree holds it.

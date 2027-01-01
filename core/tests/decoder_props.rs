@@ -1374,6 +1374,21 @@ fn an_svg_with_huge_coordinates_is_refused_or_drawn() {
     let clipped = r##"<clipPath id="c"><path d="M0 0L9e8 9e8L0 5z"/></clipPath>
         <rect width="24" height="24" clip-path="url(#c)"/>"##;
     assert!(Icon::from_svg("far", &svg(24.0, clipped)).is_err());
+    // A tile is a picture of its own, and is drawn at the scale of what it fills.
+    let tiled = |side: &str, outer: &str| {
+        svg(
+            24.0,
+            &format!(
+                r##"<pattern id="p" width="{side}" height="{side}" patternUnits="userSpaceOnUse">
+                <rect width="2" height="2"/></pattern>
+                <g transform="scale({outer})"><path d="M0 0h1v1h-1z" fill="url(#p)"/></g>"##
+            ),
+        )
+    };
+    assert!(Icon::from_svg("tile", &tiled("1e8", "1")).is_err());
+    assert!(Icon::from_svg("tile", &tiled("4", "1e3")).is_err());
+    let plain = Icon::from_svg("tile", &tiled("4", "20")).expect("a tile of the size of the view");
+    assert!(plain.rasterize(MAX_RASTER, MAX_RASTER).is_some());
     // An arc is cut into pieces by its radius, before anything is known of where it is drawn.
     let began = Instant::now();
     for shape in [
@@ -1381,12 +1396,17 @@ fn an_svg_with_huge_coordinates_is_refused_or_drawn() {
         r#"<path d="M1 1A2e&#51;6 1 0 0 1 9 9z"/>"#,
         r#"<circle r="1e+37" cx="4" cy="4"/>"#,
         r#"<rect width="3E36" height="3E36" rx="1E36"/>"#,
+        r#"<g font-size="1e38"><circle r="1em"/></g>"#,
+        r#"<g style="&#102;ont-size:1e9em"><g font-size="1e9em"><circle r="1em"/></g></g>"#,
     ] {
         assert!(Icon::from_svg("arc", &svg(24.0, shape)).is_err(), "{shape}");
     }
     assert!(began.elapsed() < Duration::from_secs(1));
     let em = r#"<rect width="2em" height="1.5em" rx=".1e1"/>"#;
     assert!(Icon::from_svg("em", &svg(24.0, em)).is_ok());
+    let sized = r#"<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" font-size="16"
+        viewBox="0 0 24 24"><rect width="9" height="9"/></svg>"#;
+    assert!(Icon::from_svg("em", sized).is_ok());
     // A little outside is how icons are drawn.
     let bleeds = r#"<rect x="-240" y="-240" width="480" height="480"/>"#;
     assert!(Icon::from_svg("bleeds", &svg(24.0, bleeds)).is_ok());

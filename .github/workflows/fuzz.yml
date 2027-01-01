@@ -19,9 +19,8 @@ jobs:
       - uses: actions/checkout@v4
       # The toolchain scripts/fuzz.sh names.
       - run: rustup toolchain install "$(sed -n 's/^nightly=//p' scripts/fuzz.sh)" --profile minimal
-      - uses: taiki-e/install-action@v2
-        with:
-          tool: cargo-fuzz@0.13.2
+      # Built here: it is not released for a Mac with Apple silicon.
+      - run: cargo install cargo-fuzz --version 0.13.2 --locked
       # What the runs before found goes on from week to week. A cache is never written twice, so
       # each run leaves one of its own and takes the newest.
       - uses: actions/cache/restore@v4
