@@ -39,6 +39,8 @@ pub(crate) struct Shell {
     pub events: Arc<Events>,
     /// Notifications, secrets, links and the login item go to the system.
     pub system: bool,
+    /// What a window opened later takes from the system has been set (`join_system`).
+    pub joined: bool,
     on_open: Option<OpenHandler>,
     on_address: Option<AddressHandler>,
     on_close_request: Option<CloseHandler>,
@@ -84,6 +86,7 @@ impl Shell {
         Shell {
             events: Arc::new(Events::new()),
             system: false,
+            joined: false,
             on_open: None,
             on_address: None,
             on_close_request: None,

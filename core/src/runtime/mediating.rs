@@ -328,6 +328,18 @@ impl RuntimeCore {
         self.media_changed();
     }
 
+    /// Pauses the videos, stops the sounds and ends the recording, one that waits for the
+    /// person's answer too. Does nothing the second time.
+    pub(super) fn stop_media(&mut self) {
+        let now = self.clock;
+        for player in self.media.videos.values_mut() {
+            player.pause(now);
+        }
+        self.stop_sounds();
+        self.media.start_after = false;
+        self.stop_recording();
+    }
+
     // ---- The microphone ----
 
     fn recording_event(&self, event: RecordingEvent) {
