@@ -1358,3 +1358,61 @@ fn runtime_decoded_images_preserve_strict_premultiplied_alpha() {
     assert_eq!(px[3], 100);
     assert_eq!(px[0], 100);
 }
+
+/// A number in a path is as large as its author likes. What is drawn far outside the view is an
+/// error when the icon is made; what is let through is drawn with no panic at any size.
+#[test]
+fn an_svg_with_huge_coordinates_is_refused_or_drawn() {
+    let svg = |side: f32, body: &str| {
+        format!(
+            r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {side} {side}">{body}</svg>"#
+        )
+    };
+    // Found by the fuzz target `svg`.
+    let crash = r#"<path d="M16.5 4.37.018-1111111110-.19-507"/>"#;
+    assert!(Icon::from_svg("far", &svg(24.0, crash)).is_err());
+    let clipped = r##"<clipPath id="c"><path d="M0 0L9e8 9e8L0 5z"/></clipPath>
+        <rect width="24" height="24" clip-path="url(#c)"/>"##;
+    assert!(Icon::from_svg("far", &svg(24.0, clipped)).is_err());
+    // An arc is cut into pieces by its radius, before anything is known of where it is drawn.
+    let began = Instant::now();
+    for shape in [
+        r#"<path d="M1 1a4.5 4.5 0 0 1-6-199999999999999999999999999999999999999969 1.5v3z"/>"#,
+        r#"<path d="M1 1A2e&#51;6 1 0 0 1 9 9z"/>"#,
+        r#"<circle r="1e+37" cx="4" cy="4"/>"#,
+        r#"<rect width="3E36" height="3E36" rx="1E36"/>"#,
+    ] {
+        assert!(Icon::from_svg("arc", &svg(24.0, shape)).is_err(), "{shape}");
+    }
+    assert!(began.elapsed() < Duration::from_secs(1));
+    let em = r#"<rect width="2em" height="1.5em" rx=".1e1"/>"#;
+    assert!(Icon::from_svg("em", &svg(24.0, em)).is_ok());
+    // A little outside is how icons are drawn.
+    let bleeds = r#"<rect x="-240" y="-240" width="480" height="480"/>"#;
+    assert!(Icon::from_svg("bleeds", &svg(24.0, bleeds)).is_ok());
+
+    let mut rng = Rng::new(0x5356_4752_4541_4348);
+    let mut drawn = 0;
+    for i in 0..3_000usize {
+        let side = *rng.choose(&[0.01f32, 1.0, 24.0, 512.0, MAX_VIEWBOX_SIDE]);
+        let far = side * 2f32.powi(rng.range_u32(0, 40) as i32);
+        let mut at = || {
+            let unit = rng.range_u32(0, 2_000_000) as f32 / 1_000_000.0 - 1.0;
+            unit * if rng.bool() { far } else { side }
+        };
+        let p: [f32; 8] = std::array::from_fn(|_| at());
+        let d = format!(
+            "M{} {}C{} {} {} {} {} {}z",
+            p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7]
+        );
+        let stroke = ["", r#" fill="none" stroke="red""#][i % 2];
+        let source = svg(side, &format!(r#"<path d="{d}"{stroke}/>"#));
+        if let Ok(icon) = Icon::from_svg("far", &source) {
+            drawn += 1;
+            for size in [16, MAX_RASTER] {
+                let _ = icon.rasterize(size, size);
+            }
+        }
+    }
+    assert!(drawn > 300, "{drawn} of them were let through");
+}

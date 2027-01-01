@@ -44,6 +44,12 @@ const MAX_TREE_NODES: usize = 4_096;
 const MAX_VIEWBOX_SIDE: f32 = 16_384.0;
 /// Smallest permitted intrinsic SVG viewBox/document side (prevents non-finite raster scale).
 const MIN_VIEWBOX_SIDE: f32 = 1e-3;
+/// How far from the origin anything drawn may be, in longest sides of the view. Much further out
+/// (some 500,000) the rasteriser's fixed point fails, and it panics in a release build too.
+const MAX_REACH: f32 = 4_096.0;
+/// Largest permitted number in the shape of an element. The parser cuts an arc into more pieces
+/// the larger its radius is: with one of 1e36 it takes seconds and gigabytes.
+const MAX_NUMBER: f64 = 1e9;
 
 /// Why an SVG was not made into an icon.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -89,7 +95,8 @@ impl fmt::Debug for Icon {
 
 impl Icon {
     /// Parses `svg`. `name` is what the icon is called in messages. An error, not a panic,
-    /// when the SVG is malformed, too long (128 KiB), nested too deep or has no size.
+    /// when the SVG is malformed, too long (128 KiB), nested too deep, has no size or draws
+    /// thousands of times further out than that size (or has a number over 1e9 in a shape).
     pub fn from_svg(name: &str, svg: &str) -> Result<Icon, IconError> {
         static NEXT: AtomicU64 = AtomicU64::new(1);
         let fail = |why: String| IconError(format!("icon `{name}`: {why}"));
@@ -120,6 +127,9 @@ impl Icon {
             return Err(fail(format!(
                 "the SVG expands to more than {MAX_TREE_NODES} nodes"
             )));
+        }
+        if !within_reach(&tree, s.width().max(s.height()) * MAX_REACH) {
+            return Err(fail("the SVG draws too far outside its view".into()));
         }
         Ok(Icon(Arc::new(Inner {
             id: NEXT.fetch_add(1, Ordering::Relaxed),
@@ -314,7 +324,7 @@ fn parse_tag_attrs(
     elem_idx: usize,
     ids: &mut HashMap<String, Vec<usize>>,
     refs: &mut Vec<String>,
-) {
+) -> Result<(), String> {
     let mut pos = 0usize;
     while pos < attrs.len() {
         while pos < attrs.len() && is_xml_ws(attrs[pos]) {
@@ -381,8 +391,52 @@ fn parse_tag_attrs(
             {
                 refs.push(target.to_string());
             }
+        } else if matches!(local, b"d" | b"r" | b"rx" | b"ry" | b"width" | b"height")
+            && let Ok(raw) = std::str::from_utf8(val_bytes)
+            && !numbers_within(unescape_xml_attr(raw).as_bytes(), MAX_NUMBER)
+        {
+            return Err(format!("a number in a shape is over {MAX_NUMBER}"));
         }
     }
+    Ok(())
+}
+
+/// Whether no number in `text` is over `most`, signs aside.
+fn numbers_within(text: &[u8], most: f64) -> bool {
+    let digits = |mut i: usize| {
+        while text.get(i).is_some_and(u8::is_ascii_digit) {
+            i += 1;
+        }
+        i
+    };
+    let mut i = 0;
+    while i < text.len() {
+        let start = i;
+        i = digits(i);
+        if text.get(i) == Some(&b'.') {
+            i = digits(i + 1);
+        }
+        if i == start {
+            i += 1;
+            continue;
+        }
+        // An `e` with no digits after it starts a unit: `2em`.
+        if matches!(text.get(i), Some(b'e' | b'E')) {
+            let sign = usize::from(matches!(text.get(i + 1), Some(b'+' | b'-')));
+            let end = digits(i + 1 + sign);
+            if end > i + 1 + sign {
+                i = end;
+            }
+        }
+        let number = std::str::from_utf8(&text[start..i]).ok();
+        if number
+            .and_then(|n| n.parse::<f64>().ok())
+            .is_some_and(|n| n > most)
+        {
+            return false;
+        }
+    }
+    true
 }
 
 fn eval_expansion(
@@ -445,7 +499,7 @@ fn eval_expansion(
 }
 
 /// Pre-parse structural guard: bounds element nesting, `<use>` / `<prefix:use>` counts, cyclic
-/// references, and memoized expanded node count before `usvg::Tree::from_str` runs.
+/// references, memoized expanded node count and the numbers of shapes before `usvg::Tree::from_str` runs.
 fn validate_svg_structure(src: &str) -> Result<(), String> {
     let b = src.as_bytes();
     let find = |from: usize, pat: &[u8]| {
@@ -533,7 +587,7 @@ fn validate_svg_structure(src: &str) -> Result<(), String> {
         let is_non_rendered = is_defs || local == b"symbol";
         let elem_idx = elems.len();
         let mut refs = Vec::new();
-        parse_tag_attrs(attrs, is_use, elem_idx, &mut ids, &mut refs);
+        parse_tag_attrs(attrs, is_use, elem_idx, &mut ids, &mut refs)?;
         if let Some(&parent) = stack.last() {
             elems[parent].children.push(elem_idx);
         }
@@ -590,6 +644,35 @@ fn count_tree_nodes(group: &usvg::Group, count: &mut usize) -> bool {
         }
     }
     true
+}
+
+/// Whether every path of `tree`, and of what clips, masks and fills its paths, is drawn no
+/// further than `reach` from the origin.
+fn within_reach(tree: &usvg::Tree, reach: f32) -> bool {
+    let plain = tiny_skia::Transform::identity();
+    let clips = tree.clip_paths().iter().map(|c| (c.root(), c.transform()));
+    let masks = tree.masks().iter().map(|m| (m.root(), plain));
+    let fills = tree.patterns().iter().map(|p| (p.root(), p.transform()));
+    std::iter::once((tree.root(), plain))
+        .chain(clips)
+        .chain(masks)
+        .chain(fills)
+        .all(|(group, placed)| group_within_reach(group, placed, reach))
+}
+
+fn group_within_reach(group: &usvg::Group, placed: tiny_skia::Transform, reach: f32) -> bool {
+    group.children().iter().all(|node| match node {
+        usvg::Node::Group(g) => group_within_reach(g, placed, reach),
+        usvg::Node::Path(p) => p
+            .abs_stroke_bounding_box()
+            .and_then(|b| b.transform(placed))
+            .is_some_and(|b| {
+                [b.left(), b.top(), b.right(), b.bottom()]
+                    .iter()
+                    .all(|v| v.abs() <= reach)
+            }),
+        usvg::Node::Image(_) | usvg::Node::Text(_) => true,
+    })
 }
 
 /// An icon an element shows, as the kept tree holds it.
