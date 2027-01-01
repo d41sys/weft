@@ -72,8 +72,8 @@ pub fn quoting(s: &App, cx: &Cx) -> View {
             )
             .child(caption(
                 t,
-                "Select words in one message and right-click them: Quote hands them to the app as \
-                 Markdown. Across two messages, on the notice, or beside the selection, the pane \
+                "Select words in one message and right-click them: Quote hands them to the app \
+                 as they read. Across two messages, on the notice, or beside the selection, the pane \
                  opens its own menu.",
             )),
     )

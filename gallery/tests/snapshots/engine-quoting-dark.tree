@@ -182,14 +182,14 @@ generic @0,0,1140,848 sel={"anchor":{"offset":0,"path":"content > content-scroll
     image @1102,22,16,16 deco
   generic #content-scroll @272,60,856,776 hov sc=0,0,0,0 end
    generic #content-top @272,60,856,0
-   generic @272,60,856,571 hov
-    generic #page-engine-quoting @280,68,840,555 hov
+   generic @272,60,856,537 hov
+    generic #page-engine-quoting @280,68,840,521 hov
      generic @280,68,840,48
       heading @280,68,840,30 t="Selection menu"
-      text @280,98,840,18 t="The app's own item in the menu of selected text: quote a part of a message as Markdown."
-     generic @280,132,840,491 hov
+      text @280,98,840,18 t="The app's own item in the menu of selected text: quote a part of a message."
+     generic @280,132,840,457 hov
       heading @297,149,806,18 t="Quote a message"
-      generic @297,179,806,427 hov
+      generic @297,179,806,393 hov
        generic #quote-pane @297,179,806,253 hov
         generic #quote-asked @297,179,806,33
          generic @703,179,400,33
@@ -219,6 +219,6 @@ generic @0,0,1140,848 sel={"anchor":{"offset":0,"path":"content > content-scroll
            generic #quotable/b3/body @298,355,804,44 sc=0,0,0,0 end
             text #quotable/b3/code @310,367,257.16,20 t="let quote = \"as it was written\";"
         text #quote-notice @297,416,806,16 t="Ada joined the conversation."
-       generic @297,444,806,118
-        text #quoted @309,452,782,102 t="- an item of a list\n- or a line of code\n\n```rust\nlet quote = \"as it was written\";\n```"
-       text @297,574,806,32 t="Select words in one message and right-click them: Quote hands them to the app as Markdown. Across two messages, on the notice, or beside the selection, the pane opens its own menu."
+       generic @297,444,806,84
+        text #quoted @309,452,782,68 t="- an item of a list\n- or a line of code\n\nlet quote = \"as it was written\";"
+       text @297,540,806,32 t="Select words in one message and right-click them: Quote hands them to the app as they read. Across two messages, on the notice, or beside the selection, the pane opens its own menu."

@@ -186,7 +186,7 @@ generic @0,0,1140,848 sel={"anchor":{"offset":0,"path":"content > content-scroll
     generic #page-engine-quoting @280,68,840,470
      generic @280,68,840,48
       heading @280,68,840,30 t="Selection menu"
-      text @280,98,840,18 t="The app's own item in the menu of selected text: quote a part of a message as Markdown."
+      text @280,98,840,18 t="The app's own item in the menu of selected text: quote a part of a message."
      generic @280,132,840,406
       heading @297,149,806,18 t="Quote a message"
       generic @297,179,806,342
@@ -221,7 +221,7 @@ generic @0,0,1140,848 sel={"anchor":{"offset":0,"path":"content > content-scroll
         text #quote-notice @297,416,806,16 t="Ada joined the conversation."
        generic @297,444,806,33
         text #quoted @309,452,782,17 t="Nothing quoted yet."
-       text @297,489,806,32 t="Select words in one message and right-click them: Quote hands them to the app as Markdown. Across two messages, on the notice, or beside the selection, the pane opens its own menu."
+       text @297,489,806,32 t="Select words in one message and right-click them: Quote hands them to the app as they read. Across two messages, on the notice, or beside the selection, the pane opens its own menu."
  menu #weft-context-menu @340,239,258.29,131 lb="Text" hov ovl side="bottom"
   generic @340,239,258.29,131 hov
    menuitem #weft-context-menu:0 @345,244,248.29,28 lb="Copy" tab

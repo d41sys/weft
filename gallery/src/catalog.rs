@@ -5082,7 +5082,7 @@ pub static ENTRIES: &[Entry] = &[
         "engine-quoting",
         "Selection menu",
         Group::Engine,
-        "The app's own item in the menu of selected text: quote a part of a message as Markdown.",
+        "The app's own item in the menu of selected text: quote a part of a message.",
         "quote context menu selection action",
         &[],
     ),
