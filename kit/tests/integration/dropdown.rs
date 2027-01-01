@@ -133,3 +133,27 @@ fn a_menu_grows_from_the_side_its_trigger_is_on() {
     let head = (whole.y - small.y).abs();
     assert!(foot < 0.1 && head > 0.5, "{small:?} to {whole:?}");
 }
+
+/// One that has no room below its trigger opens above it, and grows from there.
+#[test]
+fn a_menu_that_turns_over_grows_from_its_foot() {
+    fn low(s: &Ui, cx: &Cx) -> El<Ui> {
+        col().size(600.0, 400.0).pad_xy(250.0, 350.0).child(
+            Dropdown::new("sort", "Sort")
+                .items(vec![MenuOption::new("Newest"), MenuOption::new("Oldest")])
+                .bind(&s.menu, |s: &mut Ui| &mut s.menu)
+                .build(cx),
+        )
+    }
+    let mut rt = Runtime::new(Ui::default(), low, (600.0, 400.0), 1.0, false);
+    rt.frame();
+    rt.update(|s, _| s.menu.open());
+    rt.frame();
+    let small = rect(&mut rt, "sort:menu");
+    rt.advance(1.0);
+    let whole = rect(&mut rt, "sort:menu");
+    assert!(whole.bottom() < rect(&mut rt, "sort").y, "{whole:?}");
+    let foot = (whole.bottom() - small.bottom()).abs();
+    let head = (whole.y - small.y).abs();
+    assert!(foot < 0.1 && head > 0.5, "{small:?} to {whole:?}");
+}

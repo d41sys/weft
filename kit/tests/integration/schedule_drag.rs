@@ -259,3 +259,29 @@ fn an_event_follows_the_page_scrolling_under_the_pointer() {
     rt.frame();
     assert_eq!((rt.state().event.start, rt.state().event.end), (12.0, 13.0));
 }
+
+/// A press and a release on a page that still scrolls are a click, not a drag.
+#[test]
+fn a_click_while_the_page_scrolls_moves_no_event() {
+    fn page(s: &Ui, cx: &Cx) -> El<Ui> {
+        let page = col()
+            .child(schedule(s, cx))
+            .child(el().h(900.0).shrink(0.0));
+        col()
+            .h(500.0)
+            .key("page")
+            .scroll_y()
+            .child(page.shrink(0.0))
+    }
+    let mut rt = still(page);
+    let r = rect(&mut rt, "c:ev:e");
+    let (x, y) = (r.x + r.w / 2.0, r.y + r.h / 2.0);
+    rt.pointer_down(x, y);
+    assert!(rt.scroll_by("page", 0.0, 80.0));
+    rt.advance(2.0);
+    rt.frame();
+    rt.pointer_move(x + 1.0, y);
+    rt.pointer_up(x + 1.0, y);
+    rt.frame();
+    assert_eq!((rt.state().event.start, rt.state().event.end), (9.0, 10.0));
+}

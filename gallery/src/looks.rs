@@ -416,10 +416,14 @@ fn hold_narrow(entry: &'static Entry, faults: &mut BTreeSet<Fault<Wide>>) {
     rt.resize((PHONE, 900.0), 1.0);
     settle(&mut rt);
     let all = rt.looks();
-    // What a box around it cuts off ends where that box does, short of the window.
-    let over = |l: &Look| {
-        l.shown.w > 0.0 && l.rect.right() > PHONE + SAME && l.shown.right() > PHONE - SAME
-    };
+    // The page is cut off at the side of the view it scrolls in. What a box around it cuts off
+    // ends where that box does, short of there.
+    let side = all
+        .iter()
+        .find(|l| l.key.as_deref() == Some("content-scroll"))
+        .map_or(PHONE, |l| l.rect.right());
+    let over =
+        |l: &Look| l.shown.w > 0.0 && l.rect.right() > side + SAME && l.shown.right() > side - SAME;
     for i in 0..all.len() {
         if over(&all[i]) && is_on(entry, &all, i) && !around(&all, i).any(over) {
             let what = format!("{} px wide, to {}", all[i].rect.w, all[i].rect.right());

@@ -2,13 +2,14 @@
 
 use crate::common::rect;
 use weft::{Cx, El, Runtime, col};
-use weft_kit::{RollDirection, RollStyle, RollingText};
+use weft_kit::{RollDirection, RollStyle, RollingText, TypeSize};
 
 struct Ui {
     value: f64,
     was: f64,
     style: RollStyle,
     way: RollDirection,
+    size: TypeSize,
 }
 
 fn view(s: &Ui, cx: &Cx) -> El<Ui> {
@@ -17,6 +18,7 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
             .since(s.was)
             .style(s.style)
             .direction(s.way)
+            .size(s.size)
             .build(cx),
     )
 }
@@ -28,6 +30,7 @@ fn figures(was: f64, value: f64, style: RollStyle, way: RollDirection) -> Vec<f3
         was,
         style,
         way,
+        size: TypeSize::Md,
     };
     let mut rt = Runtime::new(start, view, (400.0, 200.0), 1.0, false);
     rt.advance(2.0);
@@ -60,6 +63,33 @@ fn a_wheel_turns_the_way_the_number_goes() {
             let end = seen.last().unwrap().rem_euclid(10.0);
             assert!((end - stop).abs() < 0.05, "{case}");
             assert!(seen.iter().all(|f| (-0.01..=10.01).contains(f)), "{case}");
+        }
+    }
+}
+
+/// A wheel stays on its figure when the size of the text changes, whichever way it turns.
+#[test]
+fn a_wheel_keeps_its_figure_when_the_text_changes_size() {
+    for way in [RollDirection::Up, RollDirection::Down, RollDirection::Auto] {
+        let start = Ui {
+            value: 15.0,
+            was: 15.0,
+            style: RollStyle::Odometer,
+            way,
+            size: TypeSize::Md,
+        };
+        let mut rt = Runtime::new(start, view, (400.0, 200.0), 1.0, false);
+        rt.advance(2.0);
+        for size in [TypeSize::Xl, TypeSize::Xs] {
+            rt.update(|s, _| s.size = size);
+            for _ in 0..40 {
+                rt.advance(1.0 / 60.0);
+                rt.frame();
+                let (slot, strip) = (rect(&mut rt, "n:p0:slot"), rect(&mut rt, "n:p0"));
+                // The box of the strip eases to its new height; what is in it has it already.
+                let figure = (slot.y - strip.y) / slot.h;
+                assert!((figure - 5.0).abs() < 0.3, "{way:?} at {size:?}: {figure}");
+            }
         }
     }
 }

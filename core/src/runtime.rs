@@ -182,6 +182,8 @@ struct Drag {
     rtl: bool,
     /// The handler of the whole drag, for an element with `on_drag_from_press`.
     held: Option<crate::el::DragHandler>,
+    /// The pointer has gone far enough from where it was pressed to mean it.
+    moved: bool,
     /// For such an element, the views around it that scroll, and how far each was.
     scrolled: Vec<(NodeId, (f64, f64))>,
 }
@@ -1994,6 +1996,7 @@ impl RuntimeCore {
                 id: self.nodes[i].id,
                 start: p,
                 rtl: self.nodes[i].rtl,
+                moved: false,
                 scrolled: if self.nodes[i].props.drag_from_press {
                     self.scrolled_around(i)
                 } else {
@@ -2981,9 +2984,11 @@ impl RuntimeCore {
             .index_of(d.id)
             .and_then(|i| self.nodes[i].parent)
             .map(|i| self.on_screen(i));
-        // What scrolled under the pointer since the press is a way it went as well.
+        // What scrolled under the pointer since the press is a way it went as well, once the
+        // pointer has gone a way itself: a click on a page that is still scrolling drags nothing.
         let (mut dx, mut dy) = (p.x - d.start.x, p.y - d.start.y);
-        for (id, was) in &d.scrolled {
+        let moved = d.moved || dx.hypot(dy) >= dragging::SLOP;
+        for (id, was) in d.scrolled.iter().filter(|_| moved) {
             let now = self
                 .index_of(*id)
                 .and_then(|i| self.nodes[i].scroll.as_ref());
@@ -3006,6 +3011,8 @@ impl RuntimeCore {
             && let Some(press) = &mut self.press
         {
             press.drag = None;
+        } else if let Some(d) = self.press.as_mut().and_then(|p| p.drag.as_mut()) {
+            d.moved = moved;
         }
         if let Some(h) = handler {
             // The keys held when the button went down (`Act::mods`): Shift adds to a choice.
@@ -3685,7 +3692,7 @@ impl RuntimeCore {
             rotate_x: p.rotate_x,
             rotate_y: p.rotate_y,
             perspective: p.perspective,
-            transform_origin: p.transform_origin,
+            transform_origin: pivot(n),
             opacity: p.opacity.clamp(0.0, 1.0),
             blur: p.blur,
             effect: p.effect.as_deref().map_or(0.0, |e| e.progress),
@@ -4255,6 +4262,24 @@ fn align_items(a: Align) -> tf::AlignItems {
         Align::Center => tf::AlignItems::CENTER,
         Align::End => tf::AlignItems::FLEX_END,
         Align::Stretch => tf::AlignItems::STRETCH,
+    }
+}
+
+/// What a node scales and turns about. An overlay that had no room on the side it asked for is on
+/// the other side of its anchor, and the point of its edge that faced the anchor is as well.
+fn pivot(n: &Node) -> Point {
+    let p = n.props.transform_origin;
+    let asked = n.props.overlay.as_deref().map(|o| o.placement.side);
+    let (Some(asked), Some(side)) = (asked, n.placed.and_then(|at| at.side)) else {
+        return p;
+    };
+    let side = side.physical(n.rtl);
+    if side != asked.physical(n.rtl).opposite() {
+        return p;
+    }
+    match side {
+        crate::Side::Top | crate::Side::Bottom => Point::new(p.x, 1.0 - p.y),
+        _ => Point::new(1.0 - p.x, p.y),
     }
 }
 

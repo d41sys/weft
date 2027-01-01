@@ -498,13 +498,26 @@ impl Chan {
         }
     }
 
+    /// What is measured in it is `by` times as large: it goes on from the same place of it.
+    fn rescale(&mut self, by: f32) {
+        if !by.is_finite() || self.lp.is_some() {
+            return;
+        }
+        self.value *= by;
+        self.target *= by;
+        self.vel *= by;
+        if let Some(Run::Ease { from, .. } | Run::Spring { from, .. }) = &mut self.run {
+            *from *= by;
+        }
+    }
+
     /// Before it goes to `to`: puts the value as many turns of `period` on or back as leave it less
     /// than one turn to go, the way round that is asked for.
     fn turn(&mut self, to: f32, period: f32, way: RoundWay) {
         /// The share of a turn that is taken for no distance.
         const SAME: f32 = 1e-3;
         let turns = (to - self.value) / period;
-        if to == self.target || !turns.is_finite() {
+        if (to - self.target).abs() < SAME * period || !turns.is_finite() {
             return;
         }
         self.value += period
@@ -1143,8 +1156,12 @@ impl Anim {
         self.w.go(t.size.w, motion, Move, reduced);
         self.h.go(t.size.h, motion, Move, reduced);
         self.tx.go(t.translate.x, motion, Move, reduced);
-        self.round = t.round.map_or(0.0, |(period, _)| period);
+        let was = std::mem::replace(&mut self.round, t.round.map_or(0.0, |(period, _)| period));
         if let Some((period, way)) = t.round {
+            // The figures of a wheel are another size when its text is.
+            if was > 0.0 && was != period {
+                self.ty.rescale(period / was);
+            }
             self.ty.turn(t.translate.y, period, way);
         }
         self.ty.go(t.translate.y, motion, Move, reduced);
