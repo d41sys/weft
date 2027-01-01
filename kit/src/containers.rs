@@ -5,8 +5,8 @@ use std::rc::Rc;
 
 use weft::motion::Motion;
 use weft::{
-    Align, BlendMode, Builtin, Color, Cx, Direction, El, Key, KeyEvent, Role, col, el, icon, row,
-    text,
+    Align, BlendMode, Builtin, Color, Cx, Direction, El, Key, KeyEvent, Role, RoundWay, col, el,
+    icon, row, text,
 };
 
 use crate::card::{CardStyle, card_frame};
@@ -606,7 +606,8 @@ pub enum RollStyle {
 /// Direction a [`RollingText`] rolls when entering or stepping.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum RollDirection {
-    /// Default upward roll on increase / entrance.
+    /// The way the number went ([`RollingText::since`]). Without it a wheel goes the shorter way
+    /// round, and words roll upwards.
     #[default]
     Auto,
     /// Rolls upward from below.
@@ -672,7 +673,7 @@ impl RollingText {
         self
     }
 
-    /// The number it was before, in [`RollStyle::Soft`]: a fall rolls the figures downwards.
+    /// The number it was before a [`RollingText::number`]: a fall rolls the figures downwards.
     pub fn since(mut self, previous: f64) -> Self {
         self.previous = Some(previous);
         self
@@ -784,9 +785,16 @@ impl RollingText {
             RollDirection::Auto | RollDirection::Up => 1.0,
         };
         let dur = self.duration.unwrap_or(0.42);
+        let was = self.previous.zip(self.number.map(|n| n.0));
+        let way = match (self.direction, was) {
+            (RollDirection::Up, _) => RoundWay::Up,
+            (RollDirection::Down, _) => RoundWay::Down,
+            (RollDirection::Auto, Some((was, now))) if now > was => RoundWay::Up,
+            (RollDirection::Auto, Some((was, now))) if now < was => RoundWay::Down,
+            (RollDirection::Auto, _) => RoundWay::Nearest,
+        };
         match self.style {
             RollStyle::Soft => {
-                let was = self.previous.zip(self.number.map(|n| n.0));
                 let face = Face {
                     size: sz,
                     weight,
@@ -850,7 +858,7 @@ impl RollingText {
                                 format!("{}:p{place}", self.key),
                                 d as f32,
                                 flap_h,
-                                Some(crate::look::snappy(t).delay(place as f32 * 0.03)),
+                                Some((crate::look::snappy(t).delay(place as f32 * 0.03), way)),
                                 &|d| glyph(d.to_string()),
                             )
                         }
@@ -897,7 +905,7 @@ impl RollingText {
                                 format!("{}:p{place}", self.key),
                                 d as f32,
                                 cell,
-                                Some(m),
+                                Some((m, way)),
                                 &|d| glyph(d.to_string()),
                             )
                         }
@@ -912,20 +920,21 @@ impl RollingText {
 
 /// One wheel of the figures `0` to `9`, and `0` again after them for a wheel that rolls over,
 /// in a slot `cell` px tall that shows the one at `at` (`0.0..=10.0`; a fraction is part way to
-/// the next). [`RollingText`] eases it to a figure on `motion`; a counter sets it each frame.
+/// the next). [`RollingText`] eases it to a figure on `motion`, which says which way round too
+/// (from 9 to 0 is one step up); a counter sets it each frame.
 /// The slot is keyed `<key>:slot`, so a wheel that moves among its neighbours (a sign or a
 /// prefix that comes before it) is the same wheel and rolls.
 pub(crate) fn digit_wheel<S>(
     key: String,
     at: f32,
     cell: f32,
-    motion: Option<Motion>,
+    motion: Option<(Motion, RoundWay)>,
     glyph: &dyn Fn(u32) -> El<S>,
 ) -> El<S> {
     let slot = format!("{key}:slot");
     let mut strip = col().key(key).translate(0.0, -at * cell);
-    if let Some(m) = motion {
-        strip = strip.animate(m);
+    if let Some((m, way)) = motion {
+        strip = strip.animate(m).translate_round(10.0 * cell, way);
     }
     for d in 0..=10 {
         strip = strip.child(el().h(cell).center().child(glyph(d % 10)));

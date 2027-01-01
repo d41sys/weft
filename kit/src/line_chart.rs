@@ -3033,7 +3033,7 @@ fn x_axis<S: 'static>(
 fn navigator<S: 'static>(
     cx: &Cx,
     key: &str,
-    series: &[LineSeries],
+    series: &Rc<[LineSeries]>,
     colors: &[Color],
     shown: &[bool],
     zoom: &ChartZoom,
@@ -3069,33 +3069,25 @@ fn navigator<S: 'static>(
         .border(1.0, c.line)
         .clip()
         .cursor(Cursor::Grab);
+    let lines: Vec<(usize, Color)> = series
+        .iter()
+        .enumerate()
+        .filter(|(si, ser)| shown[*si] && !ser.bars && ser.lower.is_none() && ser.values.len() >= 2)
+        .map(|(si, _)| (si, colors[si]))
+        .collect();
     let nav_ver = {
         let mut hs = DefaultHasher::new();
         (n, rtl, time, shown).hash(&mut hs);
-        for (si, ser) in series.iter().enumerate() {
-            if !shown[si] || ser.bars || ser.lower.is_some() || ser.values.len() < 2 {
-                continue;
-            }
-            let c = colors[si];
+        for &(si, c) in &lines {
             [c.r, c.g, c.b, c.a].map(f32::to_bits).hash(&mut hs);
-            ser.values.len().hash(&mut hs);
-            // Hash stride-sampled endpoints + interior values to avoid scanning 17k floats per hover.
-            let step = (ser.values.len() / 64).max(1);
-            for i in (0..ser.values.len()).step_by(step) {
-                hs.write_u64(ser.values[i].to_bits());
-            }
-            if let Some(last) = ser.values.last() {
-                hs.write_u64(last.to_bits());
+            series[si].values.len().hash(&mut hs);
+            for v in &series[si].values {
+                hs.write_u64(v.to_bits());
             }
         }
         hs.finish()
     };
-    let nav_series: Vec<(Vec<f64>, Color)> = series
-        .iter()
-        .enumerate()
-        .filter(|(si, ser)| shown[*si] && !ser.bars && ser.lower.is_none() && ser.values.len() >= 2)
-        .map(|(si, ser)| (ser.values.clone(), colors[si]))
-        .collect();
+    let series = Rc::clone(series);
     let time_owned = time.cloned();
     let sparklines = memo(format!("{key}:zoom:lines"), nav_ver, move || {
         let plan = BucketPlan::new(n, BUCKETS / 2, time_owned.as_ref());
@@ -3106,8 +3098,9 @@ fn navigator<S: 'static>(
             .w_full()
             .h(NAV_H)
             .a11y_hidden(true);
-        for (values, color) in &nav_series {
-            let (lo, hi) = shown_bounds(std::iter::once(values.as_slice()));
+        for (si, color) in &lines {
+            let values = series[*si].values.as_slice();
+            let (lo, hi) = shown_bounds(std::iter::once(values));
             let y = |v: f64| {
                 4.0 + (1.0 - ((v - lo) / (hi - lo)).clamp(0.0, 1.0) as f32) * (NAV_H - 8.0)
             };

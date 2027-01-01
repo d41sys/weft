@@ -8,6 +8,8 @@ use weft_anim::{Spring, ease, spring_duration};
 use weft_base::{Color, Easing, Point, Projective, Size};
 use weft_gfx::Path;
 
+use crate::el::RoundWay;
+
 /// Reduced motion fades no longer than this.
 const REDUCED_FADE: f32 = 0.12;
 
@@ -496,6 +498,23 @@ impl Chan {
         }
     }
 
+    /// Before it goes to `to`: puts the value as many turns of `period` on or back as leave it less
+    /// than one turn to go, the way round that is asked for.
+    fn turn(&mut self, to: f32, period: f32, way: RoundWay) {
+        /// The share of a turn that is taken for no distance.
+        const SAME: f32 = 1e-3;
+        let turns = (to - self.value) / period;
+        if to == self.target || !turns.is_finite() {
+            return;
+        }
+        self.value += period
+            * match way {
+                RoundWay::Nearest => (turns + 0.5).floor(),
+                RoundWay::Up => (turns - SAME).ceil(),
+                RoundWay::Down => (turns + SAME).floor(),
+            };
+    }
+
     /// Aims at `to`, from the value and speed it has now. `motion` `None` jumps.
     fn go(&mut self, to: f32, motion: Option<Motion>, class: Class, reduced: bool) {
         if !to.is_finite() {
@@ -879,6 +898,8 @@ pub(crate) struct Targets {
     pub pos: Point,
     pub size: Size,
     pub translate: Point,
+    /// `translate` downwards goes round in this many px (`El::translate_round`).
+    pub round: Option<(f32, RoundWay)>,
     pub scale: Point,
     /// Radians, clockwise.
     pub rotate: f32,
@@ -1021,6 +1042,8 @@ pub(crate) struct Anim {
     h: Chan,
     tx: Chan,
     ty: Chan,
+    /// How long a turn of `ty` is, for one that goes round; 0 for another.
+    round: f32,
     sx: Chan,
     sy: Chan,
     rot: Chan,
@@ -1066,6 +1089,7 @@ impl Anim {
             h: Chan::new(t.size.h, EPS_PX),
             tx: Chan::new(t.translate.x, EPS_PX),
             ty: Chan::new(t.translate.y, EPS_PX),
+            round: t.round.map_or(0.0, |(period, _)| period),
             sx: Chan::new(finite_or(t.scale.x, 1.0), EPS_UNIT),
             sy: Chan::new(finite_or(t.scale.y, 1.0), EPS_UNIT),
             rot: Chan::new(t.rotate, EPS_UNIT),
@@ -1119,6 +1143,10 @@ impl Anim {
         self.w.go(t.size.w, motion, Move, reduced);
         self.h.go(t.size.h, motion, Move, reduced);
         self.tx.go(t.translate.x, motion, Move, reduced);
+        self.round = t.round.map_or(0.0, |(period, _)| period);
+        if let Some((period, way)) = t.round {
+            self.ty.turn(t.translate.y, period, way);
+        }
         self.ty.go(t.translate.y, motion, Move, reduced);
         self.sx.go(t.scale.x, motion, Move, reduced);
         self.sy.go(t.scale.y, motion, Move, reduced);
@@ -1361,6 +1389,16 @@ impl Anim {
         .any(|c| c.running())
     }
 
+    /// How far down it is drawn. One that goes round is on its strip, which is a turn long.
+    fn ty_drawn(&self) -> f32 {
+        let y = self.ty.value;
+        if self.round > 0.0 && !(-self.round..=0.0).contains(&y) {
+            y.rem_euclid(self.round) - self.round
+        } else {
+            y
+        }
+    }
+
     /// The box as drawn, at `at` (its top left from the layout), and the transform that
     /// carries it, and what is in it, to where it shows.
     pub fn shape(&self, at: Point) -> (weft_base::Rect, Projective) {
@@ -1377,7 +1415,7 @@ impl Anim {
                 self.tx.value + dx + self.away_dx.value + self.shake.value,
                 0.0,
             ),
-            finite_or(self.ty.value + dy + self.away_dy.value, 0.0),
+            finite_or(self.ty_drawn() + dy + self.away_dy.value, 0.0),
         );
         let s = finite_or(self.away_scale.value, 1.0).max(0.0);
         // A spring that overshoots zero does not turn the element over; one that is meant to be
@@ -1652,6 +1690,7 @@ mod tests {
             pos: Point::new(f32::NAN, f32::INFINITY),
             size: Size::new(f32::NAN, 20.0),
             translate: Point::new(f32::INFINITY, f32::NEG_INFINITY),
+            round: None,
             scale: Point::new(f32::NAN, f32::INFINITY),
             rotate: f32::NAN,
             rotate_x: f32::NAN,

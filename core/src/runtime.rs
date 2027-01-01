@@ -182,6 +182,8 @@ struct Drag {
     rtl: bool,
     /// The handler of the whole drag, for an element with `on_drag_from_press`.
     held: Option<crate::el::DragHandler>,
+    /// For such an element, the views around it that scroll, and how far each was.
+    scrolled: Vec<(NodeId, (f64, f64))>,
 }
 
 type ViewFn = Box<dyn Fn(&AnyState, &Cx) -> RawEl>;
@@ -1992,6 +1994,11 @@ impl RuntimeCore {
                 id: self.nodes[i].id,
                 start: p,
                 rtl: self.nodes[i].rtl,
+                scrolled: if self.nodes[i].props.drag_from_press {
+                    self.scrolled_around(i)
+                } else {
+                    Vec::new()
+                },
                 held: (self.nodes[i].props.on_drag.clone())
                     .filter(|_| self.nodes[i].props.drag_from_press),
             }),
@@ -2951,6 +2958,16 @@ impl RuntimeCore {
         self.arm_press(path);
     }
 
+    /// The views around node `i` that scroll, and how far each is.
+    fn scrolled_around(&self, i: usize) -> Vec<(NodeId, (f64, f64))> {
+        std::iter::successors(self.frame_parent(i), |&j| self.frame_parent(j))
+            .filter_map(|j| {
+                let s = self.nodes[j].scroll.as_ref()?;
+                Some((self.nodes[j].id, (s.x, s.y)))
+            })
+            .collect()
+    }
+
     fn drag(&mut self, p: Point, phase: DragPhase) {
         let Some(d) = self.press.as_ref().and_then(|p| p.drag.as_ref()) else {
             return;
@@ -2960,14 +2977,30 @@ impl RuntimeCore {
                 .and_then(|i| self.nodes[i].props.on_drag.clone())
         });
         let at = self.index_of(d.id).map(|i| self.on_screen(i));
+        let around = self
+            .index_of(d.id)
+            .and_then(|i| self.nodes[i].parent)
+            .map(|i| self.on_screen(i));
+        // What scrolled under the pointer since the press is a way it went as well.
+        let (mut dx, mut dy) = (p.x - d.start.x, p.y - d.start.y);
+        for (id, was) in &d.scrolled {
+            let now = self
+                .index_of(*id)
+                .and_then(|i| self.nodes[i].scroll.as_ref());
+            if let Some(now) = now {
+                dx += (now.x - was.0) as f32;
+                dy += (now.y - was.1) as f32;
+            }
+        }
         let mods = self.press.as_ref().map_or(Mods::default(), |p| p.mods);
         let ev = DragEvent {
             rtl: d.rtl,
             phase,
-            dx: p.x - d.start.x,
-            dy: p.y - d.start.y,
+            dx,
+            dy,
             at: at.map_or(p, |r| Point::new(p.x - r.x, p.y - r.y)),
             size: at.map_or(Size::new(0.0, 0.0), |r| Size::new(r.w, r.h)),
+            within: around.map_or(Size::new(0.0, 0.0), |r| Size::new(r.w, r.h)),
         };
         if phase == DragPhase::End
             && let Some(press) = &mut self.press
@@ -3646,6 +3679,7 @@ impl RuntimeCore {
             pos: Point::new(n.rect.x - origin.x, n.rect.y - origin.y),
             size: n.rect.size(),
             translate: p.translate + self.drawn_toward(i),
+            round: p.round,
             scale: paint::scale_target(n, disabled),
             rotate: p.rotate,
             rotate_x: p.rotate_x,

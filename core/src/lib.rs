@@ -166,7 +166,7 @@ pub use drawn::{mesh, shader};
 pub use drops::{DropAction, DropEvent, DropKind, DropPayload, DropPhase};
 pub use el::{
     Align, ContextEvent, Cursor, DragEvent, DragPhase, Edges, El, Gradient, Justify, Key, KeyEvent,
-    Mods, Role, Shadow, WheelEvent, col, el, memo, row, text, wrap_row,
+    Mods, Role, RoundWay, Shadow, WheelEvent, col, el, memo, row, text, wrap_row,
 };
 pub use field::{
     FIELD_TEXT_INSET, FieldComposition, FieldMouse, FieldSelection, History, text_area, text_field,

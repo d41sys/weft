@@ -111,8 +111,22 @@ pub struct DragEvent {
     pub at: Point,
     /// The size of that element's box.
     pub size: Size,
+    /// The size of the box that element is laid out in: what a divider divides.
+    pub within: Size,
     /// The element is laid out right to left.
     pub rtl: bool,
+}
+
+/// Which way round a translate goes ([`El::translate_round`]).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum RoundWay {
+    /// The shorter one, and up when both are as long.
+    #[default]
+    Nearest,
+    /// Up, whatever the distance.
+    Up,
+    /// Down, whatever the distance.
+    Down,
 }
 
 /// The wheel or trackpad scrolling over an element, in logical px as the system reports it.
@@ -783,6 +797,8 @@ pub(crate) struct Props {
     /// The theme of the element and what is in it, when it is not the one around it (`Cx::themed`).
     pub theme: Option<Rc<Theme>>,
     pub translate: Point,
+    /// Its `translate` down goes round in this many px (`translate_round`).
+    pub round: Option<(f32, RoundWay)>,
     /// How far it is drawn towards the pointer at most, across and down (`toward_pointer`).
     pub toward: Option<Point>,
     pub scale: Point,
@@ -1111,6 +1127,7 @@ fn plain(dir: Dir, text: Option<String>) -> Props {
         ignore_pointer: false,
         focus_ring: None,
         translate: Point::ZERO,
+        round: None,
         toward: None,
         scale: Point::new(1.0, 1.0),
         rotate: 0.0,
@@ -2056,6 +2073,16 @@ impl<S> El<S> {
         self
     }
 
+    /// Has `translate` go round upwards and downwards: `period` px on, the element looks as it
+    /// does now, as the strip of a wheel does that ends in the figure it begins with. A new
+    /// translate, from `-period` to 0, is eased to `way` round, past the end of the strip and on
+    /// from its beginning, and never by more than one turn.
+    #[track_caller]
+    pub fn translate_round(mut self, period: f32, way: RoundWay) -> Self {
+        self.p().round = (period.is_finite() && period > 0.0).then_some((period, way));
+        self
+    }
+
     /// Draws the element, and what is in it, up to `(x, y)` px towards the pointer from where it
     /// is, wherever in the window the pointer is: the eyes of a face that looks at it. The nearer
     /// the pointer, the less. It goes there on its `animate` (without one it stays where it is),
@@ -2292,7 +2319,8 @@ impl<S: 'static> El<S> {
 
     /// `on_drag_with`, where the handler there was when the button went down hears the whole drag,
     /// even when the view puts the element somewhere else meanwhile, or nowhere. What the handler captured is
-    /// then from before the drag: add `DragEvent::dx` and `dy` to it. With `on_drag_with` the
+    /// then from before the drag: add `DragEvent::dx` and `dy` to it, which here count what
+    /// scrolled under the pointer as well. With `on_drag_with` the
     /// handler is a new one after every rebuild, and the same sum would count the way twice.
     #[track_caller]
     pub fn on_drag_from_press(
