@@ -56,11 +56,10 @@ const MAX_TILE: f32 = 4.0;
 const MAX_LAYERS: usize = 12;
 /// How many nodes may be drawn, those of a clip, a mask or a pattern once for every use of it.
 const MAX_DRAWN_NODES: usize = 4 * MAX_TREE_NODES;
-/// Largest permitted number in the shape of an element. The parser cuts an arc into more pieces
-/// the larger its radius is: with one of 1e36 it takes seconds and gigabytes.
+/// Largest permitted number in the shape of an element, and radius of an arc. The parser cuts an
+/// arc into more pieces the larger its radius is: some 50 at this one, and with one of 1e36 it takes
+/// seconds and gigabytes.
 const MAX_NUMBER: f64 = 1e9;
-/// How many pieces of arcs count as one node of [`MAX_TREE_NODES`].
-const PIECES_A_NODE: f64 = 1_000.0;
 
 /// Why an SVG was not made into an icon.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -236,8 +235,6 @@ fn options() -> usvg::Options<'static> {
 }
 
 struct XmlElem {
-    /// How many nodes it counts as, without its children.
-    nodes: usize,
     children: Vec<usize>,
     refs: Vec<String>,
     is_defs: bool,
@@ -334,14 +331,16 @@ fn unescape_xml_attr(raw: &str) -> String {
     out
 }
 
+/// Reads the attributes of an element, and says whether a radius is a part of the view or of the
+/// font size.
 fn parse_tag_attrs(
     attrs: &[u8],
     is_use: bool,
     elem_idx: usize,
     ids: &mut HashMap<String, Vec<usize>>,
     refs: &mut Vec<String>,
-) -> Result<Shape, String> {
-    let mut shape = Shape::default();
+) -> Result<bool, String> {
+    let mut relative = false;
     let mut pos = 0usize;
     while pos < attrs.len() {
         while pos < attrs.len() && is_xml_ws(attrs[pos]) {
@@ -418,43 +417,61 @@ fn parse_tag_attrs(
                 return Err(format!("a number in a shape is over {MAX_NUMBER}"));
             }
             match local {
-                b"d" => shape.pieces += most_pieces(value.as_bytes()),
+                b"d" if !arcs_within(&value, MAX_NUMBER) => {
+                    return Err(format!("the radius of an arc comes to over {MAX_NUMBER}"));
+                }
                 b"r" | b"rx" | b"ry" => {
-                    shape.relative |= ["%", "em", "ex"].iter().any(|u| value.contains(u));
+                    relative |= ["%", "em", "ex"].iter().any(|u| value.contains(u));
                 }
                 _ => {}
             }
         }
     }
-    Ok(shape)
+    Ok(relative)
 }
 
-/// What the attributes of an element say of its shape.
-#[derive(Default)]
-struct Shape {
-    /// The most pieces its arcs are cut into.
-    pieces: f64,
-    /// A radius is a part of the view, or of the font size.
-    relative: bool,
-}
-
-/// The most pieces the parser can cut the arcs of a path into. It goes by the radius, which it
-/// makes larger where an arc is too small to join its ends, by as much as their distance over the
-/// shorter radius; one of 1e-5 or less is drawn as a line.
-fn most_pieces(d: &[u8]) -> f64 {
-    if !d.iter().any(|c| matches!(c, b'a' | b'A')) {
-        return 0.0;
+/// Whether no arc of the path `d` has a radius over `most`. An arc too small to join its ends is
+/// made larger, by as much as half their distance over its shorter radius.
+fn arcs_within(d: &str, most: f64) -> bool {
+    use svgtypes::PathSegment as P;
+    let (mut start, mut at) = ((0.0, 0.0), (0.0, 0.0));
+    // The parser of the SVG too draws a path up to its first mistake.
+    for segment in svgtypes::PathParser::from(d).map_while(Result::ok) {
+        let from = at;
+        let to = |abs: bool, x: f64, y: f64| {
+            if abs {
+                (x, y)
+            } else {
+                (from.0 + x, from.1 + y)
+            }
+        };
+        match segment {
+            P::MoveTo { abs, x, y } => {
+                at = to(abs, x, y);
+                start = at;
+            }
+            P::LineTo { abs, x, y }
+            | P::CurveTo { abs, x, y, .. }
+            | P::SmoothCurveTo { abs, x, y, .. }
+            | P::Quadratic { abs, x, y, .. }
+            | P::SmoothQuadratic { abs, x, y } => at = to(abs, x, y),
+            P::HorizontalLineTo { abs, x } => at.0 = to(abs, x, 0.0).0,
+            P::VerticalLineTo { abs, y } => at.1 = to(abs, 0.0, y).1,
+            P::ClosePath { .. } => at = start,
+            P::EllipticalArc {
+                abs, rx, ry, x, y, ..
+            } => {
+                at = to(abs, x, y);
+                let (long, short) = (rx.abs().max(ry.abs()), rx.abs().min(ry.abs()));
+                let half = (at.0 - from.0).hypot(at.1 - from.1) / 2.0;
+                // With a radius of 1e-5 or less it is drawn as a line.
+                if short > 1e-5 && long * (half / short).max(1.0) > most {
+                    return false;
+                }
+            }
+        }
     }
-    let (mut count, mut sum, mut most) = (0.0f64, 0.0f64, 0.0f64);
-    for n in numbers(d) {
-        count += 1.0;
-        sum += n;
-        most = most.max(n);
-    }
-    let radius = most.max(most * 2.0 * sum / 1e-5);
-    let each = (1.2 * radius / 0.1).powf(1.0 / 6.0).max(4.0).ceil();
-    // Seven numbers make an arc, and the two flags can be written as one with what follows.
-    (count / 5.0).ceil() * each
+    true
 }
 
 /// The numbers in `text`, without their signs.
@@ -514,10 +531,7 @@ fn eval_expansion(
         }
         Visit::Unvisited => state[idx] = Visit::Visiting,
     }
-    let mut nodes = elems[idx].nodes;
-    if nodes > MAX_TREE_NODES {
-        return Err(ExpansionError::TooManyNodes);
-    }
+    let mut nodes = 1usize;
     let mut max_child_depth = 0usize;
     for &child in &elems[idx].children {
         if elems[child].is_non_rendered {
@@ -652,14 +666,13 @@ fn validate_svg_structure(src: &str) -> Result<(), String> {
         let is_non_rendered = is_defs || local == b"symbol";
         let elem_idx = elems.len();
         let mut refs = Vec::new();
-        let shape = parse_tag_attrs(attrs, is_use, elem_idx, &mut ids, &mut refs)?;
-        relative |= shape.relative;
+        let by_part = parse_tag_attrs(attrs, is_use, elem_idx, &mut ids, &mut refs)?;
+        relative |= by_part && matches!(local, b"circle" | b"ellipse" | b"rect");
         views += usize::from(matches!(local, b"svg" | b"symbol"));
         if let Some(&parent) = stack.last() {
             elems[parent].children.push(elem_idx);
         }
         elems.push(XmlElem {
-            nodes: 1 + (shape.pieces / PIECES_A_NODE) as usize,
             children: Vec::new(),
             refs,
             is_defs,

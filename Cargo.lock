@@ -3797,6 +3797,7 @@ dependencies = [
  "png",
  "resvg",
  "serde_json",
+ "svgtypes",
  "taffy",
  "unicode-normalization",
  "unicode-segmentation",

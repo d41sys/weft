@@ -1484,19 +1484,26 @@ fn an_svg_with_huge_coordinates_is_refused_or_drawn() {
         svg(24.0, r#"<circle r="50%"/>"#)
     );
     assert!(Icon::from_svg("doctype", &typed).is_ok());
-    // Radii too small to join the ends are made larger: to 5e22 here.
-    let small = format!(
-        r##"<path id="a" d="M0 0{}"/>{}"##,
-        "a1e9 2e-5 0 0 1 0 1e9".repeat(100),
-        r##"<use href="#a"/>"##.repeat(255)
-    );
-    assert!(Icon::from_svg("small", &svg(24.0, &small)).is_err());
-    let rounds = format!(
-        r##"<path id="a" d="M2 2{}z"/>{}"##,
-        "a1 1 0 011 1a1 1 0 0 0 1-1".repeat(100),
-        r##"<use href="#a"/>"##.repeat(20)
-    );
-    assert!(Icon::from_svg("rounds", &svg(24.0, &rounds)).is_ok());
+    // Radii too small to join the ends are made larger: to 5e22 in the first two.
+    for d in [
+        "M0 0a1e9 2e-5 0 0 1 0 1e9",
+        "M0 0h5v5zm1 1A1e9 2e-5 0 01.5 9e8",
+        "M9e8 0H-9e8V5a1 .1 0 0 0 1e9 1",
+    ] {
+        let clip = format!(
+            r##"<defs><clipPath id="c" clipPathUnits="objectBoundingBox"><path d="{d}"/></clipPath>
+            </defs><rect width="1" height="1" clip-path="url(#c)"/>"##
+        );
+        let why = Icon::from_svg("small", &svg(24.0, &clip)).expect_err(d);
+        assert!(why.to_string().contains("radius"), "{why}: {d}");
+    }
+    for plain in [
+        r#"<path d="M2 2a1 1 0 011 1a1 1 0 0 0 1-1a.1.1 0 0 1 9 0A0 0 0 0 1 9 9a8 8 0 01-8 8z"/>"#,
+        r#"<symbol id="s" viewBox="0 0 9 9"/><radialGradient id="g" cx="50%" cy="50%" r="50%"><stop
+            stop-color="red"/></radialGradient><path d="M0 0h24v24z&#xA;" fill="url(#g)"/>"#,
+    ] {
+        Icon::from_svg("plain", &svg(24.0, plain)).expect(plain);
+    }
     let glow = r#"<filter id="f" x="-100%" y="-100%" width="300%" height="300%">
         <feGaussianBlur stdDeviation="2"/></filter><circle r="9" filter="url(#f)"/>"#;
     assert!(Icon::from_svg("glow", &svg(24.0, glow)).is_ok());
