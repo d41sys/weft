@@ -87,8 +87,8 @@ pub struct State {
     /// Selection: the bot's reply in a short conversation, and whether caret browsing is on.
     pub chat: Markdown<App>,
     pub caret_browsing: bool,
-    /// Selection menu: the reply that can be quoted, what was quoted last (as Markdown), and the
-    /// menu of the pane it is in.
+    /// Selection menu: the reply that can be quoted, what was quoted last, and the menu of
+    /// the pane it is in.
     pub quotable: Markdown<App>,
     pub quoted: Option<String>,
     pub quote_menu: ContextMenuModel,

@@ -1,6 +1,6 @@
 # The Selection menu page: messages that add an item to the menu of what is selected in them, in a
-# pane with a menu of its own. The app gets the Markdown of the words, and the clipboard keeps
-# what it had.
+# pane with a menu of its own. The app gets the words as they read, and the clipboard keeps what
+# it had.
 #
 #   cargo run -p weft-gallery -- --script gallery/scripts/engine-quoting.weft
 size 1140 848
@@ -29,7 +29,7 @@ snapshot engine-quoting-menu-light
 key Enter
 settle
 expect-missing weft-context-menu
-expect quoted text = "Quote the **exact** words you mean:"
+expect quoted text = "Quote the exact words you mean:"
 expect-clipboard How
 
 # A list and all of the code (the golden holds the lines), then a word of the code alone.

@@ -944,8 +944,8 @@ impl RuntimeCore {
             .all(|item| item.is_some_and(|item| self.has_in_subtree(i, Self::item_node(item))))
     }
 
-    /// Runs the `selection_action` of the element `id` with what is selected now, as Markdown,
-    /// when all of it is still in the element.
+    /// Runs the `selection_action` of the element `id` with what is selected now, as plain
+    /// text, when all of it is still in the element.
     pub(super) fn selection_action(&mut self, id: NodeId) {
         let Some(i) = self.index_of(id) else { return };
         let Some(action) = &self.nodes[i].props.selection_action else {
@@ -958,7 +958,7 @@ impl RuntimeCore {
         if !self.holds_all(i, &items) {
             return;
         }
-        let text = self.markdown_text(&items, &flags);
+        let text = self.plain_text(&items, &flags);
         if !text.is_empty() {
             self.act(|s, a| handler(s, a, &text));
         }
