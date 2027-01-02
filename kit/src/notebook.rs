@@ -758,6 +758,7 @@ impl<'a, S: 'static> Notebook<'a, S> {
                             let mut md = Mdx::<S>::kit()
                                 .apply(Markdown::new().key(format!("{k}:md-view:{idx}")));
                             md.set(&cell.source);
+                            md.finish();
                             cell_inner = cell_inner.child(
                                 col()
                                     .w_full()
@@ -841,6 +842,7 @@ fn render_output<S: 'static>(key: &str, out: &CellOutput, cx: &Cx) -> El<S> {
         CellOutput::Markdown(src) => {
             let mut md = Mdx::<S>::kit().apply(Markdown::new().key(format!("{key}:md")));
             md.set(src);
+            md.finish();
             col().key(key.to_string()).w_full().child(md.view(cx))
         }
         CellOutput::Json(raw) => col()

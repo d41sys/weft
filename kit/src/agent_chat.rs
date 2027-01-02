@@ -664,9 +664,10 @@ impl<S> AgentSession<S> {
 
     /// The answer `id` is whole: tools are told so.
     pub fn finish_reply(&mut self, id: &str) {
-        if let Some(AgentBody::Reply { streaming, .. }) = self.get_mut(id)
+        if let Some(AgentBody::Reply { text, streaming }) = self.get_mut(id)
             && std::mem::replace(streaming, false)
         {
+            text.finish();
             self.notice = Some(Notice::Replied);
             self.told += 1;
         }
@@ -716,7 +717,10 @@ impl<S> AgentSession<S> {
                 {
                     call.status = ToolStatus::Cancelled;
                 }
-                AgentBody::Reply { streaming, .. } => *streaming = false,
+                AgentBody::Reply { text, streaming } => {
+                    text.finish();
+                    *streaming = false;
+                }
                 AgentBody::Thinking { running, .. } => *running = false,
                 _ => {}
             }

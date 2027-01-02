@@ -123,6 +123,8 @@ pub struct Markdown<S> {
     done: Vec<Part>,
     /// Where the open tail starts in `src`.
     tail_start: usize,
+    /// Whether the text is whole ([`Markdown::finish`]) and not a reply that may still go on.
+    complete: bool,
     /// The names the open tail blocks have, or will have.
     open_ids: Vec<u64>,
     /// The blocks that may still grow.
@@ -172,6 +174,7 @@ impl<S> Markdown<S> {
             refs: Refs::default(),
             done: Vec::new(),
             tail_start: 0,
+            complete: false,
             open_ids: Vec::new(),
             open: Vec::new(),
             next_id: 1,
@@ -567,6 +570,7 @@ impl<S> Markdown<S> {
     /// Forgets the text.
     pub fn clear(&mut self) {
         self.src.clear();
+        self.complete = false;
         self.refs = Refs::default();
         self.done.clear();
         self.tail_start = 0;
@@ -591,7 +595,19 @@ impl<S> Markdown<S> {
             return;
         }
         self.src.push_str(more);
+        self.complete = false;
         self.parse_tail();
+    }
+
+    /// The text is whole. The end of it is then read as it is written, where until then a mark
+    /// not closed is drawn as if it were, and a line that may become something else is held
+    /// back. Call it when a reply ends, or after [`Markdown::set`] of a text that will not go
+    /// on; [`Markdown::push_str`] goes on from it as before.
+    pub fn finish(&mut self) {
+        if !self.complete {
+            self.complete = true;
+            self.parse_tail();
+        }
     }
 
     fn alloc(&mut self) -> u64 {
@@ -606,7 +622,11 @@ impl<S> Markdown<S> {
 
     fn parse_tail(&mut self) {
         let tail = &self.src[self.tail_start..];
-        let shown = repair::visible(tail);
+        let shown = if self.complete {
+            std::borrow::Cow::Borrowed(tail)
+        } else {
+            repair::visible(tail)
+        };
         let mut hls = std::mem::take(&mut self.hls);
         let mut ordinal = 0;
         let mut lines = 0u64;
@@ -651,9 +671,10 @@ impl<S> Markdown<S> {
             .collect();
         // A last paragraph that begins with a pipe may be the start of a table whose second line
         // has not come: it is not drawn until it is more.
-        let hidden = parsed.last().is_some_and(|(range, b)| {
-            matches!(b, Block::Para(_)) && shown[range.clone()].trim_start().starts_with('|')
-        });
+        let hidden = !self.complete
+            && parsed.last().is_some_and(|(range, b)| {
+                matches!(b, Block::Para(_)) && shown[range.clone()].trim_start().starts_with('|')
+            });
         let ranges: Vec<Range<usize>> = parsed.iter().map(|(range, _)| range.clone()).collect();
         let (commit, tail_shift) = commit_point(&ranges, |at| {
             let at = at.min(shown.len());
