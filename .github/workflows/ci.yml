@@ -20,8 +20,17 @@ jobs:
       - uses: taiki-e/install-action@v2
         with:
           tool: cargo-deny@0.22.3
-      # The same gate as `make check` on a Mac.
-      - run: make check
+      # The same gate as `make check` on a Mac. With `-k` a step that fails does not hide what the
+      # ones after it say.
+      - run: make -k check
+      # The pictures and trees that do not match, for `scripts/take-snapshots.sh`.
+      - if: failure()
+        run: find apps core gallery mobile -name '*.actual.*' | tar -czf snapshots.tar.gz -T -
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: snapshots
+          path: snapshots.tar.gz
       # The app: a release build in a bundle, signed ad hoc.
       - run: scripts/bundle-macos.sh
       - uses: actions/upload-artifact@v4
