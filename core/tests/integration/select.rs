@@ -38,6 +38,7 @@ fn chord(rt: &mut Runtime<Ui>, key: &str, mods: Mods) -> bool {
     rt.key_down(&KeyEvent {
         key: key.to_string(),
         mods,
+        repeat: false,
     })
 }
 

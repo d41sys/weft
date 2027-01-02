@@ -166,7 +166,7 @@ pub use drawn::{mesh, shader};
 pub use drops::{DropAction, DropEvent, DropKind, DropPayload, DropPhase};
 pub use el::{
     Align, ContextEvent, Cursor, DragEvent, DragPhase, Edges, El, Gradient, Justify, Key, KeyEvent,
-    Mods, Role, Shadow, WheelEvent, col, el, memo, row, text, wrap_row,
+    Mods, Role, RoundWay, Shadow, WheelEvent, col, el, memo, row, text, wrap_row,
 };
 pub use field::{
     FIELD_TEXT_INSET, FieldComposition, FieldMouse, FieldSelection, History, text_area, text_field,
@@ -387,8 +387,8 @@ impl Scene for RuntimeCore {
         RuntimeCore::ime_unmark(self);
     }
 
-    fn ime_command(&mut self, selector: &str) -> bool {
-        RuntimeCore::ime_command(self, selector)
+    fn ime_command(&mut self, selector: &str, repeat: bool) -> bool {
+        self.ime_command_with(selector, repeat)
     }
 
     fn ime_cursor_rect(&mut self) -> Option<Rect> {
@@ -722,8 +722,8 @@ impl<S: 'static> Scene for Runtime<S> {
     fn ime_unmark(&mut self) {
         self.core.ime_unmark();
     }
-    fn ime_command(&mut self, selector: &str) -> bool {
-        self.core.ime_command(selector)
+    fn ime_command(&mut self, selector: &str, repeat: bool) -> bool {
+        self.core.ime_command_with(selector, repeat)
     }
     fn ime_cursor_rect(&mut self) -> Option<Rect> {
         self.core.ime_cursor_rect()

@@ -927,6 +927,7 @@ mod tests {
             dy,
             at: Point::new(0.0, 0.0),
             size: weft::Size::new(10.0, 10.0),
+            within: weft::Size::new(10.0, 10.0),
             rtl: false,
         }
     }

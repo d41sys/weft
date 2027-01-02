@@ -1,7 +1,7 @@
 //! Scroll views: one inside another, a log that stays at its end as lines come, and a strip that
 //! scrolls sideways.
 
-use weft::{Align, Cx, Theme, col, row, text};
+use weft::{Align, Cx, Theme, col, row, text, wrap_row};
 
 use super::parts::{Kind, View, button, caption, section, tag, tile};
 use crate::App;
@@ -125,7 +125,7 @@ fn feed(s: &App, cx: &Cx) -> View {
         t,
         "Stick to the end",
         col().grow(1.0).h(0.0).gap(t.spacing.s3).child(log).child(
-            row()
+            wrap_row()
                 .gap(t.spacing.s3)
                 .align(Align::Center)
                 .child(button(

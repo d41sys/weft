@@ -5,7 +5,7 @@ use crate::common;
 
 use accesskit::{Action, ActionData, ActionRequest, NodeId, TreeId};
 use common::{focused, key, node};
-use weft::{Cx, El, KeyEvent, Runtime, col, text};
+use weft::{Cx, El, KeyEvent, Runtime, col, row, text};
 use weft_kit::{ColorPicker, Hsv, Split, SplitAxis, ZoomPan, ZoomPanModel};
 
 struct Ui {
@@ -407,4 +407,65 @@ fn zoom_pan_viewport_supports_keyboard_pan_zoom_and_reset() {
     rt.key_down(&KeyEvent::new("=").ctrl());
     assert!(approx(rt.state().zoom.pan_x, 0.0));
     assert!(approx(rt.state().zoom.zoom, 1.0));
+}
+
+/// A split in a part of a wide window: its divider stays under the pointer, and each pane has its
+/// share whatever it holds.
+#[test]
+fn a_ratio_split_is_dragged_in_the_room_it_has() {
+    fn part(s: &Ui, cx: &Cx) -> El<Ui> {
+        let split = |key: &str, ratio, axis| {
+            let long = text("The first pane holds some words").key(format!("{key}:first"));
+            Split::ratio(key.to_owned(), ratio, long, text("Two")).axis(axis)
+        };
+        row().size(1200.0, 800.0).child(
+            col()
+                .w(306.0)
+                .child(
+                    split("sph", s.h_ratio, SplitAxis::Horizontal)
+                        .on_change(|st: &mut Ui, _, r| st.h_ratio = r)
+                        .build(cx)
+                        .h(200.0),
+                )
+                .child(
+                    split("spv", s.v_ratio, SplitAxis::Vertical)
+                        .on_change(|st: &mut Ui, _, r| st.v_ratio = r)
+                        .build(cx)
+                        .h(206.0),
+                ),
+        )
+    }
+    for steps in [1u8, 8] {
+        let mut rt = Runtime::new(Ui::new(), part, (1200.0, 800.0), 1.0, false);
+        rt.advance(0.0);
+        for (key, way) in [("sph", (60.0, 0.0)), ("spv", (0.0, 40.0))] {
+            let divider = format!("{key}:divider");
+            let from = common::rect(&mut rt, &divider);
+            let (x, y) = (from.x + from.w / 2.0, from.y + from.h / 2.0);
+            rt.pointer_down(x, y);
+            for i in 1..=steps {
+                let part = f32::from(i) / f32::from(steps);
+                rt.pointer_move(x + way.0 * part, y + way.1 * part);
+                rt.frame();
+            }
+            rt.pointer_up(x + way.0, y + way.1);
+            rt.frame();
+            let to = common::rect(&mut rt, &divider);
+            let gone = (to.x - from.x, to.y - from.y);
+            assert!(
+                (gone.0 - way.0).abs() < 0.6 && (gone.1 - way.1).abs() < 0.6,
+                "{key} in {steps} steps went {gone:?}, not {way:?}"
+            );
+        }
+        assert!(
+            (rt.state().h_ratio - 0.7).abs() < 0.01,
+            "{}",
+            rt.state().h_ratio
+        );
+        assert!(
+            (rt.state().v_ratio - 0.6).abs() < 0.01,
+            "{}",
+            rt.state().v_ratio
+        );
+    }
 }

@@ -312,9 +312,14 @@ impl<S: 'static> Dropdown<S> {
             }
         });
         let mut panel = match self.content {
-            Content::Items(items) => dropdown_menu(cx, &format!("{key}:menu"), &key, items, close)
-                .side(self.side)
-                .cross(self.cross),
+            Content::Items(items) => overlay_origin(
+                cx,
+                dropdown_menu(cx, &format!("{key}:menu"), &key, items, close)
+                    .side(self.side)
+                    .cross(self.cross),
+                self.side,
+                self.cross,
+            ),
             Content::Panel { content, rows } => overlay_origin(
                 cx,
                 if rows {

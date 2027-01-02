@@ -286,7 +286,7 @@ pub fn workspace_switcher(s: &App, cx: &Cx) -> El<App> {
                                 b.ws_note = "Create a workspace".into();
                             })
                             .build(cx)
-                            .w(320.0),
+                            .w(stage_w(cx, 320.0)),
                         readout(cx, "ws-switch-note", b.ws_note.as_str()),
                     ],
                 ),
@@ -1138,7 +1138,7 @@ NotificationCenter::new("notifs", words, s.items.clone(), s.filter)
                     NotifFilter::Unread,
                 )
                 .build(cx)
-                .w(420.0),
+                .w(stage_w(cx, 420.0)),
             )
             .description("The Unread filter hides what has been read.")
             .code(
@@ -1215,7 +1215,7 @@ CommentThread::new("thread", words, s.comments.clone())
                 )
                 .resolved(true)
                 .build(cx)
-                .w(520.0),
+                .w(stage_w(cx, 520.0)),
             )
             .description("A resolved thread wears its badge; there are no reactions here.")
             .code(

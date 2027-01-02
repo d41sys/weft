@@ -9,7 +9,7 @@ use weft_kit::{
 };
 
 use crate::App;
-use crate::doc::{DocPage, Example, demos, readout, stack};
+use crate::doc::{DocPage, Example, demos, readout, stack, stage_w};
 
 const SAMPLE: &str = "let total = items.iter().map(|i| i.price).sum();\nlet tax = total * rate;\nprintln!(\"{total} + {tax}\");";
 const CITIES: [&str; 8] = [
@@ -105,7 +105,7 @@ pub fn tag_input(s: &App, cx: &Cx) -> El<App> {
                                 }
                             })
                             .build(cx)
-                            .w(420.0),
+                            .w(stage_w(cx, 420.0)),
                         readout(
                             cx,
                             "tag-input-readout",
@@ -132,7 +132,7 @@ pub fn tag_input(s: &App, cx: &Cx) -> El<App> {
                 TagInput::new("tag-input-off", "Topics", ["archived"], "")
                     .disabled(true)
                     .build(cx)
-                    .w(420.0),
+                    .w(stage_w(cx, 420.0)),
             )
             .code(r#"TagInput::new("topics", "Topics", ["archived"], "").disabled(true).build(cx)"#),
         )
@@ -250,7 +250,7 @@ pub fn currency_input(s: &App, cx: &Cx) -> El<App> {
                             })
                             .on_preset(|s: &mut App, _, amount| es(s).amount = format!("{amount:.2}"))
                             .build(cx)
-                            .w(420.0),
+                            .w(stage_w(cx, 420.0)),
                         readout(
                             cx,
                             "currency-input-readout",
@@ -465,7 +465,7 @@ pub fn search_bar(s: &App, cx: &Cx) -> El<App> {
                             .on_next(|s: &mut App, _| es(s).current += 1)
                             .on_clear(|s: &mut App, _| es(s).query.clear())
                             .build(cx)
-                            .w(420.0),
+                            .w(stage_w(cx, 420.0)),
                         readout(
                             cx,
                             "search-bar-readout",
@@ -501,7 +501,7 @@ pub fn search_bar(s: &App, cx: &Cx) -> El<App> {
                 SearchBar::new("search-bar-plain-field", "Search", "")
                     .placeholder("Search…")
                     .build(cx)
-                    .w(320.0),
+                    .w(stage_w(cx, 320.0)),
             )
             .description("Without handlers for the extras, only the field and its clear button show.")
             .code(r#"SearchBar::new("q", "Search", s.query.as_str()).placeholder("Search…").build(cx)"#),

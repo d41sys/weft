@@ -35,6 +35,7 @@ fn key(rt: &mut Runtime<App>, key: &str, mods: Mods) -> bool {
     rt.key_down(&KeyEvent {
         key: key.into(),
         mods,
+        repeat: false,
     })
 }
 

@@ -8,7 +8,7 @@ use weft_kit::{
 };
 
 use crate::App;
-use crate::doc::{DocPage, Example, demos, readout, stack};
+use crate::doc::{DocPage, Example, demos, readout, stack, stage_w};
 
 const BRAND: [(&str, &str, (u8, u8, u8)); 6] = [
     ("indigo", "Indigo", (79, 70, 229)),
@@ -145,7 +145,7 @@ pub fn color_input(s: &App, cx: &Cx) -> El<App> {
                             .bind(&st.input_model, |s: &mut App| &mut co(s).input_model)
                             .on_change(|s: &mut App, _, c| co(s).input = c)
                             .build(cx)
-                            .w(320.0),
+                            .w(stage_w(cx, 320.0)),
                         readout(
                             cx,
                             "color-input-readout",

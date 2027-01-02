@@ -11,7 +11,7 @@ use crate::keep::NodeId;
 
 /// How far the pointer goes from where the button went down before a press on something
 /// draggable becomes a drag, in px.
-const SLOP: f32 = 4.0;
+pub(super) const SLOP: f32 = 4.0;
 
 /// A press on a draggable element, which a move of the pointer turns into a drag.
 pub(super) struct Pick {

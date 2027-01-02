@@ -2803,6 +2803,7 @@ mod tests {
             dy,
             at: Point::new(0.0, 0.0),
             size: Size::new(400.0, 300.0),
+            within: Size::new(400.0, 300.0),
             rtl: false,
         };
         m.drag_item("b", ev(DragPhase::Start, 0.0, 0.0));

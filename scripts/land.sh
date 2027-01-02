@@ -148,6 +148,10 @@ until gh pr checks "$pr" --required --watch --fail-fast --interval 30 >/dev/null
   [ "$tries" -lt 10 ] || die "#$pr: CI cannot be read (gh pr checks $pr)"
   sleep "${LAND_RETRY_SECONDS:-30}"
 done
+# For GitHub a check that was skipped, as on a draft, has passed.
+skipped=$(gh pr checks "$pr" --required --json name,bucket \
+  -q '[.[] | select(.bucket == "skipping") | .name] | join(", ")') || die "#$pr: CI cannot be read (gh pr checks $pr)"
+[ -z "$skipped" ] || die "#$pr: skipped in CI: $skipped"
 gh pr merge "$pr" --merge --match-head-commit "$oid" || die "#$pr was not merged"
 echo "merged #$pr"
 tidy
