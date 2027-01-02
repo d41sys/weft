@@ -193,7 +193,7 @@ fn rects(node: &Value, field: &str) -> Vec<(f32, f32, f32, f32)> {
 }
 
 /// The shaped text of every text element, in paint order.
-fn layouts(rt: &mut Runtime<Doc>) -> Vec<Arc<TextLayout>> {
+fn layouts<S>(rt: &mut Runtime<S>) -> Vec<Arc<TextLayout>> {
     rt.frame()
         .cmds
         .iter()
@@ -803,4 +803,108 @@ fn non_finite_and_negative_inline_box_dimensions_layout_finitely() {
     for g in &layout.glyphs {
         assert!(g.x.is_finite() && g.y.is_finite() && g.advance.is_finite());
     }
+}
+
+#[test]
+fn a_tall_box_that_is_a_link_is_pressed_all_the_way_up() {
+    use weft_core::inline_box;
+
+    struct Opened(Vec<String>);
+    fn v(_: &Opened, _: &Cx) -> El<Opened> {
+        col().pad(10.0).child(
+            rich([
+                span("See "),
+                inline_box(40.0, 40.0).link("https://example.org/pic"),
+                span(" and "),
+                span("more").link("https://example.org/more"),
+            ])
+            .key("p")
+            .on_link(|s: &mut Opened, _, url| s.0.push(url.to_string())),
+        )
+    }
+    let mut rt = Runtime::new(Opened(Vec::new()), v, (400.0, 200.0), 1.0, false);
+    let tree = rt.tree();
+    let of = |key: &str, field: &str| rects(find(&tree, key).expect("the link"), field)[0];
+    let (x, y, w, h) = of("p/link-0", "fragments");
+    assert!(
+        (w - 40.0).abs() < 0.01 && (h - 40.0).abs() < 0.01,
+        "{w} x {h}"
+    );
+    assert_eq!(of("p/link-0", "bounds"), (x, y, w, h));
+    assert!(rt.press_at(x + 20.0, y + 5.0), "near its top");
+    assert_eq!(rt.state().0, ["https://example.org/pic"]);
+    // The link of words on the same line is as tall as its letters.
+    let words = of("p/link-1", "fragments");
+    assert!(words.3 < 30.0 && words.1 > y + 5.0, "{words:?}");
+}
+
+/// The bounds of the first layer that is drawn.
+fn layer_bounds<S>(rt: &mut Runtime<S>) -> weft_core::Rect {
+    rt.frame()
+        .cmds
+        .iter()
+        .find_map(|c| match c {
+            Cmd::PushLayer(l) => Some(l.bounds),
+            _ => None,
+        })
+        .expect("a layer")
+}
+
+#[test]
+fn the_layer_of_a_faded_text_holds_what_reaches_out_of_its_box_and_no_more() {
+    enum Of {
+        Highlight,
+        Wide,
+        Inside,
+    }
+    fn v(of: &Of, _: &Cx) -> El<Of> {
+        col().pad(20.0).child(match of {
+            Of::Highlight => rich([span("marked").background(YELLOW), span(" words")])
+                .key("p")
+                .opacity(0.5),
+            Of::Wide => text(FOX)
+                .key("p")
+                .wrap(false)
+                .w(60.0)
+                .fill(RED)
+                .opacity(0.5),
+            Of::Inside => rich([span("plain "), span("words").color(BLUE)])
+                .key("p")
+                .w(200.0)
+                .fill(RED)
+                .opacity(0.5),
+        })
+    }
+    let at = |of: Of| Runtime::new(of, v, (400.0, 200.0), 1.0, false);
+
+    let mut rt = at(Of::Highlight);
+    let bounds = layer_bounds(&mut rt);
+    let mark = rt
+        .frame()
+        .cmds
+        .iter()
+        .find_map(|c| match c {
+            Cmd::Rect {
+                rect,
+                paint: weft_gfx::Paint::Solid(p),
+                ..
+            } if *p == YELLOW => Some(*rect),
+            _ => None,
+        })
+        .expect("the highlight");
+    assert!(
+        bounds.x <= mark.x && bounds.right() > mark.right() - 0.01,
+        "{bounds:?} holds {mark:?}"
+    );
+
+    let mut rt = at(Of::Wide);
+    let wide = layouts(&mut rt).remove(0).size.w;
+    let bounds = layer_bounds(&mut rt);
+    assert!(
+        wide > 200.0 && bounds.w > wide - 0.01,
+        "{bounds:?} holds {wide}"
+    );
+
+    let mut rt = at(Of::Inside);
+    assert_eq!(layer_bounds(&mut rt), rt.rect_of("p").expect("the text"));
 }

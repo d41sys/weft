@@ -867,3 +867,44 @@ expect-a11y cur-item current = item
     let opts = Options::new("current.weft", std::env::temp_dir());
     script::run(&mut rt, source, &opts).unwrap();
 }
+
+/// What a region says: a status in it, and a live region of its own in it.
+#[derive(Default)]
+struct Notes {
+    status: Option<&'static str>,
+    own: Option<&'static str>,
+}
+
+/// What is told for `change`, made while a tool is attached, and for what follows from it.
+fn told_for(change: impl FnOnce(&mut Notes)) -> Vec<(Live, String)> {
+    fn v(s: &Notes, _: &Cx) -> El<Notes> {
+        col()
+            .live(Live::Polite)
+            .child(text("Notes"))
+            .children(s.status.map(|t| row().role(Role::Status).child(text(t))))
+            .children(s.own.map(|t| row().live(Live::Assertive).child(text(t))))
+    }
+    let mut rt = Runtime::new(Notes::default(), v, (300.0, 200.0), 1.0, false);
+    rt.set_a11y_active(true);
+    rt.a11y_update().expect("the tree");
+    rt.update(|s, _| change(s));
+    let mut said = Vec::new();
+    for _ in 0..3 {
+        let update = rt.a11y_update();
+        said.extend(update.as_ref().map(announced).unwrap_or_default());
+        rt.advance(1.0);
+    }
+    said
+}
+
+#[test]
+fn a_live_region_in_another_is_told_once_by_itself() {
+    assert_eq!(
+        told_for(|s| s.status = Some("Saved")),
+        [(Live::Polite, "Saved".to_string())]
+    );
+    assert_eq!(
+        told_for(|s| s.own = Some("Lost")),
+        [(Live::Assertive, "Lost".to_string())]
+    );
+}

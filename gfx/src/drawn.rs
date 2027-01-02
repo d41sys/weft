@@ -209,7 +209,11 @@ impl Shader {
         Shader::checked(
             source,
             Kind::Picture,
-            include_str!("shaders/drawn_picture.wgsl"),
+            concat!(
+                include_str!("shaders/drawn_picture.wgsl"),
+                "\n",
+                include_str!("shaders/drawn_full.wgsl")
+            ),
         )
     }
 
@@ -243,7 +247,7 @@ impl Shader {
             concat!(
                 include_str!("shaders/drawn_effect.wgsl"),
                 "\n",
-                include_str!("shaders/drawn_picture.wgsl")
+                include_str!("shaders/drawn_full.wgsl")
             ),
         )?;
         let mut effects = EFFECTS.lock().unwrap_or_else(PoisonError::into_inner);
@@ -753,12 +757,14 @@ pub struct LayerEffect {
     pub rect: Rect,
 }
 
-/// The picture of a layer: where its first texel is, texels to a logical px, and its size.
+/// The picture of a layer: where its first texel is, texels to a logical px, its size, and
+/// whether its colours are in Display P3.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct LayerPicture {
     pub origin: Point,
     pub scale: f32,
     pub size: (u32, u32),
+    pub wide: bool,
 }
 
 impl LayerEffect {
@@ -784,7 +790,12 @@ impl LayerEffect {
             self.progress,
             0.0,
         ];
-        u.light = [picture.size.0 as f32, picture.size.1 as f32, 0.0, 0.0];
+        u.light = [
+            picture.size.0 as f32,
+            picture.size.1 as f32,
+            f32::from(picture.wide),
+            0.0,
+        ];
         for (to, from) in u.values.iter_mut().zip(&self.values) {
             *to = *from;
         }

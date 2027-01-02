@@ -105,6 +105,49 @@ fn end_alignment_and_left_alignment_swap_in_a_right_to_left_paragraph() {
 }
 
 #[test]
+fn a_mark_added_to_a_line_leaves_its_letters_where_its_paragraph_puts_them() {
+    // The last line of each starts with a word of the other direction.
+    let cases = [
+        (
+            "\u{5D0}\u{5D1} \u{5D2}\u{5D3} \u{5D4}\u{5D5} \u{5D6}\u{5D7}",
+            "abc \u{5D0}\u{5D1}",
+            true,
+        ),
+        ("hello hello hello hello", "\u{5D0}\u{5D1} abc", false),
+    ];
+    for (first, last, rtl) in cases {
+        let paragraph = format!("{first} {last}");
+        let text = format!("{paragraph}\nmore");
+        let room = lay(first, with(Direction::Auto, TextAlign::Start, None))
+            .size
+            .w
+            + 1.0;
+        let whole = lay(&text, with(Direction::Auto, TextAlign::Start, Some(room)));
+        let cut = lay(
+            &text,
+            LayoutOptions {
+                max_lines: Some(2),
+                ellipsis: true,
+                ..with(Direction::Auto, TextAlign::Start, Some(room))
+            },
+        );
+        // The letters of the second line from left to right.
+        let order = |l: &TextLayout| -> Vec<usize> {
+            let line = &l.lines[1];
+            assert_eq!(&text[line.range.clone()], last);
+            assert_eq!(line.rtl, rtl);
+            let mut glyphs = l.glyphs[line.glyphs.clone()].to_vec();
+            glyphs.sort_by(|a, b| a.x.total_cmp(&b.x));
+            glyphs.iter().map(|g| g.cluster as usize).collect()
+        };
+        let mut want = order(&whole);
+        // The mark stands for what comes after the line.
+        want.insert(if rtl { 0 } else { want.len() }, paragraph.len());
+        assert_eq!(order(&cut), want, "{text:?}");
+    }
+}
+
+#[test]
 fn a_right_to_left_line_that_wraps_keeps_its_visible_letters_inside_the_width() {
     let words = "\u{5D0}\u{5D1} \u{5D2}\u{5D3} \u{5D4}\u{5D5} \u{5D6}\u{5D7}";
     let one = lay(words, with(Direction::Rtl, TextAlign::Start, None))

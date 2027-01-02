@@ -659,3 +659,31 @@ fn a_view_and_a_handler_hear_that_the_window_has_the_keys() {
     assert!(rt.rect_of("away").is_some());
     assert_eq!(rt.state().events, ["true", "false", "lost"]);
 }
+
+#[test]
+fn the_colour_in_place_of_a_material_fades_and_moves_with_its_element() {
+    fn v(_: &App, _: &Cx) -> El<App> {
+        el().child(
+            el().w(100.0)
+                .h(60.0)
+                .material(Material::Sidebar)
+                .opacity(0.5)
+                .translate(50.0, 0.0),
+        )
+    }
+    let mut rt = Runtime::new(App::default(), v, (320.0, 200.0), 1.0, false);
+    let cmds = &rt.frame().cmds;
+    let layer = cmds
+        .iter()
+        .position(|c| matches!(c, Cmd::PushLayer(l) if l.opacity == 0.5))
+        .expect("the element's layer");
+    let end = cmds
+        .iter()
+        .position(|c| matches!(c, Cmd::PopLayer))
+        .expect("its end");
+    let fill = cmds
+        .iter()
+        .position(|c| matches!(c, Cmd::Rect { rect, .. } if (rect.w, rect.h) == (100.0, 60.0)))
+        .expect("the colour");
+    assert!(layer < fill && fill < end, "{layer} < {fill} < {end}");
+}

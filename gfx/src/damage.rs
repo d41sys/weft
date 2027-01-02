@@ -2,10 +2,18 @@
 
 use std::sync::Arc;
 
-use weft_base::{Radii, Rect};
+use weft_base::{Point, Radii, Rect};
 
 use crate::filters;
 use crate::{Cmd, DisplayList, Layer, Paint};
+
+/// The box of a text drawn at `origin`. Lines that end at the end of a wider box start past the
+/// size of the text.
+pub(crate) fn text_box(origin: &Point, layout: &weft_text::TextLayout) -> Rect {
+    let right = |l: &weft_text::LineInfo| l.x + l.width;
+    let w = layout.lines.iter().map(right).fold(layout.size.w, f32::max);
+    Rect::new(origin.x, origin.y, w, layout.size.h)
+}
 
 /// Equality that avoids deep comparisons when the shared data is the same allocation.
 pub(crate) fn cmds_equal(a: &Cmd, b: &Cmd) -> bool {
@@ -226,12 +234,7 @@ impl Tracker {
                 }
             }
             Cmd::Text { origin, layout, .. } => {
-                let em = layout.em;
-                // Lines that end at the end of a wider box start past the size of the text.
-                let right = |l: &weft_text::LineInfo| l.x + l.width;
-                let w = layout.lines.iter().map(right).fold(layout.size.w, f32::max);
-                let r = Rect::new(origin.x, origin.y, w, layout.size.h);
-                self.lift(r.outset(2.0 + 0.3 * em))
+                self.lift(text_box(origin, layout).outset(2.0 + 0.3 * layout.em))
             }
             Cmd::Path {
                 path,

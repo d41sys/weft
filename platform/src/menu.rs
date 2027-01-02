@@ -14,7 +14,7 @@
 //! chord is an item's. (Off macOS the host does the handling; the menu only shows the chord.) Only a chord with Command is given to the menu, because a chord with no
 //! Command would be taken from the text the person is typing.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, VecDeque};
 use std::sync::LazyLock;
 
 use weft_catalog::{Catalog, ENGINE_ENGLISH, Message as CatalogMessage};
@@ -477,19 +477,18 @@ pub(crate) fn on_chosen(chosen: Chosen) {
 }
 
 thread_local! {
-    /// The chord each item of the installed menu bar shows, by the item's number.
-    static CHORDS: std::cell::RefCell<std::collections::HashMap<u32, KeyEvent>> =
-        std::cell::RefCell::new(std::collections::HashMap::new());
+    /// The items of the installed menu bar by their numbers, with the chord each shows, and of
+    /// the bars before it: a menu of one of them may still be open.
+    static CHORDS: std::cell::RefCell<VecDeque<HashMap<u32, Option<KeyEvent>>>> =
+        const { std::cell::RefCell::new(VecDeque::new()) };
 }
 
-/// The chords the items of `bar` show, by their numbers: the items that have none are not in it.
-pub(crate) fn chords_of(bar: &MenuBar) -> std::collections::HashMap<u32, KeyEvent> {
-    fn walk(menu: &Menu, out: &mut std::collections::HashMap<u32, KeyEvent>) {
+/// The items of `bar` by their numbers, with the chord each shows.
+pub(crate) fn chords_of(bar: &MenuBar) -> HashMap<u32, Option<KeyEvent>> {
+    fn walk(menu: &Menu, out: &mut HashMap<u32, Option<KeyEvent>>) {
         for entry in &menu.entries {
             match entry {
-                Entry::Item(Item {
-                    id, key: Some(key), ..
-                }) => {
+                Entry::Item(Item { id, key, .. }) => {
                     out.insert(*id, key.clone());
                 }
                 Entry::Submenu(sub) => walk(sub, out),
@@ -497,22 +496,35 @@ pub(crate) fn chords_of(bar: &MenuBar) -> std::collections::HashMap<u32, KeyEven
             }
         }
     }
-    let mut out = std::collections::HashMap::new();
+    let mut out = HashMap::new();
     for menu in &bar.menus {
         walk(menu, &mut out);
     }
     out
 }
 
-/// The chord the item of the installed menu bar with this number shows. `None` for an item with
-/// none, and for one that is not in the bar (an item of the status item's menu, say).
+/// How many bars that are no longer installed keep their chords.
+const BARS_KEPT: usize = 64;
+
+/// The chord the item of the menu bar with this number shows, as the newest bar that has the item
+/// says. `None` for an item with none, and for one that is not in the bar (an item of the status
+/// item's menu, say).
 pub(crate) fn chord_of(id: u32) -> Option<KeyEvent> {
-    CHORDS.with(|c| c.borrow().get(&id).cloned())
+    CHORDS.with(|c| {
+        c.borrow()
+            .iter()
+            .find_map(|bar| bar.get(&id))
+            .cloned()
+            .flatten()
+    })
 }
 
 /// Puts `bar` in the system's menu bar in the place of what was there.
 pub(crate) fn install(bar: &MenuBar) {
-    CHORDS.with(|c| *c.borrow_mut() = chords_of(bar));
+    CHORDS.with_borrow_mut(|bars| {
+        bars.push_front(chords_of(bar));
+        bars.truncate(BARS_KEPT);
+    });
     #[cfg(not(target_os = "macos"))]
     ACCELERATORS.with(|t| *t.borrow_mut() = accelerators_of(bar));
     imp::install(bar);
@@ -524,7 +536,6 @@ pub(crate) use imp::menu_for;
 #[cfg(target_os = "macos")]
 mod imp {
     use std::cell::RefCell;
-    use std::collections::HashMap;
     use std::sync::{LazyLock, Mutex};
 
     use objc2::ClassType;
@@ -545,9 +556,6 @@ mod imp {
     static CHOSEN: Mutex<Option<Chosen>> = Mutex::new(None);
 
     thread_local! {
-        /// Whether each item of the app is enabled, by its number: what the system asks before it
-        /// shows an item or takes its chord.
-        static ENABLED: RefCell<HashMap<u32, bool>> = RefCell::new(HashMap::new());
         static TARGET: RefCell<Option<Retained<AnyObject>>> = const { RefCell::new(None) };
     }
 
@@ -587,7 +595,7 @@ mod imp {
         // SAFETY: `sender` is non-null and the system passes the item that was chosen.
         let tag: isize = unsafe { msg_send![&*sender, tag] };
         let chosen = CHOSEN.lock().unwrap_or_else(|e| e.into_inner()).clone();
-        if let (Some(chosen), Ok(id)) = (chosen, u32::try_from(tag)) {
+        if let (Some(chosen), Some((id, _))) = (chosen, of_tag(tag)) {
             chosen(id);
         }
     }
@@ -598,11 +606,17 @@ mod imp {
         }
         // SAFETY: `item` is non-null and the system passes the item to validate.
         let tag: isize = unsafe { msg_send![&*item, tag] };
-        let on = u32::try_from(tag)
-            .ok()
-            .and_then(|id| ENABLED.with(|e| e.borrow().get(&id).copied()))
-            .unwrap_or(true);
-        Bool::new(on)
+        Bool::new(of_tag(tag).is_none_or(|(_, enabled)| enabled))
+    }
+
+    /// What an item carries: its number, and whether it is enabled, which the system asks before
+    /// it shows an item or takes its chord.
+    fn tag_of(id: u32, enabled: bool) -> isize {
+        (id as isize) << 1 | isize::from(enabled)
+    }
+
+    fn of_tag(tag: isize) -> Option<(u32, bool)> {
+        Some((u32::try_from(tag >> 1).ok()?, tag & 1 == 1))
     }
 
     fn string_item(
@@ -633,12 +647,11 @@ mod imp {
         // SAFETY: the target outlives the item: it is kept for the life of the thread.
         unsafe {
             made.setTarget(Some(&target()));
-            made.setTag(item.id as isize);
+            made.setTag(tag_of(item.id, item.enabled));
         }
         if item.checked {
             made.setState(NSControlStateValueOn);
         }
-        ENABLED.with(|e| e.borrow_mut().insert(item.id, item.enabled));
         made
     }
 
@@ -963,18 +976,28 @@ mod tests {
             ..MenuBar::default()
         };
         let chords = chords_of(&bar);
-        assert_eq!(chords.len(), 3);
-        assert_eq!(chords[&0], KeyEvent::new("n").cmd());
-        assert_eq!(chords[&2], KeyEvent::new("o").cmd().shift());
-        assert_eq!(chords[&5], KeyEvent::new("g").cmd());
-        assert!(!chords.contains_key(&1), "no chord");
-        // What is installed is what is asked for, and a new bar replaces it.
+        assert_eq!(chords.len(), 4);
+        assert_eq!(chords[&0], Some(KeyEvent::new("n").cmd()));
+        assert_eq!(chords[&2], Some(KeyEvent::new("o").cmd().shift()));
+        assert_eq!(chords[&5], Some(KeyEvent::new("g").cmd()));
+        assert_eq!(chords[&1], None, "no chord");
+        // A menu of the bar before may be open still: its items keep their chords.
         install(&bar);
         assert_eq!(chord_of(2), Some(KeyEvent::new("o").cmd().shift()));
         assert_eq!(chord_of(1), None);
         assert_eq!(chord_of(99), None);
         install(&MenuBar::default());
+        assert_eq!(chord_of(2), Some(KeyEvent::new("o").cmd().shift()));
+        for _ in 0..BARS_KEPT {
+            install(&MenuBar::default());
+        }
         assert_eq!(chord_of(2), None);
+        // An item that no longer shows a chord does not go by the one it had.
+        install(&bar);
+        let mut without = bar.clone();
+        without.menus[1].entries = vec![with(5, None)];
+        install(&without);
+        assert_eq!(chord_of(5), None);
     }
 
     #[test]

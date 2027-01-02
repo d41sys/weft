@@ -2,7 +2,7 @@
 //! value after a number of plays, and is not played with reduced motion or a hidden window.
 
 use weft_core::motion::Motion;
-use weft_core::{Color, Cx, El, Repeat, Runtime, col, el};
+use weft_core::{Color, Cx, El, Repeat, Runtime, Transition, col, el};
 use weft_gfx::{Cmd, Paint};
 
 struct Dot {
@@ -392,4 +392,44 @@ fn settle_still_waits_for_plays_that_end() {
     weft_core::script::run(&mut rt, "settle\n", &options).expect("settles");
     assert!(!rt.is_animating(), "five legs of a second, then at rest");
     assert!(near(opacity(&mut rt), 0.2));
+}
+
+/// A box that its `enter` turns for as long as it is there.
+fn turning(motion: &Motion, _: &Cx) -> El<Motion> {
+    col().child(
+        el().key("spin")
+            .size(20.0, 10.0)
+            .fill(Color::BLACK)
+            .enter(Transition::new(*motion).turn(-360.0)),
+    )
+}
+
+/// Whether the box is drawn turned: in a layer of its own.
+fn turned(rt: &mut Runtime<Motion>) -> bool {
+    rt.frame()
+        .cmds
+        .iter()
+        .any(|c| matches!(c, Cmd::PushLayer(l) if !l.transform.is_identity()))
+}
+
+#[test]
+fn reduced_motion_leaves_an_element_that_spins_upright_and_it_spins_again_after() {
+    for alternate in [false, true] {
+        let motion = Motion::linear(1.0).repeat(Repeat::Forever, alternate);
+        let mut rt = Runtime::new(motion, turning, (100.0, 50.0), 1.0, false);
+        rt.frame();
+        rt.advance(0.3);
+        assert!(turned(&mut rt));
+
+        rt.set_reduced_motion(true);
+        assert!(!turned(&mut rt), "upright at once");
+        rt.advance(1.0);
+        assert!(!turned(&mut rt) && !rt.is_animating());
+
+        rt.set_reduced_motion(false);
+        rt.frame();
+        assert!(rt.is_animating());
+        rt.advance(0.3);
+        assert!(turned(&mut rt), "it spins again");
+    }
 }

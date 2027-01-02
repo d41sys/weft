@@ -1544,7 +1544,9 @@ struct Laying<'a> {
 
 fn resolve_math_color(name: &str, t: &Theme, fallback: Color) -> Color {
     let s = name.trim();
-    if let Some(hex) = s.strip_prefix('#') {
+    if let Some(hex) = s.strip_prefix('#')
+        && hex.bytes().all(|b| b.is_ascii_hexdigit())
+    {
         if hex.len() == 6
             && let (Ok(r), Ok(g), Ok(b)) = (
                 u8::from_str_radix(&hex[0..2], 16),

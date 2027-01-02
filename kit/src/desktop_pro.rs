@@ -235,20 +235,23 @@ impl<S: 'static> WorkspaceSwitcher<S> {
 // 2. ApiKeyManager (Developer / BYOK Secret Vault)
 // ---------------------------------------------------------------------------
 
-/// Masks an API key secret keeping the prefix and last 4 characters visible
-/// (e.g. `"wft_live_••••9a3f"`).
+/// Masks an API key secret, keeping a prefix and up to the last 4 characters visible
+/// (e.g. `"wft_••••9a3f"`). At least half of the secret, and at least 8 characters of it, stay
+/// hidden: a short one shows less of its prefix, then less of its end.
 pub fn mask_api_key(secret: &str) -> String {
     let chars: Vec<char> = secret.chars().collect();
-    if chars.len() <= 8 {
+    let shown = chars.len().saturating_sub(chars.len().div_ceil(2).max(8));
+    if shown == 0 {
         return "••••••••".to_string();
     }
-    let prefix_len = secret
-        .find('_')
-        .map(|i| (i + 1).min(9))
-        .unwrap_or(4)
-        .min(chars.len().saturating_sub(4));
+    let suffix_len = shown.min(4);
+    let prefix_len = chars
+        .iter()
+        .position(|&c| c == '_')
+        .map_or(4, |i| (i + 1).min(9))
+        .min(shown - suffix_len);
     let prefix: String = chars[..prefix_len].iter().collect();
-    let suffix: String = chars[chars.len() - 4..].iter().collect();
+    let suffix: String = chars[chars.len() - suffix_len..].iter().collect();
     format!("{prefix}••••{suffix}")
 }
 
@@ -1270,6 +1273,23 @@ mod tests {
     fn mask_api_key_preserves_prefix_and_last_four_chars() {
         assert_eq!(mask_api_key("wft_live_8392ab199a3f"), "wft_••••9a3f");
         assert_eq!(mask_api_key("short"), "••••••••");
+    }
+
+    #[test]
+    fn mask_api_key_keeps_half_of_a_secret_and_at_least_eight_characters_hidden() {
+        assert_eq!(mask_api_key("abcdefgh"), "••••••••");
+        assert_eq!(mask_api_key("abcdefghi"), "••••i");
+        assert_eq!(mask_api_key("hunter2_pass"), "••••pass");
+        assert_eq!(mask_api_key("abcdefg_ijklmnop"), "abcd••••mnop");
+        for n in 0..64 {
+            for at in 0..n {
+                let secret: String = (0..n).map(|i| if i == at { '_' } else { 'x' }).collect();
+                let masked = mask_api_key(&secret);
+                let shown = masked.chars().filter(|&c| c != '•').count();
+                let hidden = n - shown;
+                assert!(hidden >= n.min(8) && hidden * 2 >= n, "{secret}: {masked}");
+            }
+        }
     }
 
     #[test]

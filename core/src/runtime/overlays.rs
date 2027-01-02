@@ -33,12 +33,8 @@ impl RuntimeCore {
             return;
         }
         let open = |k: &Key| self.is_sub_open(k);
-        for (n, mut el) in overlay::lift(root, &open).into_iter().enumerate() {
-            if el.props.key.is_none() {
-                el.props.key = Some(Key::from(format!("overlay#{n}")));
-            }
-            root.children.push(el);
-        }
+        let lifted = overlay::lift(root, &open);
+        root.children.extend(lifted);
         if let Some(mut menu) = self.auto_menu_el() {
             let subs = overlay::lift(&mut menu, &open);
             root.children.push(menu);
@@ -162,8 +158,28 @@ impl RuntimeCore {
             .collect()
     }
 
+    /// Whether `path` is in an overlay that was written in the overlay `top`, however deep: the
+    /// list of a select in a popover.
+    fn owns(&self, top: usize, path: &[usize]) -> bool {
+        path.iter().any(|&i| {
+            let mut at = i;
+            for _ in 0..self.nodes.len() {
+                let owner = self.nodes[at].props.overlay.as_deref();
+                let owner = owner.and_then(|o| o.owner.as_ref());
+                let Some(owner) = owner.and_then(|k| self.find_key(k.as_str())) else {
+                    return false;
+                };
+                if owner == top {
+                    return true;
+                }
+                at = owner;
+            }
+            false
+        })
+    }
+
     /// The press at `path` closes the overlays that keep the focus where it is, those it is not
-    /// on and that it is not on the anchor of; it goes on to what it is on.
+    /// on, in one of or on the anchor of; it goes on to what it is on.
     pub(super) fn dismiss_quiet(&mut self, path: &[usize]) {
         let mut handlers = Vec::new();
         for i in self.quiet_overlays() {
@@ -177,7 +193,7 @@ impl RuntimeCore {
                 Anchor::Key(k) => self.find_key(k.as_str()).is_some_and(|a| path.contains(&a)),
                 _ => false,
             };
-            if let (false, Some(h)) = (on_anchor, o.on_dismiss.clone()) {
+            if let (false, Some(h)) = (on_anchor || self.owns(i, path), o.on_dismiss.clone()) {
                 handlers.push(h);
             }
         }
@@ -254,7 +270,9 @@ impl RuntimeCore {
             if self.layers.iter().all(|l| l.id != id) {
                 let layer = Layer {
                     id,
-                    back: self.focus,
+                    // A dialog opened from a menu takes the place of it, and gives the focus back
+                    // to what the menu would have.
+                    back: self.focus.or_else(|| gone.take().flatten()),
                     row: self.list_row_of(i),
                     dismiss: self.nodes[i]
                         .props

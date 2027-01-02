@@ -48,6 +48,14 @@ fn rules(tree: &Value) -> Vec<B> {
 }
 
 #[test]
+fn a_color_that_is_not_hex_digits_is_drawn_in_the_ink_of_the_text() {
+    for color in ["#1é234", "#€", "#é1", "#+1+2+3", "#12345", "#"] {
+        let tree = tree_of(&format!("$$\\textcolor{{{color}}}{{x}}$$"));
+        glyph(&tree, "x");
+    }
+}
+
+#[test]
 fn a_fraction_has_its_numerator_over_a_rule_over_its_denominator() {
     let tree = tree_of("$$\\frac{abc}{x}$$");
     let (num, den) = (glyph(&tree, "abc"), glyph(&tree, "x"));

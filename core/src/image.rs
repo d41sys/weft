@@ -37,6 +37,7 @@ mod icc;
 mod jpeg;
 
 use std::collections::{HashMap, VecDeque};
+use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
@@ -239,7 +240,7 @@ impl Picture {
         if bytes.starts_with(b"\x89PNG") {
             return Ok(bytes.to_vec());
         }
-        let decoded = decode::decode(&bytes, u32::MAX)?;
+        let decoded = decode::decode_full(&bytes, u32::MAX)?;
         let first = &decoded.frames[0].levels[0];
         encode::png(first.width, first.height, &first.rgba)
     }
@@ -367,6 +368,9 @@ struct Entry {
     /// The longest side, in px, a decode that is under way was asked to keep at least; `None`
     /// when none is.
     inflight: Option<u32>,
+    /// The longest side the decode that gave the pixels kept was asked for; 0 once some of them
+    /// were let go. Another decode at no more than this would give the same.
+    asked: u32,
     /// A decode at a larger size failed: the pixels there are stay.
     stuck: bool,
 }
@@ -485,6 +489,7 @@ impl Pictures {
                                 used: self.tick,
                                 source: p.source.clone(),
                                 inflight: None,
+                                asked: 0,
                                 stuck: false,
                             },
                         );
@@ -497,6 +502,7 @@ impl Pictures {
                                 used: self.tick,
                                 source: p.source.clone(),
                                 inflight: Some(want),
+                                asked: 0,
                                 stuck: false,
                             },
                         );
@@ -528,19 +534,27 @@ impl Pictures {
                 continue;
             }
             if !p.decoded.covers(w, h) && !p.decoded.is_whole() {
+                // A decode keeps the picture's proportions, so a box of another shape (`Fill`) is
+                // covered when the side it stretches most is.
+                let (pw, ph) = (f64::from(p.decoded.width), f64::from(p.decoded.height));
+                let longest = (f64::from(w) / pw).max(f64::from(h) / ph) * pw.max(ph)
+                    - f64::from(decoded::SLACK);
                 // Sizes in steps of two, so that a pinch asks for a decode at each of a few sizes
                 // and not each of a hundred.
-                let side = (w.max(h).min(decode::MAX_SIDE as f32).ceil() as u32)
+                let side = (longest.min(f64::from(decode::MAX_SIDE)).ceil() as u32)
                     .clamp(1, decode::MAX_SIDE)
                     .next_power_of_two()
                     .min(decode::MAX_SIDE);
-                if !e.stuck && e.inflight.is_none_or(|asked| asked < side) {
+                // The system's decoder rounds a side as it likes, and a file may have changed: a
+                // decode that did not bring what was wanted is not asked for again.
+                if !e.stuck && e.asked < side && e.inflight.is_none_or(|asked| asked < side) {
                     e.inflight = Some(side);
                     let (key, source) = (key.clone(), e.source.clone());
                     self.submit(key, source, side);
                 }
             } else if let Some(smaller) = p.decoded.trimmed(w, h) {
                 p.decoded = Arc::new(smaller);
+                e.asked = 0;
                 changed = true;
             }
         }
@@ -603,6 +617,9 @@ impl Pictures {
             };
             if e.inflight.is_some_and(|asked| asked <= want) {
                 e.inflight = None;
+            }
+            if result.is_ok() {
+                e.asked = want;
             }
             e.slot = match (result, std::mem::replace(&mut e.slot, Slot::Loading)) {
                 // Larger pixels of a picture that is shown: it goes on where it was.
@@ -762,7 +779,9 @@ fn read_file_into(path: &Path, buf: &mut Vec<u8>) -> Result<(), String> {
 }
 
 fn run_job(source: &Source, want: u32, staging: &mut Vec<u8>) -> Result<Decoded, String> {
-    let result = match source {
+    // A decoder that panics on a file must not take its worker along, which would stay counted
+    // and leave fewer for every other picture.
+    let result = catch_unwind(AssertUnwindSafe(|| match source {
         Source::Bytes(b) => decode::decode(b, want),
         Source::File(p) => read_file_into(p, staging).and_then(|()| decode::decode(staging, want)),
         Source::Rgba(d) => Ok(Decoded::still_raw(
@@ -773,7 +792,8 @@ fn run_job(source: &Source, want: u32, staging: &mut Vec<u8>) -> Result<Decoded,
         Source::Icon(p) => weft_platform::file_icon(p, want.clamp(16, 1024))
             .ok_or_else(|| format!("the system has no icon for {}", p.display()))
             .and_then(|b| decode::decode(&b, want)),
-    };
+    }))
+    .unwrap_or_else(|_| Err("the picture could not be decoded".into()));
     staging.clear();
     if staging.capacity() > MAX_STAGING_KEEP {
         staging.shrink_to(MAX_STAGING_KEEP);
@@ -863,10 +883,48 @@ mod tests {
                 used: 0,
                 source: Source::Bytes(Arc::from([])),
                 inflight: None,
+                asked: 0,
                 stuck: false,
             },
         );
         (pics, key)
+    }
+
+    #[test]
+    fn a_picture_whose_decode_gave_all_it_can_is_not_decoded_again() {
+        // A hair over what is kept, by the rounding of the layout.
+        let (mut pics, key) = ready_pictures(10, (3584, 3577), (512, 511));
+        pics.fit(&HashMap::from([(key.clone(), (512.0, 511.000_03))]));
+        assert!(!pics.loading());
+
+        // A decoder that rounded the short side down: a decode at that size was had already.
+        let (mut pics, key) = ready_pictures(11, (1001, 751), (256, 192));
+        let d = Decoded::still((1001, 751), (512, 383), vec![255; 512 * 383 * 4]);
+        lock(&pics.shared.done).push((key.clone(), 512, Ok(d)));
+        assert!(pics.take());
+        let wants = HashMap::from([(key.clone(), (512.0, 384.13))]);
+        pics.fit(&wants);
+        assert!(!pics.loading());
+        // Once the pixels were let go, the same size is decoded again.
+        assert!(pics.fit(&HashMap::from([(key.clone(), (100.0, 75.0))])));
+        pics.fit(&wants);
+        assert_eq!(pics.slots[&key].inflight, Some(512));
+    }
+
+    #[test]
+    fn a_decoder_that_panics_gives_a_picture_that_cannot_be_read() {
+        // Pixels with no frame in them, which nothing makes, stand for a fault in a decoder.
+        let none = Decoded::build((1, 1), (1, 1), Vec::new(), decoded::Loops::Forever);
+        let result = run_job(&Source::Rgba(Arc::new(none)), 1, &mut Vec::new());
+        assert!(result.is_err());
+    }
+
+    #[test]
+    fn a_picture_longer_than_a_screen_shows_is_copied_at_its_full_size() {
+        let source = encode::png(5000, 10, &[200; 5000 * 10 * 4]).unwrap();
+        let jpeg = compress(&source, 5000, CompressFormat::Jpeg { quality: 80 }).unwrap();
+        let png = Picture::from_bytes(jpeg).png().unwrap();
+        assert_eq!(Picture::validate_bytes(&png), Ok((5000, 10)));
     }
 
     #[test]

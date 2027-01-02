@@ -3,7 +3,7 @@
 //! keyboard, and not for a pressable element further out or after a click has left.
 
 use weft_core::motion::Motion;
-use weft_core::{Color, Cx, El, KeyEvent, Runtime, Transition, col, el, row};
+use weft_core::{Color, Cx, El, KeyEvent, Repeat, Runtime, Transition, col, el, row};
 use weft_gfx::{Cmd, Paint};
 
 const MARK: Color = Color::new(0.1, 0.2, 0.9, 1.0);
@@ -212,4 +212,24 @@ fn a_pose_does_not_move_under_reduced_motion() {
     rt.pointer_move(card.x + 150.0, card.y + 80.0);
     rt.advance(0.5);
     assert!(head_dx(&mut rt).abs() < 0.01);
+}
+
+#[test]
+fn reduced_motion_puts_a_mark_that_sways_until_reached_in_its_place() {
+    fn v(_: &Cards, _: &Cx) -> El<Cards> {
+        let sway = Motion::linear(1.0).repeat(Repeat::Forever, true);
+        col().key("card").size(100.0, 40.0).child(
+            el().key("mark")
+                .size(20.0, 20.0)
+                .fill(MARK)
+                .until_reached(Transition::new(sway).offset(40.0, 0.0)),
+        )
+    }
+    let mut rt = Runtime::new(Cards, v, (200.0, 100.0), 1.0, false);
+    rt.frame();
+    assert_eq!(rt.rect_of("mark").expect("the mark").x, 40.0);
+    rt.set_reduced_motion(true);
+    rt.frame();
+    assert_eq!(rt.rect_of("mark").expect("the mark").x, 0.0);
+    assert!(!rt.is_animating());
 }
