@@ -150,6 +150,8 @@ impl RuntimeCore {
             }
         }
         self.dismiss_quiet(&path);
+        // What a handler asked that needs a layout is done here, where the path is found again.
+        self.settle_focus();
         path = self.resolve_path(&path_ids);
         if path.iter().any(|&i| self.nodes[i].props.disabled) {
             return false;
@@ -168,6 +170,7 @@ impl RuntimeCore {
                 .find(|&&i| self.nodes[i].props.focusable)
                 .map(|&i| self.nodes[i].id);
             self.set_focus(focus, false);
+            self.settle_focus();
             path = self.resolve_path(&path_ids);
             if path.iter().any(|&i| self.nodes[i].props.disabled) {
                 return false;

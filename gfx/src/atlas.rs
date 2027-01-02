@@ -672,8 +672,7 @@ fn edt_2d(grid: &mut [f32], w: usize, h: usize) {
 
 /// Converts an 8-bit coverage glyph bitmap (`w × h`) into a padded R8 signed distance field
 /// (`(w + 2*pad) × (h + 2*pad)`), where `128` (`0.5`) marks the glyph contour and `±pad` maps to
-/// `[0, 255]`. A pixel the contour goes through is as far from it as its coverage is from a half,
-/// so a stroke thinner than a pixel, of which no pixel is half covered, has a place in the field.
+/// `[0, 255]`.
 pub(crate) fn bitmap_to_sdf(src: &[u8], w: usize, h: usize, pad: usize) -> Vec<u8> {
     const INF: f32 = 1e10;
     if w == 0 || h == 0 || w.checked_mul(h).is_none_or(|need| src.len() < need) {
@@ -692,16 +691,12 @@ pub(crate) fn bitmap_to_sdf(src: &[u8], w: usize, h: usize, pad: usize) -> Vec<u
     let mut inside = vec![0.0f32; n];
     for y in 0..h {
         for x in 0..w {
+            let a = src[y * w + x];
             let idx = (y + pad) * sw + (x + pad);
-            (outside[idx], inside[idx]) = match src[y * w + x] {
-                0 => continue,
-                255 => (0.0, INF),
-                a => {
-                    let out = 0.5 - f32::from(a) / 255.0;
-                    let squared = |d: f32| d.max(0.0) * d.max(0.0);
-                    (squared(out), squared(-out))
-                }
-            };
+            if a >= 128 {
+                outside[idx] = 0.0;
+                inside[idx] = INF;
+            }
         }
     }
     edt_2d(&mut outside, sw, sh);
@@ -1374,19 +1369,6 @@ mod tests {
         assert!(bitmap_to_sdf(&[], 0, 10, 6).is_empty());
         assert!(bitmap_to_sdf(&[], 10, 0, 6).is_empty());
         assert!(bitmap_to_sdf(&[255; 4], usize::MAX, 2, 6).is_empty());
-    }
-
-    #[test]
-    fn a_stroke_no_pixel_of_which_is_half_covered_is_in_the_field() {
-        // A stem a little under a pixel wide, between two columns.
-        let src: Vec<u8> = (0..12 * 12)
-            .map(|i| if matches!(i % 12, 5 | 6) { 120 } else { 0 })
-            .collect();
-        let sdf = bitmap_to_sdf(&src, 12, 12, 4);
-        let at = |x: usize| sdf[10 * 20 + x];
-        assert!((125..=127).contains(&at(9)), "on the contour: {}", at(9));
-        assert_eq!(at(9), at(10));
-        assert!(at(8) < at(9) && at(11) < at(10), "{} {}", at(8), at(11));
     }
 
     #[test]

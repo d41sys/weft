@@ -763,5 +763,8 @@ fn a_secondary_click_while_composing_puts_the_caret_where_the_text_was_clicked()
     rt.frame();
     assert!(rt.context_click(at.x + 0.25, at.y + at.h / 2.0));
     assert_eq!(rt.ime_marked_range(), None);
+    // The menu has the focus: closed, it gives it back to the field with its caret.
+    key(&mut rt, KeyEvent::new("Escape"));
+    rt.frame();
     assert_eq!(rt.ime_selected_range(), Some(4..4));
 }
