@@ -108,22 +108,78 @@ impl NumberModel {
     }
 }
 
-/// Parses numeric text into a finite `f64`, supporting Arabic-Indic and Persian digits and
-/// treating a comma as the decimal separator when no `.` is present.
-pub(crate) fn parse_number(text: &str) -> Option<f64> {
-    let t = text.trim();
-    // Digits of other scripts (Arabic-Indic, Persian) and their separators, as the number
-    // format of a window that writes them would have written them.
-    let t: String = t
+/// The marks the window writes numbers with, so that a field reads back what it wrote.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Marks {
+    group: Option<char>,
+    decimal: char,
+    /// Whether the number of the field is written with the group mark.
+    grouped: bool,
+}
+
+impl Marks {
+    /// The marks of `probe`, which is 1234567.5 as the window writes it with one place, for a
+    /// field whose value it writes as `written`.
+    pub(crate) fn of(probe: &str, written: &str) -> Marks {
+        let probe: Vec<char> = western_digits(probe)
+            .trim_matches(|c: char| !c.is_ascii_digit())
+            .chars()
+            .collect();
+        let decimal = probe
+            .len()
+            .checked_sub(2)
+            .map(|i| probe[i])
+            .filter(|c| !c.is_ascii_digit())
+            .unwrap_or('.');
+        let group = probe
+            .iter()
+            .copied()
+            .find(|&c| !c.is_ascii_digit() && c != decimal);
+        Marks {
+            group,
+            decimal,
+            grouped: group.is_some_and(|g| western_digits(written).contains(g)),
+        }
+    }
+}
+
+/// `text` with the digits of other scripts (Arabic-Indic, Persian), their separators and the
+/// minus sign as a number format writes them, in the form Rust reads.
+fn western_digits(text: &str) -> String {
+    text.trim()
         .chars()
-        .filter(|&c| c != '\u{66c}' && c != '\u{200f}' && c != '\u{200e}')
+        .filter(|&c| c != '\u{66c}' && c != '\u{200f}' && c != '\u{200e}' && c != '\u{61c}')
         .map(|c| match c {
             '\u{660}'..='\u{669}' => char::from(b'0' + (c as u32 - 0x660) as u8),
             '\u{6f0}'..='\u{6f9}' => char::from(b'0' + (c as u32 - 0x6f0) as u8),
             '\u{66b}' => '.',
+            '\u{2212}' => '-',
             c => c,
         })
-        .collect();
+        .collect()
+}
+
+/// Parses numeric text into a finite `f64`. The window's group mark is dropped where it parts
+/// groups; a lone one before one or two digits, in a field that writes none, is taken for a
+/// decimal mark typed by hand, as a comma is when there is no `.`.
+pub(crate) fn parse_number(text: &str, marks: Marks) -> Option<f64> {
+    let mut t = western_digits(text);
+    match marks.group {
+        Some(g) if g.is_whitespace() => t.retain(|c| !c.is_whitespace()),
+        Some(g) => {
+            if g == '\u{2019}' {
+                t = t.replace('\'', "\u{2019}");
+            }
+            let count = t.matches(g).count();
+            let after = t.rsplit(g).next().map_or(0, |tail| {
+                tail.chars().take_while(char::is_ascii_digit).count()
+            });
+            if count > 1 || marks.grouped || t.contains(marks.decimal) || after >= 3 {
+                t.retain(|c| c != g);
+            }
+        }
+        None => {}
+    }
     let t = if t.contains('.') {
         t
     } else {
@@ -157,8 +213,8 @@ pub(crate) fn step_value(value: f64, delta: f64, min: f64, max: f64, decimals: u
 }
 
 /// What committing `text` does: the number in the range at `decimals`, or a revert.
-pub(crate) fn commit(text: &str, min: f64, max: f64, decimals: usize) -> NumberEvent {
-    match parse_number(text) {
+pub(crate) fn commit(text: &str, marks: Marks, min: f64, max: f64, decimals: usize) -> NumberEvent {
+    match parse_number(text, marks) {
         Some(v) => NumberEvent::Commit(snap_and_clamp(v, min, max, decimals)),
         None => NumberEvent::Revert,
     }
@@ -344,6 +400,7 @@ impl<S: 'static> NumberInput<S> {
         let value = raw.clamp(min, max);
         let written = cx.number(value, decimals);
         let shown = self.draft.clone().unwrap_or_else(|| written.clone());
+        let marks = Marks::of(&cx.number(1_234_567.5, 1), &written);
         let key = self.key.as_str().to_string();
         let emit = self.on_event;
         let live = !self.disabled;
@@ -351,7 +408,7 @@ impl<S: 'static> NumberInput<S> {
         let base = self
             .draft
             .as_deref()
-            .and_then(parse_number)
+            .and_then(|d| parse_number(d, marks))
             .map_or(value, |v| v.clamp(min, max));
         let stepped = move |to: f64| snap_and_clamp(to, min, max, decimals);
         let scrubbing = self.scrub_origin.is_some();
@@ -458,7 +515,7 @@ impl<S: 'static> NumberInput<S> {
                 .on_change(move |s: &mut S, a: &mut Act, new: &str| {
                     edit(s, a, NumberEvent::Edit(new.to_string()))
                 })
-                .on_submit(move |s, a| submit(s, a, commit(&typed, min, max, decimals)))
+                .on_submit(move |s, a| submit(s, a, commit(&typed, marks, min, max, decimals)))
                 .on_key_with(move |s, a: &mut Act, ev: &KeyEvent| {
                     let m = ev.mods;
                     if m.cmd || m.ctrl || m.alt {
@@ -547,7 +604,7 @@ impl<S: 'static> NumberInput<S> {
                 .on_focus_change_with(move |s, a, within| {
                     // Leaving the field commits what was typed, once.
                     if !within && typed != written {
-                        blur(s, a, commit(&typed, min, max, decimals));
+                        blur(s, a, commit(&typed, marks, min, max, decimals));
                     }
                 })
                 .on_adjust_with(move |s, a, adjust_to| {
@@ -572,19 +629,56 @@ impl<S: 'static> NumberInput<S> {
 mod tests {
     use super::*;
 
+    const PLAIN: Marks = Marks {
+        group: None,
+        decimal: '.',
+        grouped: false,
+    };
+
+    #[test]
+    fn a_number_is_read_back_as_each_language_writes_it() {
+        for tag in [
+            "en-US", "de-DE", "fr-FR", "vi-VN", "sv-SE", "hi-IN", "de-CH", "ar-EG",
+        ] {
+            let f = weft::Formats::for_locale(tag);
+            for v in [1234.0, -1234567.5, 0.5, 12.0] {
+                let written = f.number(v, 1);
+                let marks = Marks::of(&f.number(1_234_567.5, 1), &written);
+                assert_eq!(parse_number(&written, marks), Some(v), "{tag} {written}");
+            }
+        }
+        let en = weft::Formats::for_locale("en-US");
+        let probe = en.number(1_234_567.5, 1);
+        // A digit typed at the end of "1,234", and one taken from it.
+        let edited = Marks::of(&probe, "1,234");
+        assert_eq!(parse_number("1,2345", edited), Some(12345.0));
+        assert_eq!(parse_number("1,23", edited), Some(123.0));
+        // A comma typed by hand where nothing is grouped.
+        assert_eq!(parse_number("1,5", Marks::of(&probe, "12")), Some(1.5));
+    }
+
     #[test]
     fn text_becomes_a_number_in_range_at_the_decimals() {
-        assert_eq!(commit("12.345", 0.0, 100.0, 1), NumberEvent::Commit(12.3));
-        assert_eq!(commit("250", 0.0, 100.0, 0), NumberEvent::Commit(100.0));
-        assert_eq!(commit("-5", 0.0, 100.0, 0), NumberEvent::Commit(0.0));
-        assert_eq!(commit(" 3,5 ", 0.0, 10.0, 1), NumberEvent::Commit(3.5));
+        assert_eq!(
+            commit("12.345", PLAIN, 0.0, 100.0, 1),
+            NumberEvent::Commit(12.3)
+        );
+        assert_eq!(
+            commit("250", PLAIN, 0.0, 100.0, 0),
+            NumberEvent::Commit(100.0)
+        );
+        assert_eq!(commit("-5", PLAIN, 0.0, 100.0, 0), NumberEvent::Commit(0.0));
+        assert_eq!(
+            commit(" 3,5 ", PLAIN, 0.0, 10.0, 1),
+            NumberEvent::Commit(3.5)
+        );
     }
 
     #[test]
     fn text_that_is_not_a_number_reverts() {
-        assert_eq!(commit("abc", 0.0, 10.0, 0), NumberEvent::Revert);
-        assert_eq!(commit("", 0.0, 10.0, 0), NumberEvent::Revert);
-        assert_eq!(commit("inf", 0.0, 10.0, 0), NumberEvent::Revert);
+        assert_eq!(commit("abc", PLAIN, 0.0, 10.0, 0), NumberEvent::Revert);
+        assert_eq!(commit("", PLAIN, 0.0, 10.0, 0), NumberEvent::Revert);
+        assert_eq!(commit("inf", PLAIN, 0.0, 10.0, 0), NumberEvent::Revert);
     }
 
     #[test]
@@ -620,7 +714,7 @@ mod tests {
         assert_eq!(snap_and_clamp(5.0, 10.0, 0.0, 0), 5.0);
         assert_eq!(step_value(9.5, 1.0, 0.0, 10.0, 1), 10.0);
         assert_eq!(step_value(0.25, -0.5, 0.0, 10.0, 2), 0.0);
-        assert_eq!(parse_number("١٢٫٥"), Some(12.5));
-        assert_eq!(parse_number("NaN"), None);
+        assert_eq!(parse_number("١٢٫٥", PLAIN), Some(12.5));
+        assert_eq!(parse_number("NaN", PLAIN), None);
     }
 }

@@ -9,7 +9,7 @@ use weft::{
 
 use crate::look::{Handler, held, hover, input_font_size, quick, scaled};
 use crate::number_input::{
-    NumberEvent, NumberModel, commit, parse_number, snap_and_clamp, step_value,
+    Marks, NumberEvent, NumberModel, commit, parse_number, snap_and_clamp, step_value,
 };
 
 /// Shift takes ten steps at a time, Alt a tenth of one.
@@ -116,10 +116,11 @@ impl<S: 'static> ScrubNumber<S> {
             .model
             .draft()
             .map_or_else(|| written.clone(), String::from);
+        let marks = Marks::of(&cx.number(1_234_567.5, 1), &written);
         let base = self
             .model
             .draft()
-            .and_then(parse_number)
+            .and_then(|d| parse_number(d, marks))
             .map_or(value, |v| v.clamp(min, max));
         let scrubbing = self.model.is_scrubbing();
         // Where the drag began; the value itself between drags.
@@ -204,7 +205,7 @@ impl<S: 'static> ScrubNumber<S> {
             let typed = shown.clone();
             field = field
                 .on_change(move |s, a, new: &str| edit(s, a, NumberEvent::Edit(new.to_string())))
-                .on_submit(move |s, a| submit(s, a, commit(&typed, min, max, decimals)))
+                .on_submit(move |s, a| submit(s, a, commit(&typed, marks, min, max, decimals)))
                 .on_key_with(move |s, a, ev: &KeyEvent| {
                     let m = ev.mods;
                     if m.cmd || m.ctrl {
@@ -283,7 +284,7 @@ impl<S: 'static> ScrubNumber<S> {
             group = group
                 .on_focus_change_with(move |s, a, within| {
                     if !within && typed != written {
-                        blur(s, a, commit(&typed, min, max, decimals));
+                        blur(s, a, commit(&typed, marks, min, max, decimals));
                     }
                 })
                 .on_adjust_with(move |s, a, to| {
