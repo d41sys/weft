@@ -3779,6 +3779,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "weft-chat"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "weft",
+]
+
+[[package]]
 name = "weft-cli"
 version = "0.1.0"
 dependencies = [

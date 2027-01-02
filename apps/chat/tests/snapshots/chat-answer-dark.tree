@@ -1,0 +1,174 @@
+generic @0,0,1100,760
+ generic #chat @0,0,1100,760
+  generic #chat:sessions:wrap @0,0,249,760
+   generic @0,0,249,760
+    generic #chat:sessions @0,0,248,760
+     generic @8,8,232,32
+      heading @18,17.5,185,13 t="Chats"
+      button #chat:new-session @211,12,24,24 lb="New chat" tab
+       image @216,17,14,14 deco
+     generic @8,44,232,708 sc=0,0,0,0 end
+      list #chat:sessions:list @8,44,232,140 lb="Chats" ls=4,0,3
+       listitem #chat:session:fix @8,44,232,32 lb="Fix the total of the prices, now" i=0 tab
+        generic #chat:session:fix:mark @8,44,232,32
+        generic @18,52,212,16
+         generic @18,52,212,16
+          text @18,52,184.59,16 t="Fix the total of the prices"
+          text @208.59,53.5,21.41,13 t="now"
+       listitem #chat:session:trip @8,80,232,32 lb="Plan three days in Hue, 1h" i=1 tab
+        generic @18,88,212,16
+         generic @18,88,212,16
+          text @18,88,194.3,16 t="Plan three days in Hue"
+          text @218.3,89.5,11.7,13 t="1h"
+       listitem #chat:session:letter @8,116,232,32 lb="A letter to the landlord, 1d" i=2 tab
+        generic @18,124,212,16
+         generic @18,124,212,16
+          text @18,124,194.01,16 t="A letter to the landlord"
+          text @218.01,125.5,11.99,13 t="1d"
+       listitem #chat:session:sort @8,152,232,32 lb="Why merge sort is stable, 4d" i=3 tab
+        generic @18,160,212,16
+         generic @18,160,212,16
+          text @18,160,192.04,16 t="Why merge sort is stable"
+          text @216.04,161.5,13.96,13 t="4d"
+    generic @248,0,1,760
+  generic #chat:main @249,0,851,760
+   generic #chat:transcript @249,0,851,670
+    generic #chat:scroll @249,0,851,670 sc=0,0,0,0 end
+     feed #chat:log:0 @264.5,12,820,603.99 lb="Conversation" ls=7,0,6
+      generic #chat:row:0 @264.5,12,820,46 i=0
+       article #chat:e:e1 @264.5,12,820,38 lb="You said"
+        text @276.5,20,796,22 t="Why is the total too small?"
+      generic #chat:row:1 @264.5,58,820,34 i=1
+       generic #chat:e:e2 @264.5,58,820,34
+        button #chat:e:e2:toggle @264.5,58,820,34 lb="Thought for 1s" tab
+         image #chat:e:e2:toggle:chevron @276.5,68,14,14 deco
+         image @298.5,68,14,14 deco
+         text @320.5,67,752,16 t="Thought for 1s"
+        generic #chat:e:e2:wrap @264.5,92,820,0
+      generic #chat:row:2 @264.5,92,820,90 i=2
+       generic #chat:e:e3 @264.5,92,820,90
+        generic @264.5,92,820,34
+         image @298.5,102,14,14 deco
+         text @320.5,101,27.33,16 t="Plan"
+         text #chat:e:e3:count @355.83,102.5,20.4,13 t="2/2"
+        generic @264.5,126,820,56
+         generic @320.5,130,752,44
+          generic #chat:e:e3:step:0 @320.5,130,752,28
+           generic @320.5,130,16,28
+            generic #chat:e:e3:step:0:done @320.5,130,16,16
+             image @323.5,133,10,10 deco
+            generic #chat:e:e3:step:0:line @327.75,146,1.5,12
+           generic @344.5,130,728,28
+            generic @344.5,130,728,16
+             text #chat:e:e3:step:0:label @344.5,130,728,16 t="Find why the sum is short"
+          generic #chat:e:e3:step:1 @320.5,158,752,16
+           generic @320.5,158,16,16
+            generic #chat:e:e3:step:1:done @320.5,158,16,16
+             image @323.5,161,10,10 deco
+           generic @344.5,158,728,16
+            generic @344.5,158,728,16
+             text #chat:e:e3:step:1:label @344.5,158,728,16 t="Fix it and run the test"
+      generic #chat:row:3 @264.5,182,820,34 i=3
+       generic @264.5,182,820,34
+        button #chat:e:read @264.5,182,820,34 lb="Read src/total.rs" tab
+         image #chat:e:read:chevron @276.5,192,14,14 deco
+         image @298.5,192,14,14 deco
+         text @320.5,191,31.76,16 t="Read"
+         text @360.26,192.5,653.04,13 t="src/total.rs"
+         text #chat:e:read:elapsed @1021.3,192.5,27.2,13 t="0.1s"
+         generic #chat:e:read:mark:Done @1056.5,191,16,16
+          image @1057,191.5,15,15 deco
+        generic #chat:e:read:wrap @264.5,216,820,0
+      generic #chat:row:4 @264.5,216,820,34 i=4
+       generic @264.5,216,820,34
+        button #chat:e:edit @264.5,216,820,34 lb="Edited src/total.rs" tab
+         image #chat:e:edit:chevron @276.5,226,14,14 deco
+         image @298.5,226,14,14 deco
+         text @320.5,225,40.36,16 t="Edited"
+         text @368.86,226.5,644.44,13 t="src/total.rs"
+         text #chat:e:edit:elapsed @1021.3,226.5,27.2,13 t="0.1s"
+         generic #chat:e:edit:mark:Done @1056.5,225,16,16
+          image @1057,225.5,15,15 deco
+        generic #chat:e:edit:wrap @264.5,250,820,0
+      generic #chat:row:5 @264.5,250,820,34 i=5
+       generic @264.5,250,820,34
+        button #chat:e:test @264.5,250,820,34 lb="Ran cargo test total" tab
+         image #chat:e:test:chevron @276.5,260,14,14 deco
+         image @298.5,260,14,14 deco
+         text @320.5,259,24.01,16 t="Ran"
+         text @352.51,260.5,660.79,13 t="cargo test total"
+         text #chat:e:test:elapsed @1021.3,260.5,27.2,13 t="0.1s"
+         generic #chat:e:test:mark:Done @1056.5,259,16,16
+          image @1057,259.5,15,15 deco
+        generic #chat:e:test:wrap @264.5,284,820,0
+      generic #chat:row:6 @264.5,284,820,332 i=6
+       article #chat:e:e4 @264.5,284,820,332 lb="Answer"
+        generic #e4:md @276.5,292,796,288
+         text #e4:md/b1 @276.5,292,796,23 t="total skipped the last item: the range ended one short."
+         list #e4:md/b2 @276.5,327,796,48
+          generic @276.5,327,8,48
+          generic #e4:md/b2/items @284.5,327,788,48
+           listitem #e4:md/b2/i0 @284.5,327,788,22
+            generic @284.5,327,22,22
+             text #e4:md/b2/i0/m @284.5,327,22,22 t="•"
+            generic #e4:md/b2/i0/body @314.5,327,758,22
+             text #e4:md/b2/i0/0 @314.5,327,758,22 t="The loop now goes over every price."
+           listitem #e4:md/b2/i1 @284.5,353,788,22
+            generic @284.5,353,22,22
+             text #e4:md/b2/i1/m @284.5,353,22,22 t="•"
+            generic #e4:md/b2/i1/body @314.5,353,758,22
+             text #e4:md/b2/i1/0 @314.5,353,758,22 t="The test passes."
+         generic #e4:md/b3 @276.5,387,796,118
+          generic #e4:md/b3/strip @277.5,388,794,32
+           text #e4:md/b3/label @289.5,397.5,21.34,13 t="rust"
+           button #e4:md/b3/copy @1006.82,392,60.68,24 lb="Copy code" tab
+            image #e4:md/b3/copy:glyph @1014.82,397.5,13,13 deco
+            text @1031.82,397.5,27.68,13 t="Copy"
+          generic #e4:md/b3/body @277.5,420,794,84 sc=0,0,0,0 end
+           text #e4:md/b3/code @289.5,432,168.76,60 t="for price in prices {\n    sum += price;\n}"
+         generic #e4:md/b4 @276.5,517,796,63 sc=0,0,0,0 end
+          generic @276.5,517,796,63
+           generic #e4:md/b4/box @276.5,517,176.97,63
+            generic #e4:md/b4/grid @277.5,518,174.97,61
+             generic #e4:md/b4/r0c0 @277.5,518,59.39,30
+              text #e4:md/b4/r0c0/t @287.5,524,39.39,18 t="Prices"
+             generic #e4:md/b4/r0c1 @337.89,518,61.7,30
+              text #e4:md/b4/r0c1/t @347.89,524,41.7,18 t="Before"
+             generic #e4:md/b4/r0c2 @400.58,518,51.89,30
+              text #e4:md/b4/r0c2/t @410.58,524,31.89,18 t="After"
+             generic #e4:md/b4/r1c0 @277.5,549,59.39,30
+              text #e4:md/b4/r1c0/t @287.5,555,39.39,18 t="1, 2, 3"
+             generic #e4:md/b4/r1c1 @337.89,549,61.7,30
+              text #e4:md/b4/r1c1/t @347.89,555,41.7,18 t="3"
+             generic #e4:md/b4/r1c2 @400.58,549,51.89,30
+              text #e4:md/b4/r1c2/t @410.58,555,31.89,18 t="6"
+        generic @271.5,580,801,28
+         button #chat:e:e4:copy @271.5,584,24,24 lb="Copy answer" tab
+          image @276.5,589,14,14 deco
+   generic #chat:dock @252.5,670,844,90
+    status #chat:announce:1 @252.5,670,1,1 lb="Answer ready"
+     generic @252.5,670,1,0
+    group #chat:composer @264.5,670,820,78 lb="Message"
+     generic @268.5,674,812,38
+      textbox #chat:composer:field @268.5,674,812,38 lb="Message" v="" ph="Ask anything, or type / for commands" multi foc tab sc=0,0,0,0 end
+     generic #chat:composer:toolbar @268.5,716,812,28
+      generic @268.5,716,776,28
+       button #chat:attach @268.5,716,28,28 lb="Attach files" tab
+        image @275.5,723,14,14 deco
+       generic @300.5,716,169.82,28
+        button #chat:model @300.5,716,169.82,28 lb="Claude Sonnet 5.6" tab
+         image @308.5,723,14,14 deco
+         text @328.5,722,113.82,16 t="Claude Sonnet 5.6"
+         image @448.32,723,14,14 deco
+       generic @474.32,716,103.2,28
+        button #chat:effort @474.32,716,103.2,28 lb="High effort" tab
+         text @482.32,722,67.2,16 t="High effort"
+         image @555.52,723,14,14 deco
+       generic @581.52,730,355.38,0
+       generic #chat:usage @940.9,722,103.6,16
+        progressbar #chat:usage:ring @940.9,722,16,16 lb="Context used"
+         image @940.9,722,16,16 deco trim_end=1 trim_start=0
+         image #chat:usage:ring:arc @940.9,722,16,16 deco trim_end=0.03 trim_start=0
+        text @962.9,723.5,81.6,13 t="29.5k / 1.0M"
+      button #chat:composer:send @1052.5,716,28,28 lb="Send" dis
+       image #chat:composer:send:glyph:send @1059.5,723,14,14 deco dis

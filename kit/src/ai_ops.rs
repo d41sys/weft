@@ -80,9 +80,12 @@ pub fn context_utilization_pct(used: u32, capacity: u32) -> f32 {
     ((used as f32 / capacity as f32) * 100.0).clamp(0.0, 100.0)
 }
 
-/// Formats a token count concisely (`"12.4k"` or `"840"`).
+/// Formats a token count concisely (`"1.0M"`, `"12.4k"` or `"840"`).
 pub fn fmt_tokens(tokens: u32) -> String {
-    if tokens >= 1_000 {
+    // From here on the thousands would be written as 1000.0.
+    if tokens >= 999_950 {
+        format!("{:.1}M", tokens as f32 / 1_000_000.0)
+    } else if tokens >= 1_000 {
         format!("{:.1}k", tokens as f32 / 1_000.0)
     } else {
         tokens.to_string()
@@ -1633,6 +1636,9 @@ mod tests {
     fn fmt_tokens_formats_small_and_thousands() {
         assert_eq!(fmt_tokens(480), "480");
         assert_eq!(fmt_tokens(12_400), "12.4k");
+        assert_eq!(fmt_tokens(999_949), "999.9k");
+        assert_eq!(fmt_tokens(999_950), "1.0M");
+        assert_eq!(fmt_tokens(1_250_000), "1.2M");
     }
 
     #[test]
