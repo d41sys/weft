@@ -62,6 +62,9 @@ pub(crate) struct App {
     pub nav_open: bool,
     /// Plays page-switch slip transitions in interactive windows (off in deterministic headless runs).
     pub animate_pages: bool,
+    /// Says how many components there are, in a window. A picture does not: each component added
+    /// would change every one of them.
+    pub counts: bool,
     pub docs: doc::DocState,
     pub foundation_layout: pages::foundation_layout::State,
     pub nav_overlay_status: pages::nav_overlay_status::State,
@@ -88,6 +91,7 @@ impl App {
             style_open: false,
             nav_open: false,
             animate_pages: false,
+            counts: false,
             docs: doc::DocState::default(),
             foundation_layout: Default::default(),
             nav_overlay_status: Default::default(),
@@ -231,7 +235,10 @@ fn search(s: &App, cx: &Cx) -> El<App> {
 }
 
 /// How many components of the kit there are pages for: those of the engine are not among them.
-fn count_label() -> String {
+fn count_label(s: &App) -> String {
+    if !s.counts {
+        return "Components".to_string();
+    }
     let components = ENTRIES.iter().filter(|e| e.group != Group::Engine).count();
     format!("{components} components")
 }
@@ -248,7 +255,7 @@ fn sidebar(s: &App, cx: &Cx) -> El<App> {
                 .gap(2.0)
                 .child(Heading::new("weft").size(TypeSize::Lg).build(cx))
                 .child(
-                    Text::new(count_label())
+                    Text::new(count_label(s))
                         .size(TypeSize::Xs)
                         .ink(TextInk::Muted)
                         .build(cx),
@@ -278,7 +285,7 @@ fn sidebar(s: &App, cx: &Cx) -> El<App> {
 fn nav_drawer(s: &App, cx: &Cx) -> [El<App>; 2] {
     let w = cx.size().0;
     Sheet::new("nav-drawer", "weft", Edge::Left)
-        .description(count_label())
+        .description(count_label(s))
         .close_label("Close")
         .size((w - 48.0).min(SIDEBAR_W + 32.0))
         .scroll_body(true)
@@ -434,10 +441,11 @@ fn main() -> Result<(), String> {
     let args = Args::parse(raw)?;
     let online = online(&args);
     let mut app = App::new(home);
-    // A chord of the system, one running copy, the links of the app and the slip from page to
-    // page are for a window, not for a script or a picture.
+    // A chord of the system, one running copy, the links of the app, the slip from page to page
+    // and the number of components are for a window, not for a script or a picture.
     let windowed = !args.headless();
     app.animate_pages = windowed;
+    app.counts = windowed;
     if windowed && let Some(folder) = app_folder("weft-gallery") {
         app.keep_style_in(folder.join("style.txt"));
     }

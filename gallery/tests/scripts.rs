@@ -68,6 +68,40 @@ fn every_script_runs_to_its_end() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
+/// The gallery says how many components it has in a window alone. In a snapshot the number would
+/// change every one of them, 130 MB of pictures, with each component added.
+#[test]
+fn no_snapshot_says_how_many_components_there_are() {
+    let says = |line: &str| {
+        line.split_once(" components\"")
+            .and_then(|(before, _)| before.rsplit_once("t=\""))
+            .is_some_and(|(_, n)| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+    };
+    assert!(says(r#"  text t="583 components""#));
+    assert!(!says(r#"  text t="330+ components""#));
+
+    let mut told = Vec::new();
+    for dir in ["tests/snapshots", "tests/snapshots/portable"] {
+        for entry in std::fs::read_dir(dir).expect("the snapshots") {
+            let file = entry.expect("an entry").path();
+            if file.extension().is_some_and(|e| e == "tree")
+                && std::fs::read_to_string(&file)
+                    .expect("a tree")
+                    .lines()
+                    .any(says)
+            {
+                told.push(file.display().to_string());
+            }
+        }
+    }
+    assert!(
+        told.is_empty(),
+        "{} snapshots have the number, as {}",
+        told.len(),
+        told[0]
+    );
+}
+
 #[test]
 fn a_picture_of_the_first_page_in_each_appearance() {
     if std::env::var_os("WEFT_NO_GPU").is_some() {
