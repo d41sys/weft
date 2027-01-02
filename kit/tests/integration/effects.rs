@@ -542,7 +542,7 @@ fn a_hold_in_an_overlay_that_takes_no_focus_confirms() {
     rt.frame();
     let r = rt.rect_of("purge").unwrap();
     rt.pointer_down(r.x + r.w / 2.0, r.y + r.h / 2.0);
-    for _ in 0..150 {
+    for _ in 0..100 {
         rt.advance(FRAME);
         rt.frame();
     }
