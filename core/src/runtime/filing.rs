@@ -53,7 +53,7 @@ fn replace_file(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     let mut options = std::fs::OpenOptions::new();
     options.write(true).create_new(true);
     let mut n = 0;
-    let (beside, mut file) = loop {
+    let (beside, file) = loop {
         let beside = target.with_file_name(format!(".weft-save-{n}.tmp"));
         match options.open(&beside) {
             Ok(file) => break (beside, file),
@@ -66,15 +66,17 @@ fn replace_file(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
             Err(e) => return Err(e),
         }
     };
-    let written = file
-        .write_all(bytes)
-        // A disk that is full may say so only here.
-        .and_then(|()| file.sync_all())
-        .and_then(|()| match std::fs::metadata(&target) {
-            Ok(old) => file.set_permissions(old.permissions()),
-            Err(_) => Ok(()),
-        });
-    drop(file);
+    // The file is closed at the end of the block, before it is renamed.
+    let written = {
+        let mut file = file;
+        file.write_all(bytes)
+            // A disk that is full may say so only here.
+            .and_then(|()| file.sync_all())
+            .and_then(|()| match std::fs::metadata(&target) {
+                Ok(old) => file.set_permissions(old.permissions()),
+                Err(_) => Ok(()),
+            })
+    };
     let done = written.and_then(|()| match std::fs::rename(&beside, &target) {
         // A sticky folder lets another's file be written and not replaced.
         Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied => {
