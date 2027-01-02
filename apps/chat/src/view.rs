@@ -40,7 +40,7 @@ pub fn view(s: &Chat, cx: &Cx) -> El<Chat> {
     if let Some((used, size)) = talk.usage {
         chat = chat.usage("Context used", used, size);
     }
-    if !talk.replaying {
+    if !talk.kept {
         chat = chat.greeting("What are we working on?").starters([
             "Explain an idea to me",
             "Help me write a message",

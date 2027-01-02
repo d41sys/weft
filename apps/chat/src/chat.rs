@@ -21,6 +21,9 @@ use crate::{models, words};
 /// The key of the chat in the window.
 pub const CHAT: &str = "chat";
 
+/// How long the agent has to stop what the person stopped, in seconds, before it is ended.
+const PATIENCE: f64 = 10.0;
+
 /// The most pages of the agent's list of conversations that are read.
 const PAGES: u32 = 20;
 
@@ -42,8 +45,8 @@ enum Call {
     List(u32),
     /// To open the conversation with this number: it is new, as it was, or its words come too.
     Open(u64),
-    /// To change a setting of it.
-    Setting(u64),
+    /// To change a setting of it: which, and to what.
+    Setting(u64, String, String),
     /// A turn of it.
     Turn(u64),
     /// Something whose answer changes nothing here.
@@ -66,6 +69,9 @@ pub struct Chat {
     folder: PathBuf,
     /// How the agent's threads reach the state; none in a test.
     proxy: Option<Proxy<Chat>>,
+    /// Which of the agent's processes is the one, by number: one before it may have its last
+    /// words still to say.
+    process: u64,
     born: Instant,
     calls: HashMap<u64, Call>,
     sent: u64,
@@ -100,6 +106,7 @@ impl Chat {
             ready: false,
             folder,
             proxy: None,
+            process: 0,
             born: Instant::now(),
             calls: HashMap::new(),
             sent: 0,
@@ -180,8 +187,11 @@ impl Chat {
         if matches!(self.link, Link::Off)
             && let Some(proxy) = self.proxy.clone()
         {
+            self.process += 1;
+            let process = self.process;
             let started = Agent::start(&self.folder, move |heard| {
                 proxy.send(move |s: &mut Chat, a| match heard {
+                    _ if s.process != process => a.view_unchanged(),
                     Heard::Message(message) => s.heard(&message, a),
                     Heard::Ended(why) => s.ended(&why),
                 });
@@ -233,6 +243,7 @@ impl Chat {
         if !self.ready || self.talks[i].open || self.talks[i].opening {
             return;
         }
+        let now = self.now();
         let talk = &mut self.talks[i];
         talk.opening = true;
         let mut params = json!({"cwd": self.folder, "mcpServers": []});
@@ -240,9 +251,9 @@ impl Chat {
             None => "session/new",
             Some(id) => {
                 params["sessionId"] = id.as_str().into();
-                talk.replaying = talk.session.is_empty();
                 // Its words are asked for only when they are not here.
-                if talk.replaying {
+                if talk.kept {
+                    talk.replay(now);
                     "session/load"
                 } else {
                     "session/resume"
@@ -261,7 +272,27 @@ impl Chat {
         talk.open = false;
         talk.opening = true;
         let no = talk.no;
-        self.ask(Call::Setting(no), "session/set_config_option", params);
+        let call = Call::Setting(no, setting.to_string(), value.to_string());
+        self.ask(call, "session/set_config_option", params);
+    }
+
+    /// Asks for the next setting that was chosen while the conversation at `i` could not be told.
+    /// Returns whether there was one.
+    fn set_next(&mut self, i: usize) -> bool {
+        let talk = &mut self.talks[i];
+        let (setting, value, now) = if let Some(model) = talk.wants.0.take() {
+            (&self.model_setting, model, &talk.has.0)
+        } else if let Some(effort) = talk.wants.1.take() {
+            (&self.effort_setting, effort, &talk.has.1)
+        } else {
+            return false;
+        };
+        if value == *now {
+            return self.set_next(i);
+        }
+        let setting = setting.clone();
+        self.set(i, &setting, &value);
+        true
     }
 
     /// Sends `message` in the conversation at `i`, as soon as it is open.
@@ -295,6 +326,15 @@ impl Chat {
     fn say(&mut self, i: usize, message: Outgoing) {
         let (now, date) = (self.now(), self.date());
         let talk = &mut self.talks[i];
+        // Its words come first.
+        if talk.kept {
+            talk.session.queue(message);
+            return if matches!(self.link, Link::Off) {
+                self.connect();
+            } else {
+                self.open(i);
+            };
+        }
         if talk.title.is_empty() {
             talk.title = words::first_words(&message.text);
         }
@@ -317,7 +357,10 @@ impl Chat {
                 self.turn(i, message);
             }
             None if matches!(self.link, Link::Off) => self.connect(),
-            None => self.open(i),
+            None => match self.talks[i].failed.take().filter(|_| self.talks[i].open) {
+                Some((setting, value)) => self.set(i, &setting, &value),
+                None => self.open(i),
+            },
         }
     }
 
@@ -328,6 +371,10 @@ impl Chat {
         // It was not sent yet: there is nothing to stop.
         if talk.waiting.take().is_some() {
             talk.end(None, now);
+            return;
+        }
+        if talk.replaying {
+            talk.stop(now);
             return;
         }
         let asks: Vec<Value> = talk.asks.iter().map(|ask| ask.request.clone()).collect();
@@ -343,8 +390,8 @@ impl Chat {
     pub fn decide(&mut self, asked: &Approval, choice: ApprovalChoice) {
         let now = self.now();
         let talk = self.talk_mut();
-        let Some(ask) = talk.answered(&asked.tool, choice != ApprovalChoice::Deny) else {
-            return;
+        let Some(ask) = talk.answered(asked, choice != ApprovalChoice::Deny) else {
+            return talk.ask_next(now);
         };
         talk.ask_next(now);
         let wanted: &[&str] = match choice {
@@ -366,7 +413,7 @@ impl Chat {
 
     /// The person wants a new conversation. One with nothing in it is new already.
     pub fn start(&mut self, a: &mut Act) {
-        let empty = |t: &Talk| t.id.is_none() || (t.session.is_empty() && !t.replaying);
+        let empty = |t: &Talk| t.id.is_none() || (t.session.is_empty() && !t.kept);
         self.shown = match self.talks.iter().position(|t| empty(t) && !t.running()) {
             Some(i) => i,
             None => {
@@ -398,7 +445,7 @@ impl Chat {
                 let talk = self.add(Some(id.to_string()));
                 talk.title = title;
                 talk.updated = updated;
-                talk.replaying = true;
+                talk.kept = true;
                 self.talks.len() - 1
             }
         };
@@ -426,17 +473,17 @@ impl Chat {
             eprintln!("weft-chat: cannot write {}: {e}", file.display());
         }
         self.prefer = Some(id.clone());
+        self.talk_mut().wants.0 = Some(id);
         if self.talk().open {
-            let setting = self.model_setting.clone();
-            self.set(self.shown, &setting, &id);
+            self.set_next(self.shown);
         }
     }
 
     /// The person chose how much the agent thinks in this conversation.
     pub fn choose_effort(&mut self, id: &str) {
+        self.talk_mut().wants.1 = Some(id.to_string());
         if self.talk().open {
-            let setting = self.effort_setting.clone();
-            self.set(self.shown, &setting, id);
+            self.set_next(self.shown);
         }
     }
 
@@ -573,7 +620,8 @@ impl Chat {
                 self.open(self.shown);
                 // Those that wait in the background go on as well.
                 for i in 0..self.talks.len() {
-                    if self.talks[i].waiting.is_some() {
+                    let talk = &self.talks[i];
+                    if talk.waiting.is_some() || !talk.session.queued().is_empty() {
                         self.open(i);
                     }
                 }
@@ -600,9 +648,10 @@ impl Chat {
                 let talk = &mut self.talks[i];
                 talk.opening = false;
                 if talk.replaying {
-                    // What came in is whole.
+                    // What came in is whole, or is asked for again.
                     talk.end(None, now);
                     talk.replaying = false;
+                    talk.kept = error.is_some();
                 }
                 if let Some(error) = error {
                     talk.waiting = None;
@@ -621,21 +670,23 @@ impl Chat {
                     .filter(|id| self.every_model.iter().any(|m| m.id == **id))
                     .or(self.models.first().map(|m| &m.id))
                     .cloned();
-                match want.filter(|m| new && m != self.talks[i].session.model()) {
-                    Some(model) => {
-                        let setting = self.model_setting.clone();
-                        self.talks[i].session.set_model(model.clone());
-                        self.set(i, &setting, &model);
-                    }
-                    None => self.go_on(i),
+                if new && self.talks[i].wants.0.is_none() {
+                    self.talks[i].wants.0 = want;
                 }
+                self.go_on(i);
             }
-            Call::Setting(no) => {
+            Call::Setting(no, setting, value) => {
                 let Some(i) = self.place(no) else { return };
                 self.talks[i].opening = false;
                 self.talks[i].open = true;
                 match error {
-                    Some(error) => self.talks[i].fault(&error),
+                    Some(error) => {
+                        let talk = &mut self.talks[i];
+                        talk.failed = Some((setting, value));
+                        talk.session.set_model(talk.has.0.as_str());
+                        talk.session.set_effort(talk.has.1.as_str());
+                        talk.fault(&error);
+                    }
                     None => self.configured(i, &result["configOptions"]),
                 }
                 self.go_on(i);
@@ -644,6 +695,10 @@ impl Chat {
                 let Some(i) = self.place(no) else { return };
                 let why = error.or_else(|| cut_short(result["stopReason"].as_str()));
                 self.talks[i].end(why.as_deref(), now);
+                if why.is_none() {
+                    // It is done: nothing of it is to be tried again.
+                    self.talks[i].prompt = None;
+                }
                 self.talks[i].updated = Some(self.date());
                 if let Some(next) = self.talks[i].session.take_queued() {
                     self.say(i, next);
@@ -653,10 +708,18 @@ impl Chat {
         }
     }
 
-    /// The conversation at `i` is open: what waited for it is sent.
+    /// The conversation at `i` is open: it gets the settings that were chosen meanwhile, then
+    /// what waited for it is sent.
     fn go_on(&mut self, i: usize) {
+        if self.set_next(i) {
+            return;
+        }
         if let Some(message) = self.talks[i].waiting.take() {
             self.turn(i, message);
+        } else if !self.talks[i].running()
+            && let Some(message) = self.talks[i].session.take_queued()
+        {
+            self.say(i, message);
         }
         self.show_sessions();
     }
@@ -672,6 +735,7 @@ impl Chat {
                     self.model_setting = id.to_string();
                     self.every_model = every(options);
                     self.models = models::offered(options);
+                    self.talks[i].has.0 = now.to_string();
                     self.talks[i].session.set_model(now);
                 }
                 Some("thought_level") => {
@@ -680,6 +744,7 @@ impl Chat {
                     for effort in &mut self.efforts {
                         effort.label = format!("{} effort", capital(&effort.label));
                     }
+                    self.talks[i].has.1 = now.to_string();
                     self.talks[i].session.set_effort(now);
                 }
                 _ => {}
@@ -698,8 +763,9 @@ impl Chat {
             talk.open = false;
             talk.opening = false;
             talk.waiting = None;
-            if talk.running() || i == shown {
+            if talk.running() || talk.replaying || i == shown {
                 talk.end(Some(why), now);
+                talk.replaying = false;
             }
         }
         self.show_sessions();
@@ -711,11 +777,32 @@ impl Chat {
         for talk in &mut self.talks {
             talk.tick(now);
         }
+        let late = |t: &Talk| t.stopped.is_some_and(|at| now - at > PATIENCE);
+        if self.talks.iter().any(late) {
+            self.process += 1;
+            // It may take a moment to go, and the window does not wait for it.
+            let agent = std::mem::replace(&mut self.link, Link::Off);
+            std::thread::spawn(move || drop(agent));
+            self.ended("The agent did not stop, so it was ended.");
+        }
     }
 
-    /// Whether any conversation has a turn that runs.
+    /// Ends the agent, with all it runs: the app is about to quit.
+    pub fn leave(&mut self) {
+        for i in 0..self.talks.len() {
+            if self.talks[i].running()
+                && let Some(id) = self.talks[i].id.clone()
+            {
+                self.post(json!({"method": "session/cancel", "params": {"sessionId": id}}));
+            }
+        }
+        self.process += 1;
+        self.link = Link::Off;
+    }
+
+    /// Whether any conversation has a turn that runs, or is being opened with its words.
     pub fn busy(&self) -> bool {
-        self.talks.iter().any(Talk::running)
+        self.talks.iter().any(|t| t.running() || t.replaying)
     }
 
     /// Whether what answers in a test has more to say.
@@ -744,7 +831,7 @@ impl Chat {
             .map(|kept| (kept.updated, &kept.id, &kept.title, None))
             .chain(self.talks.iter().filter_map(|t| {
                 let id = t.id.as_ref()?;
-                if t.session.is_empty() && !t.replaying {
+                if t.session.is_empty() && !t.kept {
                     return None;
                 }
                 let state = match (t.asks.is_empty(), t.running()) {

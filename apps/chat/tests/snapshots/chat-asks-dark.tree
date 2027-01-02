@@ -65,7 +65,7 @@ generic @0,0,1100,760
            generic @320.5,158,16,16
             generic #chat:e:e3:step:1:active @320.5,158,16,16
              generic #chat:e:e3:step:1:dot @321.5,159,14,14
-              generic #chat:e:e3:step:1:dot:halo @321.62,159.12,13.77,13.77
+              generic #chat:e:e3:step:1:dot:halo @322.42,159.92,12.16,12.16
               generic @325,162.5,7,7
            generic @344.5,158,728,16
             generic @344.5,158,728,16
@@ -101,14 +101,14 @@ generic @0,0,1100,760
          text @352.51,260.5,695.99,13 t="cargo test total"
          generic #chat:e:test:mark:Pending @1056.5,259,16,16
           generic #chat:e:test:mark:Pending:dot @1058.5,261,12,12
-           generic #chat:e:test:mark:Pending:dot:halo @1058.5,261,11.99,12
+           generic #chat:e:test:mark:Pending:dot:halo @1059.79,262.29,9.42,9.42
            generic @1061.5,264,6,6
         generic #chat:e:test:wrap @264.5,284,820,0
    generic #chat:dock @252.5,505,844,255
     status #chat:status @264.5,505,820,32 lb="Waiting for you"
      generic @298.5,514,14,14
       image @298.5,514,14,14 deco trim_end=1 trim_start=0
-      image #chat:status:arc @296.6,512.1,17.8,17.8 deco trim_end=0.32 trim_start=0
+      image #chat:status:arc @295.75,511.25,19.5,19.5 deco trim_end=0.32 trim_start=0
      generic #chat:status:verb @320.5,513,93.38,16
       text #chat:status:verb:words @320.5,513,93.38,16 t="Waiting for you"
      text @421.88,514.5,13.6,13 t="0s"
@@ -122,23 +122,24 @@ generic @0,0,1100,760
      generic @276.5,557,796,16
       image @276.5,558,14,14 deco
       text @298.5,557,774,16 t="Run this command?"
-     text #chat:approval:detail @276.5,581,796,29 t="cargo test total"
+     generic #chat:approval:2:detail @276.5,581,796,29 sc=0,0,0,0 end
+      text @284.5,589,780,13 t="cargo test total"
      generic @276.5,618,796,32
-      button #chat:approval:once @276.5,618,117.35,32 lb="Allow once" tab
+      button #chat:approval:2:once @276.5,618,117.35,32 lb="Allow once" tab
        group @288.5,624,20,20 lb="1"
         generic @288.5,624,20,20
          text @295.82,627.5,5.36,13 t="1"
        text @314.5,626,67.35,16 t="Allow once"
-      button #chat:approval:always @401.85,618,128.94,32 lb="Always allow" tab
+      button #chat:approval:2:always @401.85,618,257.59,32 lb="Allow every command in this chat" tab
        group @413.85,624,20,20 lb="2"
         generic @413.85,624,20,20
          text @420.42,627.5,6.86,13 t="2"
-       text @439.85,626,78.94,16 t="Always allow"
-      button #chat:approval:deny @538.79,618,81.69,32 lb="Deny" tab
-       group @550.79,624,20,20 lb="3"
-        generic @550.79,624,20,20
-         text @557.22,627.5,7.13,13 t="3"
-       text @576.79,626,31.69,16 t="Deny"
+       text @439.85,626,207.59,16 t="Allow every command in this chat"
+      button #chat:approval:2:deny @667.44,618,81.69,32 lb="Deny" tab
+       group @679.44,624,20,20 lb="3"
+        generic @679.44,624,20,20
+         text @685.87,627.5,7.13,13 t="3"
+       text @705.44,626,31.69,16 t="Deny"
     status #chat:announce:0 @252.5,505,1,1 lb=""
      generic @252.5,505,1,0
     group #chat:composer @264.5,670,820,78 lb="Message"

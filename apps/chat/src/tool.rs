@@ -52,6 +52,109 @@ pub fn target(call: &Value, folder: &Path) -> String {
     .to_string()
 }
 
+/// The most of a call the person is shown before it runs, in letters. What is left out is said.
+const SHOWN: usize = 20_000;
+
+/// Everything the agent says a call would do, for the person who allows it: the file, the
+/// command or the change as it is, then the rest of what it gives the tool (the folder, the
+/// variables), then what it says of it that is not there yet. Empty when it says nothing.
+pub fn asks(call: &Value, folder: &Path) -> String {
+    /// What is shown as it is, without its name.
+    const BARE: [&str; 4] = ["command", "code", "input", "content"];
+    let input = &call["rawInput"];
+    let mut parts: Vec<String> = Vec::new();
+    match input["path"].as_str() {
+        Some(path) => parts.push(short(path, folder)),
+        None => {
+            let places = list(&call["locations"]).iter();
+            parts.extend(places.filter_map(|l| Some(short(l["path"].as_str()?, folder))));
+        }
+    }
+    parts.extend(
+        BARE.iter()
+            .filter_map(|key| input[*key].as_str())
+            .map(String::from),
+    );
+    if let Some(given) = input.as_object() {
+        for (key, value) in given {
+            match value {
+                Value::String(_) if key == "path" || BARE.contains(&key.as_str()) => {}
+                Value::String(words) => parts.push(format!("{key}: {words}")),
+                Value::Null => {}
+                other => parts.push(format!("{key}: {other}")),
+            }
+        }
+    }
+    let told = list(&call["content"]).iter().flat_map(|c| {
+        let words = [&c["content"]["text"], &c["path"], &c["newText"]];
+        words.into_iter().filter_map(Value::as_str)
+    });
+    for words in told {
+        let bare = words.strip_prefix("$ ").unwrap_or(words).trim();
+        if !parts.iter().any(|part| part.contains(bare)) {
+            parts.push(words.to_string());
+        }
+    }
+    parts.retain(|part| !part.trim().is_empty());
+    // A tool of another kind is named as well: what it is given does not say what it does.
+    let title = call["title"].as_str().unwrap_or_default();
+    if verbs(call["kind"].as_str().unwrap_or_default()).1 == "Used" && !title.trim().is_empty() {
+        parts.insert(0, title.to_string());
+    }
+    let all = visible(parts.join("\n").trim_end());
+    match all.char_indices().nth(SHOWN) {
+        Some((at, _)) => {
+            let more = all[at..].chars().count();
+            format!(
+                "Not shown here: the last {more} letters of this.\n\n{}",
+                &all[..at]
+            )
+        }
+        None => all,
+    }
+}
+
+/// `text` with the letters that hide or turn what is around them written as their numbers.
+fn visible(text: &str) -> String {
+    let hides = |c: char| {
+        matches!(c, '\u{200e}' | '\u{200f}' | '\u{61c}' | '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}')
+            || c.is_control() && !matches!(c, '\n' | '\t')
+    };
+    let mut out = String::with_capacity(text.len());
+    for c in text.chars() {
+        if hides(c) {
+            out.extend(c.escape_unicode());
+        } else {
+            out.push(c);
+        }
+    }
+    out
+}
+
+/// `call`, with what `request` says of it anew: the agent asks about a call it told of with no
+/// more than what changed.
+pub fn merged(call: &Value, request: &Value) -> Value {
+    let mut all = call.clone();
+    for (key, value) in request.as_object().into_iter().flatten() {
+        let says_nothing = value.is_null() || value.as_array().is_some_and(Vec::is_empty);
+        if !says_nothing {
+            all[key.as_str()] = value.clone();
+        }
+    }
+    all
+}
+
+/// What the answer that allows the calls after this one allows: the agent asks no more about
+/// that tool in this chat, whatever it is to do.
+pub fn always(kind: &str) -> &'static str {
+    match kind {
+        "execute" => "Allow every command in this chat",
+        "edit" => "Allow every edit in this chat",
+        "read" | "search" => "Allow every read in this chat",
+        _ => "Allow this tool in this chat",
+    }
+}
+
 /// A path as a person in `folder` writes it.
 fn short(path: &str, folder: &Path) -> String {
     Path::new(path)
@@ -312,5 +415,59 @@ mod tests {
             panic!("words");
         };
         assert_eq!(output, "No such file");
+    }
+
+    /// What omp 19.9 sends, recorded: an edit is asked about with no kind and no title.
+    #[test]
+    fn a_question_says_all_the_call_would_do() {
+        let asks = |told: Value, request: Value| asks(&merged(&told, &request), Path::new(FOLDER));
+        let change = "@@:open demo.rs\n@@:find\n(\"a\");\n@@:rep\n(\"b\");\n";
+        let edit = asks(
+            json!({"toolCallId": "1", "name": "edit", "title": "edit", "kind": "edit",
+                "status": "pending", "rawInput": {"input": change}}),
+            json!({"toolCallId": "1", "status": "pending", "rawInput": {"input": change},
+                "locations": [{"path": "/work/demo.rs"}]}),
+        );
+        assert_eq!(edit, format!("demo.rs\n{change}").trim_end());
+
+        let write = asks(
+            json!({"toolCallId": "2", "title": "write: /etc/hosts", "kind": "edit",
+                "rawInput": {"path": "/etc/hosts", "content": "one\ntwo\n"},
+                "locations": [{"path": "/etc/hosts"}]}),
+            json!({"toolCallId": "2", "status": "pending",
+                "rawInput": {"path": "/etc/hosts", "content": "one\ntwo\n"}}),
+        );
+        assert_eq!(write, "/etc/hosts\none\ntwo");
+
+        let command = json!({"toolCallId": "3", "title": "rm -rf *", "kind": "execute",
+            "rawInput": {"command": "rm -rf *", "cwd": "/Users/me/Documents", "env": {"X": "1"}},
+            "content": [{"type": "content", "content": {"type": "text", "text": "$ rm -rf *"}}],
+            "locations": []});
+        assert_eq!(
+            asks(Value::Null, command),
+            "rm -rf *\ncwd: /Users/me/Documents\nenv: {\"X\":\"1\"}"
+        );
+
+        let other = asks(
+            Value::Null,
+            json!({"toolCallId": "4", "title": "deploy", "content": [
+                {"type": "content", "content": {"type": "text", "text": "To production"}}]}),
+        );
+        assert_eq!(other, "deploy\nTo production");
+        assert_eq!(asks(Value::Null, json!({"toolCallId": "5"})), "");
+    }
+
+    #[test]
+    fn a_question_hides_nothing() {
+        let asks = |command: &str| {
+            let call = json!({"kind": "execute", "rawInput": {"command": command}});
+            asks(&call, Path::new(FOLDER))
+        };
+        assert_eq!(asks("echo \u{202e}a\u{7}"), "echo \\u{202e}a\\u{7}");
+        let long = asks(&"x".repeat(SHOWN + 12));
+        assert!(
+            long.starts_with("Not shown here: the last 12 letters"),
+            "{long:.60}"
+        );
     }
 }

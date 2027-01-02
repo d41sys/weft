@@ -11,6 +11,11 @@ pub const BEAT: f32 = 0.05;
 /// The folder it works in.
 pub const FOLDER: &str = "/work";
 
+/// The questions it asks, by their number: to change the file, and to run the test.
+pub const EDIT: u64 = 0;
+/// See [`EDIT`].
+pub const TEST: u64 = 1;
+
 const ANSWER: &str = "`total` skipped the last item: the range ended one short.\n\n- The loop now goes over **every** price.\n- The test passes.\n\n```rust\nfor price in prices {\n    sum += price;\n}\n```\n\n| Prices | Before | After |\n|---|---|---|\n| 1, 2, 3 | 3 | 6 |\n";
 
 const KEPT: [(&str, &str, &str); 3] = [
@@ -49,6 +54,12 @@ impl Demo {
     pub fn next(&mut self) -> Option<Value> {
         self.clock += f64::from(BEAT);
         self.says.pop_front()
+    }
+
+    /// It hangs: what it was about to say is not said.
+    #[cfg(test)]
+    pub fn forget(&mut self) {
+        self.says.clear();
     }
 
     fn result(&mut self, id: &Value, result: Value) {
@@ -135,13 +146,14 @@ impl Demo {
                 }
             }
             // The answer to what it asked.
+            "" if id == EDIT && self.turn.is_some() => self.test("fix"),
             "" => self.finish("fix"),
             _ => {}
         }
         self.heard.push(message);
     }
 
-    /// A turn: it thinks, looks, changes a file, and asks before it runs a command.
+    /// A turn: it thinks, looks, and asks before it changes a file.
     fn work(&mut self, session: &str, turn: Value) {
         for words in [
             "The sum is too small ",
@@ -168,20 +180,21 @@ impl Demo {
             session,
             "tool_call",
             json!({"toolCallId": "edit", "kind": "edit", "title": "edit", "status": "pending",
-                "rawInput": {"path": "src/total.rs"}}),
+                "rawInput": {"input": CHANGE}}),
         );
-        self.update(
+        self.asks(
             session,
-            "tool_call_update",
-            json!({"toolCallId": "edit", "status": "completed", "content": [
-                {"type": "diff", "path": "/work/src/total.rs", "oldText": OLD, "newText": NEW}]}),
+            EDIT,
+            json!({"toolCallId": "edit", "status": "pending", "rawInput": {"input": CHANGE},
+                "locations": [{"path": "/work/src/total.rs"}]}),
         );
-        self.update(session, "plan", steps("completed", "in_progress"));
-        let call = json!({"toolCallId": "test", "kind": "execute", "title": "$ cargo test total",
-            "status": "pending", "rawInput": {"command": "cargo test total"}});
-        self.update(session, "tool_call", call.clone());
+        self.turn = Some(turn);
+    }
+
+    /// It asks whether a call may run.
+    fn asks(&mut self, session: &str, question: u64, call: Value) {
         self.says.push_back(json!({
-            "id": 0,
+            "id": question,
             "method": "session/request_permission",
             "params": {"sessionId": session, "toolCall": call, "options": [
                 {"optionId": "once", "name": "Allow once", "kind": "allow_once"},
@@ -189,7 +202,31 @@ impl Demo {
                 {"optionId": "no", "name": "Reject", "kind": "reject_once"},
             ]},
         }));
-        self.turn = Some(turn);
+    }
+
+    /// The file is changed, and it asks to run the test.
+    fn test(&mut self, session: &str) {
+        self.update(
+            session,
+            "tool_call_update",
+            json!({"toolCallId": "edit", "status": "completed", "content": [
+                {"type": "diff", "path": "/work/src/total.rs", "oldText": OLD, "newText": NEW}]}),
+        );
+        self.update(session, "plan", steps("completed", "in_progress"));
+        let input = json!({"command": "cargo test total"});
+        self.update(
+            session,
+            "tool_call",
+            json!({"toolCallId": "test", "kind": "execute", "title": "$ cargo test total",
+                "status": "pending", "rawInput": input}),
+        );
+        self.asks(
+            session,
+            TEST,
+            json!({"toolCallId": "test", "kind": "execute", "title": "cargo test total",
+                "status": "pending", "rawInput": input, "locations": [], "content": [
+                    {"type": "content", "content": {"type": "text", "text": "$ cargo test total"}}]}),
+        );
     }
 
     /// The rest of the turn.
@@ -237,6 +274,8 @@ const OPUS: &str = "anthropic/claude-opus-5-6";
 
 const OLD: &str = "pub fn total(prices: &[u32]) -> u32 {\n    let mut sum = 0;\n    for i in 0..prices.len() - 1 {\n        sum += prices[i];\n    }\n    sum\n}\n";
 const NEW: &str = "pub fn total(prices: &[u32]) -> u32 {\n    let mut sum = 0;\n    for price in prices {\n        sum += price;\n    }\n    sum\n}\n";
+
+const CHANGE: &str = "@@:open src/total.rs\n@@:find\n    for i in 0..prices.len() - 1 {\n        sum += prices[i];\n@@:rep\n    for price in prices {\n        sum += price;\n";
 
 fn settings(model: &str) -> Value {
     json!([

@@ -16,13 +16,22 @@ type Why is the total too small?
 key Enter
 tick 3000
 settle
+snapshot chat-edit-light
+scheme dark
+settle
+snapshot chat-edit-dark
+scheme light
+
+press chat:approval:1:once
+tick 2000
+settle
 snapshot chat-asks-light
 scheme dark
 settle
 snapshot chat-asks-dark
 scheme light
 
-press chat:approval:once
+press chat:approval:2:once
 tick 4000
 settle
 snapshot chat-answer-light

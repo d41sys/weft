@@ -50,6 +50,10 @@ fn main() -> Result<(), String> {
                 .min_size(620.0, 400.0)
                 .remember("main"),
         );
+        rt.on_quit(|s: &mut Chat, _, _| {
+            s.leave();
+            true
+        });
         let proxy = rt.proxy();
         rt.update(|s, a| {
             s.reached_by(proxy);

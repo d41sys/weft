@@ -429,6 +429,71 @@ fn the_approval_takes_its_number_keys_and_escape_denies() {
     );
 }
 
+fn tap(rt: &mut Runtime<App>, x: f32, y: f32) {
+    rt.pointer_down(x, y);
+    rt.pointer_up(x, y);
+}
+
+/// Two questions in a row: what answers the first, twice, does not answer the second.
+#[test]
+fn a_second_click_does_not_answer_the_question_that_comes_next() {
+    let mut chat = session(1);
+    chat.ask(Approval::new("t1", "Run this command?", "ls"));
+    let mut rt = app(chat);
+    settle(&mut rt);
+    let click = |rt: &mut Runtime<App>, key: &str| {
+        let r = rt.rect_of(key).expect(key);
+        let (x, y) = (r.x + r.w / 2.0, r.y + r.h / 2.0);
+        tap(rt, x, y);
+        (x, y)
+    };
+    let (x, y) = click(&mut rt, "chat:approval:1:once");
+    assert_eq!(rt.state().answers.len(), 1);
+    rt.update(|s, _| {
+        s.chat
+            .ask(Approval::new("t2", "Run this command?", "rm -rf build"))
+    });
+    rt.frame();
+    tap(&mut rt, x, y);
+    rt.frame();
+    assert_eq!(rt.state().answers.len(), 1, "the second is still asked");
+    assert!(rt.state().chat.approval().is_some());
+    settle(&mut rt);
+    click(&mut rt, "chat:approval:2:once");
+    assert_eq!(rt.state().answers[1].0, "t2");
+}
+
+#[test]
+fn what_a_question_does_not_say_cannot_be_allowed() {
+    let mut chat = session(1);
+    chat.ask(Approval::new("t1", "Use this tool?", " \n"));
+    let mut rt = app(chat);
+    settle(&mut rt);
+    assert!(rt.rect_of("chat:approval:1:once").is_none());
+    assert!(rt.rect_of("chat:approval:1:always").is_none());
+    rt.focus("chat:approval");
+    assert!(key(&mut rt, "1"));
+    assert!(rt.state().answers.is_empty());
+    assert!(key(&mut rt, "3"));
+    assert_eq!(rt.state().answers[0].1, ApprovalChoice::Deny);
+}
+
+#[test]
+fn a_long_question_scrolls_over_its_answers() {
+    let mut chat = session(1);
+    let change = "a line of the file\n".repeat(400);
+    chat.ask(Approval::new("t1", "Make this change?", change).always("Allow every edit"));
+    let mut rt = app(chat);
+    settle(&mut rt);
+    let (detail, deny) = (
+        rt.rect_of("chat:approval:1:detail").unwrap(),
+        rt.rect_of("chat:approval:1:deny").unwrap(),
+    );
+    assert!(detail.h <= 220.0, "{detail:?}");
+    assert!(deny.y >= detail.y + detail.h && deny.h > 0.0);
+    assert!(rt.rect_of("chat:composer").is_some());
+}
+
 #[test]
 fn slash_offers_commands_and_at_offers_files_as_marks() {
     let mut rt = app(session(1));

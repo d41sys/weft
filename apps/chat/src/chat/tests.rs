@@ -4,6 +4,7 @@ use super::*;
 use weft::Runtime;
 use weft::kit::{AgentBody, ToolStatus};
 
+use crate::demo;
 use crate::view::view;
 
 fn app() -> Runtime<Chat> {
@@ -82,6 +83,13 @@ fn a_new_chat_has_sonnet_and_no_place_in_the_list() {
     );
 }
 
+/// Answers the question that waits, and lets the agent go on.
+fn allow(rt: &mut Runtime<Chat>, choice: ApprovalChoice) {
+    let asked = rt.state().talk().session.approval().cloned().expect("asks");
+    rt.update(|s, _| s.decide(&asked, choice));
+    play(rt);
+}
+
 #[test]
 fn a_turn_asks_runs_and_answers() {
     let mut rt = app();
@@ -89,14 +97,23 @@ fn a_turn_asks_runs_and_answers() {
     assert!(rt.state().talk().running());
     play(&mut rt);
     let asked = rt.state().talk().session.approval().cloned().expect("asks");
-    assert_eq!(asked.detail, "cargo test total");
+    assert!(
+        asked.detail.starts_with("src/total.rs\n"),
+        "{}",
+        asked.detail
+    );
+    assert!(
+        asked.detail.contains("for price in prices"),
+        "{}",
+        asked.detail
+    );
     assert_eq!(titles(&rt)[0].1, "Asks you");
-
-    rt.update(|s, _| s.decide(&asked, ApprovalChoice::Always));
-    play(&mut rt);
-    let answer = demo(&rt).heard.last().expect("an answer");
-    assert_eq!(answer["id"], 0);
-    assert_eq!(answer["result"]["outcome"]["optionId"], "always");
+    allow(&mut rt, ApprovalChoice::Once);
+    let asked = rt.state().talk().session.approval().cloned().expect("asks");
+    assert_eq!(asked.detail, "cargo test total");
+    allow(&mut rt, ApprovalChoice::Always);
+    let expected = [(demo::EDIT, "once".into()), (demo::TEST, "always".into())];
+    assert_eq!(answers(&rt), expected);
     let s = rt.state();
     assert!(!s.talk().running());
     assert!(!s.busy());
@@ -273,4 +290,162 @@ fn a_new_name_goes_to_the_agent_and_the_list() {
     });
     assert_eq!(sent(&rt, "session/set_title")[0]["title"], "Stable sorts");
     assert!(titles(&rt).iter().any(|(title, _)| title == "Stable sorts"));
+}
+
+/// The agent asks about the call `id`, as omp 19.9 does for an edit: it says no kind.
+fn asks(rt: &mut Runtime<Chat>, request: u64, id: &str) {
+    let call = json!({"toolCallId": id, "kind": "edit", "title": "edit", "status": "pending",
+        "rawInput": {"input": format!("change {id}")}});
+    let params = |update: Value| json!({"sessionId": "fix", "update": update});
+    let mut told = call.clone();
+    told["sessionUpdate"] = "tool_call".into();
+    let request = json!({"id": request, "method": "session/request_permission", "params": {
+        "sessionId": "fix",
+        "toolCall": {"toolCallId": id, "status": "pending", "rawInput": call["rawInput"],
+            "locations": [{"path": format!("/work/{id}.rs")}]},
+        "options": [{"optionId": "allow_once", "kind": "allow_once"},
+            {"optionId": "reject_once", "kind": "reject_once"}]}});
+    rt.update(|s, a| {
+        s.heard(
+            &json!({"method": "session/update", "params": params(told)}),
+            a,
+        );
+        s.heard(&request, a);
+    });
+}
+
+fn answers(rt: &Runtime<Chat>) -> Vec<(u64, String)> {
+    let all = demo(rt).heard.iter().filter(|m| m["method"].is_null());
+    all.map(|m| {
+        let outcome = &m["result"]["outcome"];
+        let said = outcome["optionId"].as_str().or(outcome["outcome"].as_str());
+        (
+            m["id"].as_u64().expect("an id"),
+            said.expect("an answer").to_string(),
+        )
+    })
+    .collect()
+}
+
+#[test]
+fn each_question_says_what_it_allows_and_has_its_own_answer() {
+    let mut rt = app();
+    say(&mut rt, "Go");
+    asks(&mut rt, 7, "a");
+    asks(&mut rt, 8, "b");
+    let first = rt.state().talk().session.approval().cloned().expect("asks");
+    assert_eq!(first.title, "Make this change?");
+    assert_eq!(first.detail, "a.rs\nchange a");
+    rt.update(|s, _| {
+        s.decide(&first, ApprovalChoice::Once);
+        // The same answer again is not one to the question that came in its place.
+        s.decide(&first, ApprovalChoice::Once);
+    });
+    assert_eq!(answers(&rt), [(7, "allow_once".into())]);
+    let second = rt.state().talk().session.approval().cloned().expect("asks");
+    assert_eq!(second.detail, "b.rs\nchange b");
+    rt.update(|s, _| s.decide(&second, ApprovalChoice::Deny));
+    assert_eq!(answers(&rt)[1], (8, "reject_once".into()));
+}
+
+#[test]
+fn what_is_sent_while_a_chat_opens_goes_after_its_words() {
+    let mut rt = app();
+    rt.update(|s, a| {
+        s.go("sort", a);
+        s.send(message("And quick sort?"), a);
+    });
+    assert!(sent(&rt, "session/prompt").is_empty());
+    assert_eq!(rt.state().talk().session.queued().len(), 1);
+    while sent(&rt, "session/prompt").is_empty() {
+        assert!(rt.state().demo_goes_on(), "it is never sent");
+        rt.update(|s, a| s.demo_step(a));
+    }
+    let s = rt.state();
+    assert!(s.talk().running(), "and can be stopped");
+    assert!(s.talk().session.status().is_some());
+    let entries = s.talk().session.entries();
+    let said = |i: usize| match &entries[i].body {
+        AgentBody::User { text, .. } => text.clone(),
+        _ => String::new(),
+    };
+    assert_eq!(said(0), "Is merge sort stable?");
+    assert_eq!(said(entries.len() - 1), "And quick sort?");
+}
+
+#[test]
+fn a_chat_that_did_not_open_is_opened_again_with_its_words() {
+    let mut rt = app();
+    rt.update(|s, a| s.go("sort", a));
+    let load = demo(&rt).heard.last().expect("a load")["id"].clone();
+    rt.update(|s, a| {
+        if let Link::Demo(demo) = &mut s.link {
+            demo.forget();
+        }
+        s.heard(&json!({"id": load, "error": {"message": "Busy"}}), a);
+    });
+    assert_eq!(faults(&rt), ["Busy"]);
+    assert!(!rt.state().busy());
+    rt.update(|s, _| s.retry());
+    play(&mut rt);
+    assert_eq!(sent(&rt, "session/load").len(), 2);
+    assert!(faults(&rt).is_empty());
+    assert_eq!(rt.state().talk().session.len(), 3);
+}
+
+#[test]
+fn a_model_chosen_while_a_chat_opens_is_told_once_it_is_open() {
+    let mut rt = app();
+    let before = sent(&rt, "session/set_config_option").len();
+    rt.update(|s, a| {
+        s.go("sort", a);
+        s.choose_model("anthropic/claude-sonnet-5-6".into());
+    });
+    play(&mut rt);
+    let set = sent(&rt, "session/set_config_option");
+    assert_eq!(set.len(), before + 1);
+    assert_eq!(set[before]["sessionId"], "sort");
+    let s = rt.state();
+    assert_eq!(s.talk().session.model(), "anthropic/claude-sonnet-5-6");
+}
+
+#[test]
+fn a_turn_that_is_done_is_not_tried_again() {
+    let mut rt = app();
+    say(&mut rt, "Go");
+    play(&mut rt);
+    allow(&mut rt, ApprovalChoice::Once);
+    allow(&mut rt, ApprovalChoice::Once);
+    assert!(!rt.state().busy());
+    rt.update(|s, _| {
+        s.ended("The agent stopped.");
+        s.link = Link::Demo(Demo::new());
+        s.retry();
+        s.connect();
+    });
+    play(&mut rt);
+    assert!(sent(&rt, "session/prompt").is_empty());
+}
+
+#[test]
+fn an_agent_that_does_not_stop_is_ended() {
+    let mut rt = app();
+    say(&mut rt, "Go");
+    rt.update(|s, _| {
+        s.stop();
+        if let Link::Demo(demo) = &mut s.link {
+            demo.forget();
+        }
+        s.tick();
+    });
+    assert!(rt.state().talk().running());
+    rt.update(|s, _| {
+        if let Link::Demo(demo) = &mut s.link {
+            demo.clock += PATIENCE + 1.0;
+        }
+        s.tick();
+    });
+    assert!(!rt.state().busy());
+    assert_eq!(faults(&rt), ["The agent did not stop, so it was ended."]);
+    assert!(matches!(rt.state().link, Link::Off));
 }

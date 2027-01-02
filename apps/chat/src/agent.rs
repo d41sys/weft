@@ -10,7 +10,7 @@ use std::process::{Child, Command, ExitStatus, Stdio};
 use std::sync::mpsc::{Sender, channel};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde_json::Value;
 
@@ -22,10 +22,12 @@ pub enum Heard {
     Ended(String),
 }
 
-/// The running process. Dropped, it is ended.
+/// The running process. Dropped, it is ended, with all it started.
 pub struct Agent {
-    to: Sender<Value>,
-    child: Arc<Mutex<Child>>,
+    /// None once it is to end.
+    to: Option<Sender<Value>>,
+    /// None once it is gone.
+    child: Arc<Mutex<Option<Child>>>,
 }
 
 /// By itself omp asks nobody before it changes a file or runs a command.
@@ -46,7 +48,7 @@ impl Agent {
         let mut input = child.stdin.take().ok_or_else(pipe)?;
         let output = child.stdout.take().ok_or_else(pipe)?;
         let errors = child.stderr.take().ok_or_else(pipe)?;
-        let child = Arc::new(Mutex::new(child));
+        let child = Arc::new(Mutex::new(Some(child)));
         let (to, messages) = channel::<Value>();
         thread::spawn(move || {
             for message in messages {
@@ -76,7 +78,7 @@ impl Agent {
                 }
             }
             // It said its last, or something that is no message: it is over in either case.
-            let status = leave(&ended);
+            let status = leave(&ended, LAST_MOMENT);
             hear(Heard::Ended(match status {
                 // What a shell says of a command it does not find.
                 Some(s) if s.code() == Some(127) => NOT_FOUND.to_string(),
@@ -86,39 +88,98 @@ impl Agent {
                 },
             }));
         });
-        Ok(Agent { to, child })
+        Ok(Agent {
+            to: Some(to),
+            child,
+        })
     }
 
     /// Sends a message. One sent after the process ended goes nowhere.
     pub fn send(&self, message: Value) {
-        drop(self.to.send(message));
+        drop(self.to.as_ref().map(|to| to.send(message)));
     }
 }
 
 impl Drop for Agent {
     fn drop(&mut self) {
-        // It may have ended by itself.
-        drop(
-            self.child
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner)
-                .kill(),
-        );
+        // Its input closes, which tells it to end and to end what it runs.
+        self.to = None;
+        leave(&self.child, LAST_MOMENT);
     }
 }
 
-/// How the process ended, which is done talking: it is given a moment to end by itself.
-fn leave(child: &Mutex<Child>) -> Option<ExitStatus> {
-    let held = || child.lock().unwrap_or_else(PoisonError::into_inner);
-    for _ in 0..50 {
-        if let Ok(Some(status)) = held().try_wait() {
-            return Some(status);
-        }
+/// How long the process has to end by itself.
+const LAST_MOMENT: Duration = Duration::from_secs(1);
+
+/// How the process ended: it is given `moment` to end by itself. What it started ends with it.
+fn leave(child: &Mutex<Option<Child>>, moment: Duration) -> Option<ExitStatus> {
+    let mut held = child.lock().unwrap_or_else(PoisonError::into_inner);
+    let mut child = held.take()?;
+    let agent = child.id().to_string();
+    // Each command it runs leads a group of its own, and is nobody's child once it is gone.
+    let before = started_by(&processes(), &agent);
+    let until = Instant::now() + moment;
+    while Instant::now() < until && !matches!(child.try_wait(), Ok(Some(_))) {
         thread::sleep(Duration::from_millis(20));
     }
-    let mut child = held();
-    child.kill().ok()?;
+    let now = processes();
+    let mut left = started_by(&now, &agent);
+    // Another process may have got the number of one that ended: it began at another time.
+    left.extend(
+        before
+            .into_iter()
+            .filter(|p| now.iter().any(|(one, _)| one == p)),
+    );
+    let left = left.iter().map(|p| p.id.as_str());
+    drop(child.kill());
+    drop(
+        Command::new("/bin/kill")
+            .arg("-KILL")
+            .args(left)
+            .stderr(Stdio::null())
+            .status(),
+    );
     child.wait().ok()
+}
+
+/// A process as the system lists it.
+#[derive(Clone, PartialEq)]
+struct Process {
+    id: String,
+    began: String,
+}
+
+/// The processes that run, each with the number of the one that started it.
+fn processes() -> Vec<(Process, String)> {
+    let listed = Command::new("/bin/ps")
+        .args(["-axo", "pid=,ppid=,lstart="])
+        .stderr(Stdio::null())
+        .output();
+    let listed = listed.map(|l| l.stdout).unwrap_or_default();
+    let words = |line: &str| {
+        let mut words = line.split_whitespace().map(String::from);
+        let (id, parent) = (words.next()?, words.next()?);
+        let began = words.collect::<Vec<_>>().join(" ");
+        Some((Process { id, began }, parent))
+    };
+    let listed = String::from_utf8_lossy(&listed);
+    listed.lines().filter_map(words).collect()
+}
+
+/// What the process `id` started, and what those started.
+fn started_by(all: &[(Process, String)], id: &str) -> Vec<Process> {
+    let mut found: Vec<Process> = Vec::new();
+    let mut next = 0;
+    let mut parent = id.to_string();
+    loop {
+        let children = all.iter().filter(|(_, p)| *p == parent);
+        found.extend(children.map(|(child, _)| child.clone()));
+        let Some(child) = found.get(next) else {
+            return found;
+        };
+        parent = child.id.clone();
+        next += 1;
+    }
 }
 
 /// The end of what comes through `pipe`, when nothing more does.
@@ -149,5 +210,41 @@ fn spawn(folder: &Path) -> io::Result<Child> {
             piped(Command::new(shell).args(["-lc", &format!("exec omp {}", ARGS.join(" "))]))
         }
         started => started,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn runs(pid: &str) -> bool {
+        let seen = Command::new("/bin/kill")
+            .args(["-0", pid])
+            .stderr(Stdio::null())
+            .status();
+        seen.is_ok_and(|s| s.success())
+    }
+
+    /// A process that does not heed its closed input, and what it started, are gone with it.
+    #[test]
+    fn what_the_agent_started_ends_with_it() {
+        let mut child = Command::new("/bin/sh")
+            .args(["-c", "set -m; sleep 100 & echo $!; exec sleep 100"])
+            .stdout(Stdio::piped())
+            .spawn()
+            .expect("a shell");
+        let mut pid = String::new();
+        let output = child.stdout.take().expect("a pipe");
+        BufReader::new(output).read_line(&mut pid).expect("a line");
+        let (pid, leader) = (pid.trim().to_string(), child.id().to_string());
+        assert!(runs(&pid) && runs(&leader));
+        leave(&Mutex::new(Some(child)), Duration::from_millis(50));
+        assert!(!runs(&leader));
+        // The system takes the other one away by itself, soon.
+        let until = Instant::now() + Duration::from_secs(5);
+        while runs(&pid) {
+            assert!(Instant::now() < until, "it still runs");
+            thread::sleep(Duration::from_millis(10));
+        }
     }
 }

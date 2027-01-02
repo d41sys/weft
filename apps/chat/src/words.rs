@@ -19,7 +19,7 @@ pub fn chat() -> AgentChatWords {
         no_match: "No matching command".into(),
         attach: "Attach files".into(),
         allow_once: "Allow once".into(),
-        always_allow: "Always allow".into(),
+        always_allow: "Allow this tool in this chat".into(),
         deny: "Deny".into(),
         retry: "Try again".into(),
         latest: "Jump to latest".into(),

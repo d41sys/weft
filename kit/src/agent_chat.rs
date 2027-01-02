@@ -73,9 +73,12 @@ const MAIN_MIN: f32 = 360.0;
 /// What the composer's edges take of the width of its toolbar.
 const TOOLBAR_EDGES: f32 = 16.0;
 
-/// How long the approval's keys wait after it shows, s: a key pressed for something else as
-/// it comes in does not answer it.
-const ARM_DELAY: f32 = 0.3;
+/// How long the approval's answers wait after it shows, s: a key pressed for something else as
+/// it comes in, or the second click of two on the one before it, does not answer it.
+const ARM_DELAY: f32 = 0.5;
+
+/// The tallest the approval shows what a call would do before that scrolls.
+const DETAIL_MAX_H: f32 = 220.0;
 
 /// Every word an [`AgentChat`] shows or tells tools. The app passes all of them.
 #[derive(Clone)]
@@ -266,8 +269,12 @@ pub struct Approval {
     pub tool: String,
     /// The question.
     pub title: String,
-    /// What the call would do.
+    /// What the call would do. With nothing here the person can only deny it: nobody allows what
+    /// they are not told.
     pub detail: String,
+    /// What the answer that allows the calls after it says, when it is not
+    /// [`AgentChatWords::always_allow`].
+    pub always: Option<String>,
 }
 
 impl Approval {
@@ -281,12 +288,19 @@ impl Approval {
             tool: tool.into(),
             title: title.into(),
             detail: detail.into(),
+            always: None,
         }
+    }
+
+    /// Says what the answer that allows the calls after it allows ("Allow every command").
+    pub fn always(mut self, words: impl Into<String>) -> Approval {
+        self.always = Some(words.into());
+        self
     }
 }
 
 /// The person's answer to an [`Approval`]. The keys `1`, `2` and `3` (and Escape for Deny)
-/// answer while the prompt has the focus, from a moment after it shows.
+/// answer while the prompt has the focus; nothing answers in the first moment it shows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ApprovalChoice {
     /// Run this call.
@@ -487,8 +501,10 @@ pub struct AgentSession<S> {
     index: HashMap<String, usize>,
     status: Option<TurnStatus>,
     approval: Option<Approval>,
-    /// The approval's keys answer: it has shown for a moment.
+    /// The approval's answers are heard: it has shown for a moment.
     armed: bool,
+    /// How many approvals were asked: the buttons of each are its own.
+    asked: u64,
     queued: Vec<Outgoing>,
     /// The id of each queued message, which its chip is keyed by.
     queued_ids: Vec<u64>,
@@ -528,6 +544,7 @@ impl<S> AgentSession<S> {
             status: None,
             approval: None,
             armed: false,
+            asked: 0,
             queued: Vec::new(),
             queued_ids: Vec::new(),
             next_queued: 0,
@@ -693,14 +710,15 @@ impl<S> AgentSession<S> {
     }
 
     /// Asks the person about a tool call. The prompt shows over the composer, which keeps the
-    /// focus: tools announce it, and its keys answer only while it has the focus, and not in
-    /// the first moment it shows.
+    /// focus: tools announce it, and its keys answer only while it has the focus. Nothing answers
+    /// it in the first moment it shows.
     pub fn ask(&mut self, approval: Approval) {
         if let Some(call) = self.tool_mut(&approval.tool) {
             call.status = ToolStatus::Pending;
         }
         self.approval = Some(approval);
         self.armed = false;
+        self.asked += 1;
     }
 
     /// Takes back what [`AgentSession::ask`] asked: the agent no longer waits for the answer.
@@ -727,8 +745,8 @@ impl<S> AgentSession<S> {
         Some(self.queued.remove(0))
     }
 
-    /// Queues a message, under an id of its own.
-    fn queue(&mut self, message: Outgoing) {
+    /// Queues a message, as the chat does with one sent while a turn runs.
+    pub fn queue(&mut self, message: Outgoing) {
         self.queued.push(message);
         self.queued_ids.push(self.next_queued);
         self.next_queued += 1;
@@ -866,9 +884,10 @@ struct Rows<S> {
 ///   key and what opens `<key>:e:<id>:body`; a thinking is that key, its header
 ///   `<key>:e:<id>:toggle` and what opens `<key>:e:<id>:body`; an error's retry is
 ///   `<key>:e:<id>:retry`.
-/// - `<key>:status` is the status line, `<key>:approval` the prompt (`:once`, `:always`,
-///   `:deny`), `<key>:queued:<n>` the message queued `n`th (from 0), `<key>:composer` the
-///   composer (`:field` its text), `<key>:model` and `<key>:effort` the pickers.
+/// - `<key>:status` is the status line, `<key>:approval` the prompt (`:<n>:once`,
+///   `:<n>:always`, `:<n>:deny` the answers to the `n`th asked, from 1), `<key>:queued:<n>` the
+///   message queued `n`th (from 0), `<key>:composer` the composer (`:field` its text),
+///   `<key>:model` and `<key>:effort` the pickers.
 /// - `<key>:context` is the composer's button that opens the context panel `<key>:context:panel`
 ///   (`:close` its close button); in it a tool `id` is `<key>:tool:<id>`, a server's switch
 ///   `<key>:server:<id>` and its connect button `<key>:server:<id>:connect`.
@@ -1744,7 +1763,7 @@ impl<S: 'static> AgentChat<S> {
         // The prompt goes over the composer, which stays where it is with the focus it has:
         // what the person was typing goes on into it, and never answers the prompt.
         if let Some(approval) = &session.approval {
-            dock = dock.child(self.approval(approval, session.armed, cx));
+            dock = dock.child(self.approval(approval, session, cx));
         }
         if !session.queued.is_empty() {
             dock = dock.child(self.queue(session, cx));
@@ -1780,8 +1799,8 @@ impl<S: 'static> AgentChat<S> {
     }
 
     /// The prompt of a call that waits: the question, what the call would do, and the three
-    /// answers with their keys, which answer once it is `armed`: a moment after it shows.
-    fn approval(&self, approval: &Approval, armed: bool, cx: &Cx) -> El<S> {
+    /// answers with their keys, which are heard once it is `armed`: a moment after it shows.
+    fn approval(&self, approval: &Approval, session: &AgentSession<S>, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
         let key = &self.key;
@@ -1789,8 +1808,16 @@ impl<S: 'static> AgentChat<S> {
         let write = self.write;
         let on = self.on_approval.clone();
         let field = format!("{key}:composer:field");
+        let (armed, n) = (session.armed, session.asked);
+        let told = !approval.detail.trim().is_empty();
         let decide: Handler<S, ApprovalChoice> = Rc::new(move |s, a, choice| {
-            let Some(asked) = write(s).approval.take() else {
+            let ses = write(s);
+            // The answer is to the question that was read, and another may have come in its
+            // place.
+            if !ses.armed || ses.asked != n || !told && choice != ApprovalChoice::Deny {
+                return;
+            }
+            let Some(asked) = ses.approval.take() else {
                 return;
             };
             if let Some(f) = &on {
@@ -1801,7 +1828,7 @@ impl<S: 'static> AgentChat<S> {
         let pad = Inset::at(t.radii.medium, t.spacing.s3);
         let answer = |part: &str, words: &str, keycap: &str, variant, choice| {
             let decide = Rc::clone(&decide);
-            Button::new(format!("{pk}:{part}"), words.to_string())
+            Button::new(format!("{pk}:{n}:{part}"), words.to_string())
                 .variant(variant)
                 .size(ButtonSize::Small)
                 .lead(
@@ -1843,16 +1870,18 @@ impl<S: 'static> AgentChat<S> {
                 };
                 // A key that comes as the prompt shows was meant for something else: it is
                 // dropped, and does not stop the turn either.
-                if armed {
-                    keys(s, a, choice);
-                }
+                keys(s, a, choice);
                 true
             });
         let prompt = if armed {
             prompt
         } else {
             let write = self.write;
-            prompt.on_interval(ARM_DELAY, move |s| write(s).armed = true)
+            prompt.child(
+                el().key(format!("{pk}:{n}:arm"))
+                    .absolute()
+                    .on_interval(ARM_DELAY, move |s| write(s).armed = true),
+            )
         };
         prompt
             .child(
@@ -1869,34 +1898,45 @@ impl<S: 'static> AgentChat<S> {
                             .grow(1.0),
                     ),
             )
-            .child(
-                text(approval.detail.clone())
-                    .key(format!("{pk}:detail"))
-                    .family(Family::Mono)
-                    .font_size(t.text.xs.size)
-                    .color(c.text_body)
+            .children(told.then(|| {
+                col()
+                    .key(format!("{pk}:{n}:detail"))
                     .w_full()
+                    .max_h(DETAIL_MAX_H)
+                    .scroll_y()
                     .pad_xy(t.spacing.s2, t.spacing.s2)
                     .fill(c.sunken)
-                    .radius(Inset::at(pad.radius, 0.0).radius.max(t.radii.small)),
-            )
+                    .radius(Inset::at(pad.radius, 0.0).radius.max(t.radii.small))
+                    .child(
+                        text(approval.detail.clone())
+                            .family(Family::Mono)
+                            .font_size(t.text.xs.size)
+                            .color(c.text_body)
+                            .w_full()
+                            .selectable(),
+                    )
+            }))
             .child(
                 wrap_row()
                     .gap(t.spacing.s2)
-                    .child(answer(
-                        "once",
-                        &self.words.allow_once,
-                        "1",
-                        ButtonVariant::Primary,
-                        ApprovalChoice::Once,
-                    ))
-                    .child(answer(
-                        "always",
-                        &self.words.always_allow,
-                        "2",
-                        ButtonVariant::Secondary,
-                        ApprovalChoice::Always,
-                    ))
+                    .children(told.then(|| {
+                        answer(
+                            "once",
+                            &self.words.allow_once,
+                            "1",
+                            ButtonVariant::Primary,
+                            ApprovalChoice::Once,
+                        )
+                    }))
+                    .children(told.then(|| {
+                        answer(
+                            "always",
+                            approval.always.as_ref().unwrap_or(&self.words.always_allow),
+                            "2",
+                            ButtonVariant::Secondary,
+                            ApprovalChoice::Always,
+                        )
+                    }))
                     .child(answer(
                         "deny",
                         &self.words.deny,

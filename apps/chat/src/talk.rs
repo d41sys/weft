@@ -47,6 +47,16 @@ pub struct Talk {
     pub opening: bool,
     /// What it holds comes in again, as it was: nothing of it is news.
     pub replaying: bool,
+    /// The agent keeps words of it that are not here yet.
+    pub kept: bool,
+    /// The model and the effort it has, as the agent says.
+    pub has: (String, String),
+    /// The model and the effort chosen while it could not be told of them.
+    pub wants: (Option<String>, Option<String>),
+    /// A setting that failed, for trying again: the agent's id of it, and the value.
+    pub failed: Option<(String, String)>,
+    /// When the person stopped it, until it stops.
+    pub stopped: Option<f64>,
     /// A message that waits for the conversation to be open.
     pub waiting: Option<Outgoing>,
     /// The message of the last turn, for trying again.
@@ -60,8 +70,8 @@ pub struct Talk {
     verb: &'static str,
     /// What streams in: the part, the agent's id of its message, the entry and when it began.
     stream: Option<(Part, String, String, f64)>,
-    /// When each call that runs began.
-    calls: HashMap<String, f64>,
+    /// When each call that runs began, and what the agent told of it.
+    calls: HashMap<String, (f64, Value)>,
     /// The entry of this turn's plan.
     plan: Option<String>,
     entries: u64,
@@ -75,10 +85,16 @@ impl Talk {
             id: None,
             title: String::new(),
             updated: None,
-            session: AgentSession::new().numbered(no),
+            // Clearing it takes the next number, which is no other's.
+            session: AgentSession::new().numbered(no << 32),
             open: false,
             opening: false,
             replaying: false,
+            kept: false,
+            has: (String::new(), String::new()),
+            wants: (None, None),
+            failed: None,
+            stopped: None,
             waiting: None,
             prompt: None,
             asks: VecDeque::new(),
@@ -122,6 +138,7 @@ impl Talk {
         self.settle(now);
         self.session.end_turn();
         self.turn = None;
+        self.stopped = None;
         self.asks.clear();
         self.calls.clear();
         if let Some(message) = trouble {
@@ -140,12 +157,27 @@ impl Talk {
         );
     }
 
-    /// The person stopped the turn. It is over when the agent says so.
+    /// The person stopped the turn, or the opening. It is over when the agent says so.
     pub fn stop(&mut self, now: f64) {
         self.settle(now);
         self.session.end_turn();
         self.asks.clear();
+        self.stopped.get_or_insert(now);
         self.says("Stopping", now);
+    }
+
+    /// Its words come in, in place of what is here. What the person sends waits for them.
+    pub fn replay(&mut self, now: f64) {
+        let queued: Vec<Outgoing> = std::iter::from_fn(|| self.session.take_queued()).collect();
+        self.session.clear();
+        for message in queued {
+            self.session.queue(message);
+        }
+        self.stream = None;
+        self.plan = None;
+        self.entries = 0;
+        self.replaying = true;
+        self.says("Opening", now);
     }
 
     /// What the turn does now.
@@ -154,16 +186,25 @@ impl Talk {
         self.tick(now);
     }
 
+    /// What the agent is at, when the words that come are of now and it is not to stop.
+    fn does(&mut self, verb: &'static str, now: f64) {
+        if !self.replaying && self.stopped.is_none() {
+            self.says(verb, now);
+        }
+    }
+
     /// Brings the status of the turn up to the time.
     pub fn tick(&mut self, now: f64) {
+        let verb = if self.asks.is_empty() {
+            self.verb
+        } else {
+            "Waiting for you"
+        };
         if let Some(began) = self.turn {
-            let verb = if self.asks.is_empty() {
-                self.verb
-            } else {
-                "Waiting for you"
-            };
             self.session
                 .set_status(TurnStatus::new(verb, words::lasted(now - began)));
+        } else if self.replaying {
+            self.session.set_status(TurnStatus::new(verb, ""));
         }
     }
 
@@ -246,11 +287,11 @@ impl Talk {
             // The person's own words are in the transcript from when they were sent.
             "user_message_chunk" if self.replaying => self.streams(Part::User, update, now),
             "agent_thought_chunk" => {
-                self.says("Thinking", now);
+                self.does("Thinking", now);
                 self.streams(Part::Thought, update, now);
             }
             "agent_message_chunk" => {
-                self.says("Writing", now);
+                self.does("Writing", now);
                 self.streams(Part::Reply, update, now);
             }
             "tool_call" => self.called(update, folder, now),
@@ -283,11 +324,11 @@ impl Talk {
             return;
         };
         self.settle(now);
-        self.says(
+        self.does(
             tool::verbs(call["kind"].as_str().unwrap_or_default()).0,
             now,
         );
-        self.calls.insert(id.to_string(), now);
+        self.calls.insert(id.to_string(), (now, call.clone()));
         let row = tool::started(call, folder);
         self.session.push(id, AgentBody::Tool(Box::new(row)));
     }
@@ -300,10 +341,10 @@ impl Talk {
         if !tool::update(row, call, folder) {
             return;
         }
-        if let Some(began) = self.calls.remove(id).filter(|_| !self.replaying) {
+        if let Some((began, _)) = self.calls.remove(id).filter(|_| !self.replaying) {
             row.elapsed = Some(words::took(now - began));
         }
-        self.says("Thinking", now);
+        self.does("Thinking", now);
     }
 
     fn planned(&mut self, update: &Value) {
@@ -333,10 +374,19 @@ impl Talk {
 
     /// The agent asks before it runs a call.
     pub fn ask(&mut self, request: Value, params: &Value, folder: &Path, now: f64) {
-        let call = &params["toolCall"];
-        let id = call["toolCallId"].as_str().unwrap_or_default();
+        let asked = &params["toolCall"];
+        let id = asked["toolCallId"].as_str().unwrap_or_default();
         if self.session.get(id).is_none() {
-            self.called(call, folder, now);
+            self.called(asked, folder, now);
+        }
+        // It says only what changed of a call it told of.
+        let call = match self.calls.get(id) {
+            Some((_, told)) => tool::merged(told, asked),
+            None => asked.clone(),
+        };
+        let kind = call["kind"].as_str().unwrap_or_default();
+        if let Some(row) = self.session.tool_mut(id) {
+            row.target = tool::target(&call, folder);
         }
         let options = params["options"]
             .as_array()
@@ -349,11 +399,8 @@ impl Talk {
                 ))
             })
             .collect();
-        let shown = Approval::new(
-            id,
-            tool::question(call["kind"].as_str().unwrap_or_default()),
-            tool::target(call, folder),
-        );
+        let shown = Approval::new(id, tool::question(kind), tool::asks(&call, folder))
+            .always(tool::always(kind));
         self.asks.push_back(Ask {
             request,
             options,
@@ -390,9 +437,12 @@ impl Talk {
         true
     }
 
-    /// The person answered the question about the call `id`.
-    pub fn answered(&mut self, id: &str, allowed: bool) -> Option<Ask> {
-        if let Some(row) = self.session.tool_mut(id) {
+    /// The person answered `asked`. Nothing when that is not the question that waits first.
+    pub fn answered(&mut self, asked: &Approval, allowed: bool) -> Option<Ask> {
+        if self.asks.front().is_none_or(|ask| ask.shown != *asked) {
+            return None;
+        }
+        if let Some(row) = self.session.tool_mut(&asked.tool) {
             row.status = if allowed {
                 ToolStatus::Running
             } else {
