@@ -142,6 +142,25 @@ fn in_the_week_an_event_is_dragged_to_another_day() {
 }
 
 #[test]
+fn in_the_month_a_slow_drag_carries_an_event_across_days_and_tells_once() {
+    let mut rt = app(CalendarView::Month);
+    let chip = rect(&mut rt, "c:event:standup:2026-03-11");
+    let cell = rect(&mut rt, "c:day:2026-03-11");
+    let (x, y) = (chip.x + chip.w / 2.0, chip.y + chip.h / 2.0);
+    rt.pointer_down(x, y);
+    for step in 1..=12 {
+        rt.pointer_move(x + 3.0 * cell.w * step as f32 / 12.0, y);
+        rt.frame();
+    }
+    rt.pointer_up(x + 3.0 * cell.w, y);
+    assert_eq!(
+        rt.state().cal.events[0].start.date,
+        DateValue::new(2026, 3, 14)
+    );
+    assert_eq!(rt.state().changed, ["standup"]);
+}
+
+#[test]
 fn the_agenda_lists_days_with_events_and_says_so_when_there_are_none() {
     let mut rt = app(CalendarView::Agenda);
     assert!(rt.rect_of("c:event:standup:2026-03-11").is_some());
