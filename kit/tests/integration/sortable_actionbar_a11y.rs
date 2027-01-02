@@ -85,6 +85,7 @@ fn chord(rt: &mut Runtime<Harness>, name: &str, mods: Mods) -> bool {
     rt.key_down(&KeyEvent {
         key: name.into(),
         mods,
+        repeat: false,
     })
 }
 

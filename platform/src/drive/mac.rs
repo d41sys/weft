@@ -21,6 +21,7 @@
 //!                     # window's top left)
 //! key Tab             # a key, with any of: shift cmd alt ctrl
 //! key a cmd
+//! key Enter repeat    # a key the system types again because it is held
 //! type ab c           # the rest of the line, a key for each character
 //! move 120 80         # the pointer goes to a point
 //! down 120 80         # the primary button goes down, and stays down
@@ -147,6 +148,7 @@ pub(crate) struct Chord {
     chars: String,
     plain: String,
     flags: usize,
+    repeat: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -169,6 +171,7 @@ fn chord(name: &str, mut flags: usize) -> Result<Chord, String> {
         chars: chars.to_string(),
         plain: chars.to_string(),
         flags: flags | extra,
+        repeat: false,
     };
     let key = match name {
         "Enter" => named(36, "\r", 0),
@@ -216,6 +219,7 @@ fn chord(name: &str, mut flags: usize) -> Result<Chord, String> {
                     chars: chars.to_string(),
                     plain: plain.to_string(),
                     flags,
+                    repeat: false,
                 }
             }
         }
@@ -269,8 +273,13 @@ pub(crate) fn parse(source: &str) -> Result<Vec<Step>, String> {
                     .next()
                     .ok_or_else(|| at("key wants a key".to_string()))?;
                 let mut flags = 0;
+                let mut repeat = false;
                 for m in words {
                     flags |= match m {
+                        "repeat" => {
+                            repeat = true;
+                            0
+                        }
                         "shift" => SHIFT,
                         "ctrl" => CONTROL,
                         "alt" => OPTION,
@@ -278,7 +287,8 @@ pub(crate) fn parse(source: &str) -> Result<Vec<Step>, String> {
                         other => return Err(at(format!("unknown modifier `{other}`"))),
                     };
                 }
-                steps.push(Step::Key(chord(name, flags).map_err(at)?));
+                let key = chord(name, flags).map_err(at)?;
+                steps.push(Step::Key(Chord { repeat, ..key }));
             }
             Some(other) => return Err(at(format!("unknown step `{other}`"))),
             None => {}
@@ -403,7 +413,7 @@ fn send(window: &Window, step: &Step, number: isize) -> Result<(), String> {
                     context: None::<&AnyObject>,
                     characters: &*chars,
                     charactersIgnoringModifiers: &*plain,
-                    isARepeat: Bool::NO,
+                    isARepeat: Bool::new(c.repeat),
                     keyCode: c.code
                 ]
             }
@@ -526,6 +536,8 @@ mod tests {
 
     #[test]
     fn modifiers_and_type() {
+        let held = parse("key Enter\nkey Enter repeat\n").unwrap();
+        assert!(!key(&held[0]).repeat && key(&held[1]).repeat);
         let steps = parse("key a cmd\nkey Enter shift\ntype Hi !\n").unwrap();
         assert_eq!(key(&steps[0]).flags, COMMAND);
         assert_eq!(key(&steps[0]).chars, "a");

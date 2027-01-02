@@ -28,7 +28,8 @@ const CMD: Mods = Mods {
 fn select_all(rt: &mut Runtime<Page>) {
     assert!(rt.key_down(&KeyEvent {
         key: "a".into(),
-        mods: CMD
+        mods: CMD,
+        repeat: false,
     }));
 }
 

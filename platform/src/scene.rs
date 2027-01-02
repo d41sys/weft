@@ -123,6 +123,10 @@ pub struct KeyEvent {
     pub key: String,
     /// Modifier keys held when the key was pressed.
     pub mods: Mods,
+    /// The key is held, and this is the system typing it again: not a new press. What sends or
+    /// takes something for good leaves these alone. Always `false` from the keyboard on the
+    /// screen of a phone, which does not say.
+    pub repeat: bool,
 }
 
 impl KeyEvent {
@@ -131,7 +135,14 @@ impl KeyEvent {
         KeyEvent {
             key: key.into(),
             mods: Mods::default(),
+            repeat: false,
         }
+    }
+
+    /// Returns this event as the system types it again while the key is held.
+    pub fn repeated(mut self) -> KeyEvent {
+        self.repeat = true;
+        self
     }
 
     /// Returns this event with the Shift modifier set.
@@ -630,9 +641,10 @@ pub trait Scene {
     fn ime_unmark(&mut self) {}
 
     /// The input method sends a command for a key it did not take as text, named as the
-    /// system does (`deleteBackward:`, `moveLeft:`, `insertNewline:`). False when the scene does
-    /// not know it: the window then passes on the key that was pressed.
-    fn ime_command(&mut self, _selector: &str) -> bool {
+    /// system does (`deleteBackward:`, `moveLeft:`, `insertNewline:`); `repeat` is that of the
+    /// key ([`KeyEvent::repeat`]). False when the scene does not know it: the window then passes
+    /// on the key that was pressed.
+    fn ime_command(&mut self, _selector: &str, _repeat: bool) -> bool {
         false
     }
 
@@ -1061,7 +1073,11 @@ fn key_event(event: &winit::event::KeyEvent, held: Mods) -> Option<KeyEvent> {
         }
         _ => key,
     };
-    Some(KeyEvent { key, mods })
+    Some(KeyEvent {
+        key,
+        mods,
+        repeat: event.repeat,
+    })
 }
 
 /// The name a key goes by in a `KeyEvent`; `None` for keys with no name (dead keys, unknown).

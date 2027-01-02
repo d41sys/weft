@@ -27,7 +27,8 @@ pub enum ListAsk {
 ///
 /// Down and Up, or Ctrl+N and Ctrl+P, go from row to row and round the ends; Page Down and Page
 /// Up go six rows; Home and End go to the ends; Enter takes the row with the light, and Escape
-/// closes. Rows that are off are gone past. The row the keys reach is scrolled into view.
+/// closes. Rows that are off are gone past. The row the keys reach is scrolled into view. An
+/// Enter that is still held from before takes nothing: it was not pressed for this row.
 ///
 /// ```
 /// use weft_core::{Cx, El, FieldList, ListAsk, col, text, text_field};
@@ -175,7 +176,7 @@ impl<S: 'static> FieldList<S> {
                 return false;
             }
             match ev.key.as_str() {
-                "Enter" => lit.is_some_and(|i| on(i) && ask(s, a, ListAsk::Take(i))),
+                "Enter" => lit.is_some_and(|i| on(i) && (ev.repeat || ask(s, a, ListAsk::Take(i)))),
                 "Tab" if tab => lit.is_some_and(|i| on(i) && ask(s, a, ListAsk::Take(i))),
                 "Escape" => ask(s, a, ListAsk::Close),
                 _ => false,

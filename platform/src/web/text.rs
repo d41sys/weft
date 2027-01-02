@@ -85,6 +85,7 @@ impl Text {
                         alt_graph: e.get_modifier_state("AltGraph"),
                         // 229 is what a browser sends for a key an input method has.
                         composing: e.is_composing() || e.key_code() == 229,
+                        repeat: e.repeat(),
                     };
                     if let Some(key) = browser::key_event(&dom, apple) {
                         e.prevent_default();

@@ -245,6 +245,29 @@ fn command_palette_focuses_search_with_aria_wiring_and_visible_focus() {
     );
 }
 
+#[test]
+fn a_return_still_held_runs_nothing_and_a_new_one_does() {
+    let mut rt = cmd_runtime();
+    rt.update(|s, _| s.palette.open());
+    rt.advance(1.0);
+    rt.frame();
+
+    assert!(rt.key_down(&KeyEvent::new("Enter").repeated()), "taken");
+    assert!(rt.state().ran.is_empty());
+    // What a Mac sends for the same key, by way of the input method.
+    assert!(rt.ime_command_with("insertNewline:", true), "taken");
+    assert!(rt.state().ran.is_empty());
+
+    // An arrow that is held goes on from row to row.
+    rt.key_down(&KeyEvent::new("ArrowDown").repeated());
+    rt.frame();
+    assert_eq!(rt.state().palette.active(), 1);
+
+    rt.key_down(&KeyEvent::new("Enter"));
+    assert!(rt.ime_command("insertNewline:"));
+    assert_eq!(rt.state().ran, ["save", "save"]);
+}
+
 // ---- Combobox ----
 
 struct ComboUi {

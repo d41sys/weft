@@ -324,23 +324,16 @@ impl<S: 'static> InputOtp<S> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use weft::Mods;
 
     #[test]
     fn otp_model_types_backspaces_and_completes() {
         let mut m = InputOtpModel::new(4);
         for d in ["4", "2", "0", "9"] {
-            assert!(m.handle_key(&KeyEvent {
-                key: d.into(),
-                mods: Mods::default(),
-            }));
+            assert!(m.handle_key(&KeyEvent::new(d)));
         }
         assert!(m.is_complete());
         assert_eq!(m.value(), "4209");
-        assert!(m.handle_key(&KeyEvent {
-            key: "Backspace".into(),
-            mods: Mods::default(),
-        }));
+        assert!(m.handle_key(&KeyEvent::new("Backspace")));
         assert_eq!(m.value(), "420");
     }
 }
