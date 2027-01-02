@@ -238,11 +238,10 @@ fn field(out: &mut String, name: &str, value: &str) {
     quote(out, value);
 }
 
-/// Adds `s` to `out` as a JSON string. `</` is written `<\/` so the object can sit in a
-/// `<script>` element.
+/// Adds `s` to `out` as a JSON string. `<` is written `\u003c`, so that no text of the object
+/// opens or closes anything when it sits in a `<script>` element.
 fn quote(out: &mut String, s: &str) {
     out.push('"');
-    let mut prev = '\0';
     for c in s.chars() {
         match c {
             '"' => out.push_str("\\\""),
@@ -250,11 +249,10 @@ fn quote(out: &mut String, s: &str) {
             '\n' => out.push_str("\\n"),
             '\r' => out.push_str("\\r"),
             '\t' => out.push_str("\\t"),
-            '/' if prev == '<' => out.push_str("\\/"),
+            '<' => out.push_str("\\u003c"),
             c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
             c => out.push(c),
         }
-        prev = c;
     }
     out.push('"');
 }
@@ -284,7 +282,10 @@ mod tests {
     #[test]
     fn strings_are_escaped_for_json_and_a_script_element() {
         let mut out = String::new();
-        quote(&mut out, "a \"b\"\\\n\u{1}</script>");
-        assert_eq!(out, r#""a \"b\"\\\n\u0001<\/script>""#);
+        quote(&mut out, "a \"b\"\\\n\u{1}<!--<script></script>");
+        assert_eq!(
+            out,
+            r#""a \"b\"\\\n\u0001\u003c!--\u003cscript>\u003c/script>""#
+        );
     }
 }

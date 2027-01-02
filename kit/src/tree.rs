@@ -220,6 +220,9 @@ impl TreeModel {
         self.selection.clear();
         self.selection.set_anchor(None);
         self.active = None;
+        // These are places in `entries`, which is filled anew.
+        self.opened = None;
+        self.opened_row = None;
         self.roots = nodes.into_iter().map(|n| self.add(n, None)).collect();
         self.flatten();
     }

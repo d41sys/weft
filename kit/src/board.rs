@@ -11,8 +11,8 @@
 //! Items with ports are joined by wires ([`BoardWire`]): pulled from one port to another, chosen,
 //! bent and removed on the board.
 
-use std::collections::HashSet;
 use std::collections::hash_map::DefaultHasher;
+use std::collections::{HashMap, HashSet};
 use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 
@@ -1347,9 +1347,10 @@ impl BoardItem {
 enum Gesture {
     /// Corners in world px.
     Marquee(Point, Point),
-    /// The items moving and where each started.
-    Move(Vec<(usize, CanvasBox)>),
-    Resize(usize, ResizeHandle, CanvasBox),
+    /// The items moving and where each started. Held by id, as the app may change the items
+    /// under a drag.
+    Move(HashMap<String, CanvasBox>),
+    Resize(String, ResizeHandle, CanvasBox),
     /// A wire is being pulled out of a port.
     Pull(Pull),
     /// A bend of the chosen wire, which the first move makes when `makes`.
@@ -1823,9 +1824,8 @@ impl BoardModel {
                 let start = self
                     .items
                     .iter()
-                    .enumerate()
-                    .filter(|(_, it)| self.selection.contains(&it.id))
-                    .map(|(i, it)| (i, it.frame))
+                    .filter(|it| self.selection.contains(&it.id))
+                    .map(|it| (it.id.clone(), it.frame))
                     .collect();
                 self.gesture = Some(Gesture::Move(start));
             }
@@ -1843,7 +1843,11 @@ impl BoardModel {
                 let (mut dx, mut dy) = (ev.dx / z, ev.dy / z);
                 self.guides.clear();
                 if self.snap > 0.0
-                    && let Some(b) = bounds_of(start.iter().map(|&(_, f)| f))
+                    && let Some(b) = bounds_of(
+                        self.items
+                            .iter()
+                            .filter_map(|it| start.get(&it.id).copied()),
+                    )
                 {
                     let moving = CanvasBox {
                         x: b.x + dx,
@@ -1853,18 +1857,19 @@ impl BoardModel {
                     let others: Vec<CanvasBox> = self
                         .items
                         .iter()
-                        .enumerate()
-                        .filter(|(i, _)| !start.iter().any(|(j, _)| j == i))
-                        .map(|(_, it)| it.frame)
+                        .filter(|it| !start.contains_key(&it.id))
+                        .map(|it| it.frame)
                         .collect();
                     let (snapped, guides) = snap_canvas_box(moving, &others, self.snap / z);
                     dx += snapped.x - moving.x;
                     dy += snapped.y - moving.y;
                     self.guides = guides;
                 }
-                for &(i, f) in start {
-                    self.items[i].frame.x = f.x + dx;
-                    self.items[i].frame.y = f.y + dy;
+                for it in &mut self.items {
+                    if let Some(f) = start.get(&it.id) {
+                        it.frame.x = f.x + dx;
+                        it.frame.y = f.y + dy;
+                    }
                 }
             }
             DragPhase::End => {
@@ -1894,7 +1899,7 @@ impl BoardModel {
             DragPhase::Start => {
                 if let Some(it) = self.items.get(index) {
                     self.moved = false;
-                    self.gesture = Some(Gesture::Resize(index, handle, it.frame));
+                    self.gesture = Some(Gesture::Resize(it.id.clone(), handle, it.frame));
                 }
             }
             DragPhase::Move => {
@@ -1902,10 +1907,10 @@ impl BoardModel {
                     self.moved = true;
                     self.push_undo();
                 }
-                if let Some(Gesture::Resize(i, h, start)) = self.gesture
-                    && let Some(it) = self.items.get_mut(i)
+                if let Some(Gesture::Resize(id, h, start)) = &self.gesture
+                    && let Some(it) = self.items.iter_mut().find(|it| it.id == *id)
                 {
-                    it.frame = resize_box(start, h, ev.dx / z, ev.dy / z);
+                    it.frame = resize_box(*start, *h, ev.dx / z, ev.dy / z);
                 }
             }
             DragPhase::End => {

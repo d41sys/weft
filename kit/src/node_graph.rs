@@ -248,7 +248,8 @@ impl NodeGraphModel {
                     let node = self.nodes.remove(i);
                     self.nodes.push(node);
                 }
-                if *moved && let Some(node) = self.nodes.last_mut() {
+                // By id: the app may have added or removed nodes under the drag.
+                if *moved && let Some(node) = self.nodes.iter_mut().rev().find(|n| n.id == id) {
                     node.pos = to;
                 }
                 false
