@@ -10,8 +10,8 @@ use std::sync::Arc;
 use std::task::{Context, Poll, Waker};
 use std::time::Duration;
 
-use weft_base::{BlendMode, Color, Point, Projective, Radii, Rect, Size};
-use weft_gfx::{Cmd, DisplayList, FrameStats, Layer, Paint, Renderer};
+use weft_base::{BlendMode, Color, Point, Projective, Radii, Rect, Size, TextAlign};
+use weft_gfx::{Cmd, DisplayList, FrameStats, ImageData, Layer, Paint, Renderer};
 use weft_text::{FontSystem, LayoutOptions, TextRun, TextStyle};
 
 const SIZE: (u32, u32) = (256, 128);
@@ -36,12 +36,20 @@ struct Rig {
 }
 
 fn rig() -> Option<Rig> {
+    rig_within(wgpu::Limits::default())
+}
+
+fn rig_within(limits: wgpu::Limits) -> Option<Rig> {
     let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
     let Ok(adapter) = block_on(instance.request_adapter(&Default::default())) else {
         eprintln!("no GPU adapter: skipped");
         return None;
     };
-    let (device, queue) = block_on(adapter.request_device(&Default::default())).expect("a device");
+    let (device, queue) = block_on(adapter.request_device(&wgpu::DeviceDescriptor {
+        required_limits: limits,
+        ..Default::default()
+    }))
+    .expect("a device");
     let target = device.create_texture(&wgpu::TextureDescriptor {
         label: Some("new glyphs target"),
         size: wgpu::Extent3d {
@@ -366,5 +374,135 @@ fn texts_drawn_again_are_as_drawn_anew() {
         let stats = rig.draw(&frame(t));
         assert!(stats.glyphs == again.0, "frame {t}: as many glyphs");
         assert!(rig.pixels() == again.1, "frame {t}: the same picture");
+    }
+}
+
+/// The pixels of a frame drawn after `before` where it differs, and of one drawn whole.
+fn in_part_and_whole(rig: &mut Rig, before: &DisplayList, now: &DisplayList) -> [Vec<u8>; 2] {
+    rig.renderer = Renderer::new(&rig.device, &rig.queue, rig.target.format());
+    // The first frames after a start are drawn whole.
+    for _ in 0..3 {
+        rig.draw(before);
+    }
+    let damage = rig.draw(now).damage.expect("something changed");
+    assert!(damage.w < 200.0, "drawn in part: {damage:?}");
+    let part = rig.pixels();
+    rig.renderer.release();
+    rig.draw(now);
+    [part, rig.pixels()]
+}
+
+#[test]
+fn a_line_at_the_end_of_a_wide_box_is_drawn_when_only_what_is_over_it_changes() {
+    let Some(mut rig) = rig() else { return };
+    let options = LayoutOptions {
+        max_width: Some(240.0),
+        align: TextAlign::End,
+        ..LayoutOptions::default()
+    };
+    let word = "words";
+    let run = TextRun {
+        range: 0..word.len(),
+        style: TextStyle::default(),
+    };
+    let text = Cmd::Text {
+        origin: Point::new(8.0, 40.0),
+        layout: rig.fonts.layout(word, &[run], &options),
+        colors: Arc::from([Color::BLACK]),
+    };
+    let frame = |red: f32| {
+        let under = Cmd::Rect {
+            rect: Rect::new(225.0, 38.0, 20.0, 24.0),
+            radii: Radii::ZERO,
+            paint: Paint::Solid(Color::new(red, 0.9, 0.9, 1.0)),
+        };
+        list(vec![under, text.clone()])
+    };
+    let [part, whole] = in_part_and_whole(&mut rig, &frame(0.5), &frame(0.9));
+    assert!(part == whole, "the letters are in both");
+}
+
+#[test]
+fn a_scaled_layer_that_is_cut_is_solid_to_the_edge_of_the_cut() {
+    let Some(mut rig) = rig() else { return };
+    let frame = |blue: f32| {
+        let square = Cmd::Rect {
+            rect: Rect::new(0.0, 0.0, 100.0, 100.0),
+            radii: Radii::ZERO,
+            paint: Paint::Solid(Color::BLACK),
+        };
+        let spot = Cmd::Rect {
+            rect: Rect::new(20.0, 10.0, 5.0, 5.0),
+            radii: Radii::ZERO,
+            paint: Paint::Solid(Color::new(0.0, 0.0, blue, 1.0)),
+        };
+        list(vec![
+            Cmd::PushLayer(Layer {
+                id: 1,
+                bounds: Rect::new(0.0, 0.0, 100.0, 100.0),
+                radii: Radii::ZERO,
+                opacity: 1.0,
+                transform: Projective::scale(4.0, 4.0),
+                blend: BlendMode::Normal,
+                filters: Vec::new(),
+                effect: None,
+                backdrop: Vec::new(),
+            }),
+            square,
+            spot,
+            Cmd::PopLayer,
+        ])
+    };
+    let [part, whole] = in_part_and_whole(&mut rig, &frame(1.0), &frame(0.0));
+    for (pixels, name) in [(part, "in part"), (whole, "whole")] {
+        // All but the left and the top, which are edges of the layer.
+        let row = SIZE.0 as usize * 4;
+        let light = pixels
+            .chunks(row)
+            .skip(1)
+            .any(|row| row[4..].chunks_exact(4).any(|p| p[..3] != [0, 0, 0]));
+        assert!(!light, "drawn {name}: the white behind is seen");
+    }
+}
+
+#[test]
+fn more_new_pictures_than_a_buffer_holds_are_all_drawn() {
+    const MOST: u64 = 2 << 20;
+    let limits = wgpu::Limits {
+        max_buffer_size: MOST,
+        ..wgpu::Limits::default()
+    };
+    let Some(mut rig) = rig_within(limits) else {
+        return;
+    };
+    let solid = |w: u32, h: u32, color: [u8; 4]| {
+        let image = ImageData::new(w, h, color.repeat((w * h) as usize));
+        (image, color)
+    };
+    // The second is more than a buffer by itself.
+    let pictures = [
+        solid(600, 500, [200, 0, 0, 255]),
+        solid(900, 700, [0, 200, 0, 255]),
+        solid(500, 600, [0, 0, 200, 255]),
+    ];
+    let place = |i: usize| Rect::new(i as f32 * 80.0, 0.0, 80.0, 128.0);
+    let cmds = pictures
+        .iter()
+        .enumerate()
+        .map(|(i, (image, _))| Cmd::Image {
+            rect: place(i),
+            radii: Radii::ZERO,
+            image: Arc::clone(image),
+            opacity: 1.0,
+            tint: None,
+            exact: true,
+        });
+    rig.draw(&list(cmds.collect()));
+    let pixels = rig.pixels();
+    for (i, (_, color)) in pictures.iter().enumerate() {
+        for y in [1, 64, 126] {
+            let at = ((y * SIZE.0) as usize + place(i).x as usize + 40) * 4;
+            assert_eq!(pixels[at..at + 4], *color, "picture {i} at {y}");
+        }
     }
 }

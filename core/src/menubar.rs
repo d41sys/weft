@@ -361,8 +361,7 @@ impl<S> Default for Tray<S> {
 
 // ---- Lowering to what the host takes ----
 
-/// What choosing the items does, by the number each was given: the same numbers for the bar and the
-/// status item, which are made together.
+/// What choosing the items of one menu does, in the order the items were numbered in, from 0.
 pub(crate) type Actions = Vec<Option<Handler>>;
 
 fn standard_titles(strings: &Strings) -> pf::StandardTitles {

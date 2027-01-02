@@ -35,7 +35,7 @@ use std::fmt;
 
 use weft_base::Color;
 
-use crate::theme::{Scheme, TextSize, Theme};
+use crate::theme::{FillGradient, Scheme, TextSize, Theme};
 
 /// A value the app asked for by name in `Cx::tune` and the file set.
 #[derive(Clone, Debug, PartialEq)]
@@ -101,7 +101,7 @@ impl ThemeFile {
                 line: i + 1,
                 message,
             };
-            let line = raw.trim();
+            let line = strip_comment(raw);
             if line.is_empty() || line.starts_with('#') {
                 continue;
             }
@@ -125,7 +125,7 @@ impl ThemeFile {
             let (path, value) = line
                 .split_once('=')
                 .ok_or_else(|| at(format!("`{line}` is not `name = value`")))?;
-            let (path, value) = (path.trim(), strip_comment(value.trim()));
+            let (path, value) = (path.trim(), value.trim());
             if path.is_empty() || value.is_empty() {
                 return Err(at(format!("`{line}` is not `name = value`")));
             }
@@ -179,9 +179,19 @@ impl ThemeFile {
     }
 }
 
-/// What follows `//` is a comment; a colour has no `//` in it.
-fn strip_comment(value: &str) -> &str {
-    value.split("//").next().unwrap_or(value).trim()
+/// `line` without its comment: what follows `//`, which no value has in it, or a `#` that stands
+/// alone, as the `#` of a colour does not.
+fn strip_comment(line: &str) -> &str {
+    let line = line.split("//").next().unwrap_or(line);
+    let alone = |&i: &usize| {
+        line[..i]
+            .chars()
+            .next_back()
+            .is_none_or(char::is_whitespace)
+            && line[i + 1..].chars().next().is_none_or(char::is_whitespace)
+    };
+    let end = line.match_indices('#').map(|(i, _)| i).find(alone);
+    line[..end.unwrap_or(line.len())].trim()
 }
 
 fn number(value: &str) -> Result<f32, String> {
@@ -343,6 +353,17 @@ fn text_size<'a>(t: &'a mut TextSize, field: &str) -> Option<&'a mut f32> {
     }
 }
 
+/// A tone of a theme with gradients changed: its fills run to an end of the new colour, which
+/// `end` picks. The other ends stay as they are.
+fn run_on(theme: &mut Theme, end: impl Fn(&mut FillGradient) -> &mut Color) {
+    if let Some(mut ends) = theme.gradient
+        && let Some(mut new) = theme.clone().with_gradient(None).gradient
+    {
+        *end(&mut ends) = *end(&mut new);
+        theme.gradient = Some(ends);
+    }
+}
+
 /// Sets the token `path` of `theme` to the text `value`.
 fn set(theme: &mut Theme, path: &str, value: &str) -> Result<(), String> {
     macro_rules! non_neg {
@@ -378,9 +399,18 @@ fn set(theme: &mut Theme, path: &str, value: &str) -> Result<(), String> {
         "colors.line" => col!(t.colors.line),
         "colors.line_strong" => col!(t.colors.line_strong),
         "colors.accent_hover" => col!(t.colors.accent_hover),
-        "colors.danger" => col!(t.colors.danger),
-        "colors.warning" => col!(t.colors.warning),
-        "colors.success" => col!(t.colors.success),
+        "colors.danger" => {
+            col!(t.colors.danger);
+            run_on(t, |ends| &mut ends.danger);
+        }
+        "colors.warning" => {
+            col!(t.colors.warning);
+            run_on(t, |ends| &mut ends.warning);
+        }
+        "colors.success" => {
+            col!(t.colors.success);
+            run_on(t, |ends| &mut ends.success);
+        }
         "colors.focus_ring" => col!(t.colors.focus_ring),
         "colors.selection" => col!(t.colors.selection),
         "colors.misspelled" => col!(t.colors.misspelled),
@@ -577,6 +607,56 @@ mod tests {
             "red",
         ] {
             assert!(color(bad).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn a_lone_hash_starts_a_comment_and_the_hash_of_a_colour_does_not() {
+        // The example at the top of this file.
+        let file = ThemeFile::parse(
+            "# A line that starts with # is a comment.\n\
+             colors.accent = #7c3aed          # every scheme (what comes before a [section])\n\
+             spacing.s3 = 14\n\
+             text.md.size = 16\n\
+             \n\
+             [dark]                           # only while the theme is dark; [light] likewise\n\
+             colors.page = #101014\n\
+             \n\
+             [tune]                           # values the app's own code reads\n\
+             card.gap = 18\n\
+             card.fill = rgba(124, 58, 237, 0.2)\n",
+        )
+        .expect("the example is a theme file");
+        let dark = file.apply(&Theme::dark());
+        assert_eq!(dark.colors.accent, Color::rgba8(0x7c, 0x3a, 0xed, 255));
+        assert_eq!(dark.colors.page, Color::rgba8(0x10, 0x10, 0x14, 255));
+        assert_eq!(file.tune["card.gap"], Tuned::Number(18.0));
+
+        let file = ThemeFile::parse("[tune] #\n#note\na#b = 1\nc = #fff #\n").unwrap();
+        assert_eq!(file.tune["a#b"], Tuned::Number(1.0));
+        assert_eq!(
+            file.tune["c"],
+            Tuned::Color(Color::rgba8(255, 255, 255, 255))
+        );
+        assert!(ThemeFile::parse("spacing.s1 = # 4").is_err(), "no value");
+    }
+
+    #[test]
+    fn a_tone_set_on_a_theme_with_gradients_takes_its_end_along() {
+        let to = Color::rgba8(0x22, 0xd3, 0xee, 255);
+        let theme = Theme::light().with_gradient(Some(to));
+        let was = theme.gradient.unwrap();
+        for tone in ["danger", "warning", "success"] {
+            let file = ThemeFile::parse(&format!("colors.{tone} = #2563eb")).unwrap();
+            let set = file.apply(&theme);
+            let ends = set.gradient.unwrap();
+            let own = set.clone().with_gradient(None).gradient.unwrap();
+            assert_eq!(
+                (ends.danger, ends.warning, ends.success),
+                (own.danger, own.warning, own.success),
+                "{tone}"
+            );
+            assert_eq!(ends.accent, was.accent, "{tone}");
         }
     }
 

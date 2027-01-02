@@ -690,3 +690,78 @@ fn context_menu_items_disable_when_field_or_ancestor_becomes_disabled() {
     assert_eq!(rt.state().text, "hello world");
     assert!(rt.clipboard().is_none());
 }
+
+#[test]
+fn a_press_survives_what_the_blur_it_brings_asks_of_the_layout() {
+    for (gone, filler) in [(true, false), (false, true)] {
+        let mut rt = Runtime::new(
+            RebuildApp {
+                show_filler: true,
+                show_b: true,
+                drop_b_on_blur: gone,
+                drop_filler_on_blur: filler,
+                ..RebuildApp::default()
+            },
+            rebuild_view,
+            (400.0, 300.0),
+            1.0,
+            false,
+        );
+        rt.frame();
+        assert!(rt.focus("a"));
+        let r = rt.rect_of("card_b").unwrap();
+        rt.pointer_down(r.x + 8.0, r.y + r.h / 2.0);
+        rt.pointer_up(r.x + 8.0, r.y + r.h / 2.0);
+        rt.frame();
+        assert_eq!(rt.state().show_b, !gone);
+        let focused = rt.focused().map(|k| k.as_str().to_string());
+        assert_eq!(focused.as_deref(), (!gone).then_some("card_b"));
+    }
+}
+
+#[test]
+fn a_key_goes_on_to_the_elements_round_the_one_whose_handler_asked_for_a_layout() {
+    #[derive(Default)]
+    struct S {
+        short: bool,
+        heard: u32,
+    }
+    fn view(s: &S, _: &Cx) -> El<S> {
+        let above = if s.short { 0 } else { 20 };
+        col()
+            .children((0..above).map(|i| el().key(format!("pad{i}")).size(10.0, 2.0)))
+            .child(
+                col()
+                    .key("round")
+                    .on_key(|s: &mut S, _| {
+                        s.heard += 1;
+                        true
+                    })
+                    .child(el().key("in").size(40.0, 20.0).focusable().on_key_with(
+                        |s: &mut S, a, _| {
+                            s.short = true;
+                            a.reset_zoom("no picture");
+                            false
+                        },
+                    )),
+            )
+    }
+    let mut rt = Runtime::new(S::default(), view, (400.0, 300.0), 1.0, false);
+    assert!(rt.focus("in"));
+    assert!(rt.key_down(&KeyEvent::new("x")));
+    assert_eq!(rt.state().heard, 1);
+}
+
+#[test]
+fn a_secondary_click_while_composing_puts_the_caret_where_the_text_was_clicked() {
+    let mut rt = Runtime::new(App::default(), view, (400.0, 300.0), 1.0, false);
+    assert!(rt.focus("name"));
+    rt.type_text("abcdef");
+    rt.frame();
+    let at = rt.ime_rect(4..4).unwrap();
+    assert!(rt.ime_marked("xxx", 3..3, Some(1..1)));
+    rt.frame();
+    assert!(rt.context_click(at.x + 0.25, at.y + at.h / 2.0));
+    assert_eq!(rt.ime_marked_range(), None);
+    assert_eq!(rt.ime_selected_range(), Some(4..4));
+}

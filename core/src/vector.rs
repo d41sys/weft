@@ -167,7 +167,7 @@ pub(crate) fn command(
         let path = shaped(spec, size, kept, || {
             let moved = spec.path.transformed(&xf);
             if spec.round > 0.0 {
-                rounded(&moved, spec.round)
+                rounded(&moved, spec.round, LEAST_ROUND)
             } else {
                 moved
             }
@@ -177,7 +177,10 @@ pub(crate) fn command(
         let (s, at) = fit(spec.view(), inner)?;
         let path = if spec.round > 0.0 {
             let size = Rect::new(0.0, 0.0, inner.w, inner.h);
-            shaped(spec, size, kept, || rounded(&spec.path, spec.round / s))
+            shaped(spec, size, kept, || {
+                // The path is not in px here: what is measured on the screen is put in its units.
+                rounded(&spec.path, spec.round / s, LEAST_ROUND / s)
+            })
         } else {
             Arc::clone(&spec.path)
         };
@@ -298,10 +301,16 @@ fn stretch(view: Rect, rect: Rect) -> Option<Transform> {
     Some(xf)
 }
 
+/// A corner cut by less than this many px is not seen, and stays as it is.
+const LEAST_ROUND: f32 = 0.25;
+
 /// `path` with each corner where two straight lines meet cut by a curve `r` either side (at
-/// most half of the shorter line); curves and the corner a piece closes on stay as they are.
-fn rounded(path: &Path, r: f32) -> Path {
+/// most half of the shorter line), but for a cut of less than `least`; curves and the corner a
+/// piece closes on stay as they are.
+fn rounded(path: &Path, r: f32, least: f32) -> Path {
     let mut out = Path::new();
+    // Where the piece under way began: a line after its close goes on from there.
+    let mut start = None;
     let mut run: Vec<Point> = Vec::new();
     let flush = |out: &mut Path, run: &mut Vec<Point>| {
         if run.len() >= 2 {
@@ -311,7 +320,7 @@ fn rounded(path: &Path, r: f32) -> Path {
                 let (out_dx, out_dy) = (next.x - v.x, next.y - v.y);
                 let (in_len, out_len) = (in_dx.hypot(in_dy), out_dx.hypot(out_dy));
                 let size = r.min(in_len * 0.5).min(out_len * 0.5);
-                if size < 0.25 {
+                if size < least {
                     out.line_to(v);
                     continue;
                 }
@@ -340,6 +349,7 @@ fn rounded(path: &Path, r: f32) -> Path {
                 out.move_to(p);
                 run.clear();
                 run.push(p);
+                start = Some(p);
             }
             Seg::Quad(c, p) => {
                 flush(&mut out, &mut run);
@@ -357,6 +367,7 @@ fn rounded(path: &Path, r: f32) -> Path {
                 flush(&mut out, &mut run);
                 out.close();
                 run.clear();
+                run.extend(start);
             }
         }
     }

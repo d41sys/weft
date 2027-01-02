@@ -21,6 +21,7 @@
 
 use std::path::{Component, Path, PathBuf};
 
+use web_time::{Duration, Instant};
 use weft_base::{Point, Rect, Size};
 
 /// The system's translucent surfaces.
@@ -205,6 +206,96 @@ pub struct Placement {
     pub size: (f32, f32),
     /// Whether to restore the window zoomed or maximized.
     pub zoomed: bool,
+    /// The scale of the display `position` is on.
+    pub(crate) scale: f64,
+}
+
+#[cfg(not(target_family = "wasm"))]
+impl Placement {
+    /// The top left of the window's frame, for the window library. With `points` it is in the
+    /// logical units of the display the window goes to: macOS places windows in one space of
+    /// points over all displays, and a physical position would be divided by the scale of the
+    /// display the window is on now, which may be another. Other systems place in physical px.
+    pub(crate) fn corner(&self, points: bool) -> winit::dpi::Position {
+        let (x, y) = self.position;
+        if points {
+            winit::dpi::LogicalPosition::new(f64::from(x) / self.scale, f64::from(y) / self.scale)
+                .into()
+        } else {
+            winit::dpi::PhysicalPosition::new(x, y).into()
+        }
+    }
+}
+
+/// What is kept of an open window for the next time it opens: the frame it had while it was an
+/// ordinary window, and not the one of full screen or of a zoom, which is as large as the screen.
+#[derive(Debug, Default)]
+pub(crate) struct Kept {
+    /// The frame it has now, while it is ordinary, and since when.
+    now: Option<(WindowInfo, Instant)>,
+    /// The ordinary frame it had before it was zoomed or in full screen.
+    before: Option<WindowInfo>,
+    /// Its content's size and whether it was zoomed, as last seen out of full screen.
+    size: Option<Size>,
+    zoomed: bool,
+}
+
+/// How long a frame stands to be one the person gave the window. The system moves a window to
+/// its zoomed frame in steps, and says that it is zoomed only after the last.
+const STANDS: Duration = Duration::from_millis(300);
+
+impl Kept {
+    /// The window is `info` at the time `at`.
+    pub(crate) fn see(&mut self, info: &WindowInfo, at: Instant) {
+        // A minimised window has no frame of its own on some systems.
+        if info.minimised {
+            return;
+        }
+        let same = self.now.as_ref().is_some_and(|(now, _)| {
+            (now.position, now.size) == (info.position, info.size) && now.display == info.display
+        });
+        let ordinary = !info.fullscreen && !info.zoomed;
+        if !(ordinary && same)
+            && let Some((now, since)) = self.now.take()
+            && (self.before.is_none() || at.saturating_duration_since(since) >= STANDS)
+        {
+            self.before = Some(now);
+        }
+        if info.fullscreen {
+            return;
+        }
+        (self.size, self.zoomed) = (Some(info.size), info.zoomed);
+        if ordinary && !same {
+            self.now = Some((info.clone(), at));
+        } else if !ordinary && self.before.is_none() {
+            // It was never seen as an ordinary window.
+            self.before = Some(info.clone());
+        }
+    }
+
+    /// The size of its content, as last seen out of full screen.
+    pub(crate) fn size(&self) -> Option<Size> {
+        self.size
+    }
+
+    /// The place to save for the window under `name`; `None` when the system did not say where
+    /// it was.
+    pub(crate) fn saved(&self, name: &str) -> Option<Saved> {
+        let frame = match &self.now {
+            Some((now, _)) => now,
+            None => self.before.as_ref()?,
+        };
+        let at = frame.position?;
+        Some(Saved {
+            name: name.to_string(),
+            display: frame.display.clone().unwrap_or_default(),
+            x: at.x,
+            y: at.y,
+            w: frame.size.w,
+            h: frame.size.h,
+            zoomed: self.zoomed,
+        })
+    }
 }
 
 /// How much of a window must be on its display for it to be found there: its top left corner
@@ -266,6 +357,7 @@ pub fn place_saved(saved: &Saved, displays: &[Display]) -> Option<Placement> {
         ),
         size: (w, h),
         zoomed: saved.zoomed,
+        scale,
     })
 }
 
@@ -374,11 +466,21 @@ pub fn store(path: &Path, mut saved: Saved) -> Result<(), String> {
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir).map_err(|e| format!("cannot make {}: {e}", dir.display()))?;
     }
-    std::fs::write(path, encode(&all)).map_err(|e| format!("cannot write {}: {e}", path.display()))
+    // Written beside and put in its place whole: a write that is cut off must not lose the places
+    // of the other windows.
+    let beside = path.with_extension(format!("{}.tmp", std::process::id()));
+    std::fs::write(&beside, encode(&all))
+        .and_then(|()| std::fs::rename(&beside, path))
+        .map_err(|e| {
+            std::fs::remove_file(&beside).ok();
+            format!("cannot write {}: {e}", path.display())
+        })
 }
 
 #[cfg(test)]
 mod tests {
+    use winit::dpi::{LogicalPosition, PhysicalPosition, Position};
+
     use super::*;
 
     fn display(name: &str, x: i32, w: u32, h: u32, scale: f64) -> Display {
@@ -412,6 +514,117 @@ mod tests {
         // 100 logical px on a display of scale 2, from the display's own left.
         assert_eq!(p.position, (2880 + 200, 100));
         assert_eq!(p.size, (900.0, 600.0));
+    }
+
+    #[test]
+    fn a_saved_window_is_placed_in_the_points_of_its_own_display() {
+        // A display of scale 2, 1512 points wide, and one of scale 1 to its right.
+        let displays = [
+            display("Built-in", 0, 3024, 1964, 2.0),
+            display("External", 1512, 1920, 1080, 1.0),
+        ];
+        let p = place_saved(&saved("External", 100.0, 50.0), &displays).unwrap();
+        assert_eq!(
+            p.corner(true),
+            Position::from(LogicalPosition::new(1612.0, 50.0))
+        );
+        assert_eq!(
+            p.corner(false),
+            Position::from(PhysicalPosition::new(1612, 50))
+        );
+        // On the display of scale 2 the points are half the physical px.
+        let p = place_saved(&saved("Built-in", 100.0, 50.0), &displays).unwrap();
+        assert_eq!(
+            p.corner(true),
+            Position::from(LogicalPosition::new(100.0, 50.0))
+        );
+        assert_eq!(
+            p.corner(false),
+            Position::from(PhysicalPosition::new(200, 100))
+        );
+    }
+
+    fn window(x: f32, w: f32) -> WindowInfo {
+        WindowInfo {
+            size: Size::new(w, 600.0),
+            position: Some(Point::new(x, 50.0)),
+            display: Some("A".into()),
+            ..WindowInfo::default()
+        }
+    }
+
+    #[test]
+    fn a_window_closed_in_full_screen_or_zoomed_is_saved_with_its_ordinary_frame() {
+        let start = Instant::now();
+        let at = |ms: u64| start + Duration::from_millis(ms);
+        let full = WindowInfo {
+            fullscreen: true,
+            ..window(0.0, 1920.0)
+        };
+        let zoomed = WindowInfo {
+            zoomed: true,
+            ..window(0.0, 1900.0)
+        };
+
+        let mut kept = Kept::default();
+        kept.see(&window(100.0, 900.0), at(0));
+        kept.see(&full, at(5000));
+        let saved = kept.saved("main").unwrap();
+        assert_eq!((saved.x, saved.w, saved.zoomed), (100.0, 900.0, false));
+        assert_eq!(kept.size(), Some(Size::new(900.0, 600.0)));
+
+        // Out of full screen and moved: the new frame counts, also right after.
+        kept.see(&window(300.0, 800.0), at(6000));
+        let saved = kept.saved("main").unwrap();
+        assert_eq!((saved.x, saved.w), (300.0, 800.0));
+
+        // Zoomed in steps, which are not frames of its own; then in full screen from there.
+        kept.see(&window(200.0, 1200.0), at(9000));
+        kept.see(&window(100.0, 1600.0), at(9016));
+        kept.see(&zoomed, at(9032));
+        kept.see(&full, at(12_000));
+        let saved = kept.saved("main").unwrap();
+        assert_eq!((saved.x, saved.w, saved.zoomed), (300.0, 800.0, true));
+    }
+
+    #[test]
+    fn a_window_that_opens_zoomed_or_is_minimised_keeps_its_frame() {
+        let start = Instant::now();
+        let mut kept = Kept::default();
+        assert_eq!(kept.saved("main"), None);
+        kept.see(&window(100.0, 900.0), start);
+        let zoomed = WindowInfo {
+            zoomed: true,
+            ..window(0.0, 1900.0)
+        };
+        kept.see(&zoomed, start);
+        let away = WindowInfo {
+            minimised: true,
+            ..window(-32_000.0, 0.0)
+        };
+        kept.see(&away, start + Duration::from_secs(1));
+        let saved = kept.saved("main").unwrap();
+        assert_eq!((saved.x, saved.w, saved.zoomed), (100.0, 900.0, true));
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn the_places_are_replaced_whole() {
+        use std::io::Read;
+        let dir = std::env::temp_dir().join(format!("weft-chrome-whole-{}", std::process::id()));
+        let path = dir.join("windows.tsv");
+        store(&path, saved("A", 10.0, 20.0)).unwrap();
+        let old = std::fs::read_to_string(&path).unwrap();
+        // Who reads the file while it is saved again gets all of the one before.
+        let mut reader = std::fs::File::open(&path).unwrap();
+        store(&path, saved("A", 55.0, 66.0)).unwrap();
+        let mut seen = String::new();
+        reader.read_to_string(&mut seen).unwrap();
+        assert_eq!(seen, old);
+        assert_eq!(load(&path, "main").unwrap().x, 55.0);
+        // Nothing is left beside it.
+        assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1);
+        std::fs::remove_dir_all(dir).ok();
     }
 
     #[test]

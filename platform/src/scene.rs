@@ -472,8 +472,8 @@ pub trait Scene {
     fn share_fonts(&mut self, _fonts: FontSystem) {}
 
     /// The scene's own choice of appearance for its window: `Some(true)` dark, `Some(false)`
-    /// light, `None` to follow the system. Looked at after every input; the window's frame and
-    /// controls follow it.
+    /// light, `None` to follow the system. Looked at after every input and before every frame;
+    /// the window's frame and controls follow it.
     fn appearance(&self) -> Option<bool> {
         None
     }
@@ -902,6 +902,8 @@ struct Win {
     native_aspect: bool,
     /// What the scene was last told of the window.
     info: Option<WindowInfo>,
+    /// What is saved of the window when it closes.
+    kept: chrome::Kept,
     /// When the system was last asked what the window is, and which display it is on; `None`
     /// when an event of the window may have changed either since.
     info_at: Option<Instant>,
@@ -1126,6 +1128,13 @@ fn window_dark(window: &Window) -> bool {
     }
 }
 
+/// What a window's appearance (`window` is whether it is dark) says of the system's. Nothing
+/// while the window has the one its scene chose: a scene told that one would keep it when it
+/// goes back to following the system.
+fn system_dark(window: bool, chosen: Option<bool>) -> Option<bool> {
+    chosen.is_none().then_some(window)
+}
+
 impl Win {
     /// Reads the system's reduce-motion setting again and tells the scene if it changed. The
     /// setting is changed in the system's settings, which takes the focus from the window, so
@@ -1158,9 +1167,8 @@ impl Win {
         }
     }
 
-    /// Gives the window the appearance the scene chose for it (or the system's again), and tells
-    /// the scene which it is, since its frame and controls are drawn by the system in that
-    /// appearance.
+    /// Gives the window the appearance the scene chose for it, or the system's again, which the
+    /// scene is then told: its frame and controls are drawn by the system in that appearance.
     fn sync_appearance(&mut self) {
         let want = self.scene.borrow().appearance();
         if want == self.appearance {
@@ -1171,9 +1179,10 @@ impl Win {
             .window
             .set_theme(want.map(|d| if d { Theme::Dark } else { Theme::Light }));
         self.keep_buttons();
-        let now = window_dark(&self.surf.window);
-        self.dark = now;
-        self.scene.borrow_mut().set_dark(now);
+        if let Some(now) = system_dark(window_dark(&self.surf.window), want) {
+            self.dark = now;
+            self.scene.borrow_mut().set_dark(now);
+        }
         self.surf.renderer.invalidate();
         self.surf.window.request_redraw();
     }
@@ -1330,8 +1339,10 @@ impl Win {
 
     /// Tells the scene what the window is, when that changed.
     fn sync_info(&mut self) {
-        self.info_at = Some(Instant::now());
+        let now = Instant::now();
+        self.info_at = Some(now);
         let info = self.info();
+        self.kept.see(&info, now);
         if self.info.as_ref() != Some(&info) {
             self.info = Some(info.clone());
             self.scene.borrow_mut().window_info(info);
@@ -1356,22 +1367,6 @@ impl Win {
                     f64::from(want.h),
                 ));
         }
-    }
-
-    /// The place to save for the window: where it is on its display and how big.
-    fn saved(&self) -> Option<chrome::Saved> {
-        let name = self.options.remember.clone()?;
-        let info = self.info();
-        let at = info.position?;
-        Some(chrome::Saved {
-            name,
-            display: info.display.unwrap_or_default(),
-            x: at.x,
-            y: at.y,
-            w: info.size.w,
-            h: info.size.h,
-            zoomed: info.zoomed,
-        })
     }
 
     /// Tells the scene the window's logical size.
@@ -1440,6 +1435,9 @@ impl Win {
             };
             self.scene.borrow_mut().advance(dt);
         }
+        // Text input and keys reach the scene without `after_input`, and may choose another
+        // appearance.
+        self.sync_appearance();
         self.wake_at = None;
         self.frame_at = None;
         self.released = false;
@@ -1885,10 +1883,7 @@ impl Host {
                 });
             let attrs = attrs.with_inner_size(winit::dpi::LogicalSize::new(w, h));
             match &remembered {
-                Some(p) => attrs.with_position(winit::dpi::PhysicalPosition::new(
-                    p.position.0,
-                    p.position.1,
-                )),
+                Some(p) => attrs.with_position(p.corner(cfg!(target_os = "macos"))),
                 None => attrs,
             }
         };
@@ -1916,6 +1911,11 @@ impl Host {
             panel::made_as(&options, || el.create_window(attrs))
                 .map_err(|e| format!("cannot create the window: {e}"))?,
         );
+        // macOS took the position for the content's: the title bar went above it.
+        #[cfg(target_os = "macos")]
+        if let Some(p) = &remembered {
+            window.set_outer_position(p.corner(true));
+        }
         if let Some(icon) = &options.app_icon {
             set_window_icon(&window, Some(icon));
             if id == WindowId::MAIN {
@@ -1948,11 +1948,12 @@ impl Host {
         let winit_id = window.id();
         let scale = window.scale_factor() as f32;
         let reduced = system::reduce_motion();
+        // The system's, asked before the window gets the appearance the scene chose.
+        let dark_now = window_dark(&window);
         let appearance = scene.borrow().appearance();
         if let Some(d) = appearance {
             window.set_theme(Some(if d { Theme::Dark } else { Theme::Light }));
         }
-        let dark_now = window_dark(&window);
         let shared_fonts = (id != WindowId::MAIN)
             .then(|| {
                 self.main
@@ -2050,6 +2051,7 @@ impl Host {
             limits: Limits::default(),
             native_aspect: false,
             info: None,
+            kept: chrome::Kept::default(),
             info_at: None,
             display_at: None,
             millihertz: None,
@@ -2063,9 +2065,12 @@ impl Host {
         win.sync_locales();
         win.sync_pacing();
         win.sync_size();
-        panel::prepare(&window, &options);
+        panel::prepare(&window, &options, remembered.is_some());
         chrome_sys::place_buttons(&window, &options);
         if remembered.as_ref().is_some_and(|p| p.zoomed) {
+            // The frame it goes back to is seen before the zoom takes it.
+            let info = win.info();
+            win.kept.see(&info, Instant::now());
             window.set_maximized(true);
         }
         win.sync_info();
@@ -2084,15 +2089,17 @@ impl Host {
     /// Closes the window the system calls `winit_id`: it is taken off the screen, its adapter,
     /// surface and text input are let go, and then its scene is told. Other windows go on.
     fn close(&mut self, winit_id: WinitId) {
-        let Some(win) = self.wins.remove(&winit_id) else {
+        let Some(mut win) = self.wins.remove(&winit_id) else {
             return;
         };
+        let info = win.info();
+        win.kept.see(&info, Instant::now());
         if win.id == WindowId::MAIN {
-            // The window comes back as large as it was left.
-            let (pw, ph) = win.surf.size();
-            self.main.size = Size::new(pw as f32 / win.scale, ph as f32 / win.scale);
+            // The window comes back as large as it was left, out of full screen.
+            self.main.size = win.kept.size().unwrap_or(info.size);
         }
-        if let Some(saved) = win.saved()
+        if let Some(name) = &win.options.remember
+            && let Some(saved) = win.kept.saved(name)
             && let Some(path) = chrome::store_path(&self.app_dir())
             && let Err(e) = chrome::store(&path, saved)
         {
@@ -3192,5 +3199,19 @@ pub fn run_scene<S: Scene + 'static>(title: &str, size: Size, scene: S) -> Resul
             }
         });
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_window_with_an_appearance_of_its_own_says_nothing_of_the_systems() {
+        assert_eq!(system_dark(true, None), Some(true));
+        assert_eq!(system_dark(false, None), Some(false));
+        // A dark window on a light system, and the other way round.
+        assert_eq!(system_dark(true, Some(true)), None);
+        assert_eq!(system_dark(false, Some(false)), None);
     }
 }

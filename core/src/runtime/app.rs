@@ -9,6 +9,8 @@
 //! of the application is kept to be read (`take_app_requests`), the menus are looked at and
 //! chosen from with `menu_bar`, `press_menu` and `press_tray_item`.
 
+use std::collections::VecDeque;
+
 use weft_platform::{self as pf, Standard, WindowInfo, WindowOptions};
 
 use super::{Runtime, RuntimeCore};
@@ -31,6 +33,46 @@ pub enum AppRequest {
     Badge(Option<String>),
 }
 
+/// How many menus that are no longer shown keep what their items do.
+const MENUS_KEPT: usize = 64;
+
+/// The items of a menu as it was made.
+#[derive(Default)]
+struct Made {
+    /// The number of the first; the others follow it.
+    first: u32,
+    /// The titles on the way through the menu, each with how deep it is: while they are the same,
+    /// so are the numbers of the items.
+    titles: Vec<(u8, String)>,
+    actions: Actions,
+    /// The chords the items of the menu bar show, by their numbers.
+    chords: Vec<(u32, pf::KeyEvent)>,
+}
+
+impl Made {
+    fn action(&self, id: u32) -> Option<Option<Handler>> {
+        let at = id.checked_sub(self.first)?;
+        self.actions.get(at as usize).cloned()
+    }
+}
+
+/// Goes through the items and the menus of `menu`.
+fn walk(menu: &mut pf::Menu, depth: u8, each: &mut impl FnMut(u8, &str, Option<&mut pf::Item>)) {
+    for entry in &mut menu.entries {
+        match entry {
+            pf::Entry::Item(item) => {
+                let title = item.title.clone();
+                each(depth, &title, Some(item));
+            }
+            pf::Entry::Submenu(sub) => {
+                each(depth, &sub.title, None);
+                walk(sub, depth.saturating_add(1), each);
+            }
+            _ => {}
+        }
+    }
+}
+
 type BarBuilder =
     Box<dyn Fn(&AnyState, Option<&RawShortcuts>, &Strings, &mut Actions) -> pf::MenuBar>;
 type TrayBuilder =
@@ -44,8 +86,12 @@ pub(crate) struct App {
     dock: Option<DockBuilder>,
     /// The state changed since the menus were made from it.
     pub stale: bool,
-    /// What choosing each item does, by the number it was given.
-    actions: Actions,
+    /// What choosing each item does: of the bar, the status item and the Dock, as last made, and
+    /// of the ones before. A menu that is open stays as it was when it opened.
+    made: [Made; 3],
+    before: VecDeque<Made>,
+    /// The number the next item gets.
+    next_item: u32,
     /// The menus as last made, and what the host has not taken yet.
     bar_model: Option<pf::MenuBar>,
     tray_model: Option<pf::Tray>,
@@ -69,7 +115,9 @@ impl Default for App {
             tray: None,
             dock: None,
             stale: true,
-            actions: Vec::new(),
+            made: Default::default(),
+            before: VecDeque::new(),
+            next_item: 0,
             bar_model: None,
             tray_model: None,
             dock_model: None,
@@ -82,6 +130,51 @@ impl Default for App {
             focus_lost: None,
             asked: Vec::new(),
         }
+    }
+}
+
+impl App {
+    /// Numbers the items of `menus`, the menu bar, the status item or the Dock's menu (`which`),
+    /// as those made before when they are the same ones, and else with numbers no item had.
+    fn number(&mut self, which: usize, menus: &mut [pf::Menu], actions: Actions) {
+        let mut titles = Vec::new();
+        for menu in &mut *menus {
+            titles.push((0, menu.title.clone()));
+            walk(menu, 1, &mut |depth, title, _| {
+                titles.push((depth, title.to_string()))
+            });
+        }
+        let last = &mut self.made[which];
+        if titles != last.titles || actions.len() != last.actions.len() {
+            let made = Made {
+                first: self.next_item,
+                titles,
+                ..Made::default()
+            };
+            self.next_item = self.next_item.wrapping_add(actions.len() as u32);
+            self.before.push_front(std::mem::replace(last, made));
+            self.before.truncate(MENUS_KEPT);
+        }
+        last.actions = actions;
+        last.chords.clear();
+        let (first, chords) = (last.first, &mut last.chords);
+        for menu in menus {
+            walk(menu, 1, &mut |_, _, item| {
+                let Some(item) = item else { return };
+                item.id = item.id.wrapping_add(first);
+                if which == 0
+                    && let Some(key) = &item.key
+                {
+                    chords.push((item.id, key.clone()));
+                }
+            });
+        }
+    }
+
+    /// The menu the item numbered `id` is in, or was in when it was opened.
+    fn made_with(&self, id: u32) -> Option<(&Made, Option<Handler>)> {
+        let all = self.made.iter().chain(&self.before);
+        all.into_iter().find_map(|m| Some((m, m.action(id)?)))
     }
 }
 
@@ -133,25 +226,31 @@ impl RuntimeCore {
             return;
         }
         self.app.stale = false;
-        let mut actions = Actions::new();
-        let shortcuts = self.shortcuts.as_ref();
-        let strings = &self.strings;
-        let bar = self
-            .app
+        let (state, shortcuts, strings) = (&*self.state, self.shortcuts.as_ref(), &self.strings);
+        let mut made: [Actions; 3] = Default::default();
+        let [of_bar, of_tray, of_dock] = &mut made;
+        let app = &self.app;
+        let mut bar = app
             .bar
             .as_ref()
-            .map(|f| f(&*self.state, shortcuts, strings, &mut actions));
-        let tray = self
-            .app
+            .map(|f| f(state, shortcuts, strings, of_bar));
+        let mut tray = app
             .tray
             .as_ref()
-            .map(|f| f(&*self.state, shortcuts, strings, &mut actions));
-        let dock = self
-            .app
+            .map(|f| f(state, shortcuts, strings, of_tray));
+        let mut dock = app
             .dock
             .as_ref()
-            .map(|f| f(&*self.state, shortcuts, strings, &mut actions));
-        self.app.actions = actions;
+            .map(|f| f(state, shortcuts, strings, of_dock));
+        let [of_bar, of_tray, of_dock] = made;
+        let menus = bar.as_mut().map_or(&mut [][..], |b| &mut b.menus[..]);
+        self.app.number(0, menus, of_bar);
+        let menus = tray.as_mut().map(|t| &mut t.menu);
+        self.app
+            .number(1, menus.map_or(&mut [], std::slice::from_mut), of_tray);
+        let menus = dock.as_mut();
+        self.app
+            .number(2, menus.map_or(&mut [], std::slice::from_mut), of_dock);
         if dock != self.app.dock_model {
             self.app.dock_new = dock.is_some();
             self.app.dock_model = dock;
@@ -236,12 +335,11 @@ impl RuntimeCore {
     /// that binds it answers first, as the key press would.
     pub(crate) fn menu_chosen(&mut self, id: u32) {
         self.refresh_app();
-        let chord = self
-            .app
-            .bar_model
-            .as_ref()
-            .and_then(|bar| bar.chord_of(id))
-            .cloned();
+        let Some((made, action)) = self.app.made_with(id) else {
+            return;
+        };
+        let chord = made.chords.iter().find(|(of, _)| *of == id);
+        let chord = chord.map(|(_, chord)| chord.clone());
         if let Some(chord) = chord {
             self.ensure_layout();
             let focus = self.focus.and_then(|id| self.index_of(id));
@@ -251,7 +349,6 @@ impl RuntimeCore {
                 return;
             }
         }
-        let action = self.app.actions.get(id as usize).cloned().flatten();
         if let Some(action) = action {
             self.act(|s, a| action(s, a));
         }

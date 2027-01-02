@@ -71,6 +71,8 @@ struct Piece<'a> {
     base: usize,
     /// Width without trailing whitespace.
     width: f64,
+    /// The span "…" is in the style of, when the line ends with it.
+    mark: Option<usize>,
 }
 
 /// Distances from the baseline to the line box top and bottom.
@@ -709,7 +711,6 @@ impl<'a> Shaper<'a> {
         let mut y = 0.0f32;
         for piece in &pieces {
             let first = glyphs.len();
-            let mut bx = self.intrinsic_box(piece.start, piece.end);
             let whole;
             let (drawn, cut) = match &piece.drawing {
                 Drawing::Nothing => (None, 0..0),
@@ -719,6 +720,20 @@ impl<'a> Shaper<'a> {
                 }
                 Drawing::Cut(flow, cut) => (Some(&flow.drawn), cut.clone()),
                 Drawing::Short(drawn) => (Some(drawn), 0..drawn.glyphs.len()),
+            };
+            let mut bx = match piece.mark {
+                // The text the mark stands for is not seen, and gives the line no height. The
+                // mark is where that text starts.
+                Some(mark) => {
+                    let glyphs =
+                        drawn.and_then(|d| d.glyphs[cut.clone()].iter().max_by_key(|g| g.cluster));
+                    let end = glyphs.map_or(piece.start, |g| {
+                        self.prep.byte_of.partition_point(|b| *b < g.cluster)
+                    });
+                    let seen = self.intrinsic_box(piece.start, end);
+                    seen.max(self.prep.span_boxes[mark])
+                }
+                None => self.intrinsic_box(piece.start, piece.end),
             };
             if let Some(drawn) = drawn {
                 bx = bx.max(drawn.fonts_box(&cut));
@@ -1186,20 +1201,25 @@ impl<'a> Shaper<'a> {
     }
 
     /// Where the word that starts at `pos` ends, with the spaces after it. A run of CJK
-    /// characters is a word per character, as those scripts break between any two.
+    /// characters is a word per character, as those scripts break between any two. Nothing ends
+    /// next to a no-break space, which those of a run that is kept whole are (see `attributed`).
     fn word_end(&self, pos: usize, he: usize) -> usize {
         let t = &self.prep.text16;
         let wide = |u: u16| matches!(u, 0x2E80..=0x9FFF | 0xAC00..=0xD7AF | 0xF900..=0xFAFF | 0xFF00..=0xFFEF);
-        let space = |u: u16| matches!(u, 0x20 | 0x09 | 0xA0 | 0x2000..=0x200A | 0x3000);
+        let glue = |i: usize| {
+            matches!(t[i], 0xA0 | 0x2007 | 0x202F)
+                || t[i] == 0x20
+                    && self
+                        .span_at(i)
+                        .is_some_and(|s| self.style_of_span(s).no_break)
+        };
+        let space = |i: usize| matches!(t[i], 0x20 | 0x09 | 0x2000..=0x200A | 0x3000) && !glue(i);
+        let parts = |i: usize| (wide(t[i - 1]) || wide(t[i])) && !glue(i - 1) && !glue(i);
         let mut i = pos;
-        if i < he && wide(t[i]) {
+        while i < he && !space(i) && (i == pos || !parts(i)) {
             i += 1;
-        } else {
-            while i < he && !space(t[i]) && !wide(t[i]) {
-                i += 1;
-            }
         }
-        while i < he && space(t[i]) {
+        while i < he && space(i) {
             i += 1;
         }
         i.max((pos + 1).min(he))
@@ -1218,12 +1238,15 @@ impl<'a> Shaper<'a> {
         end
     }
 
-    fn token_string(&self, start: usize, end: usize) -> CFRetained<CFAttributedString> {
+    /// The span whose style "…" has after the text in `start..end`.
+    fn token_span(&self, start: usize, end: usize) -> usize {
         let at = if end > start { end - 1 } else { start };
-        let font = &self.prep.span_fonts[self
-            .span_at(at)
-            .unwrap_or(0)
-            .min(self.prep.span_fonts.len() - 1)];
+        let last = self.prep.span_fonts.len() - 1;
+        self.span_at(at).unwrap_or(0).min(last)
+    }
+
+    fn token_string(&self, start: usize, end: usize) -> CFRetained<CFAttributedString> {
+        let font = &self.prep.span_fonts[self.token_span(start, end)];
         // SAFETY: `kCTFontAttributeName` is an immutable CoreText framework static.
         let attrs = cf::dict(&[(unsafe { kCTFontAttributeName }, font.as_ref())]);
         let ellipsis = CFString::from_static_str("\u{2026}");
@@ -1299,6 +1322,7 @@ impl<'a> Shaper<'a> {
                     end,
                     base,
                     width,
+                    mark: None,
                 };
 
                 if limit.is_some_and(|l| pieces.len() + 1 >= l) && more {
@@ -1322,6 +1346,7 @@ impl<'a> Shaper<'a> {
                 let over = mw.filter(|m| opts.ellipsis && piece.width > m + EPS);
                 if over.is_some() {
                     fits = fits.min(piece.width - NEAR);
+                    piece.mark = Some(self.token_span(piece.start, piece.end));
                 }
                 let short = over.filter(|_| (pos, end) == (hs, he));
                 if let Some((drawn, width)) = short.and_then(|m| self.shortened(flow?, m)) {
@@ -1329,18 +1354,8 @@ impl<'a> Shaper<'a> {
                     piece.drawing = Drawing::Short(drawn);
                     truncated = true;
                 } else if let Some(m) = over {
-                    let tok = self.token_line(piece.start, piece.end);
-                    // SAFETY: `l` and `tok` are valid retained `CTLine` objects.
-                    let cut = self.line_of(&piece).and_then(|(l, base)| unsafe {
-                        Some((
-                            l.truncated_line(m, CTLineTruncationType::End, Some(&tok))?,
-                            base,
-                        ))
-                    });
-                    if let Some((cut, base)) = cut {
-                        piece.base = base;
-                        piece.width = visible_width(&cut);
-                        piece.drawing = Drawing::Line(cut);
+                    if let Some(line) = self.line_of(&piece) {
+                        self.cut_line(&mut piece, line, m);
                         truncated = true;
                     }
                 } else if opts.align == TextAlign::Justify && !last_in_hard && wrapping {
@@ -1435,6 +1450,21 @@ impl<'a> Shaper<'a> {
         Shaper::new(self.fonts, self.words, &prep, TEXT, &runs).shape_words(&line, span)
     }
 
+    /// Makes `piece` of what fits `width` of `line`, with "…" at its end: of the mark alone where
+    /// even that is wider, for which CoreText makes no line.
+    fn cut_line(&self, piece: &mut Piece, (line, base): (CFRetained<CTLine>, usize), width: f64) {
+        let tok = self.token_line(piece.start, piece.end);
+        // SAFETY: `line` and `tok` are valid retained `CTLine` objects.
+        let cut = unsafe { line.truncated_line(width, CTLineTruncationType::End, Some(&tok)) };
+        let (line, base) = match cut {
+            Some(cut) => (cut, base),
+            None => (tok, piece.start),
+        };
+        piece.width = visible_width(&line);
+        piece.drawing = Drawing::Line(line);
+        piece.base = base;
+    }
+
     /// The line of `piece` as CoreText has it.
     fn line_of(&self, piece: &Piece) -> Option<(CFRetained<CTLine>, usize)> {
         match &piece.drawing {
@@ -1497,6 +1527,7 @@ impl<'a> Shaper<'a> {
         mw: Option<f64>,
         wrapping: bool,
     ) {
+        piece.mark = Some(self.token_span(piece.start, piece.end));
         let goes_on = piece.end < he && wrapping;
         if goes_on
             // Some fonts draw a letter differently where a line starts with it.
@@ -1508,22 +1539,17 @@ impl<'a> Shaper<'a> {
             piece.end = he;
             return;
         }
-        let tok = self.token_line(piece.start, piece.end);
         if goes_on {
             // The rest of the hard line did not fit: cut it at the container width.
-            let (rest, base) = self.rest_of_line(piece, he, mw.unwrap_or(0.0));
-            // SAFETY: `rest` and `tok` are valid retained `CTLine` objects.
-            let cut = unsafe {
-                rest.truncated_line(mw.unwrap_or(0.0), CTLineTruncationType::End, Some(&tok))
-            };
-            piece.width = visible_width(cut.as_deref().unwrap_or(&rest));
-            piece.drawing = Drawing::Line(cut.unwrap_or(rest));
+            let width = mw.unwrap_or(0.0);
+            let rest = self.rest_of_line(piece, he, width);
+            self.cut_line(piece, rest, width);
             piece.end = he;
-            piece.base = base;
             return;
         }
         // The line is complete; text hidden below it still needs the mark, so append it.
         if piece.start == piece.end {
+            let tok = self.token_line(piece.start, piece.end);
             piece.width = visible_width(&tok);
             piece.drawing = Drawing::Line(tok);
             piece.base = piece.end;
@@ -1541,12 +1567,18 @@ impl<'a> Shaper<'a> {
                 },
             )
         };
+        // The line may not have the letter its paragraph takes its direction from.
+        let at = self.prep.byte_of[piece.start] as usize;
+        let paragraph = self.text[..at].rfind('\n').map_or(0, |i| i + 1);
+        let style = written(paragraph_rtl(self.text, paragraph, self.direction));
         let combined = sub
             .and_then(|s| CFMutableAttributedString::new_copy(None, 0, Some(&s)))
             .map(|m| {
                 let token = self.token_string(piece.start, piece.end);
                 // SAFETY: `len` is the exact length of `m`, so inserting `token` at `(len, 0)` is
-                // in bounds and produces a valid attributed string for `CTLine`.
+                // in bounds, and the one unit it has makes `len + 1`. The value is the
+                // `CTParagraphStyle` that the key, an immutable framework static, takes, so `m`
+                // is a valid attributed string for `CTLine`.
                 unsafe {
                     CFMutableAttributedString::replace_attributed_string(
                         Some(&m),
@@ -1555,6 +1587,15 @@ impl<'a> Shaper<'a> {
                             length: 0,
                         },
                         Some(&token),
+                    );
+                    CFMutableAttributedString::set_attribute(
+                        Some(&m),
+                        CFRange {
+                            location: 0,
+                            length: len + 1,
+                        },
+                        Some(kCTParagraphStyleAttributeName),
+                        Some(style.as_ref()),
                     );
                     CTLine::with_attributed_string(m.as_ref())
                 }
@@ -1567,14 +1608,8 @@ impl<'a> Shaper<'a> {
             piece.base = piece.start;
             return;
         }
-        if let (Some((full, base)), Some(m)) = (self.line_of(piece), mw)
-            && let Some(cut) =
-                // SAFETY: `full` and `tok` are valid retained `CTLine` objects.
-                unsafe { full.truncated_line(m, CTLineTruncationType::End, Some(&tok)) }
-        {
-            piece.width = visible_width(&cut);
-            piece.base = base;
-            piece.drawing = Drawing::Line(cut);
+        if let (Some(full), Some(m)) = (self.line_of(piece), mw) {
+            self.cut_line(piece, full, m);
         }
     }
 

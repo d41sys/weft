@@ -695,7 +695,8 @@ impl Act {
     /// Shows the system's save panel for `picture`, and writes it as a PNG to the place the
     /// person chooses; the panel starts with the picture's own name. The runtime does it: the
     /// app hears nothing, and nothing is written when the person cancels or the picture cannot be
-    /// read.
+    /// read. A file that is there is replaced only once the whole picture is written, and a save
+    /// that fails is said on standard error.
     pub fn save_picture(&mut self, picture: &Picture) {
         self.requests.push(Request::SavePicture(picture.clone()));
     }
@@ -864,7 +865,8 @@ impl Act {
         self.video_call(video, VideoCmd::ToggleMuted);
     }
 
-    /// Chooses the caption track of `video` (an index into `VideoState::captions`), or none.
+    /// Chooses the caption track of `video` (an index into `VideoState::captions`), or none. A
+    /// choice made while the video loads is kept until its tracks are known.
     pub fn video_caption(&mut self, video: &Video, track: Option<usize>) {
         self.video_call(video, VideoCmd::Caption(track));
     }
@@ -932,7 +934,8 @@ impl Act {
         self.requests.push(Request::Record(RecordCmd::Start));
     }
 
-    /// Ends the recording: `RecordingEvent::Finished` brings it as the bytes of a file.
+    /// Ends the recording: `RecordingEvent::Finished` brings it as the bytes of a file. A
+    /// recording that still waits for the person's leave does not start.
     pub fn record_stop(&mut self) {
         self.requests.push(Request::Record(RecordCmd::Stop));
     }

@@ -82,7 +82,11 @@ impl RuntimeCore {
         let dy = if raw_dy.is_finite() { raw_dy } else { 0.0 };
         let smooth =
             self.wheel_settings.glide && !self.reduced && matches!(delta, WheelDelta::Notches(..));
-        let path = self.path_at(at);
+        let mut path = self.path_at(at);
+        if self.top_overlay().is_some() && !path.is_empty() {
+            // The overlays hang from the root, which is under them as the rest of the page is.
+            path.remove(0);
+        }
         self.tip_hide();
         let claimed = path.iter().rev().copied().find(|&i| {
             let p = &self.nodes[i].props;

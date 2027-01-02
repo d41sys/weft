@@ -899,8 +899,10 @@ pub fn select_with<S: 'static>(
         .arrow_nav(Nav::Vertical)
         .match_anchor_width()
         .on_dismiss(move |s| dismiss(s, false));
-    if let Some(i) = selected {
-        list = list.initial_focus(format!("{list_key}:{i}"));
+    if let Some(i) = selected
+        && let Some(option) = options.get(i)
+    {
+        list = list.initial_focus(option_key(&list_key, option, i));
     }
     let close = Rc::clone(&on_open);
     let rows = options_with(
@@ -918,6 +920,14 @@ pub fn select_with<S: 'static>(
     let rows = col().max_h(SELECT_MAX_H).scroll_y().children(rows);
     let list = look.surface(cx, PopupKind::Select, list, rows);
     trigger.controls(list_key).child(list)
+}
+
+/// The key of the row of `option`, which is the `i`th of the list with the key `list`.
+fn option_key(list: &str, option: &SelectOption, i: usize) -> Key {
+    Key::from(match &option.id {
+        Some(id) => format!("{list}:{id}"),
+        None => format!("{list}:{i}"),
+    })
 }
 
 /// The rows of a list of `options`, for a list box that the app puts round them (an [`overlay`]
@@ -950,10 +960,7 @@ pub fn options_with<S: 'static>(
             }
             SelectKind::Option => {}
         }
-        let okey = Key::from(match &option.id {
-            Some(id) => format!("{key}:{id}"),
-            None => format!("{key}:{i}"),
-        });
+        let okey = option_key(key, &option, i);
         let chosen = selected == Some(i);
         let mut row = drawn(
             cx,

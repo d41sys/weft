@@ -107,8 +107,13 @@ impl RuntimeCore {
         let fi = self.ime_field()?;
         let buf = &self.nodes[fi].field.as_deref()?.buf;
         let doc = buf.display_text();
-        let byte = self.field_offset(fi, at).min(doc.len());
-        Some(to_utf16(&doc, byte))
+        // The document is the text as drawn: with a composition in it, and a label for a mark.
+        let (_, t) = self.field_parts(fi)?;
+        let byte = self.field_lines(fi).map_or(doc.len(), |lines| {
+            let o = self.text_origin(t);
+            lines.hit_shown(Point::new(at.x - o.x, at.y - o.y))
+        });
+        Some(to_utf16(&doc, byte.min(doc.len())))
     }
 
     /// Where the caret of the field that has the focus is, in the window, for the input method

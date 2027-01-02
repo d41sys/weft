@@ -10,8 +10,8 @@ use std::task::{Context, Poll, Waker};
 
 use weft_base::{BlendMode, Color, Projective, Radii, Rect, Size};
 use weft_gfx::{
-    Cmd, DisplayList, DrawSpec, DrawTarget, Drawing, GpuMesh, ImageData, Layer, LayerEffect,
-    MeshView, Renderer, RgbaImage, Shader, Vertex,
+    Cmd, DisplayList, DrawSpec, DrawTarget, Drawing, Filter, GpuMesh, ImageData, Layer,
+    LayerEffect, MeshView, OutputSpace, Renderer, RgbaImage, Shader, Vertex,
 };
 use weft_text::FontSystem;
 
@@ -435,4 +435,49 @@ fn an_effect_takes_no_shader_that_is_none_and_reads_only_what_there_is() {
     assert!(Shader::effect(more).is_err());
     let effect = Shader::effect("fn paint(at: vec2f) -> vec4f { return content(at); }");
     assert!(effect.expect("it is right").is_effect());
+}
+
+/// In a wide window a shader reads and gives the colours it does in any other.
+#[test]
+fn an_effect_gives_the_colours_of_everything_else_in_display_p3() {
+    let Some(mut rig) = rig() else { return };
+    rig.renderer.set_output_space(OutputSpace::DisplayP3);
+    let effect = |source: &str| LayerEffect {
+        shader: Shader::effect(source).expect("the shader is right"),
+        values: Vec::new(),
+        time: 0.0,
+        progress: 0.0,
+        rect: Rect::new(10.0, 10.0, 40.0, 20.0),
+    };
+    let mut show = |effect: Option<LayerEffect>| {
+        let list = squares(10.0, effect);
+        rig.renderer
+            .render_to_image(&rig.device, &rig.queue, &mut FontSystem::new(), &list)
+    };
+    let plain = show(None);
+    let same = show(Some(effect(
+        "fn paint(at: vec2f) -> vec4f { return content(at); }",
+    )));
+    let red = show(Some(effect(
+        "fn paint(at: vec2f) -> vec4f { return vec4f(1.0, 0.0, 0.0, 1.0); }",
+    )));
+    assert_ne!(px(&plain, 20, 20), [255, 0, 0], "red of sRGB is not P3's");
+    near(px(&same, 20, 20), px(&plain, 20, 20));
+    near(px(&same, 40, 20), px(&plain, 40, 20));
+    near(px(&red, 40, 20), px(&plain, 20, 20));
+
+    let mut list = squares(10.0, None);
+    let Cmd::PushLayer(layer) = &mut list.cmds[0] else {
+        unreachable!("the layer is first")
+    };
+    layer.filters = vec![Filter::DropShadow {
+        x: 0.0,
+        y: 20.0,
+        blur: 0.0,
+        color: Color::rgba8(255, 0, 0, 255),
+    }];
+    let shadow =
+        rig.renderer
+            .render_to_image(&rig.device, &rig.queue, &mut FontSystem::new(), &list);
+    near(px(&shadow, 40, 40), px(&plain, 20, 20));
 }

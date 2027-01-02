@@ -403,3 +403,17 @@ fn a_drag_from_the_press_keeps_its_handler_when_the_element_moves_or_goes() {
     rt.pointer_move(30.0, 20.0);
     assert_eq!(*rt.state(), (2, 1));
 }
+
+#[test]
+fn a_timer_another_thread_turns_on_does_not_count_the_time_before_it() {
+    let mut rt = runtime();
+    rt.frame();
+    // The window slept for half a minute when the message came.
+    rt.proxy().send(|s, _| s.on = true);
+    rt.advance(30.0);
+    assert_eq!(rt.state().ticks, 0);
+    rt.advance(0.3);
+    assert_eq!(rt.state().ticks, 0);
+    rt.advance(0.3);
+    assert_eq!(rt.state().ticks, 1);
+}

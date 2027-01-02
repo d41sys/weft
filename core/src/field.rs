@@ -1133,6 +1133,11 @@ impl Lines {
     /// boundary nearest it, on the line it is level with (the first or the last when it is above
     /// or below them all).
     pub(crate) fn hit(&self, p: Point) -> usize {
+        self.shown.real_at(self.hit_shown(p))
+    }
+
+    /// `hit`, as an offset in the text as drawn.
+    pub(crate) fn hit_shown(&self, p: Point) -> usize {
         let n = self.layout.lines.len();
         if n == 0 {
             return 0;
@@ -1143,7 +1148,13 @@ impl Lines {
             .iter()
             .position(|l| p.y < l.y + l.height)
             .unwrap_or(n - 1);
-        self.offset_at(line, p.x)
+        self.shown_at(line, p.x)
+    }
+
+    /// The offset in the text as drawn of the boundary nearest `x` on `line`.
+    fn shown_at(&self, line: usize, x: f32) -> usize {
+        let o = self.layout.offset_at(line, x);
+        self.nearest_boundary(o, x).min(self.visual_end(line))
     }
 }
 
@@ -1171,9 +1182,7 @@ impl LineNav for Lines {
 
     fn offset_at(&self, line: usize, x: f32) -> usize {
         let line = line.min(self.layout.lines.len().saturating_sub(1));
-        let o = self.layout.offset_at(line, x);
-        self.shown
-            .real_at(self.nearest_boundary(o, x).min(self.visual_end(line)))
+        self.shown.real_at(self.shown_at(line, x))
     }
 
     fn page_lines(&self) -> usize {

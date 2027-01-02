@@ -216,6 +216,14 @@ impl RuntimeCore {
         else {
             return self.open_other_menu(&path, p);
         };
+        let id = self.nodes[fi].id;
+        if self.cancel_composition(fi) {
+            // The click is on the text as it is without what was being composed.
+            self.ensure_layout();
+        }
+        let Some(fi) = self.index_of(id) else {
+            return false;
+        };
         // The caret goes where the click is, unless it is inside what is selected.
         let off = self.field_offset(fi, p);
         let sel = self.nodes[fi]

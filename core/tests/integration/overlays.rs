@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use serde_json::Value;
 use weft_core::{
     Cx, DropPhase, El, KeyEvent, MenuItem, OpenOptions, PanelKind, PanelOptions, Role, Runtime,
-    SaveOptions, Shortcuts, Strings, col, el, menu, overlay, row, select,
+    SaveOptions, SelectOption, Shortcuts, Strings, col, el, menu, overlay, row, select,
 };
 
 fn find<'a>(node: &'a Value, key: &str) -> Option<&'a Value> {
@@ -869,4 +869,138 @@ fn anchored_overlay_does_not_shift_when_pressed_scale_trigger_settles_and_item_i
         on_open, after_hover,
         "menu must not jump or resize after trigger settles and item is hovered"
     );
+}
+
+#[test]
+fn a_dialog_a_menu_item_opens_gives_the_focus_back_to_the_menus_button() {
+    #[derive(Default)]
+    struct S {
+        menu: bool,
+        dialog: bool,
+    }
+    fn view(s: &S, cx: &Cx) -> El<S> {
+        let mut button = el()
+            .key("button")
+            .size(80.0, 24.0)
+            .focusable()
+            .on_press(|s: &mut S| s.menu = true);
+        if s.menu {
+            button = button.child(menu(
+                cx,
+                "menu",
+                "button",
+                vec![MenuItem::new("Rename").on_press(|s: &mut S| s.dialog = true)],
+                |s: &mut S| s.menu = false,
+            ));
+        }
+        if s.dialog {
+            button = button.child(
+                overlay()
+                    .key("dialog")
+                    .on_dismiss(|s: &mut S| s.dialog = false)
+                    .size(100.0, 60.0)
+                    .child(el().key("name").size(40.0, 20.0).focusable()),
+            );
+        }
+        col().child(button)
+    }
+    let mut rt = Runtime::new(S::default(), view, (400.0, 300.0), 1.0, false);
+    let at = |rt: &mut Runtime<S>| {
+        rt.tree();
+        rt.focused().map(|k| k.as_str().to_string())
+    };
+    rt.focus("button");
+    rt.key_down(&KeyEvent::new("Enter"));
+    assert_eq!(at(&mut rt).as_deref(), Some("menu:0"));
+    rt.key_down(&KeyEvent::new("Enter"));
+    assert_eq!(at(&mut rt).as_deref(), Some("name"));
+    rt.key_down(&KeyEvent::new("Escape"));
+    assert!(!rt.state().menu && !rt.state().dialog);
+    assert_eq!(at(&mut rt).as_deref(), Some("button"));
+}
+
+#[test]
+fn the_wheel_over_an_open_overlay_does_not_scroll_the_page_under_it() {
+    fn view(open: &bool, _: &Cx) -> El<bool> {
+        let page = col()
+            .key("page")
+            .size(300.0, 200.0)
+            .scroll_y()
+            .child(el().key("tall").size(100.0, 2000.0));
+        let over = || overlay().key("over").size(100.0, 60.0);
+        page.children(open.then(over))
+    }
+    let mut rt = Runtime::new(true, view, (300.0, 200.0), 1.0, false);
+    let over = rt.rect_of("over").unwrap();
+    assert!(!rt.wheel(over.x + 50.0, over.y + 30.0, 0.0, -40.0));
+    assert!(!rt.wheel(5.0, 5.0, 0.0, -40.0), "beside it");
+    assert_eq!(rt.scroll_offset("page").unwrap().1, 0.0);
+    rt.update(|open, _| *open = false);
+    assert!(rt.wheel(150.0, 100.0, 0.0, -40.0));
+    rt.advance(1.0);
+    assert!(rt.scroll_offset("page").unwrap().1 > 0.0);
+}
+
+#[test]
+fn a_select_of_options_with_ids_opens_on_the_chosen_one() {
+    fn view(open: &bool, cx: &Cx) -> El<bool> {
+        let option = |name: &str| SelectOption::new(name).id(name.to_lowercase());
+        col().child(select(
+            cx,
+            "sel",
+            "Pick one",
+            ["Apple", "Banana", "Cherry"].map(option),
+            weft_core::SelectState::new(Some(2), *open),
+            |open: &mut bool, to| *open = to,
+            |_: &mut bool, _| {},
+        ))
+    }
+    let mut rt = Runtime::new(false, view, (400.0, 300.0), 1.0, false);
+    rt.focus("sel");
+    rt.key_down(&KeyEvent::new("ArrowDown"));
+    rt.tree();
+    assert_eq!(
+        rt.focused().map(|k| k.as_str().to_string()).as_deref(),
+        Some("sel:list:cherry")
+    );
+}
+
+#[test]
+fn a_press_in_an_overlay_keeps_the_quiet_one_it_was_written_in() {
+    #[derive(Default)]
+    struct S {
+        closed: bool,
+        picked: bool,
+    }
+    fn view(s: &S, _: &Cx) -> El<S> {
+        let list = overlay()
+            .key("list")
+            .no_focus()
+            .anchor("field")
+            .size(60.0, 30.0)
+            .on_press(|s: &mut S| s.picked = true);
+        let card = overlay()
+            .key("card")
+            .no_focus()
+            .anchor("trigger")
+            .size(100.0, 60.0)
+            .on_dismiss(|s: &mut S| s.closed = true)
+            .child(el().key("field").size(60.0, 20.0).child(list));
+        let card = (!s.closed).then_some(card);
+        let trigger = el().key("trigger").size(80.0, 24.0).children(card);
+        col()
+            .child(trigger)
+            .child(el().h(150.0))
+            .child(el().key("far").size(80.0, 24.0))
+    }
+    let mut rt = Runtime::new(S::default(), view, (400.0, 300.0), 1.0, false);
+    let mut press = |key: &str| {
+        let r = rt.rect_of(key).unwrap();
+        let (x, y) = (r.x + r.w / 2.0, r.bottom() - 3.0);
+        rt.pointer_down(x, y);
+        rt.pointer_up(x, y);
+        (rt.state().picked, rt.state().closed)
+    };
+    assert_eq!(press("list"), (true, false), "the card is still there");
+    assert_eq!(press("far"), (true, true), "a press beside both closes it");
 }

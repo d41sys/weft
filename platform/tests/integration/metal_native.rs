@@ -13,6 +13,68 @@ fn pixel(rgba: &[u8], w: u32, x: u32, y: u32) -> [u8; 4] {
 }
 
 #[test]
+fn glyphs_that_overflow_the_atlas_leave_the_ones_before_them_as_they_were() {
+    let mut fonts = FontSystem::new();
+    let mut text = |msg: &str, y: f32| {
+        let style = TextStyle {
+            size: 260.0,
+            ..TextStyle::default()
+        };
+        let layout = fonts.layout(
+            msg,
+            &[TextRun {
+                range: 0..msg.len(),
+                style,
+            }],
+            &LayoutOptions::default(),
+        );
+        Cmd::Text {
+            origin: Point::new(10.0, y),
+            layout,
+            colors: Arc::from([Color::WHITE]),
+        }
+    };
+    // A page of large glyphs, all different: many more than the atlas has room for.
+    let row = 330.0;
+    let first = text("ABCDEF", 10.0);
+    let under = Cmd::Rect {
+        rect: Rect::new(0.0, 0.0, 400.0, row),
+        radii: Radii::ZERO,
+        paint: Paint::Solid(Color::new(0.0, 0.0, 0.6, 1.0)),
+    };
+    let mut cmds = vec![under.clone(), first.clone()];
+    let rows = [
+        "GHIJKL", "MNOPQR", "STUVWX", "YZabcd", "efghij", "klmnop", "qrstuv", "wxyz01", "234567",
+    ];
+    for (i, msg) in rows.iter().enumerate() {
+        cmds.push(text(msg, 10.0 + row * (i + 1) as f32));
+    }
+    let list = |cmds| DisplayList {
+        clear: Color::new(0.1, 0.1, 0.15, 1.0),
+        size: Size::new(1200.0, row * 10.0),
+        scale: 1.0,
+        cmds,
+    };
+    let mut draw = |cmds| {
+        MetalRenderer::new()
+            .expect("Metal device available on macOS")
+            .render_image(&list(cmds), &mut fonts)
+            .expect("Metal render succeeds")
+    };
+    let alone = draw(vec![under, first]);
+    let page = draw(cmds);
+    let band = (alone.width * row as u32 * 4) as usize;
+    assert!(
+        alone.data[..band].chunks_exact(4).any(|p| p[0] > 200),
+        "the first row has glyphs"
+    );
+    assert!(
+        alone.data[..band] == page.data[..band],
+        "the first row shows other glyphs"
+    );
+}
+
+#[test]
 fn metal_native_renders_rects_borders_gradients_clips_shadows_and_text() {
     let mut renderer = MetalRenderer::new().expect("Metal device available on macOS");
     assert!(!renderer.device_name().is_empty());

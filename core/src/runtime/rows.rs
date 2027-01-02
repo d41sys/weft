@@ -87,6 +87,22 @@ fn covers(st: &ListState, count: usize, overscan: f32, v0: f64, v1: f64) -> bool
     (st.first <= lo || st.first == 0) && (st.last > hi || st.last >= count)
 }
 
+/// The rows to build for a view from `v0` to `v1`: those in it and those near it, at most
+/// `MAX_BUILT`, the ones in it first.
+fn wanted(st: &ListState, count: usize, overscan: f32, v0: f64, v1: f64) -> (usize, usize) {
+    let over = f64::from(overscan);
+    let row_at = |y: f64| st.heights.row_at(y);
+    let end = |y: f64| (row_at(y) + 1).min(count);
+    let (first, last) = (row_at(v0 - over), end(v1 + over));
+    if last.saturating_sub(first) <= MAX_BUILT {
+        return (first, last);
+    }
+    let (seen, seen_end) = (row_at(v0), end(v1));
+    let spare = MAX_BUILT.saturating_sub(seen_end.saturating_sub(seen));
+    let first = first.max(seen.saturating_sub(spare / 2));
+    (first, last.min(first + MAX_BUILT))
+}
+
 impl RuntimeCore {
     /// The list `li` has placeholders, and the frame can still afford to build rows for them.
     pub(super) fn wants_more_rows(&self, li: usize) -> bool {
@@ -167,10 +183,11 @@ impl RuntimeCore {
         if st.last <= st.first {
             return true;
         }
-        if st.last - st.first >= MAX_BUILT {
-            return false;
-        }
         let (v0, v1) = self.view_span(li);
+        if st.last - st.first >= MAX_BUILT {
+            // As many as may be built: other ones only when the view is somewhere else.
+            return wanted(st, spec.count, spec.overscan, v0, v1) != (st.first, st.last);
+        }
         !covers(st, spec.count, spec.overscan, v0, v1)
             || header_above(spec, st, st.first, v0) != st.header
     }
@@ -358,17 +375,15 @@ impl RuntimeCore {
         let (v0, v1) = self.view_span(li);
         let built = st.last > st.first && st.first < count;
         let capped = st.last - st.first.min(st.last) >= MAX_BUILT;
-        let covered = built && (capped || covers(st, count, spec.overscan, v0, v1));
+        let want = wanted(st, count, spec.overscan, v0, v1);
+        let covered = built && !capped && covers(st, count, spec.overscan, v0, v1);
         let (first, last) = if covered {
             (
                 st.first,
                 st.last.min(count).min(st.first.saturating_add(MAX_BUILT)),
             )
         } else {
-            let over = f64::from(spec.overscan);
-            let first = st.heights.row_at(v0 - over);
-            let last = (st.heights.row_at(v1 + over) + 1).min(count);
-            (first, last.min(first + MAX_BUILT))
+            want
         };
         let header = header_above(spec, st, first, v0);
         let pinned = self

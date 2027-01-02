@@ -1219,7 +1219,8 @@ impl StagingPool {
         });
     }
 
-    /// Flushes all staged texture uploads into `encoder` using one reusable GPU staging buffer.
+    /// Flushes all staged texture uploads into `encoder`, in one reusable GPU staging buffer or,
+    /// when they are more than a buffer of the device holds, in several.
     pub fn flush(
         &mut self,
         device: &wgpu::Device,
@@ -1229,9 +1230,56 @@ impl StagingPool {
         if self.copies.is_empty() {
             return;
         }
-        let need = (self.cpu.len() as u64).next_multiple_of(4);
+        // Rows begin at multiples of this, in the staged bytes and in a buffer, and the longest
+        // row there is is far below the smallest limit.
+        let align = u64::from(wgpu::COPY_BYTES_PER_ROW_ALIGNMENT);
+        let most = device.limits().max_buffer_size / align * align;
+        let copies = std::mem::take(&mut self.copies);
+        let mut batch = Vec::with_capacity(copies.len());
+        let mut from = 0;
+        for mut c in copies {
+            loop {
+                let row = u64::from(c.bytes_per_row);
+                let fit = from.saturating_add(most).saturating_sub(c.offset) / row;
+                let fit = u32::try_from(fit).map_or(c.h, |fit| fit.min(c.h));
+                if fit == c.h {
+                    batch.push(c);
+                    break;
+                }
+                let end = c.offset + u64::from(fit) * row;
+                if fit > 0 {
+                    batch.push(StagedCopy {
+                        texture: c.texture.clone(),
+                        h: fit,
+                        ..c
+                    });
+                    (c.y, c.h, c.offset) = (c.y + fit, c.h - fit, end);
+                }
+                self.send(device, queue, encoder, from..end, &mut batch);
+                // What is written to a buffer is there before any copy of this encoder is made.
+                self.upload_buf = None;
+                from = end;
+            }
+        }
+        let end = self.cpu.len() as u64;
+        self.send(device, queue, encoder, from..end, &mut batch);
+        self.copies = batch;
+        self.cpu.clear();
+    }
+
+    /// Makes the copies of `batch`, whose pixels are `bytes` of the staged ones.
+    fn send(
+        &mut self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        encoder: &mut wgpu::CommandEncoder,
+        bytes: std::ops::Range<u64>,
+        batch: &mut Vec<StagedCopy>,
+    ) {
+        let need = (bytes.end - bytes.start).next_multiple_of(4);
         if need > self.upload_cap || self.upload_buf.is_none() {
             let cap = need.max(16 * 1024).next_multiple_of(16 * 1024);
+            let cap = cap.min(device.limits().max_buffer_size);
             self.upload_buf = Some(device.create_buffer(&wgpu::BufferDescriptor {
                 label: Some("weft upload staging"),
                 size: cap,
@@ -1241,13 +1289,14 @@ impl StagingPool {
             self.upload_cap = cap;
         }
         let buf = self.upload_buf.as_ref().expect("upload staging buffer");
-        queue.write_buffer(buf, 0, &self.cpu);
-        for c in self.copies.drain(..) {
+        let (start, end) = (bytes.start as usize, bytes.end as usize);
+        queue.write_buffer(buf, 0, &self.cpu[start..end]);
+        for c in batch.drain(..) {
             encoder.copy_buffer_to_texture(
                 wgpu::TexelCopyBufferInfo {
                     buffer: buf,
                     layout: wgpu::TexelCopyBufferLayout {
-                        offset: c.offset,
+                        offset: c.offset - bytes.start,
                         bytes_per_row: Some(c.bytes_per_row),
                         rows_per_image: Some(c.h),
                     },
@@ -1269,7 +1318,6 @@ impl StagingPool {
                 },
             );
         }
-        self.cpu.clear();
     }
 
     /// Returns a reusable `MAP_READ | COPY_DST` buffer large enough for `need` bytes.

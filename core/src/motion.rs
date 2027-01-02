@@ -434,6 +434,16 @@ impl Chan {
         self.run = None;
     }
 
+    /// Reduced motion, for the movement of an element that comes or goes: no play; the value is
+    /// at its target, and the loop is kept to play again.
+    fn rest(&mut self) {
+        if self.looping() {
+            self.value = self.target;
+            self.vel = 0.0;
+            self.run = None;
+        }
+    }
+
     /// The play under way ended: the next one begins, or the value is at its target. True
     /// while it moves.
     fn play_over(&mut self) -> bool {
@@ -535,14 +545,19 @@ impl Chan {
         }
         let repeating = motion.filter(|m| m.loops());
         if to == self.target {
-            // Held at the middle while motion was reduced, and it no longer is: it plays again,
-            // or, with no repeating motion any more, goes to its target.
+            // Held while motion was reduced, and it no longer is: it plays again, or, with no
+            // repeating motion any more, goes to its target.
             if let (Some(mut l), None, false) = (self.lp.as_deref().copied(), self.run, reduced) {
                 if repeating.is_none() {
                     self.snap(to);
                     return;
                 }
-                l.back = false;
+                // From the target there is no way to play toward it: it plays back from there, or
+                // starts where the first play did.
+                l.back = self.value == to && l.alternate;
+                if self.value == to && !l.alternate {
+                    self.value = l.home;
+                }
                 match l.motion.start(self.value, false, 0.0) {
                     Some(run) => {
                         self.run = Some(run);
@@ -1255,6 +1270,8 @@ impl Anim {
     pub fn go_away(&mut self, away: &Away, motion: Option<Motion>, reduced: bool) {
         use Class::{Fade, Move};
         self.away_opacity.go(away.opacity, motion, Fade, reduced);
+        // Only the fade of a loop holds the middle; movement is at its target.
+        let motion = motion.filter(|m| !(reduced && m.loops()));
         self.away_dx.go(away.offset.x, motion, Move, reduced);
         self.away_dy.go(away.offset.y, motion, Move, reduced);
         self.away_scale.go(away.scale, motion, Move, reduced);
@@ -1267,6 +1284,18 @@ impl Anim {
 
     /// Reduced motion was switched on: what moves jumps, what fades is shortened.
     pub fn reduce(&mut self) {
+        for c in [
+            &mut self.away_dx,
+            &mut self.away_dy,
+            &mut self.away_scale,
+            &mut self.away_draw,
+            &mut self.away_turn,
+            &mut self.away_sweep,
+            &mut self.away_blur,
+            &mut self.away_effect,
+        ] {
+            c.rest();
+        }
         self.each_mut(|c, class| match class {
             Class::Move => c.finish(),
             Class::Fade => c.shorten(),

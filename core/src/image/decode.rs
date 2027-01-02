@@ -3,11 +3,11 @@
 //!
 //! Every decoder reads the size first, and a picture of more pixels than `MAX_PIXELS` fails
 //! before any is decoded. What is decoded is reduced by a whole factor to no fewer pixels than
-//! the longest side it is wanted at (`want`, in device px; `MAX_SIDE` at most), turned upright,
-//! brought to sRGB from the profile it carries, and premultiplied; the mip levels are made last
-//! (`Decoded`). A picture drawn small is so decoded small: the reduction is done on the pixels as
-//! they come, and the whole picture is not kept. A picture that is then drawn larger is decoded
-//! again (see `Pictures`).
+//! the longest side it is wanted at (`want`, in device px; `MAX_SIDE` at most, except for
+//! `decode_full`), turned upright, brought to sRGB from the profile it carries, and premultiplied;
+//! the mip levels are made last (`Decoded`). A picture drawn small is so decoded small: the
+//! reduction is done on the pixels as they come, and the whole picture is not kept. A picture
+//! that is then drawn larger is decoded again (see `Pictures`).
 
 use std::io::Cursor;
 
@@ -78,11 +78,19 @@ pub(crate) fn check_size(w: u32, h: u32) -> Result<(), String> {
 /// The picture in the bytes of a file, with at least `want` px on its longest side (or all of
 /// them when it has fewer; `u32::MAX` for as many as `MAX_SIDE` allows).
 pub(crate) fn decode(bytes: &[u8], want: u32) -> Result<Decoded, String> {
-    decode_within(bytes, want, MAX_ANIMATION_PIXELS)
+    decode_within(bytes, want, MAX_SIDE, MAX_ANIMATION_PIXELS)
 }
 
-/// `decode`, with an animation of more than `animation` pixels in all its frames kept as its first.
-fn decode_within(bytes: &[u8], want: u32, animation: u64) -> Result<Decoded, String> {
+/// `decode` for a picture that is written out again and not drawn: `MAX_SIDE`, which is what a
+/// screen can show, does not hold, and one that moves is its first frame. `MAX_PIXELS` bounds
+/// what it takes.
+pub(crate) fn decode_full(bytes: &[u8], want: u32) -> Result<Decoded, String> {
+    decode_within(bytes, want, u32::MAX, 0)
+}
+
+/// `decode`, with no side above `most`, and with an animation of more than `animation` pixels in
+/// all its frames kept as its first.
+fn decode_within(bytes: &[u8], want: u32, most: u32, animation: u64) -> Result<Decoded, String> {
     if bytes.len() > MAX_COMPRESSED_BYTES {
         return Err(format!(
             "the picture file is too large: {} bytes (limit is {MAX_COMPRESSED_BYTES})",
@@ -90,24 +98,24 @@ fn decode_within(bytes: &[u8], want: u32, animation: u64) -> Result<Decoded, Str
         ));
     }
     if bytes.starts_with(b"\x89PNG") {
-        ready(decode_png(bytes)?, want)
+        ready(decode_png(bytes)?, want, most)
     } else if bytes.starts_with(&[0xFF, 0xD8]) {
-        ready(decode_jpeg(bytes)?, want)
+        ready(decode_jpeg(bytes)?, want, most)
     } else if bytes.starts_with(b"GIF8") {
-        decode_gif(bytes, want, animation)
+        decode_gif(bytes, want, most, animation)
     } else if bytes.len() >= 12 && &bytes[..4] == b"RIFF" && &bytes[8..12] == b"WEBP" {
-        decode_webp(bytes, want, animation)
+        decode_webp(bytes, want, most, animation)
     } else if heic::is_heic(bytes) {
-        heic::decode(bytes, want)
+        heic::decode(bytes, want, most)
     } else {
         Err("not a PNG, JPEG, GIF, WebP or HEIC picture".into())
     }
 }
 
 /// A still from a frame as it came: reduced, upright, in sRGB, premultiplied.
-fn ready(raw: Raw, want: u32) -> Result<Decoded, String> {
+fn ready(raw: Raw, want: u32, most: u32) -> Result<Decoded, String> {
     let size = upright(raw.width, raw.height, raw.turn);
-    let (w, h, rgba) = finish(raw, want);
+    let (w, h, rgba) = finish(raw, want, most);
     Ok(Decoded::still(size, (w, h), rgba))
 }
 
@@ -116,7 +124,7 @@ fn upright(w: u32, h: u32, turn: u16) -> (u32, u32) {
     if turn >= 5 { (h, w) } else { (w, h) }
 }
 
-fn finish(raw: Raw, want: u32) -> (u32, u32, Vec<u8>) {
+fn finish(raw: Raw, want: u32, most: u32) -> (u32, u32, Vec<u8>) {
     let Raw {
         width,
         height,
@@ -124,7 +132,7 @@ fn finish(raw: Raw, want: u32) -> (u32, u32, Vec<u8>) {
         profile,
         turn,
     } = raw;
-    let (w, h, rgba) = reduce(width, height, rgba, want);
+    let (w, h, rgba) = reduce(width, height, rgba, want, most);
     let (w, h, mut rgba) = orient(w, h, rgba, turn);
     if let Some(convert) = profile.as_deref().and_then(icc::ToSrgb::new) {
         convert.apply(&mut rgba);
@@ -222,7 +230,7 @@ fn decode_jpeg(bytes: &[u8]) -> Result<Raw, String> {
     })
 }
 
-fn decode_webp(bytes: &[u8], want: u32, budget: u64) -> Result<Decoded, String> {
+fn decode_webp(bytes: &[u8], want: u32, most: u32, budget: u64) -> Result<Decoded, String> {
     use image_webp::WebPDecoder;
 
     let e = |e: image_webp::DecodingError| e.to_string();
@@ -278,6 +286,7 @@ fn decode_webp(bytes: &[u8], want: u32, budget: u64) -> Result<Decoded, String> 
                 turn,
             },
             want,
+            most,
         );
     }
     let convert = profile.as_deref().and_then(icc::ToSrgb::new);
@@ -285,7 +294,7 @@ fn decode_webp(bytes: &[u8], want: u32, budget: u64) -> Result<Decoded, String> 
     for _ in 0..frames {
         let mut buf = vec![0u8; size];
         let ms = decoder.read_frame(&mut buf).map_err(e)?;
-        let (_, _, mut rgba) = reduce(w, h, expand(buf), want);
+        let (_, _, mut rgba) = reduce(w, h, expand(buf), want, most);
         if let Some(c) = &convert {
             c.apply(&mut rgba);
         }
@@ -296,10 +305,15 @@ fn decode_webp(bytes: &[u8], want: u32, budget: u64) -> Result<Decoded, String> 
         image_webp::LoopCount::Forever => Loops::Forever,
         image_webp::LoopCount::Times(n) => Loops::Times(u32::from(n.get())),
     };
-    Ok(Decoded::build((w, h), reduced(w, h, want), out, loops))
+    Ok(Decoded::build(
+        (w, h),
+        reduced(w, h, want, most),
+        out,
+        loops,
+    ))
 }
 
-fn decode_gif(bytes: &[u8], want: u32, budget: u64) -> Result<Decoded, String> {
+fn decode_gif(bytes: &[u8], want: u32, most: u32, budget: u64) -> Result<Decoded, String> {
     let e = |e: gif::DecodingError| e.to_string();
     let mut options = gif::DecodeOptions::new();
     options.set_color_output(gif::ColorOutput::RGBA);
@@ -378,12 +392,17 @@ fn decode_gif(bytes: &[u8], want: u32, budget: u64) -> Result<Decoded, String> {
     let frames: Vec<(Vec<u8>, u32)> = frames
         .into_iter()
         .map(|(rgba, ms)| {
-            let (_, _, mut rgba) = reduce(w, h, rgba, want);
+            let (_, _, mut rgba) = reduce(w, h, rgba, want, most);
             premultiply(&mut rgba);
             (rgba, ms)
         })
         .collect();
-    Ok(Decoded::build((w, h), reduced(w, h, want), frames, loops))
+    Ok(Decoded::build(
+        (w, h),
+        reduced(w, h, want, most),
+        frames,
+        loops,
+    ))
 }
 
 /// The orientation (1 to 8) a camera wrote in the EXIF data, which starts at the TIFF header;
@@ -460,24 +479,24 @@ pub(crate) fn orient(w: u32, h: u32, rgba: Vec<u8>, turn: u16) -> (u32, u32, Vec
 }
 
 /// The whole number of pixels that make one of the reduced picture: the most that leaves the
-/// longest side at `want` px or more, and no side above `MAX_SIDE`.
-fn factor(w: u32, h: u32, want: u32) -> u32 {
+/// longest side at `want` px or more, and no side above `most`.
+fn factor(w: u32, h: u32, want: u32, most: u32) -> u32 {
     let longest = w.max(h);
-    (longest / want.max(1))
-        .max(longest.div_ceil(MAX_SIDE))
-        .max(1)
+    (longest / want.max(1)).max(longest.div_ceil(most)).max(1)
 }
 
 /// The size `reduce` makes of a picture of `w` x `h`.
-fn reduced(w: u32, h: u32, want: u32) -> (u32, u32) {
-    let factor = factor(w, h, want);
+fn reduced(w: u32, h: u32, want: u32, most: u32) -> (u32, u32) {
+    let factor = factor(w, h, want, most);
     (w.div_ceil(factor), h.div_ceil(factor))
 }
 
 /// The picture reduced by a whole factor, by the mean of the pixels it covers, as far as leaves
-/// its longest side at `want` px or more (`MAX_SIDE` at the most).
-pub(crate) fn reduce(w: u32, h: u32, rgba: Vec<u8>, want: u32) -> (u32, u32, Vec<u8>) {
-    let factor = factor(w, h, want);
+/// its longest side at `want` px or more (`most` at the most). The alpha is straight before and
+/// after; each colour counts as much as its pixel is opaque, so that what a clear pixel holds
+/// does not darken the edge beside it.
+fn reduce(w: u32, h: u32, rgba: Vec<u8>, want: u32, most: u32) -> (u32, u32, Vec<u8>) {
+    let factor = factor(w, h, want, most);
     if factor <= 1 {
         return (w, h, rgba);
     }
@@ -492,23 +511,30 @@ pub(crate) fn reduce(w: u32, h: u32, rgba: Vec<u8>, want: u32) -> (u32, u32, Vec
         for x in 0..nw_usize {
             let x0 = x * factor_usize;
             let x1 = x0.saturating_add(factor_usize).min(w_usize);
+            // At most 255 * 255 for each of `MAX_PIXELS`, which is far from the end of a u64.
             let mut sum = [0u64; 4];
             let mut count = 0u64;
             for sy in y0..y1 {
                 let row_start = (sy * w_usize + x0) * 4;
                 let row_end = (sy * w_usize + x1) * 4;
                 for px in rgba[row_start..row_end].chunks_exact(4) {
-                    sum[0] += u64::from(px[0]);
-                    sum[1] += u64::from(px[1]);
-                    sum[2] += u64::from(px[2]);
-                    sum[3] += u64::from(px[3]);
+                    let a = u64::from(px[3]);
+                    sum[0] += u64::from(px[0]) * a;
+                    sum[1] += u64::from(px[1]) * a;
+                    sum[2] += u64::from(px[2]) * a;
+                    sum[3] += a;
                 }
                 count += (x1 - x0) as u64;
             }
-            let to = (y * nw_usize + x) * 4;
-            for c in 0..4 {
-                out[to + c] = (sum[c] / count) as u8;
+            // All clear: it has no colour, and stays 0.
+            if sum[3] == 0 {
+                continue;
             }
+            let to = (y * nw_usize + x) * 4;
+            for c in 0..3 {
+                out[to + c] = (sum[c] / sum[3]) as u8;
+            }
+            out[to + 3] = (sum[3] / count) as u8;
         }
     }
     (nw, nh, out)
@@ -547,16 +573,20 @@ mod tests {
     #[test]
     fn an_animation_over_the_pixel_budget_is_its_first_frame() {
         // Three frames of 16 px.
-        let d = decode_within(&gif(3), u32::MAX, 48).unwrap();
+        let d = decode_within(&gif(3), u32::MAX, MAX_SIDE, 48).unwrap();
         assert!(d.animated());
-        let d = decode_within(&gif(3), u32::MAX, 47).unwrap();
+        let d = decode_within(&gif(3), u32::MAX, MAX_SIDE, 47).unwrap();
         assert!(!d.animated());
         assert_eq!(d.frames[0].levels[0].rgba[..4], [255, 0, 0, 255]);
 
         // The same for WebP: three frames of 64 px.
         let webp = include_bytes!("../../tests/fixtures/anim.webp");
-        assert!(decode_within(webp, u32::MAX, 192).unwrap().animated());
-        let d = decode_within(webp, u32::MAX, 191).unwrap();
+        assert!(
+            decode_within(webp, u32::MAX, MAX_SIDE, 192)
+                .unwrap()
+                .animated()
+        );
+        let d = decode_within(webp, u32::MAX, MAX_SIDE, 191).unwrap();
         assert!(!d.animated());
         assert_eq!((d.width, d.height), (8, 8));
     }
@@ -636,9 +666,25 @@ mod tests {
     fn reduce_4105x4105_white_does_not_overflow_channel_sums() {
         let side = 4105u32;
         let rgba = vec![255u8; (side as usize) * (side as usize) * 4];
-        let (nw, nh, out) = reduce(side, side, rgba, 1);
+        let (nw, nh, out) = reduce(side, side, rgba, 1, MAX_SIDE);
         assert_eq!((nw, nh), (1, 1));
         assert_eq!(out, [255, 255, 255, 255]);
+    }
+
+    #[test]
+    fn a_reduced_picture_has_no_dark_edge_beside_clear_pixels() {
+        // White beside clear black, at half the size: half-transparent white, premultiplied.
+        let png = super::super::encode::png(2, 1, &[255, 255, 255, 255, 0, 0, 0, 0]).unwrap();
+        let d = decode(&png, 1).unwrap();
+        assert_eq!(d.kept, (1, 1));
+        assert_eq!(d.frames[0].levels[0].rgba, [127, 127, 127, 127]);
+
+        // Each colour counts as much as its pixel is opaque, and the alpha stays straight.
+        let px = vec![200, 0, 0, 255, 0, 100, 0, 85];
+        assert_eq!(reduce(2, 1, px, 1, MAX_SIDE).2, [150, 25, 0, 170]);
+        // The colour a wholly clear part holds is not kept.
+        let px = vec![9, 9, 9, 0, 9, 9, 9, 0];
+        assert_eq!(reduce(2, 1, px, 1, MAX_SIDE).2, [0, 0, 0, 0]);
     }
 
     #[test]
@@ -658,12 +704,11 @@ mod tests {
             out
         };
 
-        let at_limit = decode_within(&gif_1x1(MAX_FRAMES), u32::MAX, MAX_ANIMATION_PIXELS).unwrap();
+        let at_limit = decode(&gif_1x1(MAX_FRAMES), u32::MAX).unwrap();
         assert!(at_limit.animated());
         assert_eq!(at_limit.frames.len(), MAX_FRAMES);
 
-        let over_limit =
-            decode_within(&gif_1x1(MAX_FRAMES + 1), u32::MAX, MAX_ANIMATION_PIXELS).unwrap();
+        let over_limit = decode(&gif_1x1(MAX_FRAMES + 1), u32::MAX).unwrap();
         assert!(!over_limit.animated());
         assert_eq!(over_limit.frames.len(), 1);
         assert_eq!(over_limit.frames[0].levels[0].rgba[..4], [255, 0, 0, 255]);

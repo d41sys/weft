@@ -29,8 +29,8 @@ use crate::el::{El, Key, Role, el};
 const DEFAULT_SIZE: f32 = 14.0;
 /// The largest icon box, logical px.
 const MAX_SIZE: f32 = 1024.0;
-/// The most device pixels a bitmap has on a side; a larger box is drawn from a bitmap of this
-/// size, stretched.
+/// The most device pixels a bitmap has on a side; a larger box is drawn from a bitmap of its
+/// shape that is this long, stretched.
 const MAX_RASTER: u32 = 1024;
 /// An SVG too costly to draw with this many pixels on its longest side is refused.
 const LEAST_RASTER: u32 = 256;
@@ -454,7 +454,10 @@ pub(crate) fn draw(
     }
     let most = paint.icon.0.most as f32;
     let exact = dw <= most && dh <= most;
-    let (w, h) = (dw.min(most) as u32, dh.min(most) as u32);
+    // Both sides by the same share, so that the drawing keeps its shape when it is stretched.
+    let share = (most / dw.max(dh)).min(1.0);
+    let side = |d: f32| (d * share).round().clamp(1.0, most) as u32;
+    let (w, h) = (side(dw), side(dh));
     let Some(image) = cache.get(&paint.icon, w, h, paint.mirror && rtl) else {
         return;
     };
@@ -825,6 +828,35 @@ mod tests {
             let icon = Icon::from(built_in);
             assert_eq!(icon.0.most, MAX_RASTER, "{}", icon.name());
         }
+    }
+
+    #[test]
+    fn a_box_larger_than_the_largest_bitmap_gets_one_of_its_shape() {
+        let paint = IconPaint {
+            icon: Builtin::Plus.into(),
+            original: false,
+            mirror: false,
+        };
+        let mut cmds = Vec::new();
+        draw(
+            &paint,
+            Rect::new(0.0, 0.0, 600.0, 24.0),
+            Color::BLACK,
+            false,
+            2.0,
+            &mut IconCache::default(),
+            &mut cmds,
+        );
+        let [Cmd::Image { rect, image, .. }] = cmds.as_slice() else {
+            panic!("one picture is drawn");
+        };
+        assert_eq!(image.width, MAX_RASTER);
+        let height = image.width as f32 * rect.h / rect.w;
+        assert!(
+            (image.height as f32 - height).abs() <= 1.0,
+            "{} px high for {height}",
+            image.height
+        );
     }
 
     #[test]

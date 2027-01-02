@@ -272,6 +272,7 @@ impl RuntimeCore {
         let (reduced, hidden) = (self.reduced, self.hidden);
         let opened = self.media.videos.contains_key(&call.video.id);
         let p = self.player(&call.video);
+        let size = p.state.size;
         if !opened {
             // The first thing known of the video: how it is opened is the first poll's.
             p.tick(now, reduced, hidden);
@@ -297,8 +298,13 @@ impl RuntimeCore {
         }
         // The frame a seek asks for may be there already.
         p.tick(now, reduced, hidden);
+        let sized = p.state.size != size;
         self.refresh_videos();
         self.list = None;
+        if sized {
+            self.layout_stale = true;
+            self.probe_stale = true;
+        }
         self.media_changed();
     }
 
@@ -345,7 +351,6 @@ impl RuntimeCore {
             player.pause(now);
         }
         self.stop_sounds();
-        self.media.start_after = false;
         self.stop_recording();
     }
 
@@ -424,7 +429,9 @@ impl RuntimeCore {
         }
     }
 
+    /// Ends the recording, or the start that waits for the person's answer.
     fn stop_recording(&mut self) {
+        self.media.start_after = false;
         let Some(r) = self.media.recorder.take() else {
             return;
         };
@@ -655,6 +662,45 @@ mod tests {
         *permission.lock().unwrap() = MicrophonePermission::Undetermined;
         rt.update(|_, a| a.record_start());
         assert_eq!(asked.load(Ordering::SeqCst), 2);
+    }
+
+    #[test]
+    fn a_recording_stopped_before_the_person_answers_does_not_start() {
+        let fake = Fake::new();
+        let permission = Arc::new(Mutex::new(MicrophonePermission::Undetermined));
+        let pending: Arc<Mutex<Vec<MicCallback>>> = Arc::new(Mutex::new(Vec::new()));
+        let mut rt = Runtime::new(
+            0usize,
+            |_: &usize, _: &Cx| -> El<usize> { col() },
+            (100.0, 100.0),
+            1.0,
+            false,
+        );
+        rt.use_media_backend(Box::new(AsyncMicBackend {
+            fake: fake.clone(),
+            permission: Arc::clone(&permission),
+            asked: Arc::new(AtomicUsize::new(0)),
+            pending: Arc::clone(&pending),
+        }));
+        rt.on_recording(|started, _, ev| {
+            *started += usize::from(matches!(ev, RecordingEvent::Started));
+        });
+        // A button held to talk, let go while the system still asks.
+        rt.update(|_, a| a.record_start());
+        rt.update(|_, a| a.record_stop());
+        fake.set_permission(MicrophonePermission::Granted);
+        *permission.lock().unwrap() = MicrophonePermission::Granted;
+        let done = pending.lock().unwrap().pop().unwrap();
+        done(MicrophonePermission::Granted);
+        rt.advance(0.05);
+        rt.advance(0.05);
+        assert!(!rt.recorder_state().active);
+        assert_eq!(*rt.state(), 0);
+
+        // The next press records, with nothing left to ask.
+        rt.update(|_, a| a.record_start());
+        rt.advance(0.05);
+        assert!(rt.recorder_state().active);
     }
 
     #[test]

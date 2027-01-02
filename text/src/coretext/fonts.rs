@@ -564,6 +564,9 @@ impl Fonts {
         }
         self.registered.extend(added);
         self.resolved.clear();
+        // A font may have the name of one seen before and number its glyphs differently. The
+        // faces stay, so the keys given out still name theirs.
+        self.face_index.clear();
         Ok(families)
     }
 

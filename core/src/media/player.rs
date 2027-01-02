@@ -49,6 +49,8 @@ pub(crate) struct Player {
     by_autoplay: bool,
     /// `autoplay` is waiting for the decoder to be ready.
     autoplay_pending: bool,
+    /// The caption track chosen before the decoder said which there are.
+    caption_pending: Option<usize>,
     /// It was playing when the window was hidden and was held.
     suspended: bool,
     settle_until: f64,
@@ -85,6 +87,7 @@ impl Player {
             want_play: false,
             by_autoplay: false,
             autoplay_pending: opened && video.autoplay,
+            caption_pending: None,
             suspended: false,
             settle_until: now + SETTLE,
             frame: None,
@@ -188,8 +191,13 @@ impl Player {
         self.state.looping = looping;
     }
 
-    /// Chooses the caption track (an index into `state.captions`), or none.
+    /// Chooses the caption track (an index into `state.captions`), or none. Before the tracks are
+    /// known the choice is kept until they are.
     pub fn select_caption(&mut self, track: Option<usize>) {
+        if !self.ready {
+            self.caption_pending = track;
+            return;
+        }
         let track = track.filter(|&i| i < self.state.captions.len());
         self.state.caption = track;
         if let Some(d) = self.decoder.as_mut() {
@@ -274,6 +282,12 @@ impl Player {
                     language: t.language.clone(),
                 }))
                 .collect();
+            if let Some(i) = self.caption_pending.take()
+                && i < self.state.captions.len()
+            {
+                self.state.caption = Some(i);
+                d.select_caption(Some(i).filter(|&i| i < self.system_tracks));
+            }
             self.settle_until = now + SETTLE;
             if self.autoplay_pending {
                 self.autoplay_pending = false;
@@ -882,6 +896,31 @@ mod tests {
         assert!(!p.busy(0.2));
         assert_eq!(p.state.phase, Phase::Failed);
         assert!(!p.tick(0.3, false, false));
+    }
+
+    #[test]
+    fn a_caption_track_chosen_while_the_video_loads_is_shown_once_it_is_ready() {
+        let chosen = |track| {
+            let ready = weft_platform::media::Poll {
+                ready: true,
+                position: 1.0,
+                ..Default::default()
+            };
+            let backend = StubBackend::new(vec![Default::default(), ready], vec![]);
+            let v = video().captions(
+                "English",
+                "en",
+                "WEBVTT\n\n00:00.000 --> 00:02.000\nhello\n",
+            );
+            let mut p = Player::open(&backend, &v, 11, 0.0);
+            p.tick(0.0, false, false);
+            p.select_caption(track);
+            assert_eq!(p.state.phase, Phase::Loading);
+            p.tick(0.1, false, false);
+            (p.state.caption, p.state.caption_text)
+        };
+        assert_eq!(chosen(Some(0)), (Some(0), Some("hello".to_string())));
+        assert_eq!(chosen(Some(9)), (None, None), "there is no such track");
     }
 
     #[test]

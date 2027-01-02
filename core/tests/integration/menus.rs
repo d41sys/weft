@@ -615,6 +615,42 @@ fn choosing_a_disabled_item_by_id_does_not_run_its_action() {
 }
 
 #[test]
+fn a_line_of_an_open_menu_does_what_it_said_when_the_menu_opened() {
+    // A list the newest of is first: one more moves every line down.
+    fn recent(s: &App) -> Tray<App> {
+        (0..s.notes).rev().fold(Tray::new(), |tray, n| {
+            tray.command(
+                Command::new(format!("Open {n}")).action(move |s: &mut App, _| {
+                    s.log.push(["open 0", "open 1", "open 2"][n as usize])
+                }),
+            )
+        })
+    }
+    let mut rt = runtime();
+    rt.set_tray(recent);
+    rt.update(|s, _| s.notes = 2);
+    let opened = Scene::tray(&mut rt).unwrap();
+    let id = |tray: &weft_platform::Tray, title| match tray.menu.find("Notes", &[title]) {
+        Some(Found::Item(i)) => i.id,
+        other => panic!("no {title}: {other:?}"),
+    };
+    let (one, zero) = (id(&opened, "Open 1"), id(&opened, "Open 0"));
+
+    rt.update(|s, _| s.notes = 3);
+    let now = Scene::tray(&mut rt).unwrap();
+    Scene::menu_chosen(&mut rt, one);
+    Scene::menu_chosen(&mut rt, zero);
+    Scene::menu_chosen(&mut rt, id(&now, "Open 2"));
+    assert_eq!(rt.state().log, ["open 1", "open 0", "open 2"]);
+
+    // The menu bar did not change, and is not given to the system again for the other menu.
+    Scene::app_menu(&mut rt);
+    rt.update(|s, _| s.notes = 1);
+    assert!(Scene::tray(&mut rt).is_some());
+    assert!(Scene::app_menu(&mut rt).is_none());
+}
+
+#[test]
 fn the_edits_reach_the_scene_as_the_view_of_the_window_sends_them() {
     let mut rt = runtime();
     focus(&mut rt, "name");
