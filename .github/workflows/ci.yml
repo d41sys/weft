@@ -27,9 +27,9 @@ jobs:
       # ones after it say.
       - run: make -k check
       # The pictures and trees that do not match, for `scripts/take-snapshots.sh`.
-      - if: failure()
+      - if: failure() && !github.event.pull_request.draft
         run: find apps core gallery mobile -name '*.actual.*' | tar -czf snapshots.tar.gz -T -
-      - if: failure()
+      - if: failure() && !github.event.pull_request.draft
         uses: actions/upload-artifact@v4
         with:
           name: snapshots

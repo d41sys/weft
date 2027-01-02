@@ -288,7 +288,11 @@ fn resolver<'a>(
     let mut room = len.max(MIN_ADDRESSES);
     move |l| {
         let url = known.0.get(&Refs::key(&l.reference))?;
-        room = room.checked_sub(url.len())?;
+        // One address may be longer than the room: it is the count of them that is bounded.
+        if room == 0 {
+            return None;
+        }
+        room = room.saturating_sub(url.len());
         Some((CowStr::from(url.clone()), CowStr::from("")))
     }
 }
@@ -1072,7 +1076,8 @@ mod tests {
         let (blocks, _) = parse(&"[d] ".repeat(1_000), &refs, &mut colour, false);
         let mut urls = Vec::new();
         links(&blocks[0].1, &mut urls);
-        assert_eq!(urls.len(), 2);
+        // The room for 100,000 bytes, and the one that takes the last of it.
+        assert_eq!(urls.len(), 3);
     }
 
     #[test]

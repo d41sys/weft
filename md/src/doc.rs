@@ -314,7 +314,13 @@ impl<S> Markdown<S> {
         let mut colour = |lang: Option<Lang>, text: &str| -> Vec<Run> {
             lang.map_or_else(Vec::new, |lang| Highlighter::new(lang).update(text))
         };
-        let (mut parsed, _) = block::parse(text, &self.refs, &mut colour, self.soft_breaks);
+        // A definition further down may not be kept yet: it is read with what is still open.
+        let tail = &self.src[self.tail_start..];
+        let mut refs = self.refs.clone();
+        for def in block::parse(tail, &self.refs, &mut |_, _| Vec::new(), self.soft_breaks).1 {
+            refs.add(def);
+        }
+        let (mut parsed, _) = block::parse(text, &refs, &mut colour, self.soft_breaks);
         if parsed.len() == 1 {
             let d = &mut self.done[k];
             d.block = Rc::new(parsed.remove(0).1);
@@ -1041,6 +1047,26 @@ mod tests {
         });
         assert_eq!(at, (0, 0));
         assert_eq!(looked.get(), 1);
+    }
+
+    #[test]
+    fn a_task_toggled_keeps_the_links_whose_definitions_are_further_down() {
+        let text = "- [ ] read [the guide] ![x][pic]\n\nThat is all.\n\n\
+                    [the guide]: https://example.com/guide\n[pic]: https://example.com/x.png\n";
+        let read = |md: &Markdown<()>| {
+            md.blocks()
+                .map(|(_, b)| format!("{b:?}"))
+                .collect::<Vec<_>>()
+        };
+        let mut md: Markdown<()> = Markdown::new();
+        md.set(text);
+        md.toggle_task(&TaskToggle {
+            range: 2..5,
+            done: true,
+        });
+        let mut whole: Markdown<()> = Markdown::new();
+        whole.set(&text.replacen("[ ]", "[x]", 1));
+        assert_eq!(read(&md), read(&whole));
     }
 
     #[test]
