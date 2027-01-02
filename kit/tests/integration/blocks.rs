@@ -448,7 +448,7 @@ fn meters_view(_: &(), cx: &Cx) -> El<()> {
 #[test]
 fn a_hundred_percent_is_said_only_of_the_whole() {
     let mut rt = run((), meters_view, (900.0, 2000.0));
-    for words in ["99% used", "100% used", "99% passed", "No tests"] {
+    for words in ["99% used", "100% used", "99% passed", "—"] {
         assert!(says(&mut rt, words), "{words}");
     }
     assert!(!says(&mut rt, "100% passed"));
