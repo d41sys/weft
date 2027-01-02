@@ -163,6 +163,38 @@ fn command_exposes_listbox_controls_popup_and_tracks_active_descendant() {
 }
 
 #[test]
+fn a_press_on_the_empty_parts_of_a_palette_leaves_the_typing_in_its_field() {
+    let mut rt = cmd_runtime();
+    rt.update(|s, _| s.palette.open());
+    rt.advance(1.0);
+    rt.frame();
+    rt.type_text("fi");
+    rt.frame();
+
+    let card = rect(&mut rt, "pal-cmd");
+    let field = rect(&mut rt, "pal-cmd:search");
+    let row = rect(&mut rt, "pal-cmd:item:open");
+    for (what, x, y) in [
+        ("the picture", card.x + 16.0, field.y + field.h / 2.0),
+        ("the heading", row.x + 20.0, row.y - 8.0),
+        ("the edge of the list", card.right() - 2.0, row.y + 2.0),
+    ] {
+        rt.pointer_down(x, y);
+        assert_eq!(focused(&rt), "pal-cmd:search", "{what}");
+        rt.pointer_up(x, y);
+        rt.frame();
+        assert_eq!(focused(&rt), "pal-cmd:search", "{what}");
+        assert!(rt.state().palette.is_open(), "{what}");
+    }
+    assert!(rt.state().ran.is_empty());
+
+    // The caret is where it was.
+    rt.type_text("le");
+    rt.frame();
+    assert_eq!(rt.state().palette.query(), "file");
+}
+
+#[test]
 fn command_shows_visible_accent_border_when_search_focused_and_resting_border_when_unfocused() {
     let mut rt = cmd_runtime();
     let line = rt.theme().colors.line;
