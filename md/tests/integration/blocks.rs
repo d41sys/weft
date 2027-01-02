@@ -179,6 +179,23 @@ fn lists_nest_number_and_check() {
 }
 
 #[test]
+fn the_numbers_of_a_list_stay_on_one_line_in_large_text() {
+    for first in [1, 9, 99, 999, 88_888] {
+        for text_scale in [1.0, 1.5, 2.0, 3.0] {
+            let mut rt = from_text(&format!("{first}. a\n{first}. b"), 600.0);
+            rt.set_system(weft::SystemSettings {
+                text_scale,
+                ..weft::SystemSettings::default()
+            });
+            let tree = rt.tree();
+            let mark = bounds(find(&tree, "md/b1/i1/m").unwrap());
+            let word = bounds(find(&tree, "md/b1/i1/0").unwrap());
+            assert_eq!(mark.3, word.3, "{first} at {text_scale}: {mark:?}");
+        }
+    }
+}
+
+#[test]
 fn a_loose_list_is_spaced_more_than_a_tight_one() {
     let mut rt = from_text("- a\n- b\n\n\n- c\n\n---\n\n- x\n- y", 600.0);
     let tree = rt.tree();
