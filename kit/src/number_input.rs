@@ -113,6 +113,8 @@ impl NumberModel {
 pub(crate) struct Marks {
     group: Option<char>,
     decimal: char,
+    /// How many digits a group before the last one has: two in Indian numbers, else three.
+    middle: usize,
     /// Whether the number of the field is written with the group mark.
     grouped: bool,
 }
@@ -135,9 +137,18 @@ impl Marks {
             .iter()
             .copied()
             .find(|&c| !c.is_ascii_digit() && c != decimal);
+        let whole: String = probe.iter().take_while(|&&c| c != decimal).collect();
+        let sizes: Vec<usize> = group.map_or_else(Vec::new, |g| {
+            whole.split(g).map(|part| part.chars().count()).collect()
+        });
+        let middle = match sizes[..] {
+            [.., middle, _] if sizes.len() > 2 => middle,
+            _ => 3,
+        };
         Marks {
             group,
             decimal,
+            middle,
             grouped: group.is_some_and(|g| western_digits(written).contains(g)),
         }
     }
@@ -148,7 +159,7 @@ impl Marks {
 fn western_digits(text: &str) -> String {
     text.trim()
         .chars()
-        .filter(|&c| c != '\u{66c}' && c != '\u{200f}' && c != '\u{200e}' && c != '\u{61c}')
+        .filter(|&c| c != '\u{200f}' && c != '\u{200e}' && c != '\u{61c}')
         .map(|c| match c {
             '\u{660}'..='\u{669}' => char::from(b'0' + (c as u32 - 0x660) as u8),
             '\u{6f0}'..='\u{6f9}' => char::from(b'0' + (c as u32 - 0x6f0) as u8),
@@ -159,29 +170,24 @@ fn western_digits(text: &str) -> String {
         .collect()
 }
 
-/// Parses numeric text into a finite `f64`. The window's group mark is dropped where it parts
-/// groups. A lone one before one or two digits is a decimal mark typed by hand in a field that
-/// writes no group, as a comma is when there is no `.`; in a field that writes one it may as
-/// well be a group that lost a digit, so the text is no number and the value stays.
+/// Parses numeric text into a finite `f64`. The window's group mark is taken where it parts
+/// whole groups before the decimal mark; anything else with it is no number and the value
+/// stays. The one exception is a decimal mark typed by hand: a lone group mark before one or
+/// two digits, in a field that writes no group. A comma stands for `.` when there is none.
 pub(crate) fn parse_number(text: &str, marks: Marks) -> Option<f64> {
     let mut t = western_digits(text);
-    match marks.group {
-        Some(g) if g.is_whitespace() => t.retain(|c| !c.is_whitespace()),
-        Some(g) => {
-            if g == '\u{2019}' {
-                t = t.replace('\'', "\u{2019}");
-            }
-            let count = t.matches(g).count();
-            let after = t.rsplit(g).next().map_or(0, |tail| {
-                tail.chars().take_while(char::is_ascii_digit).count()
-            });
-            if count > 1 || t.contains(marks.decimal) || after >= 3 {
-                t.retain(|c| c != g);
-            } else if marks.grouped && after > 0 {
-                return None;
-            }
+    if let Some(g) = marks.group {
+        if g.is_whitespace() {
+            t = t
+                .chars()
+                .map(|c| if c.is_whitespace() { g } else { c })
+                .collect();
+        } else if g == '\u{2019}' {
+            t = t.replace('\'', "\u{2019}");
         }
-        None => {}
+        if t.contains(g) {
+            t = ungroup(&t, g, marks)?;
+        }
     }
     let t = if t.contains('.') {
         t
@@ -189,6 +195,40 @@ pub(crate) fn parse_number(text: &str, marks: Marks) -> Option<f64> {
         t.replace(',', ".")
     };
     t.parse::<f64>().ok().filter(|v| v.is_finite())
+}
+
+/// `t`, which has the group mark `g`, without it and with `.` for its decimal mark; `None`
+/// when the marks part no number.
+fn ungroup(t: &str, g: char, marks: Marks) -> Option<String> {
+    let body = t.strip_prefix(['-', '+']).unwrap_or(t);
+    let sign = &t[..t.len() - body.len()];
+    let (whole, fraction) = match body.split_once(marks.decimal) {
+        Some((whole, fraction)) => (whole, Some(fraction)),
+        None => (body, None),
+    };
+    let digits = |s: &str| s.bytes().all(|b| b.is_ascii_digit());
+    let groups: Vec<&str> = whole.split(g).collect();
+    let last = groups.len() - 1;
+    let grouped = last > 0
+        && fraction.is_none_or(digits)
+        && groups.iter().enumerate().all(|(i, group)| {
+            digits(group)
+                && match i {
+                    0 => (1..=marks.middle).contains(&group.len()) && !group.starts_with('0'),
+                    i if i == last => group.len() == 3,
+                    _ => group.len() == marks.middle,
+                }
+        });
+    if grouped {
+        let point = fraction.map_or_else(String::new, |f| format!(".{f}"));
+        return Some(format!("{sign}{}{point}", groups.concat()));
+    }
+    let (whole, fraction) = t.split_once(g)?;
+    let typed = !marks.grouped
+        && !t.contains(marks.decimal)
+        && (1..=2).contains(&fraction.len())
+        && digits(fraction);
+    typed.then(|| format!("{whole}.{fraction}"))
 }
 
 /// Rounds `value` to `decimals` fractional digits and clamps into `[min, max]`, normalizing
@@ -635,6 +675,7 @@ mod tests {
     const PLAIN: Marks = Marks {
         group: None,
         decimal: '.',
+        middle: 3,
         grouped: false,
     };
 
@@ -650,17 +691,38 @@ mod tests {
                 assert_eq!(parse_number(&written, marks), Some(v), "{tag} {written}");
             }
         }
-        let en = weft::Formats::for_locale("en-US");
-        let probe = en.number(1_234_567.5, 1);
-        // A digit typed at the end of "1,234"; one taken from it leaves no number to guess at.
-        let edited = Marks::of(&probe, "1,234");
-        assert_eq!(parse_number("1,2345", edited), Some(12345.0));
-        assert_eq!(parse_number("1,23", edited), None);
-        let de = weft::Formats::for_locale("de-DE");
-        let grouped = Marks::of(&de.number(1_234_567.5, 1), "1.234");
-        assert_eq!(parse_number("1.5", grouped), None, "not fifteen");
-        // A comma typed by hand where nothing is grouped.
-        assert_eq!(parse_number("1,5", Marks::of(&probe, "12")), Some(1.5));
+    }
+
+    #[test]
+    fn a_text_whose_marks_part_no_number_is_none() {
+        // The tag, what the field writes, what was typed, and what that is.
+        let cases: &[(&str, &str, &str, Option<f64>)] = &[
+            ("en-US", "12", "1.234,50", None),
+            ("en-US", "12", "1,2,3", None),
+            ("en-US", "12", "12,34.5", None),
+            ("en-US", "12", "1,23,456", None),
+            ("en-US", "12", "0,125", None),
+            ("en-US", "12", "1,234.5", Some(1234.5)),
+            ("en-US", "12", "-1,234,567", Some(-1_234_567.0)),
+            ("en-US", "12", "1,5", Some(1.5)),
+            ("en-US", "1,234", "1,23", None),
+            ("en-US", "1,234", "1,2345", None),
+            ("de-DE", "12", "0.125", None),
+            ("de-DE", "12", "1,234.5", None),
+            ("de-DE", "12", "1.5", Some(1.5)),
+            ("de-DE", "12", "1.234,5", Some(1234.5)),
+            ("de-DE", "1.234", "1.5", None),
+            ("fr-FR", "12", "1 2 3", None),
+            ("fr-FR", "12", "1 234,5", Some(1234.5)),
+            ("de-CH", "12", "1'234.5", Some(1234.5)),
+            ("hi-IN", "12", "12,34,567", Some(1_234_567.0)),
+            ("hi-IN", "12", "123,456", None),
+        ];
+        for &(tag, written, typed, want) in cases {
+            let f = weft::Formats::for_locale(tag);
+            let marks = Marks::of(&f.number(1_234_567.5, 1), written);
+            assert_eq!(parse_number(typed, marks), want, "{tag} {written} {typed}");
+        }
     }
 
     #[test]

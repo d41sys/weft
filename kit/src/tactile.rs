@@ -729,9 +729,10 @@ impl<S: 'static> HoldToConfirm<S> {
         let c = &t.colors;
         let key = self.key.as_str().to_string();
         let done = self.confirmed;
-        // A hold has the focus: the pointer gives it, and the keys need it. A flag left from a
-        // button that went away in the middle of one holds nothing.
-        let held = self.holding && !done && cx.is_focused(&key);
+        // A hold is the pointer's or, by the keys, the focused button's. In an overlay that
+        // takes no focus the pointer's has none. A flag left from a button that went away in
+        // the middle of a hold holds nothing.
+        let held = self.holding && !done && (cx.is_focused(&key) || cx.pointer_holds(&key));
         let lit = done || held;
         // Reduced motion finishes a sweep at once, which would show the hold done before it
         // is: the fill then stays empty while held and is full only once confirmed.

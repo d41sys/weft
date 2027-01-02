@@ -207,17 +207,27 @@ impl<S: 'static> Carousel<S> {
                 });
             }
             let mut frame = el().grow(1.0).min_w(0.0).clip().child(track);
-            // Once the strip has stood off the slide shown for a moment, it settles on it: the
-            // timer is keyed by where the strip is, so each move starts it again.
-            if let Some((at, _)) = strip_at
-                && (at - current as f32 * width).abs() > 0.5
-            {
-                let slide = format!("{key}:slide:{current}");
-                let wait = if synced { 0.18 } else { 0.05 };
-                frame = frame.child(
-                    el().key(format!("{key}:settle:{current}:{}", at.round() as i64))
-                        .on_interval_with(wait, move |_, a| a.scroll_center(slide.as_str())),
-                );
+            // Once the strip has stood off its slide for a moment, it settles on it: the timer is
+            // keyed by where the strip is, so each move starts it again. That slide is the one
+            // shown, or the nearest where no `on_change` can be told of another.
+            if let Some((at, _)) = strip_at {
+                let rest = if self.on_change.is_some() {
+                    current
+                } else {
+                    snap_index(at, width, count)
+                };
+                if (at - rest as f32 * width).abs() > 0.5 {
+                    let slide = format!("{key}:slide:{rest}");
+                    let wait = if synced || self.on_change.is_none() {
+                        0.18
+                    } else {
+                        0.05
+                    };
+                    frame = frame.child(
+                        el().key(format!("{key}:settle:{rest}:{}", at.round() as i64))
+                            .on_interval_with(wait, move |_, a| a.scroll_center(slide.as_str())),
+                    );
+                }
             }
             row()
                 .w_full()

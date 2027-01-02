@@ -3115,6 +3115,12 @@ impl RuntimeCore {
             visible: self.focus.is_some() && self.focus_visible,
             ..FocusPath::default()
         };
+        path.held = self
+            .press
+            .as_ref()
+            .and_then(|p| p.drag.as_ref())
+            .and_then(|d| self.index_of(d.id))
+            .and_then(|i| self.nodes[i].props.key.clone());
         let mut at = self.focus.and_then(|id| self.index_of(id));
         if let Some(i) = at {
             path.focused = self.nodes[i].props.key.clone();

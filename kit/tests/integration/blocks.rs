@@ -415,9 +415,9 @@ fn dear_view(_: &(), cx: &Cx) -> El<()> {
 }
 
 #[test]
-fn the_year_of_a_dear_plan_is_billed_in_full() {
+fn the_year_of_a_plan_too_dear_to_count_is_not_wrapped_round() {
     let mut rt = run((), dear_view, (900.0, 600.0));
-    assert!(says(&mut rt, "4800000000 a year"), "{:?}", texts(&mut rt));
+    assert!(says(&mut rt, "4294967295 a year"), "{:?}", texts(&mut rt));
 }
 
 // ---- Percentages and totals ----

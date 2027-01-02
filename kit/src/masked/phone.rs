@@ -8,7 +8,7 @@ use weft::{
 
 use crate::input_shell::{InputShell, InputSize};
 use crate::look::{Action, Press, Pressing, held, hover, pressable};
-use crate::masked::mask::InputMask;
+use crate::masked::mask::{InputMask, diff};
 use crate::masked::shaped::{Refusal, Shaped, with_words};
 use crate::popup_look::KitLook;
 
@@ -295,6 +295,11 @@ impl<S: 'static> PhoneField<S> {
             mask.clone(),
             &self.model.number,
         );
+        let digits_of = |t: &str| -> String { t.chars().filter(char::is_ascii_digit).collect() };
+        // Digits that do not fit the country are all shown, never cut to look whole.
+        if digits_of(&self.model.number).len() > mask.capacity() {
+            field.text = self.model.number.clone();
+        }
         field.template = mask.template('0');
         field.disabled = self.disabled;
         field.invalid = self.model.refusal.on;
@@ -309,9 +314,34 @@ impl<S: 'static> PhoneField<S> {
             );
             let home = chosen.clone();
             field.intercept = Some(Rc::new(move |s, a, old, typed| {
-                let digits: String = typed.chars().filter(char::is_ascii_digit).collect();
-                // The zero of a number as it is dialled at home is not part of it.
+                let digits = digits_of(typed);
+                let had = digits_of(old);
+                // The mask would cut digits that do not fit: they are edited as they are.
                 if !typed.trim_start().starts_with('+')
+                    && let Some(home) = &home
+                    && had.len() > home.mask().capacity()
+                {
+                    if digits.len() > had.len() {
+                        get(s).refusal.refuse();
+                        return true;
+                    }
+                    let mask = home.mask();
+                    let number = if digits.len() > mask.capacity() {
+                        digits
+                    } else {
+                        mask.apply(&digits)
+                    };
+                    if number != typed {
+                        a.set_caret(caret.as_str(), number.len());
+                    }
+                    get(s).set_number(number);
+                    return true;
+                }
+                // The zero of a number as it is dialled at home is not part of it. One that a
+                // deletion brought to the front stays, as it was not typed as that zero.
+                if !typed.trim_start().starts_with('+')
+                    && !diff(old, None, typed).inserted.is_empty()
+                    && !had.starts_with('0')
                     && let Some(home) = &home
                     && home.national(&digits) != digits
                 {

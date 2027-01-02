@@ -514,6 +514,42 @@ fn the_side_of_a_flip_card_that_is_up_takes_the_press() {
 }
 
 #[test]
+fn a_hold_in_an_overlay_that_takes_no_focus_confirms() {
+    #[derive(Default)]
+    struct Purge {
+        holding: bool,
+        confirmed: u32,
+    }
+    fn view(s: &Purge, cx: &Cx) -> El<Purge> {
+        let button = HoldToConfirm::new("purge", "Hold to purge", "Purged")
+            .holding(s.holding)
+            .on_hold(|s: &mut Purge, _, on| s.holding = on)
+            .on_confirm(|s: &mut Purge, _| s.confirmed += 1)
+            .build(cx);
+        col()
+            .key("root")
+            .child(col().key("anchor").w(200.0).h(20.0))
+            .child(
+                weft::overlay()
+                    .key("pop")
+                    .no_focus()
+                    .anchor("anchor")
+                    .child(button),
+            )
+    }
+    let mut rt = Runtime::new(Purge::default(), view, (400.0, 300.0), 1.0, false);
+    rt.frame();
+    rt.frame();
+    let r = rt.rect_of("purge").unwrap();
+    rt.pointer_down(r.x + r.w / 2.0, r.y + r.h / 2.0);
+    for _ in 0..150 {
+        rt.advance(FRAME);
+        rt.frame();
+    }
+    assert_eq!(rt.state().confirmed, 1);
+}
+
+#[test]
 fn a_hold_whose_button_went_away_confirms_nothing_when_it_comes_back() {
     #[derive(Default)]
     struct Purge {

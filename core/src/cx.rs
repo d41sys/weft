@@ -37,6 +37,8 @@ pub(crate) struct FocusPath {
     pub focused: Option<Key>,
     pub within: Vec<Key>,
     pub visible: bool,
+    /// The element the pointer holds for its drag handler (`Cx::pointer_holds`).
+    pub held: Option<Key>,
 }
 
 impl FocusPath {
@@ -1007,6 +1009,14 @@ impl<'a> Cx<'a> {
     /// while its field is being typed in.
     pub fn is_focused(&self, key: &str) -> bool {
         self.ask(key, AskOf::Is)
+    }
+
+    /// Whether the pointer holds the element with this key: the button went down on it, for
+    /// its drag handler, and is still down. An element that went away in the middle of that is
+    /// not held when it comes back. The view does not run again just because this changed: ask
+    /// it with state that the drag changes.
+    pub fn pointer_holds(&self, key: &str) -> bool {
+        self.focus.held.as_ref().is_some_and(|k| k.as_str() == key)
     }
 
     /// Whether the element with this key has the focus or holds an element that has it.

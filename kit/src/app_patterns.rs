@@ -808,7 +808,7 @@ pub struct PricingTableLabels {
     pub per_month: String,
     /// The line under the price, for the cycle shown and the amount it bills at once (the
     /// year's total when annual, else the month's): "$276 billed yearly". Empty shows none.
-    pub billed: Rc<dyn Fn(BillingCycle, u64) -> String>,
+    pub billed: Rc<dyn Fn(BillingCycle, u32) -> String>,
 }
 
 impl Default for PricingTableLabels {
@@ -923,8 +923,8 @@ impl<S: 'static> PricingTable<S> {
             let is_sel = tier.id == self.selected;
             let featured = tier.badge.is_some();
             let (price, billed_at_once) = match self.cycle {
-                BillingCycle::Monthly => (tier.monthly_price, u64::from(tier.monthly_price)),
-                BillingCycle::Annual => (tier.annual_price, u64::from(tier.annual_price) * 12),
+                BillingCycle::Monthly => (tier.monthly_price, tier.monthly_price),
+                BillingCycle::Annual => (tier.annual_price, tier.annual_price.saturating_mul(12)),
             };
             // At least one height whether or not the tier wears a badge, so the cards line up;
             // a larger text size grows it.

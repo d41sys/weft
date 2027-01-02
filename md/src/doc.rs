@@ -569,8 +569,12 @@ impl<S> Markdown<S> {
     /// Reads the whole text again: blocks that were made with another reading are not kept.
     fn reparse(&mut self) {
         let text = std::mem::take(&mut self.src);
+        let complete = self.complete;
         self.clear();
         self.push_str(&text);
+        if complete {
+            self.finish();
+        }
     }
 
     /// Forgets the text.
@@ -1088,6 +1092,21 @@ mod tests {
         let mut whole: Markdown<()> = Markdown::new();
         whole.set(&text.replacen("[ ]", "[x]", 1));
         assert_eq!(read(&md), read(&whole));
+    }
+
+    #[test]
+    fn a_text_that_is_whole_stays_so_when_it_is_read_again() {
+        let read = |md: &Markdown<()>| {
+            md.blocks()
+                .map(|(_, b)| format!("{b:?}"))
+                .collect::<Vec<_>>()
+        };
+        let mut md: Markdown<()> = Markdown::new();
+        md.set("a **bold");
+        md.finish();
+        let whole = read(&md);
+        let md = md.soft_breaks(true);
+        assert_eq!(read(&md), whole);
     }
 
     #[test]

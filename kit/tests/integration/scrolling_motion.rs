@@ -373,6 +373,29 @@ fn a_cross_fading_carousel_lays_the_slides_on_one_another() {
 }
 
 #[test]
+fn a_snapping_carousel_that_tells_no_one_rests_where_it_is_scrolled() {
+    let view = |_: &(), cx: &Cx| -> El<()> {
+        let slides = (0..4).map(|i| text(format!("Slide {i}"))).collect();
+        col().pad(8.0).w(500.0).child(
+            Carousel::new("c", "Photos", slides, 0)
+                .mode(CarouselMode::Snap)
+                .build(cx),
+        )
+    };
+    let mut rt = Runtime::new((), view, (600.0, 400.0), 1.0, false);
+    rt.frame();
+    rt.frame();
+    let width = rect(&mut rt, "c:track").w;
+    rt.scroll_by("c:track", width * 1.2, 0.0);
+    for _ in 0..90 {
+        rt.advance(1.0 / 60.0);
+        rt.frame();
+    }
+    let (x, _) = rt.scroll_offset("c:track").unwrap();
+    assert!((x - width).abs() < 1.0, "{x} of {width}");
+}
+
+#[test]
 fn a_snapping_carousel_glides_to_a_slide_and_follows_a_scroll() {
     let mut rt = carousel(CarouselMode::Snap);
     let width = rect(&mut rt, "c:track").w;

@@ -248,7 +248,7 @@ pub fn currency_input(s: &App, cx: &Cx) -> El<App> {
                                 let st = es(s);
                                 st.currency = st.currency.next();
                             })
-                            .on_preset(|s: &mut App, _, amount| es(s).amount = format!("{amount:.2}"))
+                            .on_preset(|s: &mut App, _, amount| es(s).amount = amount.to_string())
                             .build(cx)
                             .w(stage_w(cx, 420.0)),
                         readout(
@@ -270,7 +270,7 @@ pub fn currency_input(s: &App, cx: &Cx) -> El<App> {
                 r#"CurrencyInput::new("amount", "Invoice amount", s.currency, s.amount.as_str())
     .on_change_draft(|s: &mut App, _, v| s.amount = v)
     .on_cycle_currency(|s: &mut App, _| s.currency = s.currency.next())
-    .on_preset(|s: &mut App, _, v| s.amount = format!("{v:.2}"))
+    .on_preset(|s: &mut App, _, v| s.amount = v.to_string())
     .build(cx)"#,
             )
             .note("format_currency writes an amount the way its currency is written: €1,250.00, ¥1,250."),
