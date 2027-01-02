@@ -12,6 +12,8 @@ use weft_base::{Direction, Size, TextAlign, TextWrap};
 use super::cf;
 use super::fonts::Fonts;
 use super::words::{Line, PROBES, Words};
+use unicode_segmentation::UnicodeSegmentation;
+
 use crate::align::{is_rtl_char, paragraph_rtl, strong};
 use crate::cache::ShapeCache;
 use crate::{FontKey, GlyphPos, LayoutOptions, LineInfo, TextLayout, TextRun, TextStyle};
@@ -36,6 +38,9 @@ const PART: usize = 2 * STEP + AROUND;
 /// The units a part has before and after a line taken from it, which may change how its first
 /// and last letters are drawn.
 const AROUND: usize = 64;
+/// How far before and after a part the letter that gives the direction there is looked for: a
+/// part is never longer than what is shaped in full.
+const REACH: usize = (SHAPED - PART) / 2;
 
 /// A style run as a UTF-16 range of the attributed string.
 struct Span {
@@ -401,8 +406,17 @@ fn prepare_past(
             for at in (s..=e).step_by(STEP) {
                 let end = (at + PART).min(e);
                 if turns {
-                    start = strong_before(text, &byte_of, start, at);
-                    parts.push(slot(start, strong_after(text, &byte_of, end, e)));
+                    start = strong_before(text, &byte_of, s, at)
+                        .unwrap_or_else(|| whole_letter(&text16, start, at));
+                    let to = e.min(end + REACH);
+                    let end = strong_after(text, &byte_of, end, to).unwrap_or_else(|| {
+                        if to == e {
+                            e
+                        } else {
+                            whole_letter(&text16, at, end)
+                        }
+                    });
+                    parts.push(slot(start, end));
                 } else {
                     start = whole_letter(&text16, start, at);
                     parts.push(slot(start, end));
@@ -439,25 +453,30 @@ fn is_embedding(c: char) -> bool {
     matches!(c, '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}')
 }
 
-/// Where the last letter with a direction of its own in the units `from..at` starts, else `from`.
-/// The numbers and marks after it may take their places from it.
-fn strong_before(text: &str, byte_of: &[u32], from: usize, at: usize) -> usize {
-    let (first, last) = (byte_of[from] as usize, byte_of[at] as usize);
-    let mut before = text[first..last].char_indices().rev();
-    let found = before.find(|(_, c)| strong(*c).is_some());
-    found.map_or(from, |(i, _)| {
-        byte_of.partition_point(|b| (*b as usize) < first + i)
-    })
+/// Where the last letter with a direction of its own starts, in the units `from..at` and no more
+/// than `REACH` before `at`; `from` when what is before `at` is that near and has none. The
+/// numbers and marks after it may take their places from it. A mark on a letter has the letter's.
+fn strong_before(text: &str, byte_of: &[u32], from: usize, at: usize) -> Option<usize> {
+    let near = from.max(at.saturating_sub(REACH));
+    let (first, last) = (byte_of[near] as usize, byte_of[at] as usize);
+    let mut before = text[first..last].grapheme_indices(true).rev();
+    let found = before.find(|(i, letter)| {
+        // The first one may be marks whose letter is before them.
+        (*i > 0 || near == from) && letter.chars().next().and_then(strong).is_some()
+    });
+    match found {
+        Some((i, _)) => Some(byte_of.partition_point(|b| (*b as usize) < first + i)),
+        None => (near == from).then_some(from),
+    }
 }
 
-/// Where the first letter with a direction of its own in the units `at..to` ends, else `to`.
-fn strong_after(text: &str, byte_of: &[u32], at: usize, to: usize) -> usize {
+/// Where the first letter with a direction of its own in the units `at..to` ends, its marks with
+/// it.
+fn strong_after(text: &str, byte_of: &[u32], at: usize, to: usize) -> Option<usize> {
     let (first, last) = (byte_of[at] as usize, byte_of[to] as usize);
-    let mut after = text[first..last].char_indices();
-    let found = after.find(|(_, c)| strong(*c).is_some());
-    found.map_or(to, |(i, c)| {
-        byte_of.partition_point(|b| (*b as usize) < first + i + c.len_utf8())
-    })
+    let mut after = text[first..last].grapheme_indices(true);
+    let (i, letter) = after.find(|(_, letter)| letter.chars().next().and_then(strong).is_some())?;
+    Some(byte_of.partition_point(|b| (*b as usize) < first + i + letter.len()))
 }
 
 /// `at`, or the start of the letter it is inside, when `from` is the start of one before it. Of
@@ -1061,7 +1080,9 @@ impl<'a> Shaper<'a> {
             return self.kept_part(slot);
         }
         let want = if slot.turns {
-            strong_after(self.text, &prep.byte_of, want, he)
+            let to = he.min(want + REACH);
+            let end = strong_after(self.text, &prep.byte_of, want, to);
+            end.unwrap_or(if to == he { he } else { want })
         } else {
             want
         };
@@ -1851,10 +1872,17 @@ mod tests {
         let plain = std::slice::from_ref(&plain);
         let numbers = "12-34 56-78 (9) ".repeat(40);
         let turned = format!("\u{645}\u{631}\u{62d}\u{628}\u{627} {numbers}abc {numbers}");
+        // The last letter before the numbers has a mark on it, which has no direction of its own.
+        // None of these ends in a space at the length below: CoreText shortens such a text to more
+        // than the width.
+        let hebrew = format!("abc \u{5e9}\u{5dc}\u{5d5}\u{5dd}\u{5b8} {numbers}{numbers}");
+        let arabic = format!("ab \u{645}\u{631}\u{62d}\u{628}\u{627}\u{64b} {numbers}{numbers}");
         // More than a part has of flags, which are only told apart from the first one on.
         let flags = format!("ab {}", "\u{1f1fb}\u{1f1f3}\u{1f1eb}\u{1f1f7}".repeat(300));
         let mut cases: Vec<(&str, &[TextStyle], usize, Direction)> = vec![
             (&turned, plain, 10_000, Direction::Auto),
+            (&hebrew, plain, 10_000, Direction::Auto),
+            (&arabic, plain, 10_000, Direction::Auto),
             (&flags, plain, 10_000, Direction::Auto),
             (&flags[1..], plain, 10_000, Direction::Auto),
             (
@@ -1968,15 +1996,20 @@ mod tests {
         }
     }
 
-    /// Each line of a long text costs what one of a short text does.
+    /// Each line of a long text costs what one of a short text does, and what is kept of a text
+    /// grows with it: also where nothing for a long way has a direction of its own.
     #[test]
     fn the_work_for_a_long_text_grows_with_its_length() {
         let (mut fonts, mut words) = (Fonts::new(), Words::default());
+        let after = |more: &str| format!("\u{5e9}\u{5dc}\u{5d5}\u{5dd} {}", more.repeat(40_000));
+        let (digits, faces) = (after("1234567890"), after("\u{1f600}"));
         for (paragraph, width) in PARAGRAPHS
-            .iter()
+            .into_iter()
             .filter(|p| !p.contains(is_embedding))
+            .chain([digits.as_str(), faces.as_str()])
             .flat_map(|p| [(p, 600.0), (p, 0.0)])
         {
+            let name: String = paragraph.chars().take(40).collect();
             let mut asked = |len: usize| {
                 let text = long(paragraph, len);
                 let runs = runs(&text, &[TextStyle::default()], len);
@@ -1987,12 +2020,20 @@ mod tests {
                 };
                 let all = lay_out(&mut fonts, &mut words, &prep, &text, &runs, &opts);
                 assert!(all.lines.len() > len / 400);
+                // The first slot is the hard line's own.
+                let kept = prep.parts[1..].iter().map(|p| p.end - p.start);
+                let (units, longest) = (kept.clone().sum::<usize>(), kept.max());
+                assert!(longest <= Some(SHAPED), "{name:?}: {longest:?}");
+                assert!(
+                    units <= 3 * prep.text16.len() + 2 * SHAPED,
+                    "{name:?}: {units}"
+                );
                 prep.asked.get()
             };
             let (short, long) = (asked(10_000), asked(40_000));
             assert!(
                 long <= 5 * short + PART,
-                "{paragraph:?} at {width}: {short}, then {long}"
+                "{name:?} at {width}: {short}, then {long}"
             );
         }
     }
