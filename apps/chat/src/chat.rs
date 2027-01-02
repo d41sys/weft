@@ -586,12 +586,13 @@ impl Chat {
 
     fn asked(&mut self, request: Value, params: &Value) {
         let now = self.now();
-        match self.find(params).filter(|&i| self.talks[i].running()) {
+        let asks = |i: &usize| self.talks[*i].running() && self.talks[*i].stopped.is_none();
+        match self.find(params).filter(asks) {
             Some(i) => {
                 self.talks[i].ask(request, params, &self.folder, now);
                 self.show_sessions();
             }
-            // No turn of this app asks: nobody can answer.
+            // No turn of this app asks, or the person stopped it: there is nobody to answer.
             None => {
                 self.post(json!({"id": request, "result": {"outcome": {"outcome": "cancelled"}}}))
             }
@@ -778,7 +779,13 @@ impl Chat {
             talk.tick(now);
         }
         let late = |t: &Talk| t.stopped.is_some_and(|at| now - at > PATIENCE);
-        if self.talks.iter().any(late) {
+        // One process has all the chats: what another one is at is not lost for it.
+        let others = |t: &Talk| (t.running() || t.replaying) && t.stopped.is_none();
+        if self.talks.iter().any(others) {
+            for talk in self.talks.iter_mut().filter(|t| late(t)) {
+                talk.says("Does not stop: waits to end it with your other chats", now);
+            }
+        } else if self.talks.iter().any(late) {
             self.process += 1;
             // It may take a moment to go, and the window does not wait for it.
             let agent = std::mem::replace(&mut self.link, Link::Off);

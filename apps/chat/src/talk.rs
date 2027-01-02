@@ -181,7 +181,7 @@ impl Talk {
     }
 
     /// What the turn does now.
-    fn says(&mut self, verb: &'static str, now: f64) {
+    pub fn says(&mut self, verb: &'static str, now: f64) {
         self.verb = verb;
         self.tick(now);
     }

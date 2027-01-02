@@ -20,7 +20,7 @@ use std::rc::Rc;
 
 use weft::{
     Act, Align, Builtin, Color, CopySep, Cross, Cx, El, Family, Icon, Justify, Key, Placement,
-    Popup, Role, Side, col, el, icon, list, overlay, row, text, wrap_row,
+    Popup, Role, ScrollState, Side, col, el, icon, list, overlay, row, text, wrap_row,
 };
 use weft_md::Markdown;
 
@@ -111,6 +111,9 @@ pub struct AgentChatWords {
     pub always_allow: String,
     /// See [`AgentChatWords::allow_once`].
     pub deny: String,
+    /// The button in place of those that allow, while some of what the call would do was not in
+    /// view yet ("Show the rest").
+    pub rest: String,
     /// The retry button of an error.
     pub retry: String,
     /// The button that goes back to the newest message ("Jump to latest").
@@ -505,6 +508,10 @@ pub struct AgentSession<S> {
     armed: bool,
     /// How many approvals were asked: the buttons of each are its own.
     asked: u64,
+    /// What shows of what the approval's call would do; `None` before it is laid out.
+    detail: Option<ScrollState>,
+    /// The end of that was in view.
+    read: bool,
     queued: Vec<Outgoing>,
     /// The id of each queued message, which its chip is keyed by.
     queued_ids: Vec<u64>,
@@ -545,6 +552,8 @@ impl<S> AgentSession<S> {
             approval: None,
             armed: false,
             asked: 0,
+            detail: None,
+            read: false,
             queued: Vec::new(),
             queued_ids: Vec::new(),
             next_queued: 0,
@@ -711,7 +720,8 @@ impl<S> AgentSession<S> {
 
     /// Asks the person about a tool call. The prompt shows over the composer, which keeps the
     /// focus: tools announce it, and its keys answer only while it has the focus. Nothing answers
-    /// it in the first moment it shows.
+    /// it in the first moment it shows, or allows it before the end of what the call would do was
+    /// in view.
     pub fn ask(&mut self, approval: Approval) {
         if let Some(call) = self.tool_mut(&approval.tool) {
             call.status = ToolStatus::Pending;
@@ -719,6 +729,8 @@ impl<S> AgentSession<S> {
         self.approval = Some(approval);
         self.armed = false;
         self.asked += 1;
+        self.detail = None;
+        self.read = false;
     }
 
     /// Takes back what [`AgentSession::ask`] asked: the agent no longer waits for the answer.
@@ -885,7 +897,8 @@ struct Rows<S> {
 ///   `<key>:e:<id>:toggle` and what opens `<key>:e:<id>:body`; an error's retry is
 ///   `<key>:e:<id>:retry`.
 /// - `<key>:status` is the status line, `<key>:approval` the prompt (`:<n>:once`,
-///   `:<n>:always`, `:<n>:deny` the answers to the `n`th asked, from 1), `<key>:queued:<n>` the
+///   `:<n>:always`, `:<n>:deny` the answers to the `n`th asked, from 1,
+///   and `:<n>:rest` the button that shows more of it), `<key>:queued:<n>` the
 ///   message queued `n`th (from 0), `<key>:composer` the composer (`:field` its text),
 ///   `<key>:model` and `<key>:effort` the pickers.
 /// - `<key>:context` is the composer's button that opens the context panel `<key>:context:panel`
@@ -1810,11 +1823,16 @@ impl<S: 'static> AgentChat<S> {
         let field = format!("{key}:composer:field");
         let (armed, n) = (session.armed, session.asked);
         let told = !approval.detail.trim().is_empty();
+        // Until it is laid out it is taken to be all in view, which most are.
+        let more = told && !session.read && session.detail.is_some();
         let decide: Handler<S, ApprovalChoice> = Rc::new(move |s, a, choice| {
             let ses = write(s);
             // The answer is to the question that was read, and another may have come in its
             // place.
-            if !ses.armed || ses.asked != n || !told && choice != ApprovalChoice::Deny {
+            if !ses.armed || ses.asked != n {
+                return;
+            }
+            if choice != ApprovalChoice::Deny && !(told && ses.read) {
                 return;
             }
             let Some(asked) = ses.approval.take() else {
@@ -1839,6 +1857,29 @@ impl<S: 'static> AgentChat<S> {
                 .on_press(move |s, a| decide(s, a, choice))
                 .build(cx)
         };
+        // Space and the button go a view further on, with the last lines of this one still there.
+        // Each such view has a mark at its last px, where the text goes that far: the box glides
+        // to one that stays where it is, and none makes what scrolls longer.
+        let step = |now: &ScrollState| (now.viewport.h - 2.0 * t.spacing.s5).max(1.0);
+        let next = session.detail.filter(|_| more);
+        let next = next.map(|now| (now, ((now.offset.y + 1.0) / step(&now)) as u32 + 1));
+        let page = {
+            let mark = next.map(|(now, view)| {
+                // With one line of this view still there it goes to the end at once.
+                let left = now.content.h - now.offset.y - now.viewport.h;
+                let last = left <= now.viewport.h - t.spacing.s4;
+                (format!("{pk}:{n}:view:{view}"), last)
+            });
+            let (all, prompt) = (format!("{pk}:{n}:detail"), pk.clone());
+            move |a: &mut Act| {
+                match &mark {
+                    Some((mark, false)) => a.glide_into_view(mark.as_str()),
+                    _ => a.scroll_to_end(all.as_str()),
+                }
+                a.focus(prompt.as_str());
+            }
+        };
+        let turn = page.clone();
         let keys = Rc::clone(&decide);
         let prompt = card_frame(t, CardStyle::Panel, col())
             .key(pk.clone())
@@ -1863,6 +1904,10 @@ impl<S: 'static> AgentChat<S> {
                     return false;
                 }
                 let choice = match ev.key.as_str() {
+                    " " | "Space" if more => {
+                        turn(a);
+                        return true;
+                    }
                     "1" => ApprovalChoice::Once,
                     "2" => ApprovalChoice::Always,
                     "3" | "Escape" => ApprovalChoice::Deny,
@@ -1878,7 +1923,8 @@ impl<S: 'static> AgentChat<S> {
         } else {
             let write = self.write;
             prompt.child(
-                el().key(format!("{pk}:{n}:arm"))
+                // Another one once it is read: the buttons that allow come in then.
+                el().key(format!("{pk}:{n}:arm:{}", session.read))
                     .absolute()
                     .on_interval(ARM_DELAY, move |s| write(s).armed = true),
             )
@@ -1907,6 +1953,32 @@ impl<S: 'static> AgentChat<S> {
                     .pad_xy(t.spacing.s2, t.spacing.s2)
                     .fill(c.sunken)
                     .radius(Inset::at(pad.radius, 0.0).radius.max(t.radii.small))
+                    .on_scroll(move |s, now| {
+                        let ses = write(s);
+                        if ses.asked != n {
+                            return;
+                        }
+                        ses.detail = Some(now);
+                        if now.at_end && !ses.read {
+                            ses.read = true;
+                            ses.armed = false;
+                        }
+                    })
+                    .children(next.into_iter().flat_map(|(now, view)| {
+                        let pk = &pk;
+                        // It comes into view with a margin below it.
+                        let low = now.viewport.h - t.spacing.s2 - 1.0;
+                        [view - 1, view].into_iter().filter_map(move |view| {
+                            let top = view as f32 * step(&now) + low;
+                            (top + 1.0 < now.content.h).then(|| {
+                                el().key(format!("{pk}:{n}:view:{view}"))
+                                    .absolute()
+                                    .top(top)
+                                    .w(1.0)
+                                    .h(1.0)
+                            })
+                        })
+                    }))
                     .child(
                         text(approval.detail.clone())
                             .family(Family::Mono)
@@ -1919,7 +1991,15 @@ impl<S: 'static> AgentChat<S> {
             .child(
                 wrap_row()
                     .gap(t.spacing.s2)
-                    .children(told.then(|| {
+                    .children(more.then(|| {
+                        Button::new(format!("{pk}:{n}:rest"), self.words.rest.clone())
+                            .variant(ButtonVariant::Secondary)
+                            .size(ButtonSize::Small)
+                            .icon(Builtin::ArrowDown)
+                            .on_press(move |_, a| page(a))
+                            .build(cx)
+                    }))
+                    .children((told && !more).then(|| {
                         answer(
                             "once",
                             &self.words.allow_once,
@@ -1928,7 +2008,7 @@ impl<S: 'static> AgentChat<S> {
                             ApprovalChoice::Once,
                         )
                     }))
-                    .children(told.then(|| {
+                    .children((told && !more).then(|| {
                         answer(
                             "always",
                             approval.always.as_ref().unwrap_or(&self.words.always_allow),

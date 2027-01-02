@@ -449,3 +449,49 @@ fn an_agent_that_does_not_stop_is_ended() {
     assert_eq!(faults(&rt), ["The agent did not stop, so it was ended."]);
     assert!(matches!(rt.state().link, Link::Off));
 }
+
+#[test]
+fn what_another_chat_is_at_outlives_an_agent_that_does_not_stop_one() {
+    let mut rt = app();
+    say(&mut rt, "Go");
+    rt.update(|s, a| {
+        s.go("sort", a);
+        while s.demo_goes_on() {
+            s.demo_step(a);
+        }
+        s.send(message("And quick sort?"), a);
+        s.go("fix", a);
+        s.stop();
+        if let Link::Demo(demo) = &mut s.link {
+            demo.forget();
+            demo.clock += PATIENCE + 1.0;
+        }
+        s.tick();
+    });
+    let s = rt.state();
+    assert!(matches!(s.link, Link::Demo(_)));
+    let verb = &s.talk().session.status().expect("it still runs").verb;
+    assert!(verb.contains("your other chats"), "{verb}");
+    rt.update(|s, a| {
+        s.go("sort", a);
+        s.stop();
+        s.tick();
+    });
+    assert!(matches!(rt.state().link, Link::Off));
+    assert!(!rt.state().busy());
+}
+
+#[test]
+fn a_question_that_comes_after_stop_is_not_asked() {
+    let mut rt = app();
+    say(&mut rt, "Go");
+    rt.update(|s, _| {
+        if let Link::Demo(demo) = &mut s.link {
+            demo.forget();
+        }
+        s.stop();
+    });
+    asks(&mut rt, 7, "a");
+    assert!(rt.state().talk().session.approval().is_none());
+    assert_eq!(answers(&rt), [(7, "cancelled".into())]);
+}

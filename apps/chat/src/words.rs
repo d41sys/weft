@@ -21,6 +21,7 @@ pub fn chat() -> AgentChatWords {
         allow_once: "Allow once".into(),
         always_allow: "Allow this tool in this chat".into(),
         deny: "Deny".into(),
+        rest: "Show the rest".into(),
         retry: "Try again".into(),
         latest: "Jump to latest".into(),
         sessions: "Chats".into(),

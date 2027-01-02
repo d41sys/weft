@@ -119,11 +119,18 @@ fn leave(child: &Mutex<Option<Child>>, moment: Duration) -> Option<ExitStatus> {
     // Each command it runs leads a group of its own, and is nobody's child once it is gone.
     let before = started_by(&processes(), &agent);
     let until = Instant::now() + moment;
-    while Instant::now() < until && !matches!(child.try_wait(), Ok(Some(_))) {
+    let mut ended = false;
+    while !ended && Instant::now() < until {
         thread::sleep(Duration::from_millis(20));
+        ended = matches!(child.try_wait(), Ok(Some(_)));
     }
     let now = processes();
-    let mut left = started_by(&now, &agent);
+    // Its number may be another's once it ended.
+    let mut left = if ended {
+        Vec::new()
+    } else {
+        started_by(&now, &agent)
+    };
     // Another process may have got the number of one that ended: it began at another time.
     left.extend(
         before

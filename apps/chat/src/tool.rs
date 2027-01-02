@@ -56,8 +56,8 @@ pub fn target(call: &Value, folder: &Path) -> String {
 const SHOWN: usize = 20_000;
 
 /// Everything the agent says a call would do, for the person who allows it: the file, the
-/// command or the change as it is, then the rest of what it gives the tool (the folder, the
-/// variables), then what it says of it that is not there yet. Empty when it says nothing.
+/// rest of what it gives the tool (the folder, the variables), the command or the change as it
+/// is, then what it says of it that is not there yet. Empty when it says nothing.
 pub fn asks(call: &Value, folder: &Path) -> String {
     /// What is shown as it is, without its name.
     const BARE: [&str; 4] = ["command", "code", "input", "content"];
@@ -70,11 +70,8 @@ pub fn asks(call: &Value, folder: &Path) -> String {
             parts.extend(places.filter_map(|l| Some(short(l["path"].as_str()?, folder))));
         }
     }
-    parts.extend(
-        BARE.iter()
-            .filter_map(|key| input[*key].as_str())
-            .map(String::from),
-    );
+    // A tool that takes no more than words.
+    parts.extend(input.as_str().map(String::from));
     if let Some(given) = input.as_object() {
         for (key, value) in given {
             match value {
@@ -85,6 +82,11 @@ pub fn asks(call: &Value, folder: &Path) -> String {
             }
         }
     }
+    parts.extend(
+        BARE.iter()
+            .filter_map(|key| input[*key].as_str())
+            .map(String::from),
+    );
     let told = list(&call["content"]).iter().flat_map(|c| {
         let words = [&c["content"]["text"], &c["path"], &c["newText"]];
         words.into_iter().filter_map(Value::as_str)
@@ -117,7 +119,8 @@ pub fn asks(call: &Value, folder: &Path) -> String {
 /// `text` with the letters that hide or turn what is around them written as their numbers.
 fn visible(text: &str) -> String {
     let hides = |c: char| {
-        matches!(c, '\u{200e}' | '\u{200f}' | '\u{61c}' | '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}')
+        matches!(c, '\u{ad}' | '\u{61c}' | '\u{180e}' | '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}'
+            | '\u{2060}'..='\u{206f}' | '\u{feff}' | '\u{e0000}'..='\u{e007f}')
             || c.is_control() && !matches!(c, '\n' | '\t')
     };
     let mut out = String::with_capacity(text.len());
@@ -445,7 +448,7 @@ mod tests {
             "locations": []});
         assert_eq!(
             asks(Value::Null, command),
-            "rm -rf *\ncwd: /Users/me/Documents\nenv: {\"X\":\"1\"}"
+            "cwd: /Users/me/Documents\nenv: {\"X\":\"1\"}\nrm -rf *"
         );
 
         let other = asks(
@@ -464,6 +467,10 @@ mod tests {
             asks(&call, Path::new(FOLDER))
         };
         assert_eq!(asks("echo \u{202e}a\u{7}"), "echo \\u{202e}a\\u{7}");
+        assert_eq!(
+            asks("a\u{200b}\u{ad}\u{e0041}b"),
+            "a\\u{200b}\\u{ad}\\u{e0041}b"
+        );
         let long = asks(&"x".repeat(SHOWN + 12));
         assert!(
             long.starts_with("Not shown here: the last 12 letters"),

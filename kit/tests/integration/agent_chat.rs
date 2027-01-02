@@ -50,6 +50,7 @@ fn words() -> AgentChatWords {
         allow_once: w("Allow once"),
         always_allow: w("Always allow"),
         deny: w("Deny"),
+        rest: w("Show the rest"),
         retry: w("Retry"),
         latest: w("Latest"),
         sessions: w("Sessions"),
@@ -476,6 +477,52 @@ fn what_a_question_does_not_say_cannot_be_allowed() {
     assert!(rt.state().answers.is_empty());
     assert!(key(&mut rt, "3"));
     assert_eq!(rt.state().answers[0].1, ApprovalChoice::Deny);
+}
+
+/// A command that looks like `ls` and is not: what comes after it has to be seen first.
+#[test]
+fn a_question_is_not_allowed_before_its_end_was_in_view() {
+    let mut chat = session(1);
+    let command = format!("ls{}rm -rf build", "\n".repeat(60));
+    chat.ask(Approval::new("t1", "Run this command?", command));
+    let mut rt = app(chat);
+    assert!(rt.rect_of("chat:approval:1:once").is_none());
+    rt.focus("chat:approval");
+    assert!(key(&mut rt, "1") && key(&mut rt, "2"));
+    settle(&mut rt);
+    assert!(rt.state().answers.is_empty());
+    // A view at a time, with no line between two of them left out.
+    let detail = "chat:approval:1:detail";
+    let mut seen = rt.scroll_state(detail).unwrap();
+    for pages in 1.. {
+        assert!(pages < 9, "the end never comes");
+        let r = rt.rect_of("chat:approval:1:rest").unwrap();
+        let at = (r.x + 9.0, r.y + r.h / 2.0);
+        tap(&mut rt, at.0, at.1);
+        rt.frame();
+        assert_eq!(common::focused(&rt), "chat:approval");
+        for _ in 0..240 {
+            rt.advance(1.0 / 120.0);
+            rt.frame();
+            if rt.rect_of("chat:approval:1:rest").is_none() {
+                break;
+            }
+        }
+        let now = rt.scroll_state(detail).unwrap();
+        assert!(now.offset.y > seen.offset.y);
+        assert!(now.offset.y < seen.offset.y + seen.viewport.h);
+        seen = now;
+        if now.at_end {
+            break;
+        }
+    }
+    // The buttons that allow are there now: a click meant for the one before them.
+    let r = rt.rect_of("chat:approval:1:once").unwrap();
+    tap(&mut rt, r.x + 9.0, r.y + r.h / 2.0);
+    assert!(rt.state().answers.is_empty());
+    settle(&mut rt);
+    tap(&mut rt, r.x + 9.0, r.y + r.h / 2.0);
+    assert_eq!(rt.state().answers.len(), 1);
 }
 
 #[test]
