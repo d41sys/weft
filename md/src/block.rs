@@ -185,17 +185,34 @@ impl Refs {
 /// asked for each block of code in the order they are read.
 pub type Colourer<'a> = dyn FnMut(Option<Lang>, &str) -> Vec<Colour> + 'a;
 
-/// Parses `src` into its top-level blocks and the byte range each has in it. `refs` is read for
-/// reference links and added to.
+/// A link definition (`[name]: address`) that was read.
+pub struct Def {
+    key: String,
+    dest: String,
+    /// Where it ends in the text.
+    pub end: usize,
+}
+
+impl Refs {
+    /// Keeps a definition. The first of a name is the one that counts.
+    pub fn add(&mut self, def: Def) {
+        if self.0.len() < MAX_REFS {
+            self.0.entry(def.key).or_insert(def.dest);
+        }
+    }
+}
+
+/// Parses `src` into its top-level blocks, with the byte range each has in it, and the link
+/// definitions in it. `refs` has the definitions of the text before `src`.
 ///
 /// With `soft_breaks`, a line break inside a paragraph is a line break of the text; without, a
 /// space, as CommonMark has it.
 pub fn parse(
     src: &str,
-    refs: &mut Refs,
+    refs: &Refs,
     colour: &mut Colourer<'_>,
     soft_breaks: bool,
-) -> Vec<(Range<usize>, Block)> {
+) -> (Vec<(Range<usize>, Block)>, Vec<Def>) {
     let src = clamp_utf8(src, MAX_SOURCE_BYTES);
     let options = Options::ENABLE_TABLES
         | Options::ENABLE_STRIKETHROUGH
@@ -203,8 +220,8 @@ pub fn parse(
         | Options::ENABLE_MATH
         | Options::ENABLE_GFM
         | Options::ENABLE_FOOTNOTES;
-    let known = refs.0.clone();
-    let parser = Parser::new_with_broken_link_callback(src, options, Some(resolver(known)));
+    let links = resolver(refs, src.len());
+    let parser = Parser::new_with_broken_link_callback(src, options, Some(links));
     let mut b = Builder::new(colour, soft_breaks, src);
     let mut iter = parser.into_offset_iter();
     for (event, range) in iter.by_ref() {
@@ -213,15 +230,17 @@ pub fn parse(
         }
         b.event(event, range);
     }
-    for (label, def) in iter.reference_definitions().iter() {
-        if refs.0.len() >= MAX_REFS {
-            break;
-        }
-        refs.0
-            .entry(Refs::key(label))
-            .or_insert_with(|| def.dest.to_string());
-    }
-    b.finish()
+    let defs = iter
+        .reference_definitions()
+        .iter()
+        .take(MAX_REFS)
+        .map(|(label, def)| Def {
+            key: Refs::key(label),
+            dest: def.dest.to_string(),
+            end: def.span.end,
+        })
+        .collect();
+    (b.finish(), defs)
 }
 
 /// Truncates `s` to at most `max_bytes` on a valid UTF-8 character boundary.
@@ -256,14 +275,25 @@ fn fence_closed(block: &str) -> bool {
     last.len() >= open && last.bytes().all(|b| b == mark)
 }
 
-/// Finds the address of a reference link whose definition an earlier block made.
+/// How many bytes of addresses the reference links of a short text may take. A longer one may
+/// take its own length, as the parser has it for the definitions it finds itself.
+const MIN_ADDRESSES: usize = 100_000;
+
+/// Finds the address of a reference link whose definition an earlier block made, for a text of
+/// `len` bytes. Each link has a copy of the address, so there is an end to what they take.
 fn resolver<'a>(
-    known: HashMap<String, String>,
+    known: &Refs,
+    len: usize,
 ) -> impl FnMut(BrokenLink<'a>) -> Option<(CowStr<'a>, CowStr<'a>)> {
+    let mut room = len.max(MIN_ADDRESSES);
     move |l| {
-        known
-            .get(&Refs::key(&l.reference))
-            .map(|url| (CowStr::from(url.clone()), CowStr::from(String::new())))
+        let url = known.0.get(&Refs::key(&l.reference))?;
+        // One address may be longer than the room: it is the count of them that is bounded.
+        if room == 0 {
+            return None;
+        }
+        room = room.saturating_sub(url.len());
+        Some((CowStr::from(url.clone()), CowStr::from("")))
     }
 }
 
@@ -978,9 +1008,8 @@ mod tests {
     use super::*;
 
     fn parse_blocks(src: &str, soft_breaks: bool) -> Vec<(Range<usize>, Block)> {
-        let mut refs = Refs::default();
         let mut colour = |_: Option<Lang>, _: &str| Vec::new();
-        parse(src, &mut refs, &mut colour, soft_breaks)
+        parse(src, &Refs::default(), &mut colour, soft_breaks).0
     }
 
     #[test]
@@ -1033,6 +1062,22 @@ mod tests {
         assert_eq!(multi[blocks[2].0.clone()].trim(), "B");
         assert_eq!(&multi[blocks[3].0.clone()], "$$y^2$$");
         assert_eq!(multi[blocks[4].0.clone()].trim(), "C");
+    }
+
+    #[test]
+    fn links_to_an_earlier_definition_take_no_more_than_the_length_of_the_text() {
+        let mut refs = Refs::default();
+        refs.add(Def {
+            key: "d".into(),
+            dest: "x".repeat(40_000),
+            end: 0,
+        });
+        let mut colour = |_: Option<Lang>, _: &str| Vec::new();
+        let (blocks, _) = parse(&"[d] ".repeat(1_000), &refs, &mut colour, false);
+        let mut urls = Vec::new();
+        links(&blocks[0].1, &mut urls);
+        // The room for 100,000 bytes, and the one that takes the last of it.
+        assert_eq!(urls.len(), 3);
     }
 
     #[test]

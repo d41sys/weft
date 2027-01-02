@@ -196,6 +196,37 @@ impl Route for Page {
 }
 
 #[test]
+fn a_highlight_that_names_more_lines_than_there_are_marks_those_there_are() {
+    for lines in ["1-9999999999", "1-18446744073709551615", "7-9999999999"] {
+        let src =
+            format!("<CodeBlock lang=\"rust\" highlight=\"{lines}\">\nlet a = 1;\n</CodeBlock>\n");
+        let mut rt = runtime(&Mdx::kit(), &src);
+        assert!(rt.rect_of("md/b1:code:line:1").is_some(), "{lines}");
+    }
+}
+
+#[test]
+fn cards_in_cards_far_past_the_limit_are_drawn_as_written() {
+    fn depth(n: &Value) -> usize {
+        let inner = n["children"].as_array().into_iter().flatten().map(depth);
+        1 + inner.max().unwrap_or(0)
+    }
+    let n = 20_000;
+    let src = "<Card>\n".repeat(n) + "in the middle\n" + &"</Card>\n".repeat(n);
+    let mut rt = runtime(&Mdx::kit(), &src);
+    assert!(depth(&rt.tree()) < 400);
+    let text = all_text(&mut rt);
+    assert!(
+        text.iter().any(|t| t.contains("in the middle")),
+        "{}",
+        text.len()
+    );
+    // A few in one another are cards all the way.
+    let mut rt = runtime(&Mdx::kit(), &src[(n - 3) * 7..src.len() - (n - 3) * 8]);
+    assert!(all_text(&mut rt).iter().any(|t| t == "in the middle"));
+}
+
+#[test]
 fn a_routers_link_handler_shows_screens_and_opens_only_web_and_mail_links() {
     struct App {
         md: Markdown<App>,

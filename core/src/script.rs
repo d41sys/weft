@@ -232,8 +232,9 @@
 //! when there is no `<name>.tree`, and an update replaces it; an update leaves a golden picture
 //! alone when the new one has exactly its pixels. The picture must have the same
 //! size and at most [`PICTURE_TOLERANCE`] of its pixels may differ by more than
-//! [`CHANNEL_TOLERANCE`] in any channel. A picture that does not match is written next to its
-//! golden as `<name>.actual.png`, and a tree as `<name>.actual.tree`.
+//! [`CHANNEL_TOLERANCE`] in any channel. A picture that does not match, or has no golden, is
+//! written where the golden goes as `<name>.actual.png`, and a tree as `<name>.actual.tree`. The
+//! script goes on after such a snapshot and fails at its end, so one run writes them all.
 //!
 //! Text is not set the same by the two text engines (CoreText, and the portable one on the font
 //! it bundles), so a line that says where something is may need two values: begin it with
@@ -375,7 +376,8 @@ impl fmt::Display for ScriptError {
 
 impl std::error::Error for ScriptError {}
 
-/// Runs the script against the runtime. Stops at the first line that fails.
+/// Runs the script against the runtime. Stops at the first line that fails, but goes on after a
+/// snapshot that does not match: the error is then of the first, and tells of the others too.
 pub fn run<S: 'static>(
     rt: &mut Runtime<S>,
     source: &str,
@@ -413,11 +415,26 @@ pub fn run_core(
         None => None,
     };
     let mut report = Report::default();
+    // The snapshots that did not match, as one error at the line of the first.
+    let mut unlike: Option<ScriptError> = None;
+    let with_unlike = |unlike: Option<ScriptError>, e: ScriptError| match unlike {
+        Some(mut first) => {
+            first.message.push_str(&format!("\n{e}"));
+            first
+        }
+        None => e,
+    };
     for (n, (line, cmd, text)) in commands.into_iter().enumerate() {
-        execute(rt, &cmd, opts, &mut report).map_err(|m| fail(line, m))?;
+        if let Err(m) = execute(rt, &cmd, opts, &mut report) {
+            let e = with_unlike(unlike.take(), fail(line, m));
+            if !matches!(cmd, Cmd::Snapshot(_)) {
+                return Err(e);
+            }
+            unlike = Some(e);
+        }
         report.commands += 1;
         if let Some(over) = rt.take_over_budget() {
-            return Err(fail(line, over.to_string()));
+            return Err(with_unlike(unlike, fail(line, over.to_string())));
         }
         if let Some(film) = film.as_mut() {
             film.shoot(rt, n, text).map_err(|m| fail(line, m))?;
@@ -426,7 +443,7 @@ pub fn run_core(
     if let Some(film) = film {
         film.finish().map_err(|m| fail(last, m))?;
     }
-    Ok(report)
+    unlike.map_or(Ok(report), Err)
 }
 
 // ---- Parsing ----
@@ -2464,33 +2481,37 @@ fn snapshot(
 
     let mut problems = Vec::new();
     let (golden_tree, golden_path) = if old_tree_path.exists() && !tree_path.exists() {
-        let tree = read(&old_tree_path, "tree", name).and_then(|b| {
+        let golden = read(&old_tree_path, "tree", name).and_then(|b| {
             serde_json::from_slice::<Value>(&b).map_err(|e| {
                 format!(
                     "the golden tree {} is not JSON: {e}",
                     old_tree_path.display()
                 )
             })
-        })?;
-        (tree, &old_tree_path)
+        });
+        (golden, &old_tree_path)
     } else {
-        let tree = read(&tree_path, "tree", name).and_then(|b| {
+        let golden = read(&tree_path, "tree", name).and_then(|b| {
             std::str::from_utf8(&b)
                 .map_err(|e| e.to_string())
                 .and_then(tree_text::decode)
                 .map_err(|e| format!("cannot read the golden tree {}: {e}", tree_path.display()))
-        })?;
-        (tree, &tree_path)
+        });
+        (golden, &tree_path)
     };
-    match first_difference(&tree_text::normalize(&golden_tree), &tree, "") {
+    let bad = match golden_tree {
+        Ok(golden) => first_difference(&tree_text::normalize(&golden), &tree, "")
+            .map(|d| format!("the tree differs from {} at {d}", golden_path.display())),
+        Err(e) => Some(e),
+    };
+    match bad {
         None => {
             let _ = std::fs::remove_file(&actual_tree);
         }
-        Some(d) => {
+        Some(m) => {
             write(&actual_tree, tree_text::encode(&tree).as_bytes())?;
             problems.push(format!(
-                "the tree differs from {} at {d} (the tree now is in {})",
-                golden_path.display(),
+                "{m} (the tree now is in {})",
                 actual_tree.display()
             ));
         }
@@ -2498,34 +2519,37 @@ fn snapshot(
     if let Some(image) = &picture {
         let golden = read(&png_path, "picture", name).and_then(|b| {
             decode_png(&b).map_err(|e| format!("cannot read {}: {e}", png_path.display()))
-        })?;
-        let bad = match compare_pictures(&golden, image) {
-            _ if golden.space != image.space => Some(format!(
+        });
+        let bad = match &golden {
+            Err(e) => Some(e.clone()),
+            Ok(golden) if golden.space != image.space => Some(format!(
                 "the picture is in {:?} and the golden {} in {:?}",
                 image.space,
                 png_path.display(),
                 golden.space
             )),
-            None => Some(format!(
-                "the picture is {}x{} px, the golden {} is {}x{}",
-                image.width,
-                image.height,
-                png_path.display(),
-                golden.width,
-                golden.height
-            )),
-            Some(d) if d.share() > PICTURE_TOLERANCE => Some(format!(
-                "{:.3}% of the picture's pixels ({} of {}) differ by more than {} in a channel, \
-                 at most {:.1}% may (the largest difference is {}); golden {}",
-                d.share() * 100.0,
-                d.differing,
-                d.total,
-                CHANNEL_TOLERANCE,
-                PICTURE_TOLERANCE * 100.0,
-                d.worst,
-                png_path.display()
-            )),
-            Some(_) => None,
+            Ok(golden) => match compare_pictures(golden, image) {
+                None => Some(format!(
+                    "the picture is {}x{} px, the golden {} is {}x{}",
+                    image.width,
+                    image.height,
+                    png_path.display(),
+                    golden.width,
+                    golden.height
+                )),
+                Some(d) if d.share() > PICTURE_TOLERANCE => Some(format!(
+                    "{:.3}% of the picture's pixels ({} of {}) differ by more than {} in a \
+                     channel, at most {:.1}% may (the largest difference is {}); golden {}",
+                    d.share() * 100.0,
+                    d.differing,
+                    d.total,
+                    CHANNEL_TOLERANCE,
+                    PICTURE_TOLERANCE * 100.0,
+                    d.worst,
+                    png_path.display()
+                )),
+                Some(_) => None,
+            },
         };
         match bad {
             None => {

@@ -26,14 +26,14 @@ test-land:
 
 # Runs every script against its snapshots.
 test:
-	cargo test --workspace --locked
+	cargo test --workspace --locked --no-fail-fast
 
 # The same scripts on the text engine of the other systems, against the trees in `portable/`.
 # `WEFT_UPDATE_SNAPSHOTS=1 make portable` writes them again.
 portable: export WEFT_FONTS = bundled
 portable: export WEFT_NO_GPU = 1
 portable:
-	cargo test --locked -p weft-gallery -p weft-mobile -p weft-text --features weft-text/portable --test scripts
+	cargo test --locked --no-fail-fast -p weft-gallery -p weft-mobile -p weft-text --features weft-text/portable --test scripts
 	cd core && cargo run --locked --features weft-text/portable --example hello -- --script scripts/hello.weft
 	cd core && cargo run --locked --features weft-text/portable --example hello -- --script scripts/hello-dark.weft
 	cd core && cargo run --locked --features weft-text/portable --example tokens -- --script scripts/tokens.weft

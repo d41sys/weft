@@ -300,7 +300,7 @@ pub struct CodeBlock<S> {
     on_copy: Option<Action<S>>,
     line_numbers: bool,
     first_line: usize,
-    marks: Vec<(usize, LineMark)>,
+    marks: Vec<(RangeInclusive<usize>, LineMark)>,
     diff: bool,
     selection: LineSelection,
     on_select_line: Option<Handler<S, usize>>,
@@ -414,14 +414,13 @@ impl<S: 'static> CodeBlock<S> {
 
     /// Highlights 1-based lines `lines` ([`LineMark::Highlight`]).
     pub fn highlight(mut self, lines: RangeInclusive<usize>) -> Self {
-        self.marks
-            .extend(lines.map(|line| (line, LineMark::Highlight)));
+        self.marks.push((lines, LineMark::Highlight));
         self
     }
 
     /// Marks 1-based `line`.
     pub fn mark(mut self, line: usize, mark: LineMark) -> Self {
-        self.marks.push((line, mark));
+        self.marks.push((line..=line, mark));
         self
     }
 
@@ -496,22 +495,30 @@ impl<S: 'static> CodeBlock<S> {
         let c = &t.colors;
         let k = self.key.as_str().to_string();
         let lines = code_lines(&tab.source);
-        let mut marks = std::mem::take(&mut self.marks);
+        // The mark of each line, of those that are there: a range may name more.
+        let mut marks: Vec<Option<LineMark>> = vec![None; lines.len()];
+        for (range, mark) in &self.marks {
+            let end = (*range.end()).min(lines.len());
+            let start = (*range.start()).clamp(1, end + 1);
+            marks[start - 1..end].fill(Some(*mark));
+        }
         if self.diff {
-            marks.extend(diff_marks(&tab.source));
+            for (line, mark) in diff_marks(&tab.source) {
+                marks[line - 1] = Some(mark);
+            }
         }
         let lang = Lang::from_name(&tab.lang);
         let runs = lang.map(|l| highlight::highlight(l, &tab.source));
         let show_prefix = marks
             .iter()
-            .any(|(_, m)| matches!(m, LineMark::Added | LineMark::Removed));
+            .any(|m| matches!(m, Some(LineMark::Added | LineMark::Removed)));
 
         let mut code_col = col().grow(1.0).min_w(0.0).pad_xy(0.0, 8.0);
         let mut runs_at = 0usize;
         for (i, r) in lines.iter().enumerate() {
             let num = i + 1;
             let selected = self.selection.contains(num);
-            let mark = marks.iter().rev().find(|(n, _)| *n == num).map(|(_, m)| *m);
+            let mark = marks[i];
             let dark = t.scheme.is_dark();
             let bg = if selected {
                 c.accent.with_alpha(if dark { 0.14 } else { 0.08 })
