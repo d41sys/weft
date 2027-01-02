@@ -93,8 +93,13 @@ impl RuntimeCore {
         self.open = Some(open);
     }
 
-    /// The host's way of opening and closing windows.
+    /// The host's way of opening and closing windows, which it gives when it opens this one. One
+    /// closed and opened again by the same handler is told of both by the host as well, and open
+    /// is what it then is.
     pub(crate) fn set_windows(&mut self, windows: weft_platform::Windows) {
+        if let Some(open) = &self.open {
+            open.set(true);
+        }
         self.children.attach(windows);
     }
 
@@ -110,11 +115,14 @@ impl RuntimeCore {
     }
 
     /// The host has taken the window away, and will not call it again: what it has to be told,
-    /// the recording that just ended, it is told now.
+    /// the recording that just ended, it is told now. A handler that starts the next one on that
+    /// starts nothing, as no one would end it.
     pub(crate) fn closed_by_host(&mut self) {
         self.was_closed();
         if self.open.is_some() {
+            self.media.gone = true;
             self.deliver_events();
+            self.media.gone = false;
         }
     }
 
@@ -145,6 +153,11 @@ impl RuntimeCore {
         }
         if !self.spell_chosen {
             self.use_system_speller();
+        }
+        // What it opened before it was opened itself is shown when it is.
+        let app_id = self.shell.app_id.clone();
+        for waiting in &self.children.open {
+            waiting.join_system(app_id.as_deref());
         }
     }
 
@@ -368,5 +381,29 @@ mod tests {
         main.core.set_windows(weft_platform::Windows::new());
         assert!(window.runtime().core.children.host.is_some());
         assert!(closed.runtime().core.children.host.is_none());
+    }
+
+    #[test]
+    fn a_window_that_waits_for_its_opener_joins_the_system_with_it() {
+        let window = Window::new("Second", (100.0, 100.0), (), view);
+        let inner = Window::new("Third", (100.0, 100.0), (), view);
+        window.runtime().open_window(&inner);
+        opener(true).open_window(&window);
+        assert_eq!(on_system(&inner), (true, true, true, true, true));
+    }
+
+    #[test]
+    fn a_window_closed_and_opened_by_one_handler_is_open() {
+        let window = Window::new("Second", (100.0, 100.0), (), view);
+        let mut main = opener(false);
+        let host = weft_platform::Windows::new();
+        main.core.set_windows(host.clone());
+        main.open_window(&window);
+        main.close_window(window.id());
+        main.open_window(&window);
+        // What the host does of the two, one after the other.
+        window.runtime().core.closed_by_host();
+        window.runtime().core.set_windows(host);
+        assert!(window.is_open());
     }
 }
