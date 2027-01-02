@@ -17,6 +17,10 @@ use weft_gfx::ImageData;
 const MIN_DELAY_MS: u32 = 20;
 const FAST_FRAME_MS: u32 = 100;
 
+/// How far, in px, the size a picture is drawn at may be over the pixels kept and still be covered
+/// by them: what the rounding of the layout's floats can add, and no eye can see.
+pub(crate) const SLACK: f32 = 0.01;
+
 /// One picture of an animation, or the only one of a still.
 pub(crate) struct Frame {
     /// The pixels at full size first, then each half as large, down to one pixel.
@@ -125,7 +129,7 @@ impl Decoded {
     /// Whether what is kept has at least `w` x `h` px, so that a picture drawn that large is
     /// not stretched.
     pub fn covers(&self, w: f32, h: f32) -> bool {
-        self.kept.0 as f32 >= w && self.kept.1 as f32 >= h
+        self.kept.0 as f32 + SLACK >= w && self.kept.1 as f32 + SLACK >= h
     }
 
     /// The same picture without the levels larger than the one that `level_for` draws a box of

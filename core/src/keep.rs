@@ -379,16 +379,20 @@ impl NodeState {
     /// itself.
     pub fn base_shape(&self) -> (Rect, Projective) {
         let (rect, xf) = self.own_shape();
-        if self.props.mirror && self.rtl {
-            // Turned about its middle, before its own transform.
-            let c = rect.x + rect.w * 0.5;
-            let flip = Projective::translate(-c, 0.0)
-                .then(&Projective::scale(-1.0, 1.0))
-                .then(&Projective::translate(c, 0.0));
-            (rect, flip.then(&xf))
-        } else {
-            (rect, xf)
+        (rect, self.turned(&rect, xf))
+    }
+
+    /// `xf`, a transform of the node at `rect`, after the turn about its middle of one that is
+    /// mirrored.
+    pub fn turned(&self, rect: &Rect, xf: Projective) -> Projective {
+        if !(self.props.mirror && self.rtl) {
+            return xf;
         }
+        let c = rect.x + rect.w * 0.5;
+        Projective::translate(-c, 0.0)
+            .then(&Projective::scale(-1.0, 1.0))
+            .then(&Projective::translate(c, 0.0))
+            .then(&xf)
     }
 
     fn own_shape(&self) -> (Rect, Projective) {
@@ -799,19 +803,19 @@ impl Recon<'_> {
                     return Settled::Done(at, false);
                 }
                 let node = &mut self.out[at];
-                if node.props.theme != theme {
+                let (rethemed, back) = (node.props.theme != theme, node.leaving);
+                if rethemed {
                     node.props.theme = theme;
-                    node.redraw();
-                    return Settled::Done(at, true);
                 }
-                if node.leaving {
+                if back {
                     node.leaving = false;
                     node.relayout = true;
-                    node.redraw();
                     self.changed = true;
-                    return Settled::Done(at, true);
                 }
-                return Settled::Done(at, false);
+                if rethemed || back {
+                    node.redraw();
+                }
+                return Settled::Done(at, rethemed || back);
             }
             if let Stand::Memo { version: v, build } = of {
                 version = Some(v);

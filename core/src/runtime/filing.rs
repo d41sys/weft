@@ -2,7 +2,8 @@
 //! window, and the app's shortcuts.
 
 use std::borrow::Cow;
-use std::path::PathBuf;
+use std::io::Write;
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -35,6 +36,55 @@ impl FileDrag {
             rejected: Vec::new(),
         }
     }
+}
+
+/// Writes `bytes` to the file at `path`, all of them or none: they go to a new file beside it,
+/// which then takes its place. A failure leaves the file that was there as it was, unless the
+/// folder takes no new file or does not let it take the old one's place: then the file itself is
+/// written.
+fn replace_file(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    // A link stays one: what it points to is replaced.
+    let target = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+    // A file that may not be written is not replaced either.
+    match std::fs::OpenOptions::new().write(true).open(&target) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e),
+        _ => {}
+    }
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).create_new(true);
+    let mut n = 0;
+    let (beside, mut file) = loop {
+        let beside = target.with_file_name(format!(".weft-save-{n}.tmp"));
+        match options.open(&beside) {
+            Ok(file) => break (beside, file),
+            // Another save is under way there, or one was cut off.
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists && n < 100 => n += 1,
+            // The file may be written and its folder not: then there is no other way.
+            Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied => {
+                return std::fs::write(&target, bytes);
+            }
+            Err(e) => return Err(e),
+        }
+    };
+    let written = file
+        .write_all(bytes)
+        // A disk that is full may say so only here.
+        .and_then(|()| file.sync_all())
+        .and_then(|()| match std::fs::metadata(&target) {
+            Ok(old) => file.set_permissions(old.permissions()),
+            Err(_) => Ok(()),
+        });
+    drop(file);
+    let done = written.and_then(|()| match std::fs::rename(&beside, &target) {
+        // A sticky folder lets another's file be written and not replaced.
+        Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied => {
+            std::fs::write(&target, bytes)
+        }
+        renamed => renamed,
+    });
+    // It is gone when it took the file's place.
+    let _ = std::fs::remove_file(&beside);
+    done
 }
 
 impl<S: 'static> Runtime<S> {
@@ -145,8 +195,12 @@ impl RuntimeCore {
         // The place a picture was to be saved at is for the runtime, not the app.
         if let Some(at) = self.saving.iter().position(|(tag, _)| *tag == choice.tag) {
             let (_, picture) = self.saving.remove(at);
-            if let (Some(path), Ok(png)) = (choice.paths.first(), picture.png()) {
-                let _ = std::fs::write(path, png);
+            if let Some(path) = choice.paths.first()
+                && let Err(e) = picture
+                    .png()
+                    .and_then(|png| replace_file(path, &png).map_err(|e| e.to_string()))
+            {
+                eprintln!("weft: picture not saved to {}: {e}", path.display());
             }
             return;
         }
@@ -476,5 +530,40 @@ impl RuntimeCore {
             };
             self.act(|s, a| h(s, a, &ev));
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    #[cfg(unix)]
+    fn a_file_that_may_not_be_written_is_not_replaced() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = std::env::temp_dir().join(format!("weft-readonly-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("kept.png");
+        std::fs::write(&file, b"old").unwrap();
+        std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o444)).unwrap();
+        assert!(replace_file(&file, b"new").is_err());
+        assert_eq!(std::fs::read(&file).unwrap(), b"old");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_file_that_cannot_be_written_is_an_error_and_leaves_nothing_behind() {
+        let dir = std::env::temp_dir().join(format!("weft-replace-{}", std::process::id()));
+        // A folder where the file is to go: all is written, and then it cannot take the place.
+        let taken = dir.join("taken.png");
+        std::fs::create_dir_all(taken.join("inside")).unwrap();
+        assert!(replace_file(&taken, b"new").is_err());
+        assert!(replace_file(&dir.join("missing/new.png"), b"new").is_err());
+        let left: Vec<_> = std::fs::read_dir(&dir)
+            .unwrap()
+            .map(|e| e.unwrap().file_name())
+            .collect();
+        assert_eq!(left, ["taken.png"]);
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }

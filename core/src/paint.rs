@@ -11,6 +11,7 @@ use crate::field::{CARET_WIDTH, FieldState, Part};
 use crate::icon::{self, IconCache};
 use crate::keep::{self, Node, PaintCache};
 use crate::rich;
+use crate::runtime::WRAP_SLACK;
 use crate::scroll::{self, Axis};
 use crate::shaping::Stats;
 use crate::theme::Theme;
@@ -906,6 +907,26 @@ fn visual_bounds(nodes: &[Node], i: usize, ring: Option<usize>) -> Rect {
         r = r.union(&rect.outset(RING_OFFSET + RING_WIDTH));
     }
     if !n.clips() {
+        // The lines of a text that do not fit its box, and the highlights and lines of its runs.
+        let text = n.text.iter().flat_map(|t| &t.lines).map(|l| {
+            Rect::new(
+                rect.x + n.border[3] + n.padding[3] + l.x,
+                rect.y + n.border[0] + n.padding[0] + l.y,
+                l.width,
+                l.height,
+            )
+        });
+        // A line may be wider than its box by what the wrap allows, which is not seen.
+        let fits = rect.outset(WRAP_SLACK);
+        for b in text.chain(rich::reaches(n)) {
+            let out = b.x < fits.x
+                || b.y < fits.y
+                || b.right() > fits.right()
+                || b.bottom() > fits.bottom();
+            if out {
+                r = r.union(&b);
+            }
+        }
         for &c in n
             .children
             .iter()
@@ -1279,34 +1300,26 @@ fn open(
         look.xf
             .then(&Projective::translate(eff_off.0 as f32, eff_off.1 as f32))
     };
-    if let Some(material) = p.material {
-        if ctx.system_materials {
-            // The system draws the material behind the window: what is under the box is taken
-            // out of the picture so that it shows through.
-            cmds.push(Cmd::PushLayer(Layer {
-                id: MATERIAL_LAYER | i as u64,
-                bounds: rect,
-                radii,
-                opacity: 1.0,
-                transform: if layer { xf } else { Projective::IDENTITY },
-                blend: BlendMode::DestinationOut,
-                filters: Vec::new(),
-                effect: None,
-                backdrop: Vec::new(),
-            }));
-            cmds.push(Cmd::Rect {
-                rect,
-                radii,
-                paint: Paint::Solid(Color::WHITE),
-            });
-            cmds.push(Cmd::PopLayer);
-        } else {
-            cmds.push(Cmd::Rect {
-                rect,
-                radii,
-                paint: Paint::Solid(material_fill(ctx.theme, material)),
-            });
-        }
+    if p.material.is_some() && ctx.system_materials {
+        // The system draws the material behind the window: what is under the box is taken out of
+        // the picture so that it shows through.
+        cmds.push(Cmd::PushLayer(Layer {
+            id: MATERIAL_LAYER | i as u64,
+            bounds: rect,
+            radii,
+            opacity: 1.0,
+            transform: if layer { xf } else { Projective::IDENTITY },
+            blend: BlendMode::DestinationOut,
+            filters: Vec::new(),
+            effect: None,
+            backdrop: Vec::new(),
+        }));
+        cmds.push(Cmd::Rect {
+            rect,
+            radii,
+            paint: Paint::Solid(Color::WHITE),
+        });
+        cmds.push(Cmd::PopLayer);
     }
     if p.backdrop_blur > 0.0 && opacity > 0.0 && !ctx.opaque {
         // The blurred copy of what is behind the box goes in before the box, shadow and all:
@@ -1341,6 +1354,14 @@ fn open(
             effect: effect.map(|e| e.layer(rect, look.effect, n.played)),
             backdrop: Vec::new(),
         }));
+    }
+    if let Some(material) = p.material.filter(|_| !ctx.system_materials) {
+        // The colour that stands in for the material fades and moves with the element.
+        cmds.push(Cmd::Rect {
+            rect,
+            radii,
+            paint: Paint::Solid(material_fill(ctx.theme, material)),
+        });
     }
     if let Some(spec) = p.clip_path.as_deref() {
         cmds.push(crate::vector::clip_command(spec, rect));

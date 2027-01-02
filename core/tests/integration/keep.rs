@@ -542,3 +542,39 @@ fn memos_that_change_places_are_kept_and_two_of_one_key_are_two() {
     assert_eq!(shown(&mut rt), ["a", "a", "b"]);
     assert_eq!(built.get(), 6, "the second of the key has no kept one");
 }
+
+#[test]
+fn a_memo_that_comes_back_under_another_theme_is_not_leaving() {
+    use weft_core::motion::Motion;
+    use weft_core::{Scheme, Transition};
+
+    #[derive(Default)]
+    struct Card {
+        hidden: bool,
+        dark: bool,
+    }
+    fn view(s: &Card, cx: &Cx) -> El<Card> {
+        let theme = Rc::new(cx.theme_for(Scheme::from_dark(s.dark)));
+        let card = (!s.hidden).then(|| {
+            cx.themed(&theme, |_| {
+                memo("card", 1, || {
+                    el().size(80.0, 40.0)
+                        .exit(Transition::fade(Motion::ease(0.5)))
+                })
+            })
+        });
+        col()
+            .children(card)
+            .child(el().key("below").size(80.0, 20.0))
+    }
+    let mut rt = Runtime::new(Card::default(), view, (200.0, 200.0), 1.0, false);
+    rt.advance(0.0);
+    rt.update(|s, _| s.hidden = true);
+    rt.advance(0.1);
+    assert_eq!(rt.rect_of("below").unwrap().y, 0.0);
+    rt.update(|s, _| (s.hidden, s.dark) = (false, true));
+    rt.advance(0.05);
+    assert_eq!(rt.rect_of("below").unwrap().y, 40.0);
+    rt.advance(1.0);
+    assert!(rt.rect_of("card").is_some());
+}

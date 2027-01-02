@@ -29,13 +29,16 @@ pub(crate) fn pieces(text: &str, opts: &LayoutOptions) -> Option<Vec<Range<usize
         return None;
     }
     let mut out = Vec::new();
-    let mut start = 0;
-    let ends = text.bytes().enumerate().filter(|&(_, b)| b == b'\n');
-    for (end, _) in ends.skip(LINES - 1).step_by(LINES) {
-        // An empty line at the end has no text to take its height from: it stays with the last piece.
-        if end + 1 < text.len() {
+    let (mut start, mut lines) = (0, 0);
+    for (end, _) in text.bytes().enumerate().filter(|&(_, b)| b == b'\n') {
+        lines += 1;
+        // An empty line takes its height from its newline, which a piece that ends at it would
+        // not have. One at the end of the text has none: it stays with the last piece.
+        let empty = text[..end].ends_with('\n');
+        if lines >= LINES && !empty && end + 1 < text.len() {
             out.push(start..end);
             start = end + 1;
+            lines = 0;
         }
     }
     if out.is_empty() || text.contains('\r') || contains_rtl(text) {
@@ -157,11 +160,38 @@ mod tests {
                     ..LayoutOptions::default()
                 };
                 let mut fonts = FontSystem::new();
-                assert!(pieces(text, &opts).is_some() || text.lines().count() < 34);
+                // Of a text of empty lines alone there is no line to end a piece at.
+                assert!(
+                    pieces(text, &opts).is_some()
+                        || text.lines().count() < 34
+                        || text.trim().is_empty()
+                );
                 let whole = fonts.lock().engine.layout(text, &runs, &opts);
                 assert_eq!(*fonts.layout(text, &runs, &opts), whole, "{max_width:?}");
             }
         }
+    }
+
+    /// Line 32 is empty, and its newline is the first letter of a taller run.
+    #[test]
+    fn an_empty_line_where_a_piece_could_end_has_the_height_of_its_own_run() {
+        let head = ["let a = 1;"; 31].join("\n") + "\n";
+        let text = format!("{head}\n{}", ["let b = 2;"; 40].join("\n"));
+        let run = |range, size| TextRun {
+            range,
+            style: TextStyle {
+                size,
+                ..TextStyle::default()
+            },
+        };
+        let runs = [run(0..head.len(), 13.0), run(head.len()..text.len(), 30.0)];
+        let opts = LayoutOptions::default();
+        let mut fonts = FontSystem::new();
+        assert!(pieces(&text, &opts).is_some());
+        let whole = fonts.lock().engine.layout(&text, &runs, &opts);
+        let joined = fonts.layout(&text, &runs, &opts);
+        assert_eq!(joined.lines[31].height, joined.lines[32].height);
+        assert_eq!(*joined, whole);
     }
 
     #[test]

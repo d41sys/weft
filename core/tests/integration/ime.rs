@@ -752,3 +752,14 @@ fn multi_clause_emoji_undo_during_compose_and_cancel() {
     assert_eq!(value(&mut rt, "line"), "keep");
     assert_eq!(rt.state().changes.len(), before);
 }
+
+#[test]
+fn a_point_is_an_index_of_the_text_with_the_composition_in_it() {
+    let mut rt = rt_with_text("abcdef");
+    assert!(rt.ime_marked("xyz", 3..3, Some(1..1)));
+    for i in 0..=9 {
+        let c = rt.ime_rect(i..i).unwrap();
+        let at = Point::new(c.x + 0.25, c.y + c.h / 2.0);
+        assert_eq!(rt.ime_index_at(at), Some(i));
+    }
+}

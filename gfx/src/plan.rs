@@ -14,6 +14,7 @@ use weft_text::{FontSystem, GlyphRasterKey, TextLayout};
 
 use crate::atlas::{Atlas, Images};
 use crate::batch::{Batch, Draw, Room};
+use crate::damage::text_box;
 use crate::drawn::{LayerEffect, LayerPicture};
 use crate::filters::{self, ColorMatrix, Step as Fx};
 use crate::gpu::{
@@ -1519,9 +1520,7 @@ impl<'a> Planner<'a> {
         let f = self.frames.last().expect("frame stack");
         let (o, s, scissor) = (f.origin, f.scale, f.scissor);
         let em = layout.em;
-        let area = f
-            .px(&Rect::new(origin.x, origin.y, layout.size.w, layout.size.h))
-            .outset((2.0 + 0.3 * em) * s);
+        let area = f.px(&text_box(origin, layout)).outset((2.0 + 0.3 * em) * s);
         if !self.visible(&area) {
             return;
         }
@@ -2159,6 +2158,12 @@ impl<'a> Planner<'a> {
             return false;
         }
         let identity = l.transform.is_identity();
+        let k = if identity {
+            1.0
+        } else {
+            l.transform.max_scale_on(&l.bounds).clamp(1.0, 2.0)
+        };
+        let rs = s * k;
         if l.opacity >= 1.0
             && l.blend == BlendMode::Normal
             && l.filters.is_empty()
@@ -2189,7 +2194,11 @@ impl<'a> Planner<'a> {
                 return false;
             }
             match l.transform.invert() {
-                Some(inv) => inv.try_map_rect(&hit_sc).unwrap_or(l.bounds),
+                // The edge of the picture fades where the layer is drawn: one that is a cut and
+                // not an edge of the layer is out of the damaged area.
+                Some(inv) => inv
+                    .try_map_rect(&hit_sc)
+                    .map_or(l.bounds, |r| r.outset(2.0 / rs)),
                 None => return false,
             }
         };
@@ -2204,12 +2213,6 @@ impl<'a> Planner<'a> {
         if !l.backdrop.is_empty() {
             self.backdrop(l);
         }
-        let k = if identity {
-            1.0
-        } else {
-            l.transform.max_scale_on(&l.bounds).clamp(1.0, 2.0)
-        };
-        let rs = s * k;
         let lo_x = ((vis.x - origin.x) * rs).floor();
         let lo_y = ((vis.y - origin.y) * rs).floor();
         let w = clamp_dim(
@@ -2410,6 +2413,7 @@ impl<'a> Planner<'a> {
                 origin: img.origin,
                 scale: img.ts,
                 size: (img.w, img.h),
+                wide: self.wide,
             },
             src: img.tex,
             dst,
@@ -2573,7 +2577,8 @@ impl<'a> Planner<'a> {
         let origin = Point::new(img.origin.x + lo_x / ts, img.origin.y + lo_y / ts);
         let out = self.pool.alloc(self.device, self.gpu, w, h, self.frame);
         let sc = Self::full_scissor(w, h);
-        let tint = ColorMatrix::tint(color);
+        let [r, g, b, a] = self.col4(&color);
+        let tint = ColorMatrix::tint(Color::new(r, g, b, a));
         let m = Self::img_matrix(&sh, &Projective::translate(x, y), origin, ts);
         let inst = self.comp_inst(&sh, m, 1.0, 0, Some(&tint), false, 0, (0, 0));
         let under = Draw::one(Pipe::Normal, Bind::Tex(sh.tex), sc, &inst);

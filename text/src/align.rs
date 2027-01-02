@@ -23,9 +23,21 @@ pub fn contains_rtl(text: &str) -> bool {
 
 /// The direction of the first strong character of `text`: `Rtl` for a letter of a script written
 /// right to left (or a right-to-left mark), `Ltr` for any other letter, `None` when there is none
-/// (digits, spaces and punctuation have no direction of their own).
+/// (digits, spaces and punctuation have no direction of their own). What is isolated (from U+2066,
+/// U+2067 or U+2068 to its U+2069, or to the end of the paragraph) says nothing of the text round
+/// it, as in the Unicode bidirectional algorithm (P2).
 pub fn first_strong(text: &str) -> Option<Direction> {
-    text.chars().find_map(strong)
+    let mut isolated = 0usize;
+    text.chars().find_map(|c| {
+        match c {
+            '\u{2066}'..='\u{2068}' => isolated += 1,
+            '\u{2069}' => isolated = isolated.saturating_sub(1),
+            '\n' => isolated = 0,
+            _ if isolated == 0 => return strong(c),
+            _ => {}
+        }
+        None
+    })
 }
 
 /// The direction `c` has of its own.
@@ -242,6 +254,14 @@ mod tests {
         assert_eq!(first_strong("\u{061C}123"), Some(Direction::Rtl));
         assert!(contains_rtl("\u{061C}123"));
         assert_eq!(first_strong("\u{200F}123"), Some(Direction::Rtl));
+        let name = "\u{2068}abc \u{2066}d\u{2069} e\u{2069} \u{05D0}";
+        assert_eq!(first_strong(name), Some(Direction::Rtl), "round a name");
+        assert_eq!(first_strong("\u{2067}\u{05D0}"), None, "nothing round it");
+        assert_eq!(
+            first_strong("\u{2067}\u{05D0}\nabc"),
+            Some(Direction::Ltr),
+            "an isolate ends with its paragraph"
+        );
         assert!(contains_rtl("\u{200F}123"));
         assert!(contains_rtl("\u{202B}a"));
         assert!(contains_rtl("\u{202E}a"));

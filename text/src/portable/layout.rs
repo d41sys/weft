@@ -14,6 +14,9 @@ use crate::{FontKey, GlyphPos, LayoutOptions, LineInfo, TextLayout, TextRun, Tex
 /// Slack (px) before a line counts as wider than its container.
 const EPS: f32 = 0.01;
 
+/// A tab ends at the next of the places this far apart (px) on its line, as with CoreText.
+const TAB: f32 = 28.0;
+
 /// Distances from the baseline to the line box top and bottom.
 #[derive(Clone, Copy, Default)]
 struct LineBox {
@@ -58,6 +61,26 @@ struct Piece {
     /// The width to stretch the spaces to.
     justify: Option<f32>,
     base_level: u8,
+    /// The span "…" is in the style of, when it is the last cluster.
+    mark: Option<usize>,
+}
+
+/// How wide `c` is where it starts `x` from the start of its line.
+fn advance(c: &Cluster, x: f32) -> f32 {
+    if c.tab {
+        (((x + EPS) / TAB).floor() + 1.0) * TAB - x
+    } else {
+        c.advance
+    }
+}
+
+/// Gives the tabs of a line the width they have on it.
+fn set_tabs(line: &mut [Cluster]) {
+    let mut x = 0.0;
+    for c in line {
+        c.advance = advance(c, x);
+        x += c.advance;
+    }
 }
 
 /// The width of `clusters` without the white space that hangs past the end.
@@ -127,7 +150,7 @@ impl Breaker<'_> {
         let mut last = None;
         for i in from..n {
             let c = &clusters[i];
-            total += c.advance;
+            total += advance(c, total);
             if !c.space {
                 visible = total;
             }
@@ -160,7 +183,7 @@ fn truncate(clusters: &[Cluster], token: Cluster, width: Option<f32>) -> Vec<Clu
         let mut fit = 0;
         let mut visible = 0.0;
         for (i, c) in clusters.iter().enumerate() {
-            total += c.advance;
+            total += advance(c, total);
             if !c.space {
                 visible = total;
             }
@@ -179,6 +202,7 @@ fn truncate(clusters: &[Cluster], token: Cluster, width: Option<f32>) -> Vec<Clu
         .get(keep)
         .map_or(clusters.last().map_or(token.byte, |c| c.end), |c| c.byte);
     let mut line = clusters[..keep].to_vec();
+    set_tabs(&mut line);
     line.push(Cluster {
         byte: at,
         end: at,
@@ -335,48 +359,49 @@ impl Layouter<'_, '_> {
             .map_or(&self.default_style, |r| &r.style)
     }
 
+    /// The line box of the style of span `i`, or of the text with no spans.
+    fn span_box(&self, i: usize) -> LineBox {
+        let p = self.prep;
+        let style = if p.spans.is_empty() {
+            self.runs.first().map_or(&self.default_style, |r| &r.style)
+        } else {
+            self.style_of_span(i)
+        };
+        line_box(
+            self.fonts,
+            p.chains[i][0],
+            shape::px(style),
+            style.line_height,
+        )
+    }
+
     /// Line box from the styles of the text on the line (also for empty line).
     fn intrinsic_box(&self, start: usize, end: usize) -> LineBox {
         let p = self.prep;
-        let mut bx = LineBox::default();
         let first = p.spans.partition_point(|s| s.end <= start);
-        let mut any = false;
-        for i in first..p.spans.len() {
-            if p.spans[i].start >= end.max(start + 1) {
-                break;
-            }
-            let style = self.style_of_span(i);
-            bx = bx.max(line_box(
-                self.fonts,
-                p.chains[i][0],
-                shape::px(style),
-                style.line_height,
-            ));
-            any = true;
+        let on_line = p.spans[first..]
+            .iter()
+            .take_while(|s| s.start < end.max(start + 1))
+            .count();
+        if on_line == 0 {
+            return self.span_box(p.span_at(start).unwrap_or(0).min(p.chains.len() - 1));
         }
-        if !any {
-            let i = p.span_at(start).unwrap_or(0).min(p.chains.len() - 1);
-            let style = if p.spans.is_empty() {
-                self.runs.first().map_or(&self.default_style, |r| &r.style)
-            } else {
-                self.style_of_span(i)
-            };
-            bx = line_box(
-                self.fonts,
-                p.chains[i][0],
-                shape::px(style),
-                style.line_height,
-            );
-        }
-        bx
+        (first..first + on_line).fold(LineBox::default(), |bx, i| bx.max(self.span_box(i)))
+    }
+
+    /// The span whose style "…" has after the text in `start..end`.
+    fn token_span(&self, start: usize, end: usize) -> usize {
+        let p = self.prep;
+        let at = if end > start { end - 1 } else { start };
+        p.span_at(at).unwrap_or(0).min(p.chains.len() - 1)
     }
 
     /// The "…" ending a line whose text ends at `end` (or starts at `start` when empty), in the
-    /// face of the text before it.
+    /// face of the text before it. It is of the paragraph, whose `level` it has: it stands where
+    /// the paragraph's text goes on.
     fn token(&mut self, start: usize, end: usize, level: u8) -> Cluster {
         let p = self.prep;
-        let at = if end > start { end - 1 } else { start };
-        let span = p.span_at(at).unwrap_or(0).min(p.chains.len() - 1);
+        let span = self.token_span(start, end);
         let style = if p.spans.is_empty() {
             self.runs
                 .first()
@@ -395,7 +420,7 @@ impl Layouter<'_, '_> {
             &style,
             shape::ShapeSpec {
                 font,
-                level: level & !1,
+                level,
                 script: unicode_script::Script::Common,
             },
             &[(end as u32, '\u{2026}')],
@@ -412,6 +437,7 @@ impl Layouter<'_, '_> {
             size: shape::px(&style),
             run,
             space: false,
+            tab: false,
         });
         token.glyphs = (token.glyphs.0 + base_idx, token.glyphs.1 + base_idx);
         token.run = run;
@@ -428,7 +454,16 @@ impl Layouter<'_, '_> {
         let mut y = 0.0f32;
         for piece in &pieces {
             let first = glyphs.len();
-            let mut bx = self.intrinsic_box(piece.range.start, piece.range.end);
+            let (start, end) = (piece.range.start, piece.range.end);
+            let mut bx = match piece.mark {
+                // The text the mark stands for is not seen, and gives the line no height. The
+                // mark is where that text starts.
+                Some(mark) => {
+                    let end = piece.clusters.last().map_or(start, |c| c.byte as usize);
+                    self.intrinsic_box(start, end).max(self.span_box(mark))
+                }
+                None => self.intrinsic_box(start, end),
+            };
             for c in &piece.clusters {
                 let span = self.prep.span_at(c.byte as usize).unwrap_or(0);
                 if !self.prep.spans.is_empty()
@@ -510,13 +545,15 @@ impl Layouter<'_, '_> {
                 };
                 let last_in_hard = end >= n;
                 let more = !last_in_hard || hi + 1 < hard_len;
-                let line = clusters[pos.min(n)..end].to_vec();
+                let mut line = clusters[pos.min(n)..end].to_vec();
+                set_tabs(&mut line);
                 let mut piece = Piece {
                     range: start_b..end_b,
                     width: visible_width(&line),
                     clusters: line,
                     justify: None,
                     base_level,
+                    mark: None,
                 };
 
                 if limit.is_some_and(|l| pieces.len() + 1 >= l) && more {
@@ -536,6 +573,7 @@ impl Layouter<'_, '_> {
                 }
                 if opts.ellipsis && mw.is_some_and(|m| piece.width > m + EPS) {
                     let token = self.token(piece.range.start, piece.range.end, base_level);
+                    piece.mark = Some(self.token_span(piece.range.start, piece.range.end));
                     piece.clusters = truncate(&piece.clusters, token, mw);
                     piece.width = visible_width(&piece.clusters);
                     truncated = true;
@@ -569,6 +607,7 @@ impl Layouter<'_, '_> {
         rest: &[Cluster],
     ) {
         let token = self.token(piece.range.start, piece.range.end, piece.base_level);
+        piece.mark = Some(self.token_span(piece.range.start, piece.range.end));
         let source: &[Cluster] = if piece.range.end < he && wrapping {
             // The rest of the hard line did not fit: cut it at the container width.
             piece.range.end = he;
@@ -630,17 +669,19 @@ impl Layouter<'_, '_> {
                 &self.extra_store[g0 - base..g1 - base]
             };
             for g in slice {
+                // A tab has one glyph.
+                let advance = if c.tab { c.advance } else { g.advance };
                 out.push(GlyphPos {
                     font: FontKey(c.font),
                     size: c.size,
                     id: g.id,
                     x: pen + g.dx,
                     y: -g.dy,
-                    advance: g.advance,
+                    advance,
                     cluster: c.byte,
                     run: c.run,
                 });
-                pen += g.advance;
+                pen += advance;
             }
             if extra > 0.0
                 && c.space

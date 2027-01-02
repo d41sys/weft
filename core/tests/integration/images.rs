@@ -341,6 +341,55 @@ fn contain_cover_and_fill_place_the_picture_in_a_square_box() {
 }
 
 #[test]
+fn a_stretched_picture_is_decoded_with_enough_pixels_both_ways() {
+    let picture = Picture::from_bytes(encode_png(&RgbaImage {
+        width: 400,
+        height: 100,
+        data: vec![255; 400 * 100 * 4],
+        space: Default::default(),
+    }));
+    let state = App {
+        picture,
+        fit: ImageFit::Fill,
+        size: Some((40.0, 40.0)),
+    };
+    // First decoded for the window, which leaves fewer rows than the box has.
+    let mut rt = Runtime::new(state, view, (80.0, 60.0), 1.0, false);
+    for _ in 0..3 {
+        assert!(rt.wait_for_pictures(WAIT));
+    }
+    let (_, data) = &images(&mut rt)[0];
+    assert!(
+        data.width >= 40 && data.height >= 40,
+        "{} x {} px for a box of 40 x 40",
+        data.width,
+        data.height
+    );
+}
+
+#[test]
+fn saving_a_picture_over_a_file_never_writes_into_the_old_one() {
+    use std::io::Read;
+
+    let dir = std::env::temp_dir().join(format!("weft-save-over-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let to = dir.join("kept.png");
+    std::fs::write(&to, b"the old file").unwrap();
+    let mut old = std::fs::File::open(&to).unwrap();
+
+    let mut rt = app(Picture::from_bytes(png_bytes()), None, ImageFit::Contain);
+    rt.update(|s, a| a.save_picture(&s.picture));
+    assert!(rt.answer_panel(vec![to.clone()]));
+    assert_eq!(std::fs::read(&to).unwrap(), png_bytes());
+    // The file that was there is whole to the end: a write cut short would have left it.
+    let mut was = Vec::new();
+    old.read_to_end(&mut was).unwrap();
+    assert_eq!(was, b"the old file");
+    assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1, "nothing else");
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
 fn a_picture_the_view_stops_showing_is_kept_until_the_cache_is_full_and_decoded_again_after() {
     #[derive(Default)]
     struct Toggle {
