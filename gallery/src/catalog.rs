@@ -1297,6 +1297,14 @@ pub static ENTRIES: &[Entry] = &[
         &["TeachingBubble"],
     ),
     e(
+        "tour",
+        "Tour",
+        Group::Overlays,
+        "A guided tour: the window dims but for the element each step is about.",
+        "onboarding spotlight walkthrough coach marks",
+        &["Tour"],
+    ),
+    e(
         "toast",
         "Toast",
         Group::Overlays,

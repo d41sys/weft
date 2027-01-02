@@ -457,6 +457,18 @@ fn place_one(
         (window.w - 2.0 * placement.margin).max(0.0),
         (window.h - 2.0 * placement.margin).max(0.0),
     );
+    // Over its anchor: the box is the anchor's, and neither the window nor its content bounds it.
+    let over = nodes[i]
+        .props
+        .overlay
+        .as_deref()
+        .and_then(|o| o.over)
+        .map(|outset| {
+            let middle = Rect::new(window.w * 0.5, window.h * 0.5, 0.0, 0.0);
+            let outset = if outset.is_finite() { outset } else { 0.0 };
+            let r = anchor.unwrap_or(middle).outset(outset);
+            Rect::new(r.x, r.y, r.w.max(0.0), r.h.max(0.0))
+        });
     let mut max = cap;
     let mut pass = 0;
     let texts = super::trailing_texts(nodes, i);
@@ -475,6 +487,26 @@ fn place_one(
         );
         let trails = super::lay_trails(nodes, &texts, env, limits, (window.w, window.h));
         let mut style = tree.style(root).expect("the root has a style").clone();
+        if let Some(r) = over {
+            style.size = TSize {
+                width: tf::Dimension::length(r.w),
+                height: tf::Dimension::length(r.h),
+            };
+            tree.set_style(root, style).expect("the root is there");
+            let room = TSize {
+                width: AvailableSpace::Definite(r.w),
+                height: AvailableSpace::Definite(r.h),
+            };
+            solve(&mut tree, root, room, nodes, env, None);
+            let ct = super::CollectTree {
+                tree: &tree,
+                ids: &ids,
+                touched: None,
+                trails: &trails,
+            };
+            collect(&ct, nodes, env, i, r.origin(), None);
+            return None;
+        }
         let own = &nodes[i].props;
         let max_w = clamp_max(own.max_w, max.w);
         let max_h = clamp_max(own.max_h, max.h);
@@ -555,6 +587,43 @@ mod tests {
         let r = rt.rect_of("bad").expect("overlay is placed");
         assert_eq!(r, Rect::new(150.0, 120.0, 100.0, 60.0));
         assert!(!rt.core.overlays_moved());
+    }
+
+    #[test]
+    fn an_overlay_over_its_anchor_is_its_box_and_more_wherever_that_is() {
+        fn view(s: &f32, _: &Cx) -> El<f32> {
+            col()
+                .size(400.0, 300.0)
+                .child(el().key("anchor").size(80.0, 24.0).translate(*s, 0.0))
+                .child(
+                    overlay()
+                        .key("ring")
+                        .passive()
+                        .anchor("anchor")
+                        .over_anchor(500.0)
+                        .border(490.0, crate::Color::BLACK),
+                )
+                .child(
+                    overlay()
+                        .key("lost")
+                        .passive()
+                        .anchor("nowhere")
+                        .over_anchor(10.0),
+                )
+        }
+        let mut rt = Runtime::new(0.0, view, (400.0, 300.0), 1.0, false);
+        // Neither the window nor the line of the box holds it back.
+        assert_eq!(
+            rt.rect_of("ring"),
+            Some(Rect::new(-500.0, -500.0, 1080.0, 1024.0))
+        );
+        assert_eq!(
+            rt.rect_of("lost"),
+            Some(Rect::new(190.0, 140.0, 20.0, 20.0))
+        );
+        rt.update(|s, _| *s = 30.0);
+        rt.advance(0.0);
+        assert_eq!(rt.rect_of("ring").map(|r| r.x), Some(-470.0));
     }
 
     #[test]

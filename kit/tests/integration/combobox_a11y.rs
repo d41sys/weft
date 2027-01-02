@@ -95,6 +95,19 @@ fn cmd_runtime() -> Runtime<CmdUi> {
 }
 
 #[test]
+fn return_runs_the_first_match_that_can_run() {
+    let mut rt = cmd_runtime();
+    assert!(rt.focus("cmd:search"));
+    // "Delete workspace", which is off, and "Quit app".
+    rt.type_text("t");
+    rt.frame();
+    assert_eq!(node(&mut rt, "cmd:search")["active"], "cmd:item:quit");
+    assert!(key(&mut rt, "Enter"));
+    rt.frame();
+    assert_eq!(rt.state().ran, ["quit"]);
+}
+
+#[test]
 fn command_exposes_listbox_controls_popup_and_tracks_active_descendant() {
     let mut rt = cmd_runtime();
 
@@ -195,36 +208,43 @@ fn a_press_on_the_empty_parts_of_a_palette_leaves_the_typing_in_its_field() {
 }
 
 #[test]
-fn command_shows_visible_accent_border_when_search_focused_and_resting_border_when_unfocused() {
+fn a_palette_grows_and_shrinks_at_its_bottom_as_it_is_filtered() {
     let mut rt = cmd_runtime();
-    let line = rt.theme().colors.line;
-    let accent = rt.theme().colors.accent;
+    rt.update(|s, _| s.palette.open());
+    rt.advance(1.0);
+    let (open, field) = (rect(&mut rt, "pal-cmd"), rect(&mut rt, "pal-cmd:search"));
+    rt.type_text("save");
+    for _ in 0..30 {
+        rt.advance(1.0 / 60.0);
+        assert_eq!(rect(&mut rt, "pal-cmd:search").y, field.y);
+    }
+    let few = rect(&mut rt, "pal-cmd");
+    assert!(few.y == open.y && few.h < open.h, "{open:?} {few:?}");
 
-    let resting = border_colors_for(&mut rt, "cmd");
-    assert!(
-        resting.contains(&line) && !resting.contains(&accent),
-        "resting Command border should be line, got {resting:?}"
-    );
-
-    assert!(rt.focus("cmd:search"));
-    rt.frame();
-    let focused_borders = border_colors_for(&mut rt, "cmd");
-    assert!(
-        focused_borders.contains(&accent),
-        "focused Command card must show accent focus border (WCAG 2.4.7), got {focused_borders:?}"
-    );
-
-    assert!(rt.focus("other"));
-    rt.frame();
-    let blurred = border_colors_for(&mut rt, "cmd");
-    assert!(
-        blurred.contains(&line) && !blurred.contains(&accent),
-        "blurred Command border should return to line, got {blurred:?}"
-    );
+    // In a window too short for it, it is inside the window's margin.
+    rt.resize((640.0, 120.0), 1.0);
+    rt.advance(1.0);
+    let short = rect(&mut rt, "pal-cmd");
+    assert!(short.y >= 8.0 && short.bottom() <= 112.0, "{short:?}");
 }
 
 #[test]
-fn command_palette_focuses_search_with_aria_wiring_and_visible_focus() {
+fn typing_in_a_command_box_puts_a_caret_in_it_and_no_line_round_it() {
+    let mut rt = cmd_runtime();
+    let line = rt.theme().colors.line;
+
+    let resting = border_colors_for(&mut rt, "cmd");
+    assert!(resting.contains(&line), "{resting:?}");
+    assert!(rt.blink_delay().is_none());
+
+    assert!(rt.focus("cmd:search"));
+    rt.frame();
+    assert_eq!(border_colors_for(&mut rt, "cmd"), resting);
+    assert!(rt.blink_delay().is_some(), "a caret blinks in it");
+}
+
+#[test]
+fn command_palette_focuses_search_with_aria_wiring_and_no_focus_line_round_it() {
     let mut rt = cmd_runtime();
     let accent = rt.theme().colors.accent;
 
@@ -240,8 +260,8 @@ fn command_palette_focuses_search_with_aria_wiring_and_visible_focus() {
 
     let borders = border_colors_for(&mut rt, "pal-cmd");
     assert!(
-        borders.contains(&accent),
-        "open CommandPalette with focused search must show accent border, got {borders:?}"
+        !borders.is_empty() && !borders.contains(&accent),
+        "the caret says where the typing goes, not a line round the palette: {borders:?}"
     );
 }
 

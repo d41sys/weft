@@ -1556,7 +1556,9 @@ fn common_ui_bug_source_invariants() {
                 ]
                 .iter()
                 .any(|s| before.ends_with(s));
-                if !surfaced && !chain.contains(".exit(popover_exit(") {
+                // A modal held to a place in the window (the palette) moves as a dialog does.
+                let dialog = chain.contains(".modal()") && chain.contains(".exit(dialog_exit(");
+                if !surfaced && !dialog && !chain.contains(".exit(popover_exit(") {
                     let line_no = code[..start].lines().count();
                     overlay_transition_missing.push(format!("{rel}:{line_no}"));
                 }
@@ -2652,6 +2654,7 @@ fn layer_dependency_boundaries_are_respected() {
                 "titlebar",
                 "toast",
                 "toolbar",
+                "tour",
                 "tooltip",
             ],
         ),

@@ -29,6 +29,36 @@ press kbar-dialog:cmd:item:new
 settle
 expect-missing kbar-dialog:cmd:item:new
 expect kbar-last text = "Ran new"
+# A command that asks: a choice, another one, and back.
+press kbar-asks-open
+settle
+press kbar-ask:item:invite
+settle
+type grace
+key Enter
+settle
+expect kbar-ask:search focused = true
+snapshot modules_blocks-kbar-ask-light
+key Backspace
+settle
+expect kbar-ask:ask0:list w > 100
+key Enter
+settle
+key ArrowDown
+key Enter
+settle
+expect-missing kbar-ask-dialog
+expect kbar-last text = "Ran invite: Grace Hopper, Can comment"
+# What the lit note says is beside the list.
+press kbar-preview-open
+settle
+expect kbar-preview-dialog w = 720
+key ArrowDown
+settle
+snapshot modules_blocks-kbar-preview-light
+key Escape
+settle
+expect-missing kbar-preview-dialog
 
 press nav:group:navigation
 settle

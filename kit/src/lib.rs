@@ -265,6 +265,7 @@ mod toggle;
 mod tokens_suite;
 mod toolbar;
 mod tooltip;
+mod tour;
 mod trace_waterfall;
 mod transfer;
 mod tree;
@@ -367,7 +368,7 @@ pub use color_input::{ColorFormat, ColorInput, ColorInputModel, parse_color_text
 pub use color_picker::{ColorPicker, Hsv};
 pub use color_wheel::{ColorWheel, angle_from_point};
 pub use combo::{ComboEvent, ComboModel, Combobox};
-pub use command::{Command, CommandGroup, CommandItem, CommandModel, CommandPalette};
+pub use command::{Command, CommandAsk, CommandGroup, CommandItem, CommandModel, CommandPalette};
 pub use commerce_nav::{
     FeatureMatrix, FeatureMatrixLabels, MarqueeItem, MarqueeStrip, MatrixCell, MatrixRow,
     MatrixTier, PaymentMethodCard, QuestionKind, QuestionStep, Questionnaire, SavedCard,
@@ -423,7 +424,7 @@ pub use devices::{
     TerminalFrame, TvFrame, WatchFrame, WatchShape, WindowControls, WindowFrame, tile_step,
     track_time,
 };
-pub use dialog::{AlertDialog, Dialog, Edge, Sheet};
+pub use dialog::{AlertDialog, Dialog, Edge, Sheet, SheetModel, SheetStop};
 pub use dials::{
     AngleSlider, ArcSlider, BalanceSlider, BandsEvent, BandsModel, Chapter, ColorScale, Compass,
     ContrastCheck, ContrastLabels, CubicBezier, CurveEditor, CurveEvent, CurveLabels, CurveModel,
@@ -760,6 +761,7 @@ pub use tokens_suite::{
 };
 pub use toolbar::{Toolbar, ToolbarItem};
 pub use tooltip::{Tooltip, TooltipModel};
+pub use tour::{Tour, TourLabels, TourModel, TourStep};
 pub use trace_waterfall::{TraceLabels, TraceSpan, TraceWaterfall, trace_ticks, trace_total_ms};
 pub use transfer::{Transfer, TransferItem, TransferModel};
 pub use tree::{Expand, FileTree, Load, Tree, TreeModel, TreeMove, TreeNode};
@@ -838,7 +840,7 @@ pub mod primitives {
         SoftKeyboardLabels, SoftTap, TabletFrame, TerminalFrame, TvFrame, WatchFrame, WatchShape,
         WindowControls, WindowFrame, tile_step, track_time,
     };
-    pub use crate::dialog::{AlertDialog, Dialog, Edge, Sheet};
+    pub use crate::dialog::{AlertDialog, Dialog, Edge, Sheet, SheetModel, SheetStop};
     pub use crate::disclosure::{Disclosure, DisclosureSize};
     pub use crate::dissolves::{
         Dissolve, DissolveWay, LetterBackdrop, LetterKind, LiveBackdrop, LiveKind, PictureFx,
@@ -969,6 +971,7 @@ pub mod primitives {
     pub use crate::toast::{Toast, ToastPlace, ToastStack, Toasts};
     pub use crate::toolbar::{Toolbar, ToolbarItem};
     pub use crate::tooltip::{Tooltip, TooltipModel};
+    pub use crate::tour::{Tour, TourLabels, TourModel, TourStep};
     pub use crate::values::{
         AgoUnit, Countdown, Delta, DeltaLabels, DurationText, FileSize, FileUnits, HashAddress,
         Measure, MiddleTruncate, NameList, NameListLabels, PluralWords, Price, StatNumber, TimeAgo,
@@ -1187,7 +1190,9 @@ pub mod modules {
         VoiceVisualizer, WorkingIndicator, default_emojis, filter_emojis, voice_bar_levels,
     };
     pub use crate::code_editor::{CodeEditor, IndentStyle, matching_bracket};
-    pub use crate::command::{Command, CommandGroup, CommandItem, CommandModel, CommandPalette};
+    pub use crate::command::{
+        Command, CommandAsk, CommandGroup, CommandItem, CommandModel, CommandPalette,
+    };
     pub use crate::commerce_nav::{
         FeatureMatrix, FeatureMatrixLabels, MarqueeItem, MarqueeStrip, MatrixCell, MatrixRow,
         MatrixTier, PaymentMethodCard, QuestionKind, QuestionStep, Questionnaire, SavedCard,

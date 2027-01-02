@@ -5,8 +5,9 @@ use weft::{Align, Builtin, Cross, Cx, El, Justify, Popup, Side, col, icon, row};
 use weft_kit::{
     AlertDialog, Button, ButtonSize, ButtonVariant, Card, CardStyle, Dialog, Edge, EmojiPicker,
     HoverCard, HoverPlacement, InfoTip, Link, Popconfirm, Popover, PopoverForm, PopoverFormOption,
-    PopoverFormState, PopupItem, PopupList, Segmented, Sheet, Switch, Tag, TeachingBubble, Text,
-    TextInk, TextInput, Toast, ToastPlace, ToastStack, Tone, Tooltip, TypeSize, TypeWeight, User,
+    PopoverFormState, PopupItem, PopupList, Segmented, Sheet, SheetStop, Switch, Tag,
+    TeachingBubble, Text, TextInk, TextInput, Toast, ToastPlace, ToastStack, Tone, Tooltip, Tour,
+    TourLabels, TourStep, TypeSize, TypeWeight, User,
 };
 
 use super::{TONES, st, st_mut};
@@ -283,10 +284,86 @@ pub fn sheet(s: &App, cx: &Cx) -> El<App> {
     .build(cx)"#,
             ),
         )
+        .example(
+            Example::new(
+                "sheet-stops",
+                "Stops",
+                opener(
+                    cx,
+                    "sheet-stops-open",
+                    "Open the sheet with stops",
+                    d.stops_open,
+                    |s| st_mut(s).stops_open = true,
+                ),
+            )
+            .description("Three heights to rest at. Drag the grip or the head, press the grip, or focus it and use the arrow keys; pulled down far enough, it closes.")
+            .code(
+                r#"Sheet::new("sheet-stops-demo", "Team", Edge::Bottom)
+    .stops(
+        [
+            SheetStop::px("Peek", 200.0),
+            SheetStop::part("Half", 0.5),
+            SheetStop::part("Full", 1.0),
+        ],
+        &s.stops,
+        |s: &mut App| &mut s.stops,
+        "Sheet height",
+    )
+    .children(people)
+    .on_dismiss(|s: &mut App, _| s.open = false)
+    .build(cx)"#,
+            )
+            .note("The speed of the hand counts: a flick goes on to the next stop, a slow drag goes to the nearest."),
+        )
         .build(s, cx)
 }
 
+const PEOPLE: [(&str, &str); 12] = [
+    ("Ada Lovelace", "ada@weft.dev"),
+    ("Grace Hopper", "grace@weft.dev"),
+    ("Alan Turing", "alan@weft.dev"),
+    ("Katherine Johnson", "katherine@weft.dev"),
+    ("Edsger Dijkstra", "edsger@weft.dev"),
+    ("Barbara Liskov", "barbara@weft.dev"),
+    ("Donald Knuth", "donald@weft.dev"),
+    ("Margaret Hamilton", "margaret@weft.dev"),
+    ("Dennis Ritchie", "dennis@weft.dev"),
+    ("Radia Perlman", "radia@weft.dev"),
+    ("Ken Thompson", "ken@weft.dev"),
+    ("Frances Allen", "frances@weft.dev"),
+];
+
+fn people(cx: &Cx) -> impl Iterator<Item = El<App>> {
+    PEOPLE
+        .into_iter()
+        .map(|(name, mail)| User::new(name).secondary(mail).build(cx))
+}
+
+/// The sheet with stops.
+fn stops_overlay(s: &App, cx: &Cx) -> Vec<El<App>> {
+    Sheet::new("sheet-stops-demo", "Team", Edge::Bottom)
+        .description("Everyone who works on weft.")
+        .close_label("Close")
+        .stops(
+            [
+                SheetStop::px("Peek", 200.0),
+                SheetStop::part("Half", 0.5),
+                SheetStop::part("Full", 1.0),
+            ],
+            &st(s).stops,
+            |s: &mut App| &mut st_mut(s).stops,
+            "Sheet height",
+        )
+        .children(people(cx))
+        .on_dismiss(|s: &mut App, _| st_mut(s).stops_open = false)
+        .build(cx)
+        .into()
+}
+
 pub fn sheet_overlay(s: &App, cx: &Cx) -> Vec<El<App>> {
+    if st(s).stops_open {
+        return stops_overlay(s, cx);
+    }
     let Some((edge, rich)) = st(s).sheet else {
         return Vec::new();
     };
@@ -301,24 +378,12 @@ pub fn sheet_overlay(s: &App, cx: &Cx) -> Vec<El<App>> {
             .build(cx)
     };
     let sheet = if rich {
-        let people = [
-            ("Ada Lovelace", "ada@weft.dev"),
-            ("Grace Hopper", "grace@weft.dev"),
-            ("Alan Turing", "alan@weft.dev"),
-            ("Katherine Johnson", "katherine@weft.dev"),
-            ("Edsger Dijkstra", "edsger@weft.dev"),
-            ("Barbara Liskov", "barbara@weft.dev"),
-        ];
         Sheet::new("sheet-demo", "Share", edge)
             .description("People who can open this file.")
             .size(320.0)
             .grab_handle(true)
             .scroll_body(true)
-            .children(
-                people
-                    .into_iter()
-                    .map(|(name, mail)| User::new(name).secondary(mail).build(cx)),
-            )
+            .children(people(cx))
             .footer(row().w_full().justify(Justify::End).child(done(cx)))
     } else {
         let title = match edge {
@@ -1265,6 +1330,94 @@ pub fn emoji_picker(s: &App, cx: &Cx) -> El<App> {
             .note("trigger_icon uses a smiley icon button, and trigger the app's own element."),
         )
         .build(s, cx)
+}
+
+// ---------------------------------------------------------------------------------------------
+// Tour
+
+pub fn tour(s: &App, cx: &Cx) -> El<App> {
+    DocPage::of("tour")
+        .example(
+            Example::new(
+                "tour-window",
+                "A tour of this window",
+                col()
+                    .gap(cx.theme().spacing.s3)
+                    .child(opener(
+                        cx,
+                        "tour-start",
+                        "Start the tour",
+                        st(s).tour.is_open(),
+                        |s| st_mut(s).tour.start(),
+                    ))
+                    .child(note(s, cx, "tour", "Not taken yet")),
+            )
+            .description("The light and the card slide from step to step. A step with no target has its card in the middle.")
+            .code(
+                r#"let steps = [
+    TourStep::new("Welcome", "A short look round."),
+    TourStep::new("Find a component", "Type part of its name.")
+        .target("search")
+        .side(Side::Right),
+];
+// labels: TourLabels { next, back, done, close }
+Tour::new("tour-demo", steps, &s.tour, |s: &mut App| &mut s.tour, labels)
+    .on_end(|s: &mut App, _, finished| s.toured = finished)
+    .build(cx)"#,
+            )
+            .note("build returns what the root draws last: the light, then the card. A step scrolls its target into view."),
+        )
+        .build(s, cx)
+}
+
+pub fn tour_overlay(s: &App, cx: &Cx) -> Vec<El<App>> {
+    let steps = [
+        TourStep::new(
+            "Welcome to the gallery",
+            "Three places to know before you look round.",
+        )
+        .icon(Builtin::Compass),
+        TourStep::new(
+            "Find a component",
+            "Type part of its name, or what it is for.",
+        )
+        .icon(Builtin::Search)
+        .target("search")
+        .side(Side::Right),
+        TourStep::new(
+            "See it light and dark",
+            "Every page follows the appearance you choose here.",
+        )
+        .icon(Builtin::Moon)
+        .target("theme"),
+        TourStep::new("Take it again", "The tour starts from this button.")
+            .icon(Builtin::Play)
+            .target("tour-start"),
+    ];
+    Tour::new(
+        "tour-demo",
+        steps,
+        &st(s).tour,
+        |s: &mut App| &mut st_mut(s).tour,
+        TourLabels {
+            next: "Next".into(),
+            back: "Back".into(),
+            done: "Done".into(),
+            close: "End tour".into(),
+        },
+    )
+    .on_end(|s: &mut App, _, finished| {
+        say(
+            s,
+            "tour",
+            if finished {
+                "Tour finished"
+            } else {
+                "Tour closed"
+            },
+        );
+    })
+    .build(cx)
 }
 
 // ---------------------------------------------------------------------------------------------

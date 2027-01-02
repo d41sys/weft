@@ -5,14 +5,16 @@ use std::rc::Rc;
 
 use weft::motion::{Motion, Transition};
 use weft::{
-    Act, Align, Builtin, Cross, Cx, El, Key, Placement, Rect, Role, Side, col, el, overlay, row,
-    text,
+    Act, Adjust, Align, Builtin, Cross, Cursor, Cx, DragEvent, DragPhase, Edges, El, Key, KeyEvent,
+    Mods, Placement, Rect, Role, Side, col, el, overlay, row, text,
 };
 
 use crate::button::{Button, ButtonVariant};
 use crate::button::{ButtonSize, IconButton};
 use crate::choice::Tone;
-use crate::look::{Action, action_row, dialog_enter, dialog_exit, overlay_border, scrim_for};
+use crate::look::{
+    Action, action_row, dialog_enter, dialog_exit, expand_spring, overlay_border, quick, scrim_for,
+};
 
 /// The edge of the window a sheet comes from.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -42,6 +44,7 @@ pub struct Dialog<S> {
     edge: Option<Edge>,
     grab_handle: bool,
     scroll_body: bool,
+    stops: Option<Stops<S>>,
     children: Vec<El<S>>,
     footer: Option<El<S>>,
     initial_focus: Option<Key>,
@@ -60,6 +63,7 @@ impl<S: 'static> Dialog<S> {
             edge: None,
             grab_handle: false,
             scroll_body: false,
+            stops: None,
             children: Vec::new(),
             footer: None,
             initial_focus: None,
@@ -117,6 +121,23 @@ impl<S: 'static> Dialog<S> {
         let (w, h) = cx.size();
         let key = self.key.as_str().to_string();
         let fade = Motion::ease(t.motion.normal);
+        let stops = self
+            .stops
+            .filter(|_| self.edge == Some(Edge::Bottom))
+            .map(|stops| stops.measured((h - 40.0).max(120.0)));
+        // A sheet that goes away in the hand is let go: opened again it is at its stop.
+        let on_dismiss = match (&stops, self.on_dismiss) {
+            (Some(stops), Some(f)) => {
+                let get = stops.get;
+                let f: Action<S> = Rc::new(move |s, a| {
+                    get(s).held = None;
+                    f(s, a);
+                });
+                Some(f)
+            }
+            (_, f) => f,
+        };
+        let scroll_body = self.scroll_body || stops.is_some();
 
         let dim = overlay()
             .key(format!("{key}:scrim"))
@@ -148,7 +169,7 @@ impl<S: 'static> Dialog<S> {
             .align(Align::Start)
             .gap(t.spacing.s3)
             .child(title_stack);
-        if let (Some(label), Some(f)) = (&self.close_label, &self.on_dismiss) {
+        if let (Some(label), Some(f)) = (&self.close_label, &on_dismiss) {
             let f = Rc::clone(f);
             head = head.child(
                 IconButton::new(format!("{key}:close"), label.clone(), Builtin::Close)
@@ -159,25 +180,43 @@ impl<S: 'static> Dialog<S> {
             );
         }
         let mut body = col().gap(t.spacing.s4);
-        if self.scroll_body || self.footer.is_some() {
+        if scroll_body || self.footer.is_some() {
             body = body.w_full().h_full();
         }
-        if self.grab_handle {
-            let handle = row().w_full().center().pad_xy(0.0, 2.0).child(
-                el().size(48.0, 5.0)
-                    .radius(2.5)
-                    .fill(c.line_strong)
-                    .shrink(0.0),
-            );
-            body = body.child(handle);
+        let handle = self.grab_handle || stops.is_some();
+        if handle {
+            // The strip takes the room over the head, so the whole of it is what a hand gets.
+            let held = stops.as_ref().is_some_and(Measured::is_held);
+            let bar = el()
+                .key(format!("{key}:bar"))
+                .size(48.0, 5.0)
+                .radius(2.5)
+                .shrink(0.0)
+                .fill(if held { c.text_muted } else { c.line_strong })
+                .animate(quick(t));
+            let strip = row().w_full().h(t.spacing.s5).shrink(0.0).center();
+            body = body.child(match &stops {
+                None => strip.child(bar),
+                Some(stops) => stops.grip(&key, strip, bar, &on_dismiss),
+            });
+        }
+        if let Some(stops) = &stops {
+            head = head.on_drag_from_press(stops.drag(false, &on_dismiss));
         }
         body = body.child(head);
-        if self.scroll_body {
+        // What scrolls goes to the end of the panel: the room under it is the last of what
+        // scrolls, not a strip that cuts it off.
+        let to_end = scroll_body && self.footer.is_none();
+        if scroll_body {
             body = body.child(
                 col()
                     .w_full()
                     .grow(1.0)
                     .gap(t.spacing.s3)
+                    .pad_edges(Edges {
+                        bottom: if to_end { t.spacing.s5 } else { 0.0 },
+                        ..Edges::all(0.0)
+                    })
                     .scroll_y()
                     .children(self.children),
             );
@@ -196,7 +235,11 @@ impl<S: 'static> Dialog<S> {
             .label(self.title)
             .labelled_by(format!("{key}:title"))
             .modal()
-            .pad(t.spacing.s5)
+            .pad_edges(Edges {
+                top: if handle { 0.0 } else { t.spacing.s5 },
+                bottom: if to_end { 0.0 } else { t.spacing.s5 },
+                ..Edges::all(t.spacing.s5)
+            })
             .fill(c.raised)
             .border(1.0, border_col)
             .child(body);
@@ -212,7 +255,10 @@ impl<S: 'static> Dialog<S> {
                 .exit(dialog_exit(t)),
             Some(edge) => {
                 let r = t.radii.large;
-                let tall = self.width.min((h - 40.0).max(120.0));
+                let tall = match &stops {
+                    Some(stops) => stops.tall(),
+                    None => self.width.min((h - 40.0).max(120.0)),
+                };
                 let (anchor, side, size, away, corners) = match edge {
                     Edge::Right => (
                         Rect::new(w, 0.0, 0.0, h),
@@ -253,6 +299,10 @@ impl<S: 'static> Dialog<S> {
                         Transition::new(m).offset(away.0, away.1)
                     }
                 };
+                let panel = match &stops {
+                    Some(stops) => stops.carry(panel),
+                    None => panel,
+                };
                 panel
                     .anchor_rect(anchor)
                     .placement(
@@ -268,7 +318,7 @@ impl<S: 'static> Dialog<S> {
                     .exit(slide(t.motion.fast))
             }
         };
-        if let Some(f) = self.on_dismiss {
+        if let Some(f) = on_dismiss {
             panel = panel.on_dismiss_with(move |s, a| f(s, a));
         }
         if let Some(k) = self.initial_focus {
@@ -278,8 +328,302 @@ impl<S: 'static> Dialog<S> {
     }
 }
 
+/// One height a bottom [`Sheet`] rests at, and what tools call it ("Half").
+#[derive(Clone, Debug, PartialEq)]
+pub struct SheetStop {
+    name: String,
+    at: StopAt,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum StopAt {
+    Px(f32),
+    Part(f32),
+}
+
+impl SheetStop {
+    /// A stop `px` tall.
+    pub fn px(name: impl Into<String>, px: f32) -> SheetStop {
+        SheetStop {
+            name: name.into(),
+            at: StopAt::Px(px),
+        }
+    }
+
+    /// A stop as tall as `part` of the window, from 0 to 1. A sheet leaves 40 px of the window
+    /// at the top whatever its stop asks for, so `1.0` is as tall as a sheet gets.
+    pub fn part(name: impl Into<String>, part: f32) -> SheetStop {
+        SheetStop {
+            name: name.into(),
+            at: StopAt::Part(part),
+        }
+    }
+}
+
+/// The stop a [`Sheet`] with [stops](Sheet::stops) rests at, and the drag that is moving it. Keep
+/// one per sheet; it stays at its stop when the sheet is closed and opened again.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct SheetModel {
+    stop: usize,
+    held: Option<Held>,
+}
+
+/// A sheet in the hand.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Held {
+    /// How tall the sheet was when it was taken hold of.
+    from: f32,
+    /// How tall the hand asks it to be.
+    h: f32,
+    /// `h` as of the last tick, and the px per second it grows at.
+    seen: f32,
+    speed: f32,
+    /// The hand went further than a press does.
+    moved: bool,
+}
+
+impl SheetModel {
+    /// Resting at the stop at place `stop`.
+    pub fn new(stop: usize) -> SheetModel {
+        SheetModel { stop, held: None }
+    }
+
+    /// The place of the stop it rests at, or rested at before it was taken hold of.
+    pub fn stop(&self) -> usize {
+        self.stop
+    }
+
+    /// Slides it to the stop at place `stop`.
+    pub fn set_stop(&mut self, stop: usize) {
+        self.stop = stop;
+        self.held = None;
+    }
+}
+
+/// How far a pointer goes before a press on the grip is a drag, px.
+const SLOP: f32 = 4.0;
+/// How long a sheet that is let go would run on at its speed, in seconds: where it would get to
+/// says which stop it goes to.
+const COAST: f32 = 0.15;
+/// How much of the way past its last stop a sheet follows the hand.
+const GIVE: f32 = 0.2;
+/// How often the speed of a held sheet is read, in seconds.
+const TICK: f32 = 1.0 / 60.0;
+
+/// The stop a sheet `h` tall that grows at `speed` px per second comes to rest at when it is let
+/// go; `None` when it goes away, which only one already pulled under its lowest stop does.
+fn landing(heights: &[f32], h: f32, speed: f32) -> Option<usize> {
+    let low = lowest(heights);
+    let mut to = h + speed * COAST;
+    if h >= low {
+        to = to.max(low);
+    } else if to < low * 0.5 {
+        return None;
+    }
+    (0..heights.len()).min_by(|&a, &b| {
+        let off = |i: usize| (heights[i] - to).abs();
+        off(a).total_cmp(&off(b))
+    })
+}
+
+fn lowest(heights: &[f32]) -> f32 {
+    heights.iter().copied().fold(f32::INFINITY, f32::min)
+}
+
+/// The stops of a sheet as the app gave them.
+struct Stops<S> {
+    stops: Vec<SheetStop>,
+    model: SheetModel,
+    get: fn(&mut S) -> &mut SheetModel,
+    label: String,
+}
+
+/// The stops of a sheet in this window: never none of them.
+struct Measured<S> {
+    names: Rc<[String]>,
+    heights: Rc<[f32]>,
+    at: usize,
+    held: Option<Held>,
+    get: fn(&mut S) -> &mut SheetModel,
+    label: String,
+}
+
+impl<S: 'static> Stops<S> {
+    fn measured(self, most: f32) -> Measured<S> {
+        let height = |stop: &SheetStop| {
+            let px = match stop.at {
+                StopAt::Px(px) => px,
+                StopAt::Part(part) => part * (most + 40.0),
+            };
+            if px.is_finite() {
+                px.clamp(80.0, most)
+            } else {
+                most
+            }
+        };
+        let heights: Rc<[f32]> = self.stops.iter().map(height).collect();
+        Measured {
+            at: self.model.stop.min(heights.len() - 1),
+            heights,
+            names: self.stops.into_iter().map(|s| s.name).collect(),
+            held: self.model.held.filter(|h| h.moved),
+            get: self.get,
+            label: self.label,
+        }
+    }
+}
+
+impl<S: 'static> Measured<S> {
+    fn is_held(&self) -> bool {
+        self.held.is_some()
+    }
+
+    /// How tall the panel is laid out: what the hand asks for, past the tallest stop a part of
+    /// it, and under the lowest no less, for there the sheet sinks whole.
+    fn tall(&self) -> f32 {
+        let Some(held) = self.held else {
+            return self.heights[self.at];
+        };
+        let top = self.heights.iter().copied().fold(0.0, f32::max);
+        let over = (held.h - top).max(0.0);
+        held.h.min(top).max(lowest(&self.heights)) + over * GIVE
+    }
+
+    /// The panel with its motion: still under the hand, else on its way to its stop.
+    fn carry(&self, panel: El<S>) -> El<S> {
+        let get = self.get;
+        let Some(held) = self.held else {
+            return panel.animate(expand_spring());
+        };
+        panel
+            .translate(0.0, (lowest(&self.heights) - held.h).max(0.0))
+            .on_interval_with(TICK, move |s, a| {
+                let dt = a.elapsed();
+                if let Some(held) = &mut get(s).held
+                    && dt > 0.0
+                {
+                    held.speed = (held.speed + (held.h - held.seen) / dt) * 0.5;
+                    held.seen = held.h;
+                }
+                a.view_unchanged();
+            })
+    }
+
+    /// What a drag of the sheet does, for `on_drag_from_press`: the sheet may be closed in the
+    /// hand, and its end is heard then too. A press that did not move goes to the next stop, and
+    /// round from the last to the first, when it is on the `grip`.
+    fn drag(
+        &self,
+        grip: bool,
+        on_dismiss: &Option<Action<S>>,
+    ) -> impl Fn(&mut S, &mut Act, DragEvent) + 'static {
+        let (get, heights, at) = (self.get, Rc::clone(&self.heights), self.at);
+        let on_dismiss = on_dismiss.clone();
+        move |s, a, e| {
+            let model = get(s);
+            // No box any more: the app closed the sheet in the hand, which lets go of it.
+            let gone = e.size.w <= 0.0;
+            if gone && model.held.take().is_some() {
+                return;
+            }
+            match e.phase {
+                DragPhase::Start => {
+                    let from = heights[at];
+                    model.held = Some(Held {
+                        from,
+                        h: from,
+                        seen: from,
+                        speed: 0.0,
+                        moved: false,
+                    });
+                    a.view_unchanged();
+                }
+                DragPhase::Move => match &mut model.held {
+                    Some(held) if held.moved || e.dy.abs() >= SLOP => {
+                        if !held.moved {
+                            // What the hand took it by, the close button too, is not pressed.
+                            a.cancel_press();
+                        }
+                        held.moved = true;
+                        held.h = held.from - e.dy;
+                    }
+                    _ => a.view_unchanged(),
+                },
+                DragPhase::End => {
+                    let Some(held) = model.held.take() else {
+                        return a.view_unchanged();
+                    };
+                    if !held.moved {
+                        if grip {
+                            model.stop = (at + 1) % heights.len();
+                        }
+                        return;
+                    }
+                    match (landing(&heights, held.h, held.speed), &on_dismiss) {
+                        (Some(i), _) => model.stop = i,
+                        (None, Some(f)) => f(s, a),
+                        (None, None) => {
+                            model.stop = landing(&heights, lowest(&heights), 0.0).unwrap_or(0);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// The strip over the head with its `bar`: what a hand drags, and a slider over the stops
+    /// for the keyboard and for tools.
+    fn grip(&self, key: &str, strip: El<S>, bar: El<S>, on_dismiss: &Option<Action<S>>) -> El<S> {
+        let (get, at, last) = (self.get, self.at, self.heights.len() - 1);
+        let slider = row()
+            .key(format!("{key}:grip"))
+            .role(Role::Slider)
+            .label(self.label.clone())
+            .range(at as f64, 0.0, last as f64, 1.0)
+            .value_text(self.names[at].clone())
+            .focusable()
+            .pad_xy(4.0, 2.0)
+            .radius(4.5)
+            .center()
+            .child(bar)
+            .on_key_with(move |s, _, ev: &KeyEvent| {
+                if ev.mods != Mods::default() {
+                    return false;
+                }
+                let to = match ev.key.as_str() {
+                    "ArrowUp" | "ArrowRight" => (at + 1).min(last),
+                    "ArrowDown" | "ArrowLeft" => at.saturating_sub(1),
+                    "Home" => 0,
+                    "End" => last,
+                    "Enter" | "Space" | " " => (at + 1) % (last + 1),
+                    _ => return false,
+                };
+                get(s).set_stop(to);
+                true
+            })
+            .on_adjust_with(move |s, _, adjust| {
+                let to = match adjust {
+                    Adjust::Increment => at + 1,
+                    Adjust::Decrement => at.saturating_sub(1),
+                    Adjust::Set(v) if v.is_finite() => v.round().max(0.0) as usize,
+                    Adjust::Set(_) => return,
+                };
+                get(s).set_stop(to.min(last));
+            });
+        strip
+            .cursor(if self.is_held() {
+                Cursor::Grabbing
+            } else {
+                Cursor::Grab
+            })
+            .on_drag_from_press(self.drag(true, on_dismiss))
+            .child(slider)
+    }
+}
+
 /// A sheet: a dialog that comes from an edge of the window and is as tall (or as wide) as it.
 /// It has what a [`Dialog`] has; `size` is its width, or its height from the top or the bottom.
+/// One from the bottom can rest at several heights ([`Sheet::stops`]).
 pub struct Sheet<S>(Dialog<S>);
 
 impl<S: 'static> Sheet<S> {
@@ -331,6 +675,29 @@ impl<S: 'static> Sheet<S> {
     /// Pins an optional footer element beneath the sheet body.
     pub fn footer(mut self, footer: El<S>) -> Self {
         self.0.footer = Some(footer);
+        self
+    }
+
+    /// The heights a sheet from the bottom rests at, the lowest first, instead of `size`. It is
+    /// dragged between them by its grip or its head: let go, it slides to the stop nearest where
+    /// its speed would take it, and under the lowest one far enough it runs `on_dismiss`. A press
+    /// on the grip goes to the next stop. For the keyboard and for tools the grip is a slider
+    /// named `label` whose value is the name of the stop. Its body scrolls, whatever
+    /// [`Sheet::scroll_body`] says. No stops, or another edge, and the sheet is as it is without.
+    pub fn stops(
+        mut self,
+        stops: impl IntoIterator<Item = SheetStop>,
+        model: &SheetModel,
+        get: fn(&mut S) -> &mut SheetModel,
+        label: impl Into<String>,
+    ) -> Self {
+        let stops: Vec<SheetStop> = stops.into_iter().collect();
+        self.0.stops = (!stops.is_empty()).then(|| Stops {
+            stops,
+            model: *model,
+            get,
+            label: label.into(),
+        });
         self
     }
 

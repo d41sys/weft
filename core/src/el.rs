@@ -109,7 +109,8 @@ pub struct DragEvent {
     /// Where the pointer is, from the top left of the element that took hold of the drag, in
     /// logical px (it can be outside the box while the button is held).
     pub at: Point,
-    /// The size of that element's box.
+    /// The size of that element's box; zero when the element is not there any more, which only
+    /// `on_drag_from_press` hears of.
     pub size: Size,
     /// The size of the box that element is laid out in: what a divider divides.
     pub within: Size,

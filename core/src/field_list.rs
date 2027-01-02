@@ -144,8 +144,8 @@ impl<S: 'static> FieldList<S> {
     }
 
     /// Makes `field` the field of the list: its keys walk it, and tools hear what it controls
-    /// and which row has the light. A key that `field` already handles itself is heard by this
-    /// alone.
+    /// and which row has the light. A key it does not take goes on to the `on_key` that `field`
+    /// already has.
     pub fn field(&self, field: El<S>) -> El<S> {
         let mut field = field.has_popup(Popup::ListBox);
         if self.open {
@@ -160,7 +160,8 @@ impl<S: 'static> FieldList<S> {
         let (n, lit, open, tab) = (self.count, self.lit, self.open, self.tab_takes);
         let (off, row_key) = (Rc::clone(&self.off), Rc::clone(&self.row_key));
         let virtual_list = self.virtual_list.clone();
-        field.on_key_with(move |s, a, ev: &KeyEvent| {
+        let own = field.p().on_key.take();
+        let mut field = field.on_key_with(move |s, a, ev: &KeyEvent| {
             let on = |i: usize| !Self::is_off(&off, i);
             if let Some(to) = target(ev, lit, n, open, &on) {
                 if !ask(s, a, ListAsk::Light(to)) {
@@ -181,7 +182,13 @@ impl<S: 'static> FieldList<S> {
                 "Escape" => ask(s, a, ListAsk::Close),
                 _ => false,
             }
-        })
+        });
+        if let Some(own) = own
+            && let Some(walk) = field.p().on_key.take()
+        {
+            field.p().on_key = Some(Rc::new(move |s, a, ev| walk(s, a, ev) || own(s, a, ev)));
+        }
+        field
     }
 
     /// Makes `row` the row at place `i`: the light comes to it with the pointer, and a press

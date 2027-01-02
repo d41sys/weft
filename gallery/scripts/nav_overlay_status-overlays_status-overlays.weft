@@ -297,3 +297,48 @@ expect teaching-bubble-note text = "Tour finished"
 press teaching-bubble-live:close
 settle
 expect teaching-bubble-note text = "Tour dismissed"
+
+# The sheet with stops: the grip is a slider over them, and a drag goes from one to the next.
+# This and the tour come last, as they leave the pointer over the page.
+press nav:/overlays/sheet
+settle
+press sheet-stops-open
+settle
+expect sheet-stops-demo h = 450
+expect-a11y sheet-stops-demo:grip role = slider
+expect-a11y sheet-stops-demo:grip name = Sheet height
+snapshot nav_overlay_status-sheet-stops-light
+focus sheet-stops-demo:grip
+key ArrowUp
+settle
+expect sheet-stops-demo h = 860
+drag 550 50 550 680
+settle
+expect sheet-stops-demo h = 200
+drag 550 710 550 890
+settle
+expect-missing sheet-stops-demo
+
+# Tour: the light goes from one element to the next; a press on the dim does not end it.
+press nav:/overlays/tour
+settle
+expect page-tour w > 600
+press tour-start
+settle
+expect tour-demo overlay = true
+expect tour-demo:card:next focused = true
+snapshot nav_overlay_status-tour-start-light
+key Enter
+settle
+snapshot nav_overlay_status-tour-search-light
+press-at 1000 800
+settle
+expect tour-demo overlay = true
+key Enter
+settle
+key Enter
+settle
+press tour-demo:card:next
+settle
+expect-missing tour-demo
+expect tour-note text = "Tour finished"

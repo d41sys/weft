@@ -38,6 +38,8 @@ pub struct ModulesAState {
     // Kbar
     pub command: CommandModel,
     pub palette: CommandModel,
+    pub palette_asks: CommandModel,
+    pub palette_preview: CommandModel,
     pub command_last: String,
     // MegaMenu
     pub mega: MegaMenuModel,
@@ -185,6 +187,8 @@ impl Default for ModulesAState {
             code_expanded: false,
             command: CommandModel::new(),
             palette: CommandModel::new(),
+            palette_asks: CommandModel::new(),
+            palette_preview: CommandModel::new(),
             command_last: "Nothing run yet".into(),
             mega: MegaMenuModel::new(),
             mega_last: "No link chosen".into(),
@@ -442,10 +446,10 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
     })
 }
 
-/// What the page of `id` lays over the window: the Kbar palette while it is open.
+/// What the page of `id` lays over the window: a Kbar palette while it is open.
 pub fn overlays(id: &str, s: &App, cx: &Cx) -> Vec<El<App>> {
     match id {
-        "kbar" => navigation::palette(s, cx),
+        "kbar" => navigation::palettes(s, cx),
         _ => Vec::new(),
     }
 }
