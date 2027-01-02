@@ -18,7 +18,7 @@ It runs `fmt`, `lint`, `security`, `test-land`, `test`, `portable` and `smoke`, 
 
 | # | Layer | What it is in weft | Enforced by |
 |---|---|---|---|
-| 1 | Codebase shape | 15 crates whose dependencies point down from the apps to `weft-base`; no dead code; no unconditional `#[allow(dead_code)]` | clippy `dead_code` under `-D warnings`; the crate table and diagram in `README.md` |
+| 1 | Codebase shape | 16 crates whose dependencies point down from the apps to `weft-base`; no dead code; no unconditional `#[allow(dead_code)]` | clippy `dead_code` under `-D warnings`; the crate table and diagram in `README.md` |
 | 2 | Static analysis | rustfmt; clippy on every target with warnings as errors; toolchain pinned to 1.92.0 in `rust-toolchain.toml` | `make fmt`, `make lint` |
 | 3 | Testing | Unit tests; property tests of the decoders; scripts (`*.weft`) that drive each page and compare a tree and a picture with a golden, and the tree again on the portable text engine; mutated-corpus smoke tests of the decoders | `make test`, `make portable` |
 | 4 | Formal methods | Four fuzz targets in `fuzz/` for the decoders of untrusted input: Markdown, pictures, SVG, clipboard | `make fuzz`, every week in `.github/workflows/fuzz.yml`; not in `make check` |

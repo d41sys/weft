@@ -1,0 +1,14 @@
+[package]
+name = "weft-chat"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "A chat with an AI agent that speaks the Agent Client Protocol."
+publish = false
+
+[dependencies]
+weft = { workspace = true, features = ["kit", "md"] }
+serde_json.workspace = true
+
+[lints]
+workspace = true
