@@ -258,7 +258,7 @@ generic @0,0,1100,900
          button #confirm-button-branch:confirm @301,259,113.73,36 lb="Delete it?" tab
           image @317,269,16,16 deco
           text @339,269,59.73,16 t="Delete it?"
-         button #confirm-button-branch:cancel @420.73,259,72.58,36 lb="Cancel" tab
+         button #confirm-button-branch:cancel @420.73,259,72.58,36 lb="Cancel" foc tab
           text @435.73,269,42.58,16 t="Cancel"
         text #confirm-button-note @301,307,182.66,18 t="Armed: press again to confirm"
       generic @301,337,758,18

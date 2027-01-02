@@ -291,7 +291,7 @@ generic @0,0,1100,900
      generic #family-footer-plain @280,723,800,324
       generic @301,744,758,42
        heading @301,744,758,22 t="One product"
-       text @301,768,758,18 t="Without a family, the footer ends with its copyright and a live status line."
+       text @301,768,758,18 t="Without a family, the footer ends with the app's legal line and its status."
       generic @301,798,758,180
        region #footer-plain @301,798,758,180 lb="Footer"
         generic @318,815,724,97

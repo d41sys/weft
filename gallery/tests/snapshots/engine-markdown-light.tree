@@ -1219,45 +1219,45 @@ generic @0,0,1140,3348
             generic #diagrams/b3/q1/t @758.58,5472.34,64,34
              text #diagrams/b3/q1/t/l0 @778.17,5480.34,24.82,18 t="Bob"
            generic @833,5054.34,257,462
-         image #diagrams/b4 @297,5541.34,806,161 lb="stateDiagram-v2\n    [*] --> Idle\n    Idle --> Busy: start\n    Busy --> Idle: finish" sc=0,0,40,0 end
-          generic @310,5554.34,820,135
+         image #diagrams/b4 @297,5541.34,806,161 lb="stateDiagram-v2\n    [*] --> Idle\n    Idle --> Busy: start\n    Busy --> Idle: finish" sc=0,0,53.02,0 end
+          generic @310,5554.34,833.02,135
            text @320,5554.34,33.96,17 t="State"
+           generic @510,5607.34,84.34,2
+           generic @774.34,5607.34,84.34,2
+           generic @774.34,5607.34,84.34,2
            generic #diagrams/b4/node0 @330,5589.34,180,36
            text @340,5597.34,16.84,17 t="[*]"
-           generic #diagrams/b4/node1 @590,5589.34,180,36
-           text @600,5597.34,23.28,17 t="Idle"
-           generic #diagrams/b4/node2 @850,5589.34,180,36
-           text @860,5597.34,31.49,17 t="Busy"
-           generic @510,5607.34,80,2
-           generic @584,5601.34,12,12
+           generic #diagrams/b4/node1 @594.34,5589.34,180,36
+           text @604.34,5597.34,23.28,17 t="Idle"
+           generic #diagrams/b4/node2 @858.68,5589.34,180,36
+           text @868.68,5597.34,31.49,17 t="Busy"
+           generic @588.34,5601.34,12,12
            text @514,5589.34,21.57,17 t="-->"
-           generic @770,5607.34,80,2
-           generic @844,5601.34,12,12
-           text @774,5573.34,55.23,17 t="--> start"
-           generic @770,5607.34,80,2
-           generic @764,5601.34,12,12
-           text @774,5589.34,60.18,17 t="--> finish"
+           generic @852.68,5601.34,12,12
+           text @778.34,5589.34,55.23,17 t="--> start"
+           generic @768.34,5601.34,12,12
+           text @778.34,5573.34,60.18,17 t="--> finish"
          image #diagrams/b5 @297,5714.34,806,181 lb="classDiagram\n    class Animal {\n      +name: String\n    }\n    Animal <|-- Dog" sc=0,0,0,0 end
           generic @310,5727.34,560,155
            text @320,5727.34,35.05,17 t="Class"
+           generic @510,5780.34,80,2
            generic #diagrams/b5/node0 @330,5762.34,180,56
            text @340,5770.34,43.61,17 t="Animal"
            generic @330,5796.34,180,1
            text @340,5800.34,90.53,17 t="+name: String"
            generic #diagrams/b5/node1 @590,5762.34,180,36
            text @600,5770.34,26.52,17 t="Dog"
-           generic @510,5780.34,80,2
            generic @584,5774.34,12,12
            text @514,5762.34,25.05,17 t="<|--"
          image #diagrams/b6 @297,5907.34,806,161 lb="erDiagram\n    CUSTOMER ||--o{ ORDER : places" sc=0,0,0,0 end
-          generic @310,5920.34,560,135
+          generic @310,5920.34,607.32,135
            text @320,5920.34,36.84,17 t="Entity"
+           generic @510,5973.34,103.66,2
            generic #diagrams/b6/node0 @330,5955.34,180,36
            text @340,5963.34,77.05,17 t="CUSTOMER"
-           generic #diagrams/b6/node1 @590,5955.34,180,36
-           text @600,5963.34,46.85,17 t="ORDER"
-           generic @510,5973.34,80,2
-           generic @584,5967.34,12,12
+           generic #diagrams/b6/node1 @613.66,5955.34,180,36
+           text @623.66,5963.34,46.85,17 t="ORDER"
+           generic @607.66,5967.34,12,12
            text @514,5955.34,79.02,17 t="||--o{ places"
          image #diagrams/b7 @297,6080.34,806,266 lb="pie\n    title Pets\n    \"Dogs\" : 4\n    \"Cats\" : 2" sc=0,0,0,0 end
           generic @310,6093.34,500,240
