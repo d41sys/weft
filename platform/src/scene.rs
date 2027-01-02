@@ -641,9 +641,10 @@ pub trait Scene {
     fn ime_unmark(&mut self) {}
 
     /// The input method sends a command for a key it did not take as text, named as the
-    /// system does (`deleteBackward:`, `moveLeft:`, `insertNewline:`). False when the scene does
-    /// not know it: the window then passes on the key that was pressed.
-    fn ime_command(&mut self, _selector: &str) -> bool {
+    /// system does (`deleteBackward:`, `moveLeft:`, `insertNewline:`); `repeat` is that of the
+    /// key ([`KeyEvent::repeat`]). False when the scene does not know it: the window then passes
+    /// on the key that was pressed.
+    fn ime_command(&mut self, _selector: &str, _repeat: bool) -> bool {
         false
     }
 

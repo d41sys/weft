@@ -222,6 +222,9 @@ fn a_return_still_held_runs_nothing_and_a_new_one_does() {
 
     assert!(rt.key_down(&KeyEvent::new("Enter").repeated()), "taken");
     assert!(rt.state().ran.is_empty());
+    // What a Mac sends for the same key, by way of the input method.
+    assert!(rt.ime_command_with("insertNewline:", true), "taken");
+    assert!(rt.state().ran.is_empty());
 
     // An arrow that is held goes on from row to row.
     rt.key_down(&KeyEvent::new("ArrowDown").repeated());
@@ -229,7 +232,8 @@ fn a_return_still_held_runs_nothing_and_a_new_one_does() {
     assert_eq!(rt.state().palette.active(), 1);
 
     rt.key_down(&KeyEvent::new("Enter"));
-    assert_eq!(rt.state().ran, ["save"]);
+    assert!(rt.ime_command("insertNewline:"));
+    assert_eq!(rt.state().ran, ["save", "save"]);
 }
 
 // ---- Combobox ----

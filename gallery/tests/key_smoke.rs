@@ -349,6 +349,37 @@ fn lines_reach_the_areas() {
     assert_eq!(text(&tree, "composer-last"), "Nothing sent yet");
 }
 
+/// A Return that is still held when a palette opens runs nothing; the next press of it does. The
+/// key goes through the input method, which does not say that it is held.
+#[test]
+#[ignore = "needs a display: scripts/key-smoke.sh"]
+fn a_return_still_held_runs_no_command() {
+    const PAGE: &str = "kbar";
+    let dir = Scratch::new();
+    let open = click(&page_tree(&dir, PAGE), "kbar-open");
+
+    let held = format!("{open}wait 400\nkey Enter repeat\nkey Enter repeat\n");
+    let tree = play(&dir, PAGE, "held", &held);
+    assert_eq!(
+        focused_key(&tree).as_deref(),
+        Some("kbar-dialog:cmd:search"),
+        "the palette is open still"
+    );
+
+    let tree = play(
+        &dir,
+        PAGE,
+        "pressed",
+        &format!("{held}key Enter\nwait 400\n"),
+    );
+    assert!(find(&tree, "kbar-dialog:cmd:search").is_none(), "it closed");
+    assert!(
+        text(&tree, "kbar-last").starts_with("Ran "),
+        "{}",
+        text(&tree, "kbar-last")
+    );
+}
+
 /// A run that cannot play its steps ends with a failure and says why.
 #[test]
 #[ignore = "needs a display: scripts/key-smoke.sh"]

@@ -88,6 +88,15 @@ struct Client {
     incoming: RefCell<Option<Dragged>>,
 }
 
+/// What a command the input method sends does not say of the key it is for.
+#[derive(Clone, Copy, Default)]
+struct Offered {
+    /// Shift is held on it.
+    shift: bool,
+    /// It is held, and the system types it again.
+    repeat: bool,
+}
+
 /// What the input method did with the key being offered to it.
 #[derive(Clone, Copy, Default)]
 struct Outcome {
@@ -100,8 +109,8 @@ struct Outcome {
 thread_local! {
     static CLIENTS: RefCell<HashMap<View, Rc<Client>>> = RefCell::new(HashMap::new());
     static OUTCOME: Cell<Outcome> = const { Cell::new(Outcome { touched: false, forward: false }) };
-    /// Shift is held on the key being offered to the input method.
-    static SHIFT_HELD: Cell<bool> = const { Cell::new(false) };
+    /// The key being offered to the input method.
+    static OFFERED: Cell<Offered> = const { Cell::new(Offered { shift: false, repeat: false }) };
 }
 
 /// Puts the view of `window` in charge of answering the text input protocol from `scene`, and
@@ -652,12 +661,9 @@ extern "C" fn insert_text(
 extern "C" fn do_command(this: *mut AnyObject, _: Sel, command: Sel) {
     touched();
     let name = command.name().to_str().unwrap_or("");
-    let name = if SHIFT_HELD.get() {
-        with_shift(name)
-    } else {
-        name
-    };
-    match with_scene(this, |s| s.ime_command(name)) {
+    let key = OFFERED.get();
+    let name = if key.shift { with_shift(name) } else { name };
+    match with_scene(this, |s| s.ime_command(name, key.repeat)) {
         Some(true) => changed(this),
         _ => OUTCOME.with(|o| {
             let mut v = o.get();
@@ -837,17 +843,22 @@ extern "C" fn key_down(this: *mut AnyObject, _: Sel, event: *mut AnyObject) {
     // SAFETY: plain getters of the event.
     let flags: usize = unsafe { msg_send![event, modifierFlags] };
     let mods = mods_of(flags);
+    // SAFETY: a plain getter of an event that is a key's, which `keyDown:` is called with.
+    let repeat: bool = unsafe { msg_send![event, isARepeat] };
     // A chord with Command or Control is a shortcut: it does not compose.
     if client_of(this).is_some_and(|c| c.enabled.get()) && !mods.cmd && !mods.ctrl {
         OUTCOME.set(Outcome::default());
-        SHIFT_HELD.set(mods.shift);
+        OFFERED.set(Offered {
+            shift: mods.shift,
+            repeat,
+        });
         // SAFETY: the system's own way to offer a key to the input method; it calls the
         // methods above while it runs.
         unsafe {
             let events: Retained<AnyObject> = msg_send![class!(NSArray), arrayWithObject: event];
             let _: () = msg_send![this, interpretKeyEvents: &*events];
         }
-        SHIFT_HELD.set(false);
+        OFFERED.set(Offered::default());
         let outcome = OUTCOME.replace(Outcome::default());
         let composing = with_scene(this, |s| s.ime_marked_range().is_some()).unwrap_or(false);
         // Text, a command and the keys an input method keeps for itself (it said nothing, but is
@@ -859,8 +870,6 @@ extern "C" fn key_down(this: *mut AnyObject, _: Sel, event: *mut AnyObject) {
     let Some(key) = key_name(event, mods) else {
         return;
     };
-    // SAFETY: a plain getter of an event that is a key's, which `keyDown:` is called with.
-    let repeat: bool = unsafe { msg_send![event, isARepeat] };
     let key = KeyEvent { key, mods, repeat };
     if with_scene(this, |s| s.key_down(&key)).is_some() {
         changed(this);
