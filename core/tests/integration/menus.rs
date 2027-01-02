@@ -615,6 +615,38 @@ fn choosing_a_disabled_item_by_id_does_not_run_its_action() {
 }
 
 #[test]
+fn a_status_item_that_keeps_changing_leaves_an_open_menu_of_the_bar_working() {
+    fn clock(s: &App) -> Tray<App> {
+        Tray::new().command(Command::new(format!("{} notes", s.notes)))
+    }
+    fn bar(s: &App) -> MenuBar<App> {
+        MenuBar::new("Notes").menu(
+            Menu::new("Do").command(
+                Command::new(format!("Log {}", s.log.len()))
+                    .action(|s: &mut App, _| s.log.push("logged")),
+            ),
+        )
+    }
+    let mut rt = runtime();
+    rt.set_tray(clock);
+    rt.set_menu_bar(bar);
+    let opened = Scene::app_menu(&mut rt).unwrap();
+    let Some(Found::Item(item)) = opened.find(&["Do", "Log 0"]) else {
+        panic!("no item");
+    };
+    let id = item.id;
+    // The bar changes once, and the status item again and again.
+    rt.update(|s, _| s.log.push("x"));
+    assert!(Scene::app_menu(&mut rt).is_some());
+    for n in 1..=100 {
+        rt.update(|s, _| s.notes = n);
+        assert!(Scene::tray(&mut rt).is_some());
+    }
+    Scene::menu_chosen(&mut rt, id);
+    assert_eq!(rt.state().log, ["x", "logged"]);
+}
+
+#[test]
 fn a_line_of_an_open_menu_does_what_it_said_when_the_menu_opened() {
     // A list the newest of is first: one more moves every line down.
     fn recent(s: &App) -> Tray<App> {

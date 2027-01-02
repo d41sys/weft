@@ -942,6 +942,22 @@ fn the_wheel_over_an_open_overlay_does_not_scroll_the_page_under_it() {
 }
 
 #[test]
+fn a_window_whose_root_is_an_overlay_scrolls_under_the_wheel() {
+    fn view(_: &(), _: &Cx) -> El<()> {
+        overlay()
+            .key("page")
+            .size(300.0, 200.0)
+            .scroll_y()
+            .child(el().key("tall").size(100.0, 2000.0))
+    }
+    let mut rt = Runtime::new((), view, (300.0, 200.0), 1.0, false);
+    rt.frame();
+    assert!(rt.wheel(50.0, 50.0, 0.0, -40.0));
+    rt.advance(1.0);
+    assert!(rt.scroll_offset("page").unwrap().1 > 0.0);
+}
+
+#[test]
 fn a_select_of_options_with_ids_opens_on_the_chosen_one() {
     fn view(open: &bool, cx: &Cx) -> El<bool> {
         let option = |name: &str| SelectOption::new(name).id(name.to_lowercase());

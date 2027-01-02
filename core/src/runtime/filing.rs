@@ -40,10 +40,16 @@ impl FileDrag {
 
 /// Writes `bytes` to the file at `path`, all of them or none: they go to a new file beside it,
 /// which then takes its place. A failure leaves the file that was there as it was, unless the
-/// folder takes no new files: then the file itself is written.
+/// folder takes no new file or does not let it take the old one's place: then the file itself is
+/// written.
 fn replace_file(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     // A link stays one: what it points to is replaced.
     let target = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+    // A file that may not be written is not replaced either.
+    match std::fs::OpenOptions::new().write(true).open(&target) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e),
+        _ => {}
+    }
     let mut options = std::fs::OpenOptions::new();
     options.write(true).create_new(true);
     let mut n = 0;
@@ -69,10 +75,15 @@ fn replace_file(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
             Err(_) => Ok(()),
         });
     drop(file);
-    let done = written.and_then(|()| std::fs::rename(&beside, &target));
-    if done.is_err() {
-        let _ = std::fs::remove_file(&beside);
-    }
+    let done = written.and_then(|()| match std::fs::rename(&beside, &target) {
+        // A sticky folder lets another's file be written and not replaced.
+        Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied => {
+            std::fs::write(&target, bytes)
+        }
+        renamed => renamed,
+    });
+    // It is gone when it took the file's place.
+    let _ = std::fs::remove_file(&beside);
     done
 }
 
@@ -525,6 +536,20 @@ impl RuntimeCore {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    #[cfg(unix)]
+    fn a_file_that_may_not_be_written_is_not_replaced() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = std::env::temp_dir().join(format!("weft-readonly-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("kept.png");
+        std::fs::write(&file, b"old").unwrap();
+        std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o444)).unwrap();
+        assert!(replace_file(&file, b"new").is_err());
+        assert_eq!(std::fs::read(&file).unwrap(), b"old");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     #[test]
     fn a_file_that_cannot_be_written_is_an_error_and_leaves_nothing_behind() {

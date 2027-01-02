@@ -695,8 +695,9 @@ impl Act {
     /// Shows the system's save panel for `picture`, and writes it as a PNG to the place the
     /// person chooses; the panel starts with the picture's own name. The runtime does it: the
     /// app hears nothing, and nothing is written when the person cancels or the picture cannot be
-    /// read. A file that is there is replaced only once the whole picture is written, and a save
-    /// that fails is said on standard error.
+    /// read. A file that is there is replaced only once the whole picture is written, unless its
+    /// folder does not let a new file take its place: then it is written in place. A save that
+    /// fails is said on standard error.
     pub fn save_picture(&mut self, picture: &Picture) {
         self.requests.push(Request::SavePicture(picture.clone()));
     }

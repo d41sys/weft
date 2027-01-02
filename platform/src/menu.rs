@@ -477,20 +477,18 @@ pub(crate) fn on_chosen(chosen: Chosen) {
 }
 
 thread_local! {
-    /// The chord each item of the installed menu bar shows, by the item's number, and of the bars
-    /// before it: a menu of one of them may still be open.
-    static CHORDS: std::cell::RefCell<VecDeque<HashMap<u32, KeyEvent>>> =
+    /// The items of the installed menu bar by their numbers, with the chord each shows, and of
+    /// the bars before it: a menu of one of them may still be open.
+    static CHORDS: std::cell::RefCell<VecDeque<HashMap<u32, Option<KeyEvent>>>> =
         const { std::cell::RefCell::new(VecDeque::new()) };
 }
 
-/// The chords the items of `bar` show, by their numbers: the items that have none are not in it.
-pub(crate) fn chords_of(bar: &MenuBar) -> std::collections::HashMap<u32, KeyEvent> {
-    fn walk(menu: &Menu, out: &mut std::collections::HashMap<u32, KeyEvent>) {
+/// The items of `bar` by their numbers, with the chord each shows.
+pub(crate) fn chords_of(bar: &MenuBar) -> HashMap<u32, Option<KeyEvent>> {
+    fn walk(menu: &Menu, out: &mut HashMap<u32, Option<KeyEvent>>) {
         for entry in &menu.entries {
             match entry {
-                Entry::Item(Item {
-                    id, key: Some(key), ..
-                }) => {
+                Entry::Item(Item { id, key, .. }) => {
                     out.insert(*id, key.clone());
                 }
                 Entry::Submenu(sub) => walk(sub, out),
@@ -498,7 +496,7 @@ pub(crate) fn chords_of(bar: &MenuBar) -> std::collections::HashMap<u32, KeyEven
             }
         }
     }
-    let mut out = std::collections::HashMap::new();
+    let mut out = HashMap::new();
     for menu in &bar.menus {
         walk(menu, &mut out);
     }
@@ -508,10 +506,17 @@ pub(crate) fn chords_of(bar: &MenuBar) -> std::collections::HashMap<u32, KeyEven
 /// How many bars that are no longer installed keep their chords.
 const BARS_KEPT: usize = 64;
 
-/// The chord the item of the menu bar with this number shows. `None` for an item with none, and
-/// for one that is not in the bar (an item of the status item's menu, say).
+/// The chord the item of the menu bar with this number shows, as the newest bar that has the item
+/// says. `None` for an item with none, and for one that is not in the bar (an item of the status
+/// item's menu, say).
 pub(crate) fn chord_of(id: u32) -> Option<KeyEvent> {
-    CHORDS.with(|c| c.borrow().iter().find_map(|bar| bar.get(&id)).cloned())
+    CHORDS.with(|c| {
+        c.borrow()
+            .iter()
+            .find_map(|bar| bar.get(&id))
+            .cloned()
+            .flatten()
+    })
 }
 
 /// Puts `bar` in the system's menu bar in the place of what was there.
@@ -971,11 +976,11 @@ mod tests {
             ..MenuBar::default()
         };
         let chords = chords_of(&bar);
-        assert_eq!(chords.len(), 3);
-        assert_eq!(chords[&0], KeyEvent::new("n").cmd());
-        assert_eq!(chords[&2], KeyEvent::new("o").cmd().shift());
-        assert_eq!(chords[&5], KeyEvent::new("g").cmd());
-        assert!(!chords.contains_key(&1), "no chord");
+        assert_eq!(chords.len(), 4);
+        assert_eq!(chords[&0], Some(KeyEvent::new("n").cmd()));
+        assert_eq!(chords[&2], Some(KeyEvent::new("o").cmd().shift()));
+        assert_eq!(chords[&5], Some(KeyEvent::new("g").cmd()));
+        assert_eq!(chords[&1], None, "no chord");
         // A menu of the bar before may be open still: its items keep their chords.
         install(&bar);
         assert_eq!(chord_of(2), Some(KeyEvent::new("o").cmd().shift()));
@@ -987,6 +992,12 @@ mod tests {
             install(&MenuBar::default());
         }
         assert_eq!(chord_of(2), None);
+        // An item that no longer shows a chord does not go by the one it had.
+        install(&bar);
+        let mut without = bar.clone();
+        without.menus[1].entries = vec![with(5, None)];
+        install(&without);
+        assert_eq!(chord_of(5), None);
     }
 
     #[test]

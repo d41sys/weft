@@ -33,7 +33,7 @@ pub enum AppRequest {
     Badge(Option<String>),
 }
 
-/// How many menus that are no longer shown keep what their items do.
+/// How many menus of each kind that are no longer shown keep what their items do.
 const MENUS_KEPT: usize = 64;
 
 /// The items of a menu as it was made.
@@ -89,7 +89,7 @@ pub(crate) struct App {
     /// What choosing each item does: of the bar, the status item and the Dock, as last made, and
     /// of the ones before. A menu that is open stays as it was when it opened.
     made: [Made; 3],
-    before: VecDeque<Made>,
+    before: [VecDeque<Made>; 3],
     /// The number the next item gets.
     next_item: u32,
     /// The menus as last made, and what the host has not taken yet.
@@ -116,7 +116,7 @@ impl Default for App {
             dock: None,
             stale: true,
             made: Default::default(),
-            before: VecDeque::new(),
+            before: Default::default(),
             next_item: 0,
             bar_model: None,
             tray_model: None,
@@ -152,8 +152,9 @@ impl App {
                 ..Made::default()
             };
             self.next_item = self.next_item.wrapping_add(actions.len() as u32);
-            self.before.push_front(std::mem::replace(last, made));
-            self.before.truncate(MENUS_KEPT);
+            let before = &mut self.before[which];
+            before.push_front(std::mem::replace(last, made));
+            before.truncate(MENUS_KEPT);
         }
         last.actions = actions;
         last.chords.clear();
@@ -173,7 +174,7 @@ impl App {
 
     /// The menu the item numbered `id` is in, or was in when it was opened.
     fn made_with(&self, id: u32) -> Option<(&Made, Option<Handler>)> {
-        let all = self.made.iter().chain(&self.before);
+        let all = self.made.iter().chain(self.before.iter().flatten());
         all.into_iter().find_map(|m| Some((m, m.action(id)?)))
     }
 }

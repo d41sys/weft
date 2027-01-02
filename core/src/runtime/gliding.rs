@@ -83,7 +83,8 @@ impl RuntimeCore {
         let smooth =
             self.wheel_settings.glide && !self.reduced && matches!(delta, WheelDelta::Notches(..));
         let mut path = self.path_at(at);
-        if self.top_overlay().is_some() && !path.is_empty() {
+        // Not when the root is that overlay itself.
+        if self.top_overlay().is_some_and(|o| o != 0) && !path.is_empty() {
             // The overlays hang from the root, which is under them as the rest of the page is.
             path.remove(0);
         }
