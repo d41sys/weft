@@ -264,7 +264,7 @@ generic @0,0,1100,900
                   text @508.97,285,23.03,14 t="Mon"
             generic @550,124,1,598
           generic #chat:main @551,124,507,598
-           generic #chat:transcript @551,124,507,508
+           generic #chat:transcript:0 @551,124,507,508
             generic #chat:scroll @551,124,507,508 sc=0,521,0,521 end
              feed #chat:log:0 @563,-385,483,1005 lb="Conversation" ls=8,0,7
               generic #chat:row:0 @563,-385,483,96 i=0
