@@ -3,7 +3,7 @@
 
 use weft::{Align, Cx, DEFAULT_INSET, Notification, Role, col, row, text, text_field};
 
-use super::parts::{Kind, View, button, caption, section, switch};
+use super::parts::{Kind, View, button, caption, samples, section, section_w, switch};
 use crate::App;
 
 pub fn notifications(s: &App, cx: &Cx) -> View {
@@ -14,7 +14,7 @@ pub fn notifications(s: &App, cx: &Cx) -> View {
         col()
             .gap(t.spacing.s3)
             .child(
-                row()
+                samples(cx)
                     .gap(t.spacing.s3)
                     .align(Align::Center)
                     .child(button(
@@ -86,7 +86,7 @@ pub fn secrets(s: &App, cx: &Cx) -> View {
                     .on_change(|s: &mut App, _, v| s.engine.secret_field = v.to_string()),
             ))
             .child(
-                row()
+                samples(cx)
                     .gap(t.spacing.s3)
                     .align(Align::Center)
                     .child(button(
@@ -233,7 +233,7 @@ pub fn chrome(s: &App, cx: &Cx) -> View {
                     |s: &mut App| &mut s.engine.chrome_preview,
                     DEFAULT_INSET,
                     true,
-                    (560.0, 170.0),
+                    (section_w(cx, 560.0), 170.0),
                 )
                 .key("chrome-preview")
                 .role(Role::Group)
@@ -243,7 +243,7 @@ pub fn chrome(s: &App, cx: &Cx) -> View {
                 .clip(),
             )
             .child(
-                row()
+                samples(cx)
                     .gap(t.spacing.s3)
                     .align(Align::Center)
                     .child(button(

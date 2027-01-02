@@ -326,9 +326,9 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
     let c = &t.colors;
     let entry = crate::catalog::find(id)?;
     let body = match id {
-        "engine-layout" => layout::layout(t),
+        "engine-layout" => layout::layout(cx),
         "engine-text" => typography::typography(cx),
-        "engine-surfaces" => surfaces::surfaces(t),
+        "engine-surfaces" => surfaces::surfaces(cx),
         "engine-motion" => motion::motion(s, cx),
         "engine-scrolling" => scrolling::scrolling(s, cx),
         "engine-long" => long_list::long_list(s, cx),

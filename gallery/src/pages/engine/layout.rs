@@ -1,8 +1,8 @@
 //! Rows, columns, grow, gap, alignment and absolute placement.
 
-use weft::{Align, Edges, Justify, Theme, col, el, row, text, wrap_row};
+use weft::{Align, Cx, Edges, Justify, Theme, col, el, row, text, wrap_row};
 
-use super::parts::{View, caption, section, tag, tile, well};
+use super::parts::{View, caption, columns, samples, section, tag, tile, well};
 
 /// A thin bar; one with no height stretches when its row stretches its children.
 fn bar(color: weft::Color, h: Option<f32>) -> View {
@@ -13,7 +13,8 @@ fn bar(color: weft::Color, h: Option<f32>) -> View {
     }
 }
 
-fn rows_and_columns(t: &Theme) -> View {
+fn rows_and_columns(cx: &Cx) -> View {
+    let t = cx.theme();
     let c = &t.colors;
     let s = &t.spacing;
     let small = |v: View| v.pad(s.s2);
@@ -45,7 +46,7 @@ fn rows_and_columns(t: &Theme) -> View {
     section(
         t,
         "Rows and columns",
-        row()
+        samples(cx)
             .gap(s.s4)
             .align(Align::Start)
             .child(col().gap(s.s2).child(in_row).child(tag(t, "row")))
@@ -96,7 +97,8 @@ fn grow(t: &Theme) -> View {
     )
 }
 
-fn gaps(t: &Theme) -> View {
+fn gaps(cx: &Cx) -> View {
+    let t = cx.theme();
     let c = &t.colors;
     let s = &t.spacing;
     let strip = |name: &str, gap: f32| {
@@ -116,7 +118,7 @@ fn gaps(t: &Theme) -> View {
     section(
         t,
         "Gap",
-        row()
+        samples(cx)
             .gap(s.s3)
             .child(strip("s1", s.s1))
             .child(strip("s3", s.s3))
@@ -124,7 +126,8 @@ fn gaps(t: &Theme) -> View {
     )
 }
 
-fn alignment(t: &Theme) -> View {
+fn alignment(cx: &Cx) -> View {
+    let t = cx.theme();
     let s = &t.spacing;
     let across = |name: &str, a: Align| {
         let c = &t.colors;
@@ -173,7 +176,7 @@ fn alignment(t: &Theme) -> View {
         col()
             .gap(s.s3)
             .child(
-                row()
+                samples(cx)
                     .gap(s.s2)
                     .child(across("start", Align::Start))
                     .child(across("center", Align::Center))
@@ -181,7 +184,7 @@ fn alignment(t: &Theme) -> View {
                     .child(across("stretch", Align::Stretch)),
             )
             .child(
-                row()
+                samples(cx)
                     .gap(s.s2)
                     .child(along("start", Justify::Start))
                     .child(along("center", Justify::Center))
@@ -305,7 +308,8 @@ fn wrapping(t: &Theme) -> View {
 
 /// Room outside a box, a place of its own on the cross axis, and which of two overlapping boxes
 /// is on top.
-fn margins_and_stacking(t: &Theme) -> View {
+fn margins_and_stacking(cx: &Cx) -> View {
+    let t = cx.theme();
     let c = &t.colors;
     let s = &t.spacing;
     let margins = well(t).key("margin-well").child(
@@ -402,7 +406,7 @@ fn margins_and_stacking(t: &Theme) -> View {
             .child(selves)
             .child(tag(t, "align_self: start, center, end, stretch"))
             .child(
-                row()
+                samples(cx)
                     .gap(s.s3)
                     .child(
                         col()
@@ -425,29 +429,26 @@ fn margins_and_stacking(t: &Theme) -> View {
     )
 }
 
-pub fn layout(t: &Theme) -> View {
+pub fn layout(cx: &Cx) -> View {
+    let t = cx.theme();
     let s = &t.spacing;
-    row()
-        .gap(s.s4)
-        .align(Align::Start)
-        .child(
-            col()
-                .w(0.0)
-                .grow(1.0)
-                .gap(s.s4)
-                .child(rows_and_columns(t))
-                .child(grow(t))
-                .child(gaps(t))
-                .child(limits(t)),
-        )
-        .child(
-            col()
-                .w(0.0)
-                .grow(1.0)
-                .gap(s.s4)
-                .child(alignment(t))
-                .child(absolute(t))
-                .child(wrapping(t))
-                .child(margins_and_stacking(t)),
-        )
+    columns(
+        cx,
+        col()
+            .w(0.0)
+            .grow(1.0)
+            .gap(s.s4)
+            .child(rows_and_columns(cx))
+            .child(grow(t))
+            .child(gaps(cx))
+            .child(limits(t)),
+        col()
+            .w(0.0)
+            .grow(1.0)
+            .gap(s.s4)
+            .child(alignment(cx))
+            .child(absolute(t))
+            .child(wrapping(t))
+            .child(margins_and_stacking(cx)),
+    )
 }

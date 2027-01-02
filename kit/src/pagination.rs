@@ -5,7 +5,8 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Cx, El, Key, Role, el, row, text};
 
-use crate::button::{Button, ButtonSize, ButtonVariant};
+use crate::breakpoint::is_narrow;
+use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::look::{Handler, hover, selection_mark};
 
 /// One slot produced by [`page_slots`].
@@ -94,7 +95,18 @@ impl<S: 'static> Pagination<S> {
         let c = &t.colors;
         let current = self.page;
         let total = self.total;
-        let slots = page_slots(current, total, self.siblings);
+        let narrow = is_narrow(cx);
+        let mut slots = page_slots(current, total, self.siblings);
+        if narrow {
+            // As many pages round the current one as there is room for, in cells of 36 px with
+            // their gap, two of them the arrows at the ends.
+            let room = ((cx.size().0 - 96.0) / 36.0) as usize;
+            let mut siblings = self.siblings;
+            while siblings > 0 && slots.len() + 2 > room {
+                siblings -= 1;
+                slots = page_slots(current, total, siblings);
+            }
+        }
 
         let nav_btn = |suffix: &str,
                        label: String,
@@ -103,6 +115,18 @@ impl<S: 'static> Pagination<S> {
                        leading: Option<Builtin>,
                        trailing: Option<Builtin>|
          -> El<S> {
+            // In a narrow window the arrow alone: its word is for tools.
+            if narrow && let Some(glyph) = leading.or(trailing) {
+                let mut b = IconButton::new(format!("{}:{suffix}", self.key), label, glyph)
+                    .variant(ButtonVariant::Ghost)
+                    .size(ButtonSize::Small)
+                    .disabled(disabled);
+                if let Some(cb) = &self.on_change {
+                    let cb = Rc::clone(cb);
+                    b = b.on_press(move |s, a| cb(s, a, target));
+                }
+                return b.build(cx);
+            }
             let mut b = Button::new(format!("{}:{suffix}", self.key), label)
                 .variant(ButtonVariant::Ghost)
                 .size(ButtonSize::Small)

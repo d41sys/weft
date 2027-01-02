@@ -1,7 +1,53 @@
 //! [`Breakpoint`] and [`Responsive`]: the widths a layout changes at, and a value that changes
 //! with them.
 
-use weft::Cx;
+use weft::{Cx, El, Key, col, row, wrap_row};
+
+/// Whether the window is narrower than 560 px, as a phone's is: what stands side by side in a
+/// component has no room there. It is less than [`Breakpoint::S`], for half the screen of a
+/// laptop has the room.
+pub(crate) fn is_narrow(cx: &Cx) -> bool {
+    is_under(cx, 560.0)
+}
+
+/// Whether the window is narrower than `px`: for a component that runs out of room before
+/// [`is_narrow`] says so.
+pub(crate) fn is_under(cx: &Cx, px: f32) -> bool {
+    cx.size().0 < px
+}
+
+/// A row, or where it is `narrow` one whose children go on to the next line.
+pub(crate) fn row_or_wrap<S>(narrow: bool) -> El<S> {
+    if narrow { wrap_row() } else { row() }
+}
+
+/// A row, or where it is `narrow` a column.
+pub(crate) fn row_or_col<S>(narrow: bool) -> El<S> {
+    if narrow { col() } else { row() }
+}
+
+/// `strip` as it is, or where it is `narrow` in an area keyed `key` that it scrolls sideways in.
+pub(crate) fn scrolled_if<S>(narrow: bool, key: impl Into<Key>, strip: El<S>) -> El<S> {
+    if !narrow {
+        return strip;
+    }
+    row()
+        .key(key)
+        .w_full()
+        .scroll_x()
+        .hide_bar_x()
+        .child(strip.shrink(0.0))
+}
+
+/// `table` as wide as the room there is, and at least `least` px: with less room it scrolls
+/// sideways, under a bar, in an area keyed `key`.
+pub(crate) fn scrolled_below<S>(least: f32, key: impl Into<Key>, table: El<S>) -> El<S> {
+    row()
+        .key(key)
+        .w_full()
+        .scroll_x()
+        .child(table.w_full().min_w(least).shrink(0.0))
+}
 
 /// A band of widths. Each one holds at its width and below; [`Breakpoint::Xl`] is the base above
 /// all of them. A value set for a wider band holds for the narrower ones until one of them names

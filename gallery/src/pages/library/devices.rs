@@ -1,7 +1,9 @@
 //! The pages of the kit's `devices`: frames of devices and windows around a picture of an app,
 //! and the things seen on a phone.
 
-use weft::{Align, Builtin, Color, ColorExt, Cx, El, Family, Justify, col, el, icon, row, text};
+use weft::{
+    Align, Builtin, Color, ColorExt, Cx, El, Family, Justify, col, el, icon, row, text, wrap_row,
+};
 use weft_kit::{
     AppGrid, AppItem, BrowserFrame, BrowserLabels, BrowserStyle, BrowserTab, Button, ButtonSize,
     ButtonVariant, CallScreen, CallScreenAction, CallScreenLabels, CallScreenState, ControlLevel,
@@ -347,9 +349,8 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
     let c = &t.colors;
     Some(match id {
         "phone-frame" => {
-            let options = row()
+            let options = wrap_row()
                 .w_full()
-                .wrap(true)
                 .justify(Justify::Center)
                 .gap(8.0)
                 .child(chip(
@@ -534,7 +535,7 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
                 cx,
                 FoldFrame::new("fold-demo", planner(cx, "fold", "fold-frame", false))
                     .open(!st.folded)
-                    .scale(0.68)
+                    .scale(fit(cx, 684.0).min(0.68))
                     .build(cx),
             )
             .child(chip(
