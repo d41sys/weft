@@ -222,8 +222,6 @@ fn asks_palette(m: &super::ModulesAState, cx: &Cx) -> Vec<El<App>> {
             &mut st(s).palette_asks
         })
         .empty_text("Nothing matches.")
-        // A heading and three rows: its longest pages.
-        .max_height(113.0)
         .group(CommandGroup::new("Project", project))
         .on_select(|s: &mut App, _, id| {
             let m = st(s);

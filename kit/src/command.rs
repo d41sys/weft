@@ -14,8 +14,8 @@ use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::card::{CardStyle, card_frame};
 use crate::divider::Divider;
 use crate::look::{
-    Action, Handler, Inset, Travel, dialog_enter, dialog_exit, overlay_border, overlay_radius,
-    quick, scrim_for, switch_in,
+    Action, Handler, Inset, Travel, dialog_enter, dialog_exit, eased_height, overlay_border,
+    overlay_radius, quick, scrim_for, switch_in,
 };
 use crate::option_row::{OptionHeading, OptionRow, menu_inset};
 
@@ -358,12 +358,11 @@ impl<S: 'static> Command<S> {
         self
     }
 
-    /// Sets max scroll height of the results list in px. It is the height of the list whatever is
-    /// in it when there is a [preview](Command::preview) or a command that
-    /// [asks](CommandItem::asks), so the box does not change size under the hand. At least a
-    /// heading and a row, 60 px.
+    /// Sets max scroll height of the results list in px. Beside a [preview](Command::preview) it
+    /// is the height of the list whatever is in it, so the box does not change size as the light
+    /// moves.
     pub fn max_height(mut self, px: f32) -> Self {
-        self.max_height = px.max(60.0);
+        self.max_height = px.max(120.0);
         self
     }
 
@@ -405,7 +404,6 @@ impl<S: 'static> Command<S> {
 
         // A command that is asking has the box to itself: its question is the only group.
         let any_asks = (self.groups.iter()).any(|g| g.items.iter().any(|it| !it.asks.is_empty()));
-        let steady = any_asks || self.preview.is_some();
         let asked: Option<(CommandItem, usize)> = self.model.asking.as_ref().and_then(|a| {
             let item = (self.groups.iter().flat_map(|g| &g.items))
                 .find(|it| it.id == a.id && !it.disabled && a.answers.len() < it.asks.len())?;
@@ -576,7 +574,7 @@ impl<S: 'static> Command<S> {
             .scroll_y()
             .pad(menu_inset(t))
             .hover_group();
-        list = if steady {
+        list = if shown.is_some() {
             list.h(self.max_height)
         } else {
             list.max_h(self.max_height)
@@ -656,6 +654,14 @@ impl<S: 'static> Command<S> {
                 body = body.enter(Transition::fade(quick(t)));
             }
         }
+        // The box is as tall as what is in it, and eases there as that changes.
+        let body = eased_height(
+            col()
+                .key(format!("{}:body", self.key))
+                .w_full()
+                .clip()
+                .child(body),
+        );
 
         // The card holds its rows at the kit's one inset, so it rounds by the inset's frame.
         let mut card = card_frame(t, CardStyle::Raised, col()).radius(Inset::of(t).outer());

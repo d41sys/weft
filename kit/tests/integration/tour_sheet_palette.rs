@@ -474,7 +474,7 @@ fn the_back_button_goes_back_and_leaves_the_focus_in_the_field() {
 }
 
 #[test]
-fn the_palette_keeps_its_box_as_the_light_moves_and_as_it_asks() {
+fn the_palette_keeps_its_box_as_the_light_moves_and_fits_it_to_a_question() {
     let mut rt = palette();
     let (panel, list) = (rect(&mut rt, "palette"), rect(&mut rt, "cmd:list"));
     assert_eq!(panel.w, 720.0);
@@ -484,11 +484,32 @@ fn the_palette_keeps_its_box_as_the_light_moves_and_as_it_asks() {
     assert!(rt.rect_of("cmd:preview:move").is_some());
     assert_eq!(rect(&mut rt, "palette"), panel);
     assert_eq!(rect(&mut rt, "cmd:list"), list);
-    key(&mut rt, "Enter");
+    rt.type_text("zzz");
     rt.advance(1.0);
     assert_eq!(rect(&mut rt, "palette"), panel);
+    for _ in 0..3 {
+        key(&mut rt, "Backspace");
+    }
+    key(&mut rt, "ArrowDown");
+
+    // A question has no preview beside it: the box eases to what it has to show.
+    key(&mut rt, "Enter");
+    rt.advance(0.05);
+    let between = rect(&mut rt, "palette").h;
+    rt.advance(1.0);
+    let asked = rect(&mut rt, "palette").h;
+    assert!(
+        asked < between && between < panel.h,
+        "{asked} {between} {}",
+        panel.h
+    );
+    let list = rect(&mut rt, "cmd:ask0:list");
+    assert_eq!(
+        list.y + list.h + 1.0,
+        rect(&mut rt, "palette").y + asked,
+        "nothing is under the list but the line of the box"
+    );
     key(&mut rt, "Escape");
-    rt.type_text("zzz");
     rt.advance(1.0);
     assert_eq!(rect(&mut rt, "palette"), panel);
 }
