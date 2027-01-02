@@ -4,9 +4,9 @@
 use serde_json::Value;
 use weft::{Cx, El, Runtime, col, text};
 use weft_kit::{
-    BlobFx, CountFx, CountdownFx, CountdownModel, FlipFx, FlipModel, FxClock, FxPointer, GlitchFx,
-    GradientFx, LetterFx, MatrixFx, ParticleFx, ShineFx, TiltCard, TiltCardModel, TiltEffect,
-    TiltFx, TypeFx, WeatherFx, WeatherKind,
+    BlobFx, Button, CountFx, CountdownFx, CountdownModel, FlipFx, FlipModel, FxClock, FxPointer,
+    GlitchFx, GradientFx, HoldToConfirm, LetterFx, MatrixFx, ParticleFx, ShineFx, TiltCard,
+    TiltCardModel, TiltEffect, TiltFx, TypeFx, WeatherFx, WeatherKind,
 };
 
 const FRAME: f32 = 1.0 / 60.0;
@@ -480,4 +480,71 @@ fn tilt_card_tracks_pointer_continuously_and_keeps_children_clickable() {
     rt.frame();
     assert!(!rt.state().model.is_hovered());
     assert_eq!(rt.state().model.angles(15.0, TiltEffect::Evade), (0.0, 0.0));
+}
+
+#[test]
+fn the_side_of_a_flip_card_that_is_up_takes_the_press() {
+    fn view(s: &(u32, u32), cx: &Cx) -> El<(u32, u32)> {
+        let side = |key: &str| Button::new(key.to_string(), "Go");
+        col()
+            .key("root")
+            .child(
+                FlipFx::new(
+                    "flip",
+                    "Card",
+                    side("front")
+                        .on_press(|s: &mut (u32, u32), _| s.0 += 1)
+                        .build(cx),
+                    side("back")
+                        .on_press(|s: &mut (u32, u32), _| s.1 += 1)
+                        .build(cx),
+                )
+                .sides("Picture", "Words")
+                .pressable(false)
+                .build(cx),
+            )
+            .child(text(format!("{}", s.0)))
+    }
+    let mut rt = Runtime::new((0, 0), view, (400.0, 300.0), 1.0, false);
+    rt.frame();
+    let r = rt.rect_of("front").expect("the front's button");
+    rt.pointer_down(r.x + r.w / 2.0, r.y + r.h / 2.0);
+    rt.pointer_up(r.x + r.w / 2.0, r.y + r.h / 2.0);
+    assert_eq!(*rt.state(), (1, 0));
+}
+
+#[test]
+fn a_hold_whose_button_went_away_confirms_nothing_when_it_comes_back() {
+    #[derive(Default)]
+    struct Purge {
+        away: bool,
+        holding: bool,
+        confirmed: u32,
+    }
+    fn view(s: &Purge, cx: &Cx) -> El<Purge> {
+        let root = col().key("root");
+        if s.away {
+            return root;
+        }
+        root.child(
+            HoldToConfirm::new("purge", "Hold to purge", "Purged")
+                .holding(s.holding)
+                .on_hold(|s: &mut Purge, _, on| s.holding = on)
+                .on_confirm(|s: &mut Purge, _| s.confirmed += 1)
+                .build(cx),
+        )
+    }
+    let mut rt = Runtime::new(Purge::default(), view, (400.0, 300.0), 1.0, false);
+    rt.frame();
+    assert!(rt.focus("purge"));
+    assert!(rt.key_down(&weft::KeyEvent::new("Enter")));
+    rt.frame();
+    rt.update(|s, _| s.away = true);
+    rt.frame();
+    rt.update(|s, _| s.away = false);
+    for _ in 0..120 {
+        rt.advance(FRAME);
+        rt.frame();
+    }
+    assert_eq!(rt.state().confirmed, 0);
 }

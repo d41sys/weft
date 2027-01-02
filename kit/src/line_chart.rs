@@ -535,7 +535,8 @@ impl ChartZoom {
                     Some(Grab::From) => self.set(at(f).min(to.saturating_sub(min)), to, n),
                     Some(Grab::To) => self.set(from, at(f).max(from + min).min(last), n),
                     Some(Grab::Pan { from, to, at: f0 }) => {
-                        let width = to - from;
+                        // The data may be shorter than when the window was taken hold of.
+                        let width = (to - from).min(last);
                         let moved = ((f - f0) * last as f32).round() as i64;
                         let start = (from as i64 + moved).clamp(0, (last - width) as i64) as usize;
                         self.set(start, start + width, n);
@@ -3198,6 +3199,15 @@ fn navigator<S: 'static>(
 mod tests {
     use super::*;
     use weft::Seg;
+
+    #[test]
+    fn a_window_held_while_the_data_gets_shorter_stays_inside_it() {
+        let mut zoom = ChartZoom::default();
+        zoom.show(10, 60);
+        zoom.navigate(DragPhase::Start, 35.0 / 99.0, 0.01, 100);
+        zoom.navigate(DragPhase::Move, 0.9, 0.01, 30);
+        assert_eq!(zoom.span(30), (0, 29));
+    }
 
     #[test]
     fn shown_bounds_cover_the_shown_values_and_open_a_flat_line() {

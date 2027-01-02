@@ -729,8 +729,10 @@ impl<S: 'static> HoldToConfirm<S> {
         let c = &t.colors;
         let key = self.key.as_str().to_string();
         let done = self.confirmed;
-        let held = self.holding && !done;
-        let lit = done || self.holding;
+        // A hold has the focus: the pointer gives it, and the keys need it. A flag left from a
+        // button that went away in the middle of one holds nothing.
+        let held = self.holding && !done && cx.is_focused(&key);
+        let lit = done || held;
         // Reduced motion finishes a sweep at once, which would show the hold done before it
         // is: the fill then stays empty while held and is full only once confirmed.
         let full: f32 = if done || (held && !cx.reduced_motion()) {
@@ -850,7 +852,7 @@ impl<S: 'static> HoldToConfirm<S> {
                 // not reach the page (Space would scroll it).
                 .on_key_with(move |s, a, ev: &KeyEvent| match ev.key.as_str() {
                     "Enter" | "Space" | " " => {
-                        if !holding && !done {
+                        if !held && !done {
                             key_hold(s, a, true);
                         }
                         true
@@ -861,8 +863,9 @@ impl<S: 'static> HoldToConfirm<S> {
                     }
                     _ => false,
                 })
-                .on_focus_change_with(move |s, a, within| {
-                    if !within && held {
+                .on_focus_change_with(move |s, a, _| {
+                    // Lost, the hold ends; gained, a flag already up is a stale one.
+                    if holding && !done {
                         blur(s, a, false);
                     }
                 });
