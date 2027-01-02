@@ -43,7 +43,7 @@ pub fn gauge(s: &App, cx: &Cx) -> El<App> {
                 .step(1.0)
                 .bind(&d.gauge, |s: &mut App| &mut s.forms_data.data.gauge)
                 .build(cx)
-                .w(320.0),
+                .w(stage_w(cx, 320.0)),
         );
     DocPage::of("gauge")
         .example(
@@ -143,7 +143,7 @@ pub fn linear_gauge(s: &App, cx: &Cx) -> El<App> {
                 .step(0.01)
                 .bind(&d.linear, |s: &mut App| &mut s.forms_data.data.linear)
                 .build(cx)
-                .w(320.0),
+                .w(stage_w(cx, 320.0)),
         ],
     );
     DocPage::of("linear-gauge")
@@ -628,7 +628,7 @@ pub fn delta_bar(s: &App, cx: &Cx) -> El<App> {
                 .step(1.0)
                 .bind(&d.delta, |s: &mut App| &mut s.forms_data.data.delta)
                 .build(cx)
-                .w(320.0),
+                .w(stage_w(cx, 320.0)),
         ],
     );
     DocPage::of("delta-bar")
@@ -805,7 +805,7 @@ pub fn level_meter(s: &App, cx: &Cx) -> El<App> {
                 .step(0.05)
                 .bind(&d.level, |s: &mut App| &mut s.forms_data.data.level)
                 .build(cx)
-                .w(320.0),
+                .w(stage_w(cx, 320.0)),
         ],
     );
     let fixed = stack(

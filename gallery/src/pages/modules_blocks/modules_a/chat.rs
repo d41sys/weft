@@ -14,7 +14,7 @@ use weft_kit::{
 
 use super::st;
 use crate::App;
-use crate::doc::{DocPage, Example, captioned, demos, readout};
+use crate::doc::{DocPage, Example, captioned, demos, readout, stage_w};
 
 /// The gallery's only `WorkspaceHost`: the trait hands one `WorkspaceModel` per state, so every
 /// `Workspace` in the gallery binds this one.
@@ -874,7 +874,7 @@ pub fn mascot_panel(s: &App, cx: &Cx) -> El<App> {
                         .build(cx),
                 )
                 .build(cx)
-                .w(320.0),
+                .w(stage_w(cx, 320.0)),
             )
             .code(
                 r#"MascotPanel::new("error", mascot, "I couldn't reach the server…")
@@ -968,7 +968,7 @@ pub fn mascot_panel(s: &App, cx: &Cx) -> El<App> {
                         .tone(Tone::Warning)
                         .title("Scheduled check")
                         .build(cx)
-                        .w(340.0),
+                        .w(stage_w(cx, 340.0)),
                     ),
             )
             .description("MascotPanelStyle offers SpeechBubble, Banner, HeroSpotlight, FloatingDock and SplitHeader paired with AiMascot looks (Blob, Orb, Bot, Ring).")

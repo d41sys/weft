@@ -534,27 +534,16 @@ impl<S: 'static> Split<S> {
                 } else {
                     0.5_f32.clamp(min_ratio, max_ratio)
                 };
-                let (vw, vh) = cx.size();
-                let span = if stacked {
-                    vh
-                } else {
-                    self.width_hint.unwrap_or(vw)
-                }
-                .max(100.0);
-                let hit_half = self.style.hit_thickness() * 0.5;
+                let hit = self.style.hit_thickness();
+                let hit_half = hit * 0.5;
 
-                let first_box = col()
-                    .grow(ratio)
-                    .min_w(0.0)
-                    .min_h(0.0)
-                    .clip()
-                    .child(self.first);
-                let second_box = col()
-                    .grow((1.0 - ratio).max(0.01))
-                    .min_w(0.0)
-                    .min_h(0.0)
-                    .clip()
-                    .child(self.second);
+                // From nothing, so that what a pane holds is not added to its share.
+                let pane = |share: f32, content: El<S>| {
+                    let pane = col().grow(share).min_w(0.0).min_h(0.0).clip();
+                    if stacked { pane.h(0.0) } else { pane.w(0.0) }.child(content)
+                };
+                let first_box = pane(ratio, self.first);
+                let second_box = pane((1.0 - ratio).max(0.01), self.second);
 
                 let mut bar = divider_shell(
                     t,
@@ -588,7 +577,9 @@ impl<S: 'static> Split<S> {
                             } else {
                                 ev.at.x - hit_half
                             };
-                            let next = (ratio + delta_px / span).clamp(min_ratio, max_ratio);
+                            let span = if stacked { ev.within.h } else { ev.within.w } - hit;
+                            let next =
+                                (ratio + delta_px / span.max(1.0)).clamp(min_ratio, max_ratio);
                             drag_cb(s, a, next);
                         })
                         .on_double_click_with(move |s, a| {

@@ -121,6 +121,7 @@ fn view_gantt(_: &(), cx: &Cx) -> El<()> {
     col().w_full().child(
         GanttChart::new(
             "gt",
+            "Text scale plan",
             ["W1", "W2", "W3", "W4"],
             [GanttTask::new("t1", "Text scale sweep", 0.0, 2.5, 0.75)
                 .owner("Core UI")

@@ -134,7 +134,7 @@ pub fn card(s: &App, cx: &Cx) -> El<App> {
                 .child(Tag::new("12 min").build(cx)),
         )
         .build(cx)
-        .w(320.0);
+        .w(stage_w(cx, 320.0));
 
     let divided = Card::new()
         .key("card-divided")
@@ -200,7 +200,7 @@ pub fn card(s: &App, cx: &Cx) -> El<App> {
                         ),
                 )
                 .build(cx)
-                .w(360.0),
+                .w(stage_w(cx, 360.0)),
         )
         .child(readout(
             cx,
@@ -386,7 +386,7 @@ pub fn background(s: &App, cx: &Cx) -> El<App> {
     let masked = ls.background_masked;
     let title = |words: &str| {
         col()
-            .w(360.0)
+            .w(stage_w(cx, 360.0))
             .h(180.0)
             .center()
             .child(Heading::new(words).size(TypeSize::Lg).build(cx))

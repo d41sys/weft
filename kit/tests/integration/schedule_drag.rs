@@ -40,7 +40,7 @@ fn schedule(s: &Ui, cx: &Cx) -> El<Ui> {
 fn roadmap(s: &Ui, cx: &Cx) -> El<Ui> {
     let buckets = ["1", "2", "3", "4", "5", "6", "7", "8"];
     col().w_full().child(
-        GanttChart::new("g", buckets, [s.task.clone(), s.gate.clone()])
+        GanttChart::new("g", "Plan", buckets, [s.task.clone(), s.gate.clone()])
             .bucket_width(100.0)
             .on_move(|s: &mut Ui, _, id, start, end| {
                 let task = if id == "m" { &mut s.gate } else { &mut s.task };
@@ -191,11 +191,16 @@ fn events_side_by_side_do_not_cover_each_other() {
 #[test]
 fn a_roadmap_beside_something_else_is_dragged_by_its_own_width() {
     fn view(s: &Ui, cx: &Cx) -> El<Ui> {
-        let chart = GanttChart::new("g", ["1", "2", "3", "4"], [s.task.clone(), s.gate.clone()])
-            .on_move(|s: &mut Ui, _, _, start, _| s.gate.start = start)
-            .on_resize(|s: &mut Ui, _, _, _, end| s.task.end = end)
-            .on_progress(|s: &mut Ui, _, _, p| s.task.progress = p)
-            .build(cx);
+        let chart = GanttChart::new(
+            "g",
+            "Plan",
+            ["1", "2", "3", "4"],
+            [s.task.clone(), s.gate.clone()],
+        )
+        .on_move(|s: &mut Ui, _, _, start, _| s.gate.start = start)
+        .on_resize(|s: &mut Ui, _, _, _, end| s.task.end = end)
+        .on_progress(|s: &mut Ui, _, _, p| s.task.progress = p)
+        .build(cx);
         row()
             .w_full()
             .child(el().w(600.0).shrink(0.0))
@@ -210,4 +215,73 @@ fn a_roadmap_beside_something_else_is_dragged_by_its_own_width() {
     assert_eq!(gate.state().gate.start, 3.0);
     let knob = dragged(view, "g:bar:t:progress", 0.0, (bucket / 2.0, 0.0), 10);
     assert_eq!(knob.state().task.progress, 0.75);
+}
+
+#[test]
+fn a_task_goes_as_far_as_the_pointer_right_to_left() {
+    let drag = |key, off, x| dragged_in(mirrored(roadmap), key, off, (x, 0.0), 10);
+    let t = drag("g:bar:t", -30.0, -200.0);
+    assert_eq!((t.state().task.start, t.state().task.end), (3.0, 5.0));
+    let t = drag("g:bar:t:resize-start", 0.0, -100.0);
+    assert_eq!((t.state().task.start, t.state().task.end), (2.0, 3.0));
+    let t = drag("g:bar:t:resize-end", 0.0, -200.0);
+    assert_eq!((t.state().task.start, t.state().task.end), (1.0, 5.0));
+    assert_eq!(drag("g:bar:m", 0.0, -200.0).state().gate.start, 4.0);
+    assert_eq!(
+        drag("g:bar:t:progress", 0.0, -50.0).state().task.progress,
+        0.75
+    );
+}
+
+/// What is dragged stays under the pointer when the page scrolls meanwhile.
+#[test]
+fn an_event_follows_the_page_scrolling_under_the_pointer() {
+    fn page(s: &Ui, cx: &Cx) -> El<Ui> {
+        let page = col()
+            .child(schedule(s, cx))
+            .child(el().h(900.0).shrink(0.0));
+        col()
+            .h(500.0)
+            .key("page")
+            .scroll_y()
+            .child(page.shrink(0.0))
+    }
+    let mut rt = still(page);
+    let r = rect(&mut rt, "c:ev:e");
+    let (x, y) = (r.x + r.w / 2.0, r.y + r.h / 2.0);
+    rt.pointer_down(x, y);
+    rt.pointer_move(x, y + 40.0);
+    rt.frame();
+    assert!(rt.scroll_by("page", 0.0, 80.0));
+    rt.advance(2.0);
+    rt.frame();
+    rt.pointer_up(x, y + 40.0);
+    rt.frame();
+    assert_eq!((rt.state().event.start, rt.state().event.end), (12.0, 13.0));
+}
+
+/// A press and a release on a page that still scrolls are a click, not a drag.
+#[test]
+fn a_click_while_the_page_scrolls_moves_no_event() {
+    fn page(s: &Ui, cx: &Cx) -> El<Ui> {
+        let page = col()
+            .child(schedule(s, cx))
+            .child(el().h(900.0).shrink(0.0));
+        col()
+            .h(500.0)
+            .key("page")
+            .scroll_y()
+            .child(page.shrink(0.0))
+    }
+    let mut rt = still(page);
+    let r = rect(&mut rt, "c:ev:e");
+    let (x, y) = (r.x + r.w / 2.0, r.y + r.h / 2.0);
+    rt.pointer_down(x, y);
+    assert!(rt.scroll_by("page", 0.0, 80.0));
+    rt.advance(2.0);
+    rt.frame();
+    rt.pointer_move(x + 1.0, y);
+    rt.pointer_up(x + 1.0, y);
+    rt.frame();
+    assert_eq!((rt.state().event.start, rt.state().event.end), (9.0, 10.0));
 }

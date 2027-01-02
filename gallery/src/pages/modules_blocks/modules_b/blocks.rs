@@ -13,7 +13,7 @@ use weft_kit::{
 
 use super::st;
 use crate::App;
-use crate::doc::{DocPage, Example, readout, stack};
+use crate::doc::{DocPage, Example, readout, stack, stage_w};
 
 /// What the block pages keep.
 pub struct BlocksState {
@@ -620,7 +620,12 @@ fn auth_words() -> AuthCardLabels {
 pub fn auth_card(s: &App, cx: &Cx) -> El<App> {
     let b = &s.modules_blocks.modules_b.blocks;
     // A sign-in card stands alone, centred, at the width it is used at.
-    let centred = |card: El<App>| row().w_full().justify(Justify::Center).child(card.w(380.0));
+    let centred = |card: El<App>| {
+        row()
+            .w_full()
+            .justify(Justify::Center)
+            .child(card.w(stage_w(cx, 380.0)))
+    };
     DocPage::of("auth-card")
         .example(
             Example::new(

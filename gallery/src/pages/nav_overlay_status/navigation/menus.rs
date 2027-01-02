@@ -10,7 +10,7 @@ use weft_kit::{
 
 use super::{model, st};
 use crate::App;
-use crate::doc::{DocPage, Example, caption, demos, note, say, with_note};
+use crate::doc::{DocPage, Example, caption, demos, note, say, stage_w, with_note};
 
 const RANGES: [&str; 4] = ["Day", "Week", "Month", "Year"];
 const SORTS: [&str; 3] = ["Newest", "Oldest", "Most viewed"];
@@ -106,7 +106,7 @@ pub fn segmented_control(s: &App, cx: &Cx) -> El<App> {
                             .selected(Some(m.align_seg))
                             .on_select(|s: &mut App, _, i| st(s).align_seg = i)
                             .build(cx)
-                            .w(360.0)
+                            .w(stage_w(cx, 360.0))
                         }),
                     )
                     .child(
@@ -121,14 +121,14 @@ pub fn segmented_control(s: &App, cx: &Cx) -> El<App> {
                         )
                         .selected(Some(0))
                         .build(cx)
-                        .w(360.0),
+                        .w(stage_w(cx, 360.0)),
                     )
                     .child(
                         Segmented::new("segmented-control-off", "Plan", ["Free", "Pro"])
                             .selected(Some(1))
                             .disabled(true)
                             .build(cx)
-                            .w(360.0),
+                            .w(stage_w(cx, 360.0)),
                     ),
             )
             .code(
@@ -205,7 +205,7 @@ pub fn segmented_control(s: &App, cx: &Cx) -> El<App> {
                                 .selected(Some(m.range))
                                 .on_select(|s: &mut App, _, i| st(s).range = i)
                                 .build(cx)
-                                .w(360.0)
+                                .w(stage_w(cx, 360.0))
                         }),
                     ),
             )
@@ -445,7 +445,7 @@ Dropdown::custom("account", "Account", row().child(Avatar::new("Ada Lovelace", "
                             .child(list("dropdown-conversations-rows", 12, |i| i, conversation)),
                     )
                     .build(cx)
-                    .w(340.0),
+                    .w(stage_w(cx, 340.0)),
             )
             .description("A menu opened from a row is drawn over the list, not cut by it.")
             .code(
@@ -495,7 +495,7 @@ pub fn option(s: &App, cx: &Cx) -> El<App> {
             .pad(t.spacing.s1)
             .child(col().w_full().gap(2.0).children(rows))
             .build(cx)
-            .w(340.0)
+            .w(stage_w(cx, 340.0))
     };
     let picks = ["Ada Lovelace", "Grace Hopper", "Alan Turing"];
     let initials = ["AL", "GH", "AT"];
@@ -682,7 +682,7 @@ pub fn context_menu(s: &App, cx: &Cx) -> El<App> {
         .key("context-menu-target")
         .focusable()
         .focus_ring(t.colors.focus_ring)
-        .w(360.0);
+        .w(stage_w(cx, 360.0));
     DocPage::of("context-menu")
         .example(
             Example::new(

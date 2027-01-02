@@ -11,7 +11,7 @@ use weft_kit::{
 
 use super::{TONES, st, st_mut};
 use crate::App;
-use crate::doc::{DocPage, Example, captioned, demos, note, readout, say};
+use crate::doc::{DocPage, Example, captioned, demos, note, readout, say, stage_w};
 
 /// The −10 % and +10 % buttons of the live progress examples.
 fn steppers(cx: &Cx, key: &str) -> El<App> {
@@ -306,7 +306,7 @@ pub fn skeleton(s: &App, cx: &Cx) -> El<App> {
     let d = st(s);
     let profile = if d.skeleton_loaded {
         col()
-            .w(320.0)
+            .w(stage_w(cx, 320.0))
             .gap(t.spacing.s3)
             .child(
                 User::new("Grace Hopper")
@@ -321,7 +321,7 @@ pub fn skeleton(s: &App, cx: &Cx) -> El<App> {
             )
     } else {
         col()
-            .w(320.0)
+            .w(stage_w(cx, 320.0))
             .gap(t.spacing.s3)
             .child(
                 row()
@@ -1118,7 +1118,7 @@ pub fn notification_stack(s: &App, cx: &Cx) -> El<App> {
                                 say(s, "notification-stack", format!("Pushed pushed-{n}"));
                             })
                             .build(cx)
-                            .w(420.0),
+                            .w(stage_w(cx, 420.0)),
                     )
                     .child(note(s, cx, "notification-stack", "Nothing done yet")),
             )
@@ -1140,7 +1140,7 @@ pub fn notification_stack(s: &App, cx: &Cx) -> El<App> {
                 NotificationStack::new("notification-stack-none", Vec::new(), false)
                     .empty_text("No active alerts.")
                     .build(cx)
-                    .w(420.0),
+                    .w(stage_w(cx, 420.0)),
             )
             .code(r#"NotificationStack::new("alerts", Vec::new(), false).empty_text("No active alerts.").build(cx)"#),
         )

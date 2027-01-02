@@ -10,7 +10,7 @@ use weft_kit::{
 
 use super::st;
 use crate::App;
-use crate::doc::{DocPage, Example, demos, readout, stack};
+use crate::doc::{DocPage, Example, demos, readout, stack, stage_w};
 
 /// What the studio pages keep.
 pub struct StudioState {
@@ -142,7 +142,7 @@ pub fn hotkey_sheet(s: &App, cx: &Cx) -> El<App> {
                 .max_height(260.0)
                 .on_filter(|s: &mut App, _, q| sd(s).hotkey_query = q)
                 .build(cx)
-                .w(440.0),
+                .w(stage_w(cx, 440.0)),
             )
             .description("Shortcuts by category, filtered as you type; the keys are drawn as Kbd.")
             .code(

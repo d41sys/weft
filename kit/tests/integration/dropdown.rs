@@ -3,7 +3,7 @@
 use crate::common;
 
 use common::{focused, has, key, node, rect};
-use weft::{Builtin, Cx, El, Runtime, col, text};
+use weft::{Builtin, Cross, Cx, El, Runtime, Side, col, text};
 use weft_kit::{Dropdown, DropdownModel, MenuOption};
 
 #[derive(Default)]
@@ -107,4 +107,53 @@ fn a_disabled_dropdown_shows_no_panel_even_when_told_open() {
     rt.advance(1.0);
     assert!(rt.rect_of("more:menu").is_none());
     assert!(has(&node(&mut rt, "more"), "collapsed"));
+}
+
+/// A menu that opens over its trigger grows from its foot, where the trigger is.
+#[test]
+fn a_menu_grows_from_the_side_its_trigger_is_on() {
+    fn above(s: &Ui, cx: &Cx) -> El<Ui> {
+        col().size(600.0, 400.0).pad_xy(250.0, 300.0).child(
+            Dropdown::new("sort", "Sort")
+                .items(vec![MenuOption::new("Newest"), MenuOption::new("Oldest")])
+                .placement(Side::Top, Cross::End)
+                .bind(&s.menu, |s: &mut Ui| &mut s.menu)
+                .build(cx),
+        )
+    }
+    let mut rt = Runtime::new(Ui::default(), above, (600.0, 400.0), 1.0, false);
+    rt.frame();
+    rt.update(|s, _| s.menu.open());
+    rt.frame();
+    let small = rect(&mut rt, "sort:menu");
+    rt.advance(1.0);
+    let whole = rect(&mut rt, "sort:menu");
+    assert!(small.h < whole.h, "it grows: {small:?} to {whole:?}");
+    let foot = (whole.bottom() - small.bottom()).abs();
+    let head = (whole.y - small.y).abs();
+    assert!(foot < 0.1 && head > 0.5, "{small:?} to {whole:?}");
+}
+
+/// One that has no room below its trigger opens above it, and grows from there.
+#[test]
+fn a_menu_that_turns_over_grows_from_its_foot() {
+    fn low(s: &Ui, cx: &Cx) -> El<Ui> {
+        col().size(600.0, 400.0).pad_xy(250.0, 350.0).child(
+            Dropdown::new("sort", "Sort")
+                .items(vec![MenuOption::new("Newest"), MenuOption::new("Oldest")])
+                .bind(&s.menu, |s: &mut Ui| &mut s.menu)
+                .build(cx),
+        )
+    }
+    let mut rt = Runtime::new(Ui::default(), low, (600.0, 400.0), 1.0, false);
+    rt.frame();
+    rt.update(|s, _| s.menu.open());
+    rt.frame();
+    let small = rect(&mut rt, "sort:menu");
+    rt.advance(1.0);
+    let whole = rect(&mut rt, "sort:menu");
+    assert!(whole.bottom() < rect(&mut rt, "sort").y, "{whole:?}");
+    let foot = (whole.bottom() - small.bottom()).abs();
+    let head = (whole.y - small.y).abs();
+    assert!(foot < 0.1 && head > 0.5, "{small:?} to {whole:?}");
 }

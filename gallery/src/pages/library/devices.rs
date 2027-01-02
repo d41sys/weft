@@ -774,7 +774,7 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
             };
             let strip = |bar: El<App>| {
                 col()
-                    .w(320.0)
+                    .w(stage_w(cx, 320.0))
                     .h(44.0)
                     .justify(Justify::Center)
                     .radius(t.radii.large)
@@ -1122,7 +1122,7 @@ HomeBar::new("home").on_press("Home", |s, _| s.go_home()).build(cx)"#,
         }
         "soft-keyboard" => {
             let field = row()
-                .w(320.0)
+                .w(stage_w(cx, 320.0))
                 .h(40.0)
                 .align(Align::Center)
                 .pad_xy(14.0, 0.0)

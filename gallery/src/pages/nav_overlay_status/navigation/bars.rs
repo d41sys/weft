@@ -9,7 +9,7 @@ use weft_kit::{
 
 use super::{model, st};
 use crate::App;
-use crate::doc::{DocPage, Example, caption, demos, note, say};
+use crate::doc::{DocPage, Example, caption, demos, note, say, stage_w};
 
 pub fn toolbar(s: &App, cx: &Cx) -> El<App> {
     let m = model(s);
@@ -136,7 +136,7 @@ pub fn action_bar(s: &App, cx: &Cx) -> El<App> {
                 })),
         )
         .build(cx)
-        .w(360.0);
+        .w(stage_w(cx, 360.0));
     let act = |id: &'static str, name: &'static str, glyph: Builtin| {
         ActionBarItem::new(id, name)
             .icon(glyph)
