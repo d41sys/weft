@@ -9,6 +9,7 @@ use weft::{
 };
 
 use crate::avatar::Avatar;
+use crate::breakpoint::{is_narrow, row_or_wrap};
 use crate::choice::Tone;
 use crate::glyphs::Glyph;
 use crate::link::{Link, LinkVariant};
@@ -209,13 +210,17 @@ impl<S: 'static> BlockQuote<S> {
         }
         if self.author.is_some() || self.source.is_some() {
             body = body.child(
-                attribution(cx, &k, self.author, self.author_role, self.source).margin_edges(
-                    Edges::top(if self.style == QuoteStyle::Pull {
+                attribution(cx, &k, self.author, self.author_role, self.source)
+                    .justify(if centred && is_narrow(cx) {
+                        Justify::Center
+                    } else {
+                        Justify::Start
+                    })
+                    .margin_edges(Edges::top(if self.style == QuoteStyle::Pull {
                         t.spacing.s3
                     } else {
                         t.spacing.s1
-                    }),
-                ),
+                    })),
             );
         }
 
@@ -313,7 +318,7 @@ impl<S: 'static> BlockQuote<S> {
 }
 
 /// Who said it and where it is from: the avatar, the name over the role, and after a hairline the
-/// source as a citation link or words.
+/// source as a citation link or words, which in a window under 560 px may take a line of its own.
 fn attribution<S: 'static>(
     cx: &Cx,
     key: &str,
@@ -323,7 +328,9 @@ fn attribution<S: 'static>(
 ) -> El<S> {
     let t = cx.theme();
     let c = &t.colors;
-    let mut by = row().gap(t.spacing.s3).align(Align::Center);
+    let mut by = row_or_wrap(is_narrow(cx))
+        .gap(t.spacing.s3)
+        .align(Align::Center);
     if let Some((name, picture)) = author {
         let mut avatar = Avatar::new(name.clone(), derive_initials(&name))
             .size(if role.is_some() { 36.0 } else { 24.0 });
@@ -346,10 +353,22 @@ fn attribution<S: 'static>(
                     .build(cx),
             );
         }
-        by = by.child(avatar.build(cx)).child(who);
-        if source.is_some() {
-            by = by.child(el().w(1.0).h(t.text.sm.line).fill(c.line_strong));
-        }
+        let avatar = avatar.build(cx);
+        by = if is_narrow(cx) {
+            // The name stays by its picture when the source goes on to the next line.
+            by.child(
+                row()
+                    .gap(t.spacing.s3)
+                    .align(Align::Center)
+                    .child(avatar)
+                    .child(who),
+            )
+        } else {
+            let line = || el().w(1.0).h(t.text.sm.line).fill(c.line_strong);
+            by.child(avatar)
+                .child(who)
+                .children(source.is_some().then(line))
+        };
     }
     if let Some((label, f)) = source {
         by = by.child(match f {

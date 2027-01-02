@@ -397,9 +397,13 @@ pub fn tooltip(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "tooltip-sides",
                 "Sides",
-                row()
+                // Beside each other in a narrow window the tips would lie on the buttons.
+                if crate::narrow(cx) {
+                    col().align(Align::Center).gap(t.spacing.s7)
+                } else {
+                    row().justify(Justify::SpaceAround)
+                }
                     .w_full()
-                    .justify(Justify::SpaceAround)
                     .pad_xy(t.spacing.s6, t.spacing.s6)
                     .children(sides.into_iter().map(|(key, words, side)| {
                         Tooltip::new(key, ghost(&format!("{key}-button"), words), words)
@@ -415,9 +419,14 @@ pub fn tooltip(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "tooltip-rich",
                 "Shortcut and description",
-                row()
+                // The open tips are at the right of their buttons, which a narrow window puts
+                // under each other.
+                if crate::narrow(cx) {
+                    col().align(Align::Start).gap(t.spacing.s7)
+                } else {
+                    row().gap(220.0)
+                }
                     .w_full()
-                    .gap(220.0)
                     .pad_xy(t.spacing.s4, t.spacing.s4)
                     .child(
                         Tooltip::new("tooltip-shortcut", ghost("tooltip-shortcut-button", "Save"), "Save")

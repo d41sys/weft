@@ -8,7 +8,7 @@ use weft_kit::{
 };
 
 use crate::App;
-use crate::doc::{DocPage, Example, demos, readout, stack};
+use crate::doc::{DocPage, Example, demos, readout, stack, stage_w};
 
 /// What the text and form pages keep.
 #[derive(Default)]
@@ -61,7 +61,7 @@ pub fn input(s: &App, cx: &Cx) -> El<App> {
                             .placeholder("Ada Lovelace")
                             .on_change(|s: &mut App, _, v| ts(s).name = v)
                             .build(cx)
-                            .w(WIDE),
+                            .w(stage_w(cx, WIDE)),
                         readout(
                             cx,
                             "input-name-readout",
@@ -109,19 +109,19 @@ pub fn input(s: &App, cx: &Cx) -> El<App> {
                             .clearable(true)
                             .on_change(|s: &mut App, _, v| ts(s).query = v)
                             .build(cx)
-                            .w(WIDE),
+                            .w(stage_w(cx, WIDE)),
                         TextInput::new("input-site", "Website", st.website.as_str())
                             .placeholder("example")
                             .prefix("https://")
                             .suffix(".com")
                             .on_change(|s: &mut App, _, v| ts(s).website = v)
                             .build(cx)
-                            .w(WIDE),
+                            .w(stage_w(cx, WIDE)),
                         TextInput::new("input-mail", "Email", "")
                             .placeholder("you@example.com")
                             .trailing_icon(Builtin::Mail)
                             .build(cx)
-                            .w(WIDE),
+                            .w(stage_w(cx, WIDE)),
                     ],
                 ),
             )
@@ -155,14 +155,14 @@ TextInput::new("site", "Website", s.site.as_str())
                                 st.revealed = !st.revealed;
                             })
                             .build(cx)
-                            .w(WIDE),
+                            .w(stage_w(cx, WIDE)),
                         TextInput::new("input-token", "API token", "sk-live-4f9a2c71")
                             .read_only(true)
                             .copyable(true)
                             .copied(st.token_copied)
                             .on_copy(|s: &mut App, _| ts(s).token_copied = true)
                             .build(cx)
-                            .w(WIDE),
+                            .w(stage_w(cx, WIDE)),
                     ],
                 ),
             )
@@ -297,7 +297,7 @@ pub fn input_shell(s: &App, cx: &Cx) -> El<App> {
                 .build(cx),
         )
         .build(cx)
-        .w(WIDE);
+        .w(stage_w(cx, WIDE));
     let frame = |key: &str, words: &str, shell: InputShell<App>| {
         shell
             .key(key)
@@ -425,7 +425,7 @@ pub fn field(s: &App, cx: &Cx) -> El<App> {
                 .error(error)
                 .required(true)
                 .build(cx)
-                .w(WIDE),
+                .w(stage_w(cx, WIDE)),
             )
             .description("Type two letters to see the error take the help line's place.")
             .code(
@@ -654,12 +654,12 @@ pub fn form_error_summary(s: &App, cx: &Cx) -> El<App> {
                         TextInput::new("summary-email", "Email", "ada@")
                             .invalid(true)
                             .build(cx)
-                            .w(WIDE),
+                            .w(stage_w(cx, WIDE)),
                         TextInput::new("summary-password", "Password", "short")
                             .password(true)
                             .invalid(true)
                             .build(cx)
-                            .w(WIDE),
+                            .w(stage_w(cx, WIDE)),
                         readout(
                             cx,
                             "summary-readout",

@@ -44,7 +44,10 @@ pub fn frame<S: 'static>(
 ) -> El<S> {
     let t = cx.theme();
     let c = &t.colors;
-    let side_w = 150.0;
+    // In a small window the sidebar is as wide as the lights and its words need, and the tabs
+    // have the whole title bar, which they scroll in.
+    let small = size.0 < 400.0;
+    let side_w = if small { 104.0 } else { 150.0 };
     // As high as the system's title bar, and as the tabs.
     let bar_h = inset.height.max(32.0);
     // The sidebar is a material under the title bar's height too, so the buttons float over it.
@@ -73,6 +76,16 @@ pub fn frame<S: 'static>(
     for item in ["Inbox", "Drafts", "Sent"] {
         sidebar = sidebar.child(text(item).font_size(t.text.sm.size).color(c.text_body));
     }
+    let tabs = Tabs::new(
+        "chrome-tabs",
+        "Open tabs",
+        chrome.tabs.iter().map(|name| TabItem::new(*name).id(*name)),
+    )
+    .variant(TabsVariant::Soft)
+    .selected(chrome.open)
+    .on_select(move |s, _, i| get(s).open = i)
+    .on_move(move |s, from, to| get(s).move_tab(from, to))
+    .build(cx);
     let titlebar = row()
         .key("chrome-titlebar")
         .titlebar()
@@ -80,27 +93,27 @@ pub fn frame<S: 'static>(
         .align(Align::Center)
         .gap(t.spacing.s4)
         // As far from the sidebar as an open tab is from the top.
-        .pad_xy(t.spacing.s1, 0.0)
-        .child(
-            Tabs::new(
-                "chrome-tabs",
-                "Open tabs",
-                chrome.tabs.iter().map(|name| TabItem::new(*name).id(*name)),
-            )
-            .variant(TabsVariant::Soft)
-            .selected(chrome.open)
-            .on_select(move |s, _, i| get(s).open = i)
-            .on_move(move |s, from, to| get(s).move_tab(from, to))
-            .build(cx),
+        .pad_xy(t.spacing.s1, 0.0);
+    let titlebar = if small {
+        titlebar.child(
+            row()
+                .key("chrome-tab-strip")
+                .w(0.0)
+                .grow(1.0)
+                .scroll_x()
+                .hide_bar_x()
+                .child(tabs.shrink(0.0)),
         )
-        .child(
+    } else {
+        titlebar.child(tabs).child(
             text("Drag here or double-click")
                 .max_lines(1)
                 .tooltip_when_cut()
                 .min_w(0.0)
                 .font_size(t.text.sm.size)
                 .color(c.text_muted),
-        );
+        )
+    };
     row().w(size.0).h(size.1).child(sidebar).child(
         col().grow(1.0).w(0.0).fill(c.page).child(titlebar).child(
             col().pad(t.spacing.s4).gap(t.spacing.s2).child(

@@ -6,10 +6,11 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Cap, Color, Cx, El, Family, Join, Key, Path, Point, Rect, Role, TextAlign,
-    col, el, icon, path, row, text, wrap_row,
+    Act, Align, Builtin, Cap, Color, Cx, El, Family, Join, Justify, Key, Path, Point, Rect, Role,
+    TextAlign, col, el, icon, path, row, text, wrap_row,
 };
 
+use crate::breakpoint::{is_under, row_or_col, row_or_wrap, scrolled_if};
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::Card;
 use crate::card::{CardStyle, card_frame};
@@ -151,6 +152,14 @@ impl<S: 'static> CtaBanner<S> {
         let l = self.labels;
 
         let badge = Tag::new(self.eyebrow).tone(Tone::Accent).build(cx);
+        // The pitch, a field and a button stand side by side: more than a phone needs.
+        let narrow = is_under(cx, 620.0);
+        // What goes on to a second line there is centred as the words over it are.
+        let lines = if narrow && !matches!(self.layout, CtaLayout::Split) {
+            Justify::Center
+        } else {
+            Justify::Start
+        };
 
         let mut pri = Button::new(format!("{}:pri", self.key), self.primary_cta)
             .variant(ButtonVariant::Primary)
@@ -159,7 +168,11 @@ impl<S: 'static> CtaBanner<S> {
             pri = pri.on_press(move |s, a| cb(s, a));
         }
 
-        let mut actions = row().align(Align::Center).gap(8.0).child(pri.build(cx));
+        let mut actions = row_or_wrap(narrow)
+            .align(Align::Center)
+            .justify(lines)
+            .gap(8.0)
+            .child(pri.build(cx));
 
         if let Some(sec_lbl) = self.secondary_cta {
             let mut sec = Button::new(format!("{}:sec", self.key), sec_lbl)
@@ -178,17 +191,25 @@ impl<S: 'static> CtaBanner<S> {
             if let Some(cb) = self.on_email {
                 f = f.on_change(move |s, a, v| cb(s, a, v));
             }
-            let input_shell = f.build(cx).w(220.0);
-            row()
-                .align(Align::Center)
-                .gap(8.0)
-                .child(input_shell)
-                .child(actions)
+            let input_shell = f.build(cx);
+            if narrow {
+                col()
+                    .w_full()
+                    .gap(8.0)
+                    .child(input_shell.w_full())
+                    .child(actions)
+            } else {
+                row()
+                    .align(Align::Center)
+                    .gap(8.0)
+                    .child(input_shell.w(220.0))
+                    .child(actions)
+            }
         } else {
             actions
         };
 
-        let mut bullet_row = wrap_row().gap(10.0);
+        let mut bullet_row = wrap_row().gap(10.0).justify(lines);
         for b in self.bullets {
             bullet_row = bullet_row.child(
                 row()
@@ -203,34 +224,36 @@ impl<S: 'static> CtaBanner<S> {
             CtaLayout::Split => card_frame(
                 t,
                 CardStyle::Raised,
-                row()
+                row_or_col(narrow)
                     .key(self.key)
                     .role(Role::Region)
                     .label(l.name)
                     .w_full()
                     .pad(18.0)
                     .gap(16.0)
-                    .align(Align::Center)
+                    .align(if narrow { Align::Start } else { Align::Center })
                     .child(
-                        col()
-                            .w(0.0)
-                            .grow(1.0)
-                            .align(Align::Start)
-                            .gap(6.0)
-                            // A Tag centres itself on the cross axis; the split pitch reads from the start.
-                            .child(badge.align_self(Align::Start))
-                            .child(
-                                text(self.title)
-                                    .font_size(t.text.lg.size)
-                                    .weight(t.text.weight.bold)
-                                    .color(c.text_strong),
-                            )
-                            .child(
-                                text(self.subtitle)
-                                    .font_size(t.text.xs.size)
-                                    .color(c.text_muted),
-                            )
-                            .child(bullet_row),
+                        if narrow {
+                            col().w_full()
+                        } else {
+                            col().w(0.0).grow(1.0)
+                        }
+                        .align(Align::Start)
+                        .gap(6.0)
+                        // A Tag centres itself on the cross axis; the split pitch reads from the start.
+                        .child(badge.align_self(Align::Start))
+                        .child(
+                            text(self.title)
+                                .font_size(t.text.lg.size)
+                                .weight(t.text.weight.bold)
+                                .color(c.text_strong),
+                        )
+                        .child(
+                            text(self.subtitle)
+                                .font_size(t.text.xs.size)
+                                .color(c.text_muted),
+                        )
+                        .child(bullet_row),
                     )
                     .child(action_block),
             ),
@@ -641,8 +664,27 @@ impl<S: 'static> ResourceDirectory<S> {
             }
             cell
         });
-        let bar = row().w_full().align(Align::Center).gap(6.0).child(tabs);
-        let bar = bar.child(el().grow(1.0)).child(
+        // Three cards on a line need more than a phone does.
+        let narrow = is_under(cx, 580.0);
+        let bar = if narrow {
+            col()
+                .w_full()
+                .align(Align::Start)
+                .gap(8.0)
+                .child(scrolled_if(
+                    narrow,
+                    format!("{}:cats-strip", self.key),
+                    tabs,
+                ))
+        } else {
+            row()
+                .w_full()
+                .align(Align::Center)
+                .gap(6.0)
+                .child(tabs)
+                .child(el().grow(1.0))
+        };
+        let bar = bar.child(
             text(format!("{} curated", visible.len()))
                 .tabular_nums()
                 .font_size(t.text.xs.size)
@@ -650,7 +692,8 @@ impl<S: 'static> ResourceDirectory<S> {
         );
 
         let mut grid = col().w_full().gap(8.0);
-        for chunk in visible.chunks(3) {
+        let per_line = if narrow { 1 } else { 3 };
+        for chunk in visible.chunks(per_line) {
             let mut r = row().w_full().gap(8.0);
             for item in chunk {
                 let mut save_btn = IconButton::new(
@@ -723,7 +766,7 @@ impl<S: 'static> ResourceDirectory<S> {
                         ),
                 );
             }
-            for _ in chunk.len()..3 {
+            for _ in chunk.len()..per_line {
                 r = r.child(el().w(0.0).grow(1.0));
             }
             grid = grid.child(r);

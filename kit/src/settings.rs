@@ -10,7 +10,7 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Color, Cx, El, Key, KeyEvent, Role, col, el, row, text};
 
-use crate::breakpoint::{Breakpoint, Layout};
+use crate::breakpoint::{Breakpoint, Layout, is_narrow, row_or_wrap};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::divider::Divider;
@@ -408,7 +408,7 @@ impl<S: 'static> SwatchPicker<S> {
         let outer = self.size + 6.0;
         let key = self.key.as_str().to_string();
         let ids: Vec<String> = self.swatches.iter().map(|sw| sw.id.clone()).collect();
-        let mut strip = row()
+        let mut strip = row_or_wrap(is_narrow(cx))
             .key(self.key.clone())
             .role(Role::RadioGroup)
             .label(self.label)

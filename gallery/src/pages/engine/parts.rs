@@ -1,7 +1,7 @@
 //! Small pieces the pages are made of. Each reads tokens from the theme it is given and has no
 //! colour of its own; the core knows nothing about buttons or sections.
 
-use weft::{Act, Color, ColorExt, Cx, El, Role, Theme, col, el, text};
+use weft::{Act, Align, Color, ColorExt, Cx, El, Role, Theme, col, el, row, text, wrap_row};
 use weft_kit::{Button, ButtonVariant, Switch};
 
 use crate::App;
@@ -36,6 +36,28 @@ pub fn card(t: &Theme) -> View {
         .fill(t.colors.raised)
         .border(1.0, t.colors.line)
         .radius(t.radii.large)
+}
+
+/// Two columns of sections beside each other, or under each other in a narrow window.
+pub fn columns(cx: &Cx, start: View, end: View) -> View {
+    let gap = cx.theme().spacing.s4;
+    if crate::narrow(cx) {
+        col().gap(gap).child(start.w_full()).child(end.w_full())
+    } else {
+        row().gap(gap).align(Align::Start).child(start).child(end)
+    }
+}
+
+/// A row of samples, which takes more than one line in a narrow window.
+pub fn samples(cx: &Cx) -> View {
+    if crate::narrow(cx) { wrap_row() } else { row() }
+}
+
+/// The width of a thing in a section: `preferred`, or what a narrow window leaves there.
+pub fn section_w(cx: &Cx, preferred: f32) -> f32 {
+    // The padding and the border of the card, at both sides.
+    let around = 2.0 * (cx.theme().spacing.s4 + 1.0);
+    crate::doc::stage_w(cx, preferred + around) - around
 }
 
 /// A card with a title over `body`.

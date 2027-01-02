@@ -5,6 +5,7 @@
 
 use weft::{Builtin, Color, Cx, El, Justify, Key, Role, col, el, icon, row, text};
 
+use crate::breakpoint::is_narrow;
 use crate::button::ButtonSize;
 use crate::choice::Tone;
 use crate::look::{
@@ -301,7 +302,16 @@ impl<S: 'static> SegmentTrack<S> {
                 })
                 .fold(56.0_f32, f32::max)
         });
-        let pad_x = if icons_only { 0.0 } else { t.spacing.s3 } + 1.0;
+        // Equal segments centre their words, so where there is little room the words can have
+        // the sides of their cell before they are cut.
+        let side = if icons_only {
+            0.0
+        } else if min_w.is_some() && is_narrow(cx) {
+            t.spacing.s1
+        } else {
+            t.spacing.s3
+        };
+        let pad_x = side + 1.0;
         for (i, seg) in self.segments.into_iter().enumerate() {
             let on = selected == Some(i);
             let accent_on = on && self.variant == SegmentedVariant::Accent;

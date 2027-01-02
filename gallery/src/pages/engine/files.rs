@@ -8,7 +8,7 @@ use weft::{
     el, icon, image, row, text, wrap_row,
 };
 
-use super::parts::{Kind, View, button, caption, section, tag};
+use super::parts::{Kind, View, button, caption, columns, samples, section, tag};
 use crate::App;
 
 /// A compact multi-colour vector emblem rendered via `Icon::from_svg` alongside the raster formats.
@@ -32,7 +32,7 @@ fn panels(s: &App, cx: &Cx) -> View {
         col()
             .gap(t.spacing.s3)
             .child(
-                row()
+                samples(cx)
                     .gap(t.spacing.s3)
                     .child(button(
                         cx,
@@ -107,7 +107,7 @@ fn windows(s: &App, cx: &Cx) -> View {
         col()
             .gap(t.spacing.s3)
             .child(
-                row()
+                samples(cx)
                     .gap(t.spacing.s3)
                     .align(Align::Center)
                     .child(button(
@@ -218,7 +218,7 @@ fn preview(s: &App, cx: &Cx) -> View {
     let fits = col()
         .gap(t.spacing.s3)
         .child(
-            row()
+            samples(cx)
                 .gap(t.spacing.s4)
                 .child(boxed("image-contain", "contain", ImageFit::Contain))
                 .child(boxed("image-cover", "cover", ImageFit::Cover))
@@ -227,8 +227,6 @@ fn preview(s: &App, cx: &Cx) -> View {
         .child(caption(t, said).key("image-state"));
     let formats = col()
         .gap(t.spacing.s3)
-        .grow(1.0)
-        .w(0.0)
         .child(
             wrap_row()
                 .gap(t.spacing.s1)
@@ -247,12 +245,16 @@ fn preview(s: &App, cx: &Cx) -> View {
     section(
         t,
         "Images",
-        row()
-            .gap(t.spacing.s4)
-            .align(Align::Stretch)
-            .child(fits)
-            .child(el().w(1.0).fill(c.line))
-            .child(formats),
+        if crate::narrow(cx) {
+            col().gap(t.spacing.s4).child(fits).child(formats)
+        } else {
+            row()
+                .gap(t.spacing.s4)
+                .align(Align::Stretch)
+                .child(fits)
+                .child(el().w(1.0).fill(c.line))
+                .child(formats.grow(1.0).w(0.0))
+        },
     )
 }
 
@@ -342,14 +344,14 @@ fn taking_out(s: &App, cx: &Cx) -> View {
         col()
             .gap(t.spacing.s3)
             .child(
-                row()
+                samples(cx)
                     .gap(t.spacing.s3)
                     .align(Align::Center)
                     .child(chip("drag-file", "Drag this file out").draggable_file("/tmp/notes.txt"))
                     .child(chip("drag-picture", "Drag this picture out").draggable_image(&s.engine.swatch)),
             )
             .child(
-                row()
+                samples(cx)
                     .gap(t.spacing.s3)
                     .child(button(cx, "reveal", "Show in the file manager", Kind::Secondary, false, |_, a| {
                         a.reveal_in_file_manager("/tmp/notes.txt")
@@ -389,7 +391,7 @@ fn zooming(s: &App, cx: &Cx) -> View {
                     }),
             )
             .child(
-                row()
+                samples(cx)
                     .gap(t.spacing.s3)
                     .child(button(
                         cx,
@@ -430,10 +432,12 @@ pub fn files(s: &App, cx: &Cx) -> View {
         .child(taking_out(s, cx))
         .child(zooming(s, cx))
         .child(
-            row()
-                .gap(t.spacing.s4)
-                .child(links(cx).grow(1.0).w(0.0))
-                .child(windows(s, cx).grow(1.0).w(0.0)),
+            columns(
+                cx,
+                links(cx).grow(1.0).w(0.0),
+                windows(s, cx).grow(1.0).w(0.0),
+            )
+            .align(Align::Stretch),
         )
         .child(super::system::notifications(s, cx))
         .child(super::system::secrets(s, cx))

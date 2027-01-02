@@ -6,13 +6,14 @@ use crate::common;
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 
-use common::{has, node};
+use common::{has, node, rect};
 use serde_json::Value;
 use weft::{Builtin, Cx, El, Role, Runtime, col, el, text};
 use weft_kit::{
-    AlarmFilter, AlarmList, CheckTree, CheckTreeNode, CodeBlock, CodeTab, FileDropzone,
-    FileDropzoneLabels, FunnelChart, FunnelStage, Nav, NavItem, OptionRow, ReactionBar,
-    ReactionItem, Split, SplitModel, StackedBar, StackedBarChart, StackedSeries, Tone,
+    Alarm, AlarmFilter, AlarmList, AlarmPriority, AlarmState, CheckTree, CheckTreeNode, CodeBlock,
+    CodeTab, FileDropzone, FileDropzoneLabels, FunnelChart, FunnelStage, Nav, NavItem, OptionRow,
+    ReactionBar, ReactionItem, Split, SplitModel, StackedBar, StackedBarChart, StackedSeries,
+    TokenGroup, TokenParityTable, TokenVariable, Tone,
 };
 
 /// Every word drawn in the node and under it.
@@ -202,6 +203,70 @@ fn the_filters_of_an_alarm_list_are_named_by_their_words() {
         let n = node(&mut rt, &format!("alarms:filter-{}", f.id()));
         assert_eq!(n["name"], format!("{} (0)", f.label()));
     }
+}
+
+/// A page with the padding of an app, and the one part on it.
+struct Page(fn(&Cx) -> El<Page>);
+
+impl Page {
+    /// The page in a window `w` px wide.
+    fn at(w: f32, part: fn(&Cx) -> El<Page>) -> Runtime<Page> {
+        fn view(page: &Page, cx: &Cx) -> El<Page> {
+            col().w_full().pad(16.0).child((page.0)(cx))
+        }
+        let mut rt = Runtime::new(Page(part), view, (w, 600.0), 1.0, false);
+        rt.frame();
+        rt
+    }
+}
+
+/// The last column of a table is in sight in half a laptop's screen, and a phone scrolls to it.
+/// `columns` is the area the table scrolls in, `last` something in the last column.
+fn the_last_column_is_reached(part: fn(&Cx) -> El<Page>, columns: &str, last: &str) {
+    let mut rt = Page::at(700.0, part);
+    let (room, cell) = (rect(&mut rt, columns), rect(&mut rt, last));
+    let gap = room.right() - cell.right();
+    assert!(
+        (0.0..=16.0).contains(&gap),
+        "at 700 px the last column ends {gap} px before the side of the table"
+    );
+
+    let mut rt = Page::at(390.0, part);
+    let (room, cell) = (rect(&mut rt, columns), rect(&mut rt, last));
+    assert!(cell.right() > room.right(), "a phone has no room for it");
+    assert!(rt.wheel(room.x + 20.0, room.y + 20.0, -2000.0, 0.0));
+    rt.frame();
+    let cell = rect(&mut rt, last);
+    assert!(
+        cell.x >= room.x && cell.right() <= room.right(),
+        "scrolled to the end it is in sight: {cell:?} in {room:?}"
+    );
+}
+
+#[test]
+fn the_acknowledge_button_of_an_alarm_is_reached_in_a_small_window() {
+    fn part(cx: &Cx) -> El<Page> {
+        let alarm = Alarm::new(
+            "pt",
+            "PT-101",
+            "Reactor pressure high",
+            AlarmPriority::Emergency,
+            AlarmState::ActiveUnack,
+        )
+        .area("Reactor")
+        .value("18.4 bar");
+        AlarmList::new("alarms", "Alarms", [alarm]).build(cx)
+    }
+    the_last_column_is_reached(part, "alarms:columns", "alarms:ack-pt");
+}
+
+#[test]
+fn the_parity_of_a_token_is_reached_in_a_small_window() {
+    fn part(cx: &Cx) -> El<Page> {
+        let token = TokenVariable::new("radius.control", TokenGroup::Radius, "6 px", "6 px", true);
+        TokenParityTable::new("parity", [token], None).build(cx)
+    }
+    the_last_column_is_reached(part, "parity-columns", "parity-tok-radius.control");
 }
 
 #[test]

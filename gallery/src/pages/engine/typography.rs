@@ -2,9 +2,10 @@
 
 use weft::{Align, Cx, Family, Line, Theme, col, rich, row, span, text};
 
-use super::parts::{View, caption, section, tag, well};
+use super::parts::{View, caption, columns, samples, section, tag, well};
 
-fn wrapping(t: &Theme) -> View {
+fn wrapping(cx: &Cx) -> View {
+    let t = cx.theme();
     let para = "Text wraps to the width it is given. Layout asks for the height that width needs, \
                 so a paragraph never runs past its box and a narrower box only gets taller.";
     let at = |w: f32| {
@@ -22,7 +23,7 @@ fn wrapping(t: &Theme) -> View {
     section(
         t,
         "Wrapping",
-        row()
+        samples(cx)
             .gap(t.spacing.s3)
             .align(Align::Start)
             .child(at(220.0))
@@ -104,7 +105,8 @@ fn serif(t: &Theme) -> View {
 
 /// OpenType features: figures that line up, ligatures, small capitals and a stylistic set. A
 /// font that has not a feature draws as it did.
-fn features(t: &Theme) -> View {
+fn features(cx: &Cx) -> View {
+    let t = cx.theme();
     let c = &t.colors;
     let size = t.text.md.size;
     let numbers = |key: &str, tabular: bool| {
@@ -135,14 +137,16 @@ fn features(t: &Theme) -> View {
         col()
             .gap(t.spacing.s3)
             .child(
-                row()
+                samples(cx)
                     .gap(t.spacing.s6)
+                    .line_gap(t.spacing.s3)
                     .child(column("proportional", numbers("feat-prop", false)))
                     .child(column("tabular_nums", numbers("feat-tab", true))),
             )
             .child(
-                row()
+                samples(cx)
                     .gap(t.spacing.s6)
+                    .line_gap(t.spacing.s3)
                     .child(column(
                         "small_caps",
                         serif("feat-small", text("Small Capitals").small_caps()),
@@ -179,7 +183,8 @@ fn features(t: &Theme) -> View {
 }
 
 /// The styles of underline and strikethrough, with a colour and a thickness of their own.
-fn lines(t: &Theme) -> View {
+fn lines(cx: &Cx) -> View {
+    let t = cx.theme();
     let c = &t.colors;
     let sample = |key: &str, line: Line, name: &str| {
         rich([span(name).underline_with(line)])
@@ -194,8 +199,9 @@ fn lines(t: &Theme) -> View {
         col()
             .gap(t.spacing.s2)
             .child(
-                row()
+                samples(cx)
                     .gap(t.spacing.s4)
+                    .line_gap(t.spacing.s1)
                     .child(sample("line-solid", Line::solid(), "solid"))
                     .child(sample("line-double", Line::double(), "double"))
                     .child(sample("line-dotted", Line::dotted(), "dotted"))
@@ -228,24 +234,20 @@ fn lines(t: &Theme) -> View {
 
 pub fn typography(cx: &Cx) -> View {
     let t = cx.theme();
-    row()
-        .gap(t.spacing.s4)
-        .align(Align::Start)
-        .child(
-            col()
-                .w(0.0)
-                .grow(1.0)
-                .gap(t.spacing.s4)
-                .child(wrapping(t))
-                .child(features(t)),
-        )
-        .child(
-            col()
-                .w(300.0)
-                .shrink(0.0)
-                .gap(t.spacing.s4)
-                .child(tracking(t))
-                .child(serif(t))
-                .child(lines(t)),
-        )
+    columns(
+        cx,
+        col()
+            .w(0.0)
+            .grow(1.0)
+            .gap(t.spacing.s4)
+            .child(wrapping(cx))
+            .child(features(cx)),
+        col()
+            .w(300.0)
+            .shrink(0.0)
+            .gap(t.spacing.s4)
+            .child(tracking(t))
+            .child(serif(t))
+            .child(lines(cx)),
+    )
 }
