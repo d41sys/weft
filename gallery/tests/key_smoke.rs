@@ -356,15 +356,21 @@ fn lines_reach_the_areas() {
 fn a_return_still_held_runs_no_command() {
     const PAGE: &str = "kbar";
     let dir = Scratch::new();
-    let open = click(&page_tree(&dir, PAGE), "kbar-open");
+    let page = page_tree(&dir, PAGE);
 
-    let held = format!("{open}wait 400\nkey Enter repeat\nkey Enter repeat\n");
+    // One only: a second, had the first run a command, would press the button that opens the
+    // palette again.
+    let held = format!(
+        "{}wait 400\nkey Enter repeat\nwait 400\n",
+        click(&page, "kbar-open")
+    );
     let tree = play(&dir, PAGE, "held", &held);
     assert_eq!(
         focused_key(&tree).as_deref(),
         Some("kbar-dialog:cmd:search"),
         "the palette is open still"
     );
+    assert_eq!(text(&tree, "kbar-last"), text(&page, "kbar-last"));
 
     let tree = play(
         &dir,
