@@ -2,7 +2,9 @@
 //! see of it, through the runtime's input and its tree.
 
 use serde_json::Value;
-use weft_core::{Color, Cursor, Cx, El, KeyEvent, Mods, Runtime, col, el, text_area, text_field};
+use weft_core::{
+    Color, Cursor, Cx, El, KeyEvent, Mods, Runtime, col, el, row, text, text_area, text_field,
+};
 use weft_gfx::{Cmd, DisplayList, Paint};
 
 #[derive(Default)]
@@ -1373,4 +1375,49 @@ fn disabled_and_ancestor_disabled_fields_block_edit_commands_and_ime() {
     assert!(rt.blink_delay().is_none());
     assert_eq!(rt.state().nested, "world");
     assert_eq!(rt.state().changes, changes_before);
+}
+
+/// A text area in one of the boxes one is put in.
+struct Page {
+    place: usize,
+    text: String,
+}
+
+fn page(s: &Page, _: &Cx) -> El<Page> {
+    let area = text_area("area")
+        .pad(8.0)
+        .max_rows(12)
+        .value(&s.text)
+        .on_change(|s: &mut Page, _, new| s.text = new.to_string());
+    let label = text("Label");
+    let whole = || col().w_full();
+    match s.place {
+        0 => whole().child(area.w_full()),
+        1 => whole().child(area.w(240.0)),
+        2 => whole().child(label).child(row().child(area.grow(1.0))),
+        3 => row().w_full().child(col().w(60.0)).child(
+            col()
+                .grow(1.0)
+                .child(row().child(area.grow(1.0)).child(label)),
+        ),
+        _ => whole().h_full().child(area.w_full().grow(1.0)),
+    }
+}
+
+/// A key pressed in a paragraph has it laid out at the width it has, not at every width on the
+/// way to it: a long one takes longest at no width at all.
+#[test]
+fn a_key_lays_the_text_out_once() {
+    let mut seen = Vec::new();
+    for place in 0..5 {
+        let text = "some words (and marks), again ".repeat(40);
+        let mut rt = Runtime::new(Page { place, text }, page, (420.0, 560.0), 1.0, false);
+        assert!(rt.focus("area"));
+        rt.frame();
+        let before = rt.stats().texts_shaped;
+        assert!(rt.type_text("x"));
+        rt.frame();
+        seen.push(rt.stats().texts_shaped - before);
+    }
+    assert_eq!(seen, [1; 5]);
 }
