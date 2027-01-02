@@ -3,7 +3,7 @@
 use serde_json::Value;
 use weft_core::{
     Align, Color, Cursor, Cx, DragEvent, DragPhase, El, GestureEvent, GesturePhase, GestureStep,
-    Justify, KeyEvent, Point, Runtime, Size, WheelEvent, col, el, row, text,
+    Justify, KeyEvent, Point, Runtime, Size, WheelEvent, col, el, row, text, text_field,
 };
 use weft_gfx::{Cmd, DisplayList, Paint};
 
@@ -520,6 +520,40 @@ fn a_focused_element_that_becomes_disabled_lets_go_of_the_focus() {
     assert!(rt.press_key("lock"));
     rt.tree();
     assert_eq!(rt.focused(), None);
+}
+
+#[test]
+fn a_press_in_a_control_goes_to_the_field_in_it() {
+    fn view(off: &bool, _: &Cx) -> El<bool> {
+        col().child(
+            row()
+                .key("box")
+                .press_to_field()
+                .size(200.0, 40.0)
+                .child(el().key("picture").size(40.0, 40.0))
+                .child(el().key("button").focusable().size(40.0, 40.0))
+                .child(
+                    text_field("field")
+                        .value("hi")
+                        .disabled(*off)
+                        .size(80.0, 40.0),
+                ),
+        )
+    }
+    let mut rt = Runtime::new(false, view, (300.0, 100.0), 1.0, false);
+    let press = |rt: &mut Runtime<bool>, x: f32, y: f32| {
+        rt.pointer_down(x, y);
+        rt.pointer_up(x, y);
+        rt.focused().map(|k| k.as_str().to_string())
+    };
+    assert_eq!(press(&mut rt, 20.0, 20.0).as_deref(), Some("field"));
+    assert_eq!(press(&mut rt, 60.0, 20.0).as_deref(), Some("button"));
+    assert_eq!(press(&mut rt, 190.0, 20.0).as_deref(), Some("field"));
+    assert_eq!(press(&mut rt, 250.0, 80.0), None, "outside it");
+
+    rt.update(|off, _| *off = true);
+    rt.frame();
+    assert_eq!(press(&mut rt, 20.0, 20.0), None, "the field is off");
 }
 
 #[test]

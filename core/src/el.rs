@@ -790,6 +790,9 @@ pub(crate) struct Props {
     pub pressed_scale: Option<f32>,
     pub cursor: Option<Cursor>,
     pub focusable: bool,
+    /// A press in the element that reaches nothing that takes the focus is for the text field
+    /// in it (`press_to_field`).
+    pub press_to_field: bool,
     pub disabled: bool,
     /// When `true`, pointer hit-testing skips this element and its subtree (`pointer-events: none`).
     pub ignore_pointer: bool,
@@ -1123,6 +1126,7 @@ fn plain(dir: Dir, text: Option<String>) -> Props {
         yield_fill: None,
         cursor: None,
         focusable: false,
+        press_to_field: false,
         disabled: false,
         ignore_pointer: false,
         focus_ring: None,
@@ -2046,6 +2050,16 @@ impl<S> El<S> {
     #[track_caller]
     pub fn focusable(mut self) -> Self {
         self.p().focusable = true;
+        self
+    }
+
+    /// A press in the element gives the focus to the first text field in it, unless it lands on
+    /// something that takes the focus itself. For a control drawn round a field: a press on its
+    /// picture, its padding or a heading in it then does not stop the typing. The caret stays
+    /// where it was.
+    #[track_caller]
+    pub fn press_to_field(mut self) -> Self {
+        self.p().press_to_field = true;
         self
     }
 

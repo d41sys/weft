@@ -360,6 +360,7 @@ impl<S: 'static> Command<S> {
         card.key(self.key)
             .role(Role::Group)
             .label("Command menu")
+            .press_to_field()
             .w_full()
             .clip()
             .child(header)
