@@ -257,10 +257,11 @@ impl Page {
                         meta: e.meta_key(),
                         alt_graph: e.get_modifier_state("AltGraph"),
                         composing: e.is_composing() || e.key_code() == 229,
+                        repeat: e.repeat(),
                     };
                     if let Some(chord) = browser::key_event(&dom, apple)
                         && browser::is_paste(&chord)
-                        && !e.repeat()
+                        && !chord.repeat
                     {
                         e.prevent_default();
                         e.stop_propagation();

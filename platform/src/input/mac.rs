@@ -859,7 +859,10 @@ extern "C" fn key_down(this: *mut AnyObject, _: Sel, event: *mut AnyObject) {
     let Some(key) = key_name(event, mods) else {
         return;
     };
-    if with_scene(this, |s| s.key_down(&KeyEvent { key, mods })).is_some() {
+    // SAFETY: a plain getter of an event that is a key's, which `keyDown:` is called with.
+    let repeat: bool = unsafe { msg_send![event, isARepeat] };
+    let key = KeyEvent { key, mods, repeat };
+    if with_scene(this, |s| s.key_down(&key)).is_some() {
         changed(this);
     }
 }

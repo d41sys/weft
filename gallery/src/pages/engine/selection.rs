@@ -142,6 +142,7 @@ mod tests {
             assert!(rt.key_down(&KeyEvent {
                 key: "ArrowRight".to_string(),
                 mods: shift,
+                repeat: false,
             }));
         }
         assert!(

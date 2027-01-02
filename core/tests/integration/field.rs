@@ -134,6 +134,7 @@ fn chord(rt: &mut Runtime<Form>, name: &str, mods: Mods) {
     rt.key_down(&KeyEvent {
         key: name.to_string(),
         mods,
+        repeat: false,
     });
 }
 

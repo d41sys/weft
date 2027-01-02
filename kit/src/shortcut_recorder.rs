@@ -314,6 +314,7 @@ mod tests {
                 shift: true,
                 ..Mods::default()
             },
+            repeat: false,
         };
         let got = m.handle_key(&ev).flatten().unwrap();
         assert_eq!(got.keycaps(), vec!["⇧", "⌘", "K"]);
