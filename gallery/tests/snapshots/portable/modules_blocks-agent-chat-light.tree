@@ -431,11 +431,11 @@ generic @0,0,1100,900
                     text @993.37,516,27.63,14 t="Copy"
                   generic #answer:md/b4/body @576,539,457,44 sc=0,0,0,0 end
                    text #answer:md/b4/code @588,551,155.73,20 t="cargo test -p app sidebar"
-                generic @575,584,459,28
-                 button #chat:e:answer:copy @575,588,24,24 lb="Copy reply" tab
-                  image @580,593,14,14 deco
-                 button #chat:e:answer:regen @603,588,24,24 lb="Regenerate" tab
-                  image @608,593,14,14 deco
+                generic @570,584,464,28
+                 button #chat:e:answer:copy @570,588,24,24 lb="Copy reply" tab
+                  image @575,593,14,14 deco
+                 button #chat:e:answer:regen @598,588,24,24 lb="Regenerate" tab
+                  image @603,593,14,14 deco
            generic #chat:dock @551,632,507,90
             status #chat:announce:1 @551,632,1,1 lb="Reply finished"
              generic @551,632,1,0

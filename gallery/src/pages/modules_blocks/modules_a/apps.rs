@@ -60,7 +60,7 @@ pub fn calendar(s: &App, cx: &Cx) -> El<App> {
                         .today(DateValue::new(2026, 12, 8))
                         .now(CalendarTime::new(DateValue::new(2026, 12, 8), 10, 40))
                         // As wide as the page leaves it, up to 660 px: below 640 it narrows.
-                        .size((cx.size().0 - 440.0).clamp(320.0, 660.0), 480.0)
+                        .size((cx.size().0 - 440.0).clamp(stage_w(cx, 320.0), 660.0), 480.0)
                         .hour_height(24.0)
                         .on_change(|s: &mut App, _, id| {
                             st(s).calendar_last = format!("Changed {id}")
@@ -99,7 +99,7 @@ Calendar::new("calendar", &labels, &s.calendar, |s: &mut App| &mut s.calendar)
                 })
                 .today(DateValue::new(2026, 12, 8))
                 .now(CalendarTime::new(DateValue::new(2026, 12, 8), 10, 40))
-                .size(340.0, 560.0)
+                .size(stage_w(cx, 340.0), 560.0)
                 .hour_height(24.0)
                 .on_open(|s: &mut App, _, id| st(s).calendar_last = format!("Opened {id}"))
                 .build(cx),

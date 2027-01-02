@@ -9,6 +9,7 @@ use weft::{
     VideoPhase, VideoState, col, el, format_time, icon, overlay, row, text, video,
 };
 
+use crate::breakpoint::is_narrow;
 use crate::button::{ButtonSize, IconButton};
 use crate::look::quick;
 use crate::meter::LinearGauge;
@@ -396,27 +397,51 @@ impl<S: 'static> MediaControls<S> {
                 .shrink(0.0)
         };
 
-        row()
-            .key(format!("{key}:bar"))
+        let time = clock("time", format_time(position));
+        let length = clock(
+            "length",
+            state
+                .duration
+                .map_or_else(|| "–:––".to_string(), format_time),
+        );
+        let line = || row().gap(t.spacing.s2).align(Align::Center);
+        let bar = if is_narrow(cx) {
+            // The track keeps a length to drag along on a line of its own, over the buttons.
+            col()
+                .gap(t.spacing.s1)
+                .child(
+                    line()
+                        .w_full()
+                        .pad_xy(t.spacing.s1, 0.0)
+                        .child(time)
+                        .child(scrubber)
+                        .child(length.text_align(weft::TextAlign::End)),
+                )
+                .child(
+                    line()
+                        .w_full()
+                        .child(play_button)
+                        .child(mute_button)
+                        .child(volume)
+                        .child(el().grow(1.0))
+                        .child(full_button),
+                )
+        } else {
+            line()
+                .child(play_button)
+                .child(time.text_align(weft::TextAlign::End))
+                .child(scrubber)
+                .child(length)
+                .child(mute_button)
+                .child(volume)
+                .child(full_button)
+        };
+        bar.key(format!("{key}:bar"))
             .role(Role::Toolbar)
             .label("Playback controls")
-            .gap(t.spacing.s2)
-            .align(Align::Center)
             .pad(6.0)
             .fill(c.raised)
             .radius(t.radii.medium)
-            .child(play_button)
-            .child(clock("time", format_time(position)).text_align(weft::TextAlign::End))
-            .child(scrubber)
-            .child(clock(
-                "length",
-                state
-                    .duration
-                    .map_or_else(|| "–:––".to_string(), format_time),
-            ))
-            .child(mute_button)
-            .child(volume)
-            .child(full_button)
             .animate(quick(t))
             .color(ink)
     }

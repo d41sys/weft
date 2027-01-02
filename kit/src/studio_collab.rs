@@ -15,6 +15,7 @@ use weft::{
 };
 
 use crate::board::finite_f32;
+use crate::breakpoint::{is_narrow, row_or_wrap};
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::Tone;
@@ -496,7 +497,10 @@ impl<S: 'static> Scrubber<S> {
         let ph_frac = ((ph - win_start) / eff_span).clamp(0.0, 1.0) as f32;
 
         // Top transport & zoom header bar
-        let mut header = row().w_full().align(Align::Center).gap(8.0);
+        let mut header = row_or_wrap(is_narrow(cx))
+            .w_full()
+            .align(Align::Center)
+            .gap(8.0);
         if let Some(toggle) = self.on_toggle_play {
             header = header.child(
                 IconButton::new(
@@ -595,7 +599,8 @@ impl<S: 'static> Scrubber<S> {
 
         // Time ruler + track lanes
         let gutter_w = 104.0_f32;
-        let ticks = 5usize;
+        // A narrow window has room for three times along the ruler.
+        let ticks = if is_narrow(cx) { 2usize } else { 5 };
         let tick_ms = eff_span / ticks as f64;
         let whole = |ms: f64| ((ms / 100.0).round() as u64).is_multiple_of(10);
         let ticks_in_tenths = !(0..=ticks).all(|i| whole(win_start + i as f64 * tick_ms));
@@ -2280,7 +2285,10 @@ impl<S: 'static> MediaLibrary<S> {
             .child(view_toggle);
 
         // Kind filter pills strip
-        let mut filter_row = row().w_full().align(Align::Center).gap(6.0);
+        let mut filter_row = row_or_wrap(is_narrow(cx))
+            .w_full()
+            .align(Align::Center)
+            .gap(6.0);
         let mk_kind_pill = |kid: &str, label: String, target: Option<MediaKind>| -> El<S> {
             let mut pill = Tag::new(label.clone())
                 .key(format!("{k}:{kid}"))
@@ -2385,7 +2393,8 @@ impl<S: 'static> MediaLibrary<S> {
         } else {
             match self.view_mode {
                 MediaViewMode::Grid => {
-                    let cols = 3usize;
+                    let narrow = is_narrow(cx);
+                    let cols = if narrow { 2usize } else { 3 };
                     let mut grid = col().w_full().gap(10.0);
                     for chunk in filtered_indices.chunks(cols) {
                         let mut grid_row = row().w_full().gap(10.0);
@@ -2453,9 +2462,13 @@ impl<S: 'static> MediaLibrary<S> {
                                         .gap(6.0)
                                         .child(
                                             text(
-                                                asset.dimensions.clone().unwrap_or_else(|| {
-                                                    asset.kind.label().to_string()
-                                                }),
+                                                asset
+                                                    .dimensions
+                                                    .clone()
+                                                    .filter(|_| !narrow)
+                                                    .unwrap_or_else(|| {
+                                                        asset.kind.label().to_string()
+                                                    }),
                                             )
                                             .grow(1.0)
                                             .font_size(t.text.xs.size)
@@ -2471,6 +2484,17 @@ impl<S: 'static> MediaLibrary<S> {
                                                 .shrink(0.0),
                                         ),
                                 );
+                            // Two on a line have no room for its size on screen by its size on
+                            // disk.
+                            if narrow && let Some(d) = &asset.dimensions {
+                                card = card.child(
+                                    text(d.clone())
+                                        .font_size(t.text.xs.size)
+                                        .family(Family::Mono)
+                                        .color(c.text_muted)
+                                        .max_lines(1),
+                                );
+                            }
 
                             if let Some(ref on_sel) = self.on_toggle_select {
                                 let f = Rc::clone(on_sel);
@@ -2489,6 +2513,7 @@ impl<S: 'static> MediaLibrary<S> {
                     grid
                 }
                 MediaViewMode::List => {
+                    let narrow = is_narrow(cx);
                     let mut list = col().w_full().gap(4.0);
                     for &idx in &filtered_indices {
                         let asset = &self.assets[idx];
@@ -2496,9 +2521,30 @@ impl<S: 'static> MediaLibrary<S> {
                         let is_sel = self.selected.contains(&aid);
                         let tone = asset.tone.unwrap_or_else(|| asset.kind.tone());
 
+                        let name = text(asset.name.clone())
+                            .font_size(t.text.sm.size)
+                            .weight(t.text.weight.medium)
+                            .color(c.text_strong)
+                            .max_lines(1);
+                        let name = if narrow {
+                            // What has no room beside the name goes under it.
+                            let kind = asset.kind.label();
+                            let about = match &asset.dimensions {
+                                Some(d) => format!("{kind} · {d}"),
+                                None => kind.to_string(),
+                            };
+                            col().w(0.0).gap(2.0).child(name).child(
+                                text(about)
+                                    .font_size(t.text.xs.size)
+                                    .color(c.text_muted)
+                                    .max_lines(1),
+                            )
+                        } else {
+                            name
+                        };
                         let item_row = row()
                             .w_full()
-                            .h(38.0)
+                            .h(if narrow { 50.0 } else { 38.0 })
                             .pad_xy(10.0, 0.0)
                             .gap(10.0)
                             .align(Align::Center)
@@ -2528,27 +2574,20 @@ impl<S: 'static> MediaLibrary<S> {
                                             .el(),
                                     ),
                             )
-                            .child(
-                                text(asset.name.clone())
-                                    .grow(1.0)
-                                    .font_size(t.text.sm.size)
-                                    .weight(t.text.weight.medium)
-                                    .color(c.text_strong)
-                                    .max_lines(1),
-                            )
-                            .child(
+                            .child(name.grow(1.0))
+                            .children((!narrow).then(|| {
                                 Tag::new(asset.kind.label())
                                     .tone(tone)
                                     .size(TagSize::Small)
-                                    .build(cx),
-                            )
-                            .child(
+                                    .build(cx)
+                            }))
+                            .children((!narrow).then(|| {
                                 text(asset.dimensions.clone().unwrap_or_default())
                                     .font_size(t.text.xs.size)
                                     .family(Family::Mono)
                                     .color(c.text_muted)
-                                    .shrink(0.0),
-                            )
+                                    .shrink(0.0)
+                            }))
                             .child(
                                 text(asset.size.clone())
                                     .font_size(t.text.xs.size)

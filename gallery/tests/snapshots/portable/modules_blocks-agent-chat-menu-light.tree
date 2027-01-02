@@ -345,11 +345,11 @@ generic @0,0,1100,900
                     text @993.37,366,27.63,14 t="Copy"
                   generic #answer:md/b4/body @576,389,457,44 sc=0,0,0,0 end
                    text #answer:md/b4/code @588,401,155.73,20 t="cargo test -p app sidebar"
-                generic @575,434,459,28
-                 button #chat:e:answer:copy @575,438,24,24 lb="Copy reply" tab
-                  image @580,443,14,14 deco
-                 button #chat:e:answer:regen @603,438,24,24 lb="Regenerate" tab
-                  image @608,443,14,14 deco
+                generic @570,434,464,28
+                 button #chat:e:answer:copy @570,438,24,24 lb="Copy reply" tab
+                  image @575,443,14,14 deco
+                 button #chat:e:answer:regen @598,438,24,24 lb="Regenerate" tab
+                  image @603,443,14,14 deco
               generic #chat:row:8 @563,470,483,62 i=8
                article #chat:e:sent-1 @563,486,483,38 lb="You said"
                 text @575,494,459,22 t="Update the docs too"
@@ -357,11 +357,11 @@ generic @0,0,1100,900
                article #chat:e:reply-1 @563,532,483,88 lb="Reply"
                 generic #reply-1:md @575,540,459,44
                  text #reply-1:md/b1 @575,540,459,44 t="This page plays a script, so it cannot act on that, but the message is in the transcript."
-                generic @575,584,459,28
-                 button #chat:e:reply-1:copy @575,588,24,24 lb="Copy reply" tab
-                  image @580,593,14,14 deco
-                 button #chat:e:reply-1:regen @603,588,24,24 lb="Regenerate" tab
-                  image @608,593,14,14 deco
+                generic @570,584,464,28
+                 button #chat:e:reply-1:copy @570,588,24,24 lb="Copy reply" tab
+                  image @575,593,14,14 deco
+                 button #chat:e:reply-1:regen @598,588,24,24 lb="Regenerate" tab
+                  image @603,593,14,14 deco
            generic #chat:dock @551,632,507,90
             status #chat:announce:2 @551,632,1,1 lb="Reply finished"
              generic @551,632,1,0

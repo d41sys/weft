@@ -160,7 +160,17 @@ pub fn flex(s: &App, cx: &Cx) -> El<App> {
                     .build(cx)
             }));
 
-    let width = if ls.flex_width == 0 { 600.0 } else { 360.0 };
+    let width = stage_w(cx, if ls.flex_width == 0 { 600.0 } else { 360.0 });
+    // A third of the row each, and all of the column's width.
+    let stacks = Breakpoint::of(width).at_most(Breakpoint::Xs);
+    let share = |words: &str| {
+        let part = cell(cx, words);
+        if stacks {
+            part.w_full()
+        } else {
+            part.w(0.0).grow(1.0)
+        }
+    };
     let responsive = col()
         .gap(t.spacing.s3)
         .child(
@@ -177,7 +187,7 @@ pub fn flex(s: &App, cx: &Cx) -> El<App> {
                     .axis_at(Breakpoint::Xs, FlexAxis::Column)
                     .width_hint(width)
                     .gap(Space::S2)
-                    .children(["Name", "Email", "Role"].map(|w| cell(cx, w).w(0.0).grow(1.0)))
+                    .children(["Name", "Email", "Role"].map(share))
                     .build(cx),
             ),
         )
@@ -305,7 +315,7 @@ pub fn grid(s: &App, cx: &Cx) -> El<App> {
         .build(cx);
 
     let widths = [640.0_f32, 420.0, 260.0];
-    let width = widths[ls.grid_width];
+    let width = stage_w(cx, widths[ls.grid_width]);
     let gap = t.spacing.s3;
     let fitting = Grid::new()
         .key("grid-fit")
@@ -495,7 +505,7 @@ pub fn split_view(s: &App, cx: &Cx) -> El<App> {
             ),
         ));
 
-    let width = if ls.split_narrow { 420.0 } else { 640.0 };
+    let width = stage_w(cx, if ls.split_narrow { 420.0 } else { 640.0 });
     let folding = col()
         .gap(t.spacing.s3)
         .child(
@@ -942,7 +952,7 @@ pub fn aspect_ratio(s: &App, cx: &Cx) -> El<App> {
     let t = cx.theme();
     let ls = &s.foundation_layout.layout;
     let (name, ratio) = RATIOS[ls.aspect];
-    let width = 360.0;
+    let width = stage_w(cx, 360.0);
     let height = (width / ratio).round();
     let frame = col()
         .gap(t.spacing.s3)
@@ -990,7 +1000,7 @@ pub fn aspect_ratio(s: &App, cx: &Cx) -> El<App> {
         )
         .build(cx)
     };
-    let thumbs = row()
+    let thumbs = wrap_row()
         .gap(t.spacing.s3)
         .align(Align::Start)
         .child(thumb("aspect-ratio-a", 1.0))

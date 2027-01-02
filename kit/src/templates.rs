@@ -7,6 +7,7 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Cx, El, Icon, Justify, Key, Role, TextAlign, col, el, row, text};
 
+use crate::breakpoint::{is_under, row_or_col, row_or_wrap};
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::card::{CardStyle, card_frame};
 use crate::check::Switch;
@@ -698,16 +699,17 @@ impl<S: 'static> DashboardBlock<S> {
                     .build(cx),
             );
         }
-        let header = row()
+        // Four figures on a line, and two charts under them, need far more than a phone does.
+        let narrow = is_under(cx, 760.0);
+        let header = row_or_wrap(narrow)
             .w_full()
             .align(Align::Center)
             .gap(10.0)
             .child(words)
             .child(seg);
 
-        let mut kpi_row = row().w_full().gap(8.0);
-        for k in self.kpis {
-            kpi_row = kpi_row.child(card_frame(
+        let mut kpis = self.kpis.into_iter().map(|k| {
+            card_frame(
                 t,
                 CardStyle::Sunken,
                 col()
@@ -717,7 +719,7 @@ impl<S: 'static> DashboardBlock<S> {
                     .gap(4.0)
                     .child(text(k.label).font_size(t.text.xs.size).color(c.text_muted))
                     .child(
-                        row()
+                        row_or_wrap(narrow)
                             .w_full()
                             .align(Align::Center)
                             .gap(6.0)
@@ -731,8 +733,18 @@ impl<S: 'static> DashboardBlock<S> {
                             )
                             .child(Tag::new(k.delta).tone(k.tone).build(cx)),
                     ),
-            ));
-        }
+            )
+        });
+        let kpi_row = if narrow {
+            // Two on a line.
+            let mut lines = col().w_full().gap(8.0);
+            while let Some(first) = kpis.next() {
+                lines = lines.child(row().w_full().gap(8.0).child(first).children(kpis.next()));
+            }
+            lines
+        } else {
+            row().w_full().gap(8.0).children(kpis)
+        };
 
         let mut donut = PieChart::new(format!("{}:donut", self.key), "Runtime share", self.slices)
             .size(118.0)
@@ -741,12 +753,19 @@ impl<S: 'static> DashboardBlock<S> {
             donut = donut.center(value, caption);
         }
 
-        let charts_row = row()
+        let share = |part: El<S>, grow: f32| {
+            if narrow {
+                part.w_full()
+            } else {
+                part.w(0.0).grow(grow)
+            }
+        };
+        let charts_row = row_or_col(narrow)
             .w_full()
             .align(Align::Stretch)
             .gap(10.0)
             .child(
-                col().w(0.0).grow(1.35).child(
+                share(col(), 1.35).child(
                     LineChart::new(format!("{}:line", self.key), "Throughput", self.series)
                         .x_labels(self.x_labels)
                         .height(148.0)
@@ -756,9 +775,7 @@ impl<S: 'static> DashboardBlock<S> {
             .child(card_frame(
                 t,
                 CardStyle::Panel,
-                col()
-                    .w(0.0)
-                    .grow(1.0)
+                share(col(), 1.0)
                     .pad(12.0)
                     .justify(Justify::Center)
                     .child(donut.build(cx)),

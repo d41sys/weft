@@ -335,7 +335,7 @@ pub fn gradient_editor(s: &App, cx: &Cx) -> El<App> {
                     [
                         GradientEditor::new("gradient-editor-ramp", st.stops.clone())
                             .selected(st.stop)
-                            .width(420.0)
+                            .width(stage_w(cx, 420.0))
                             .on_select(|s: &mut App, _, i| co(s).stop = i)
                             .on_change(|s: &mut App, _, stops| co(s).stops = stops)
                             .build(cx),

@@ -9,6 +9,7 @@ use weft::{
     icon, path, row, text,
 };
 
+use crate::breakpoint::is_narrow;
 use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
@@ -82,7 +83,8 @@ impl AnimatedBeam {
     pub fn build<S>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let w = 420.0_f32;
+        // A narrow window leaves less, past the padding of a page and of this card.
+        let w = (cx.size().0 - 100.0).clamp(220.0, 420.0);
         let h = 156.0_f32;
         let view = Rect::new(0.0, 0.0, w, h);
 
@@ -655,6 +657,7 @@ impl GuardrailFunnel {
             .map_or(1, |g| g.passed.saturating_add(g.blocked))
             .max(1) as f32;
         let (index_w, num_w, flow_w) = (22.0, 56.0, 120.0);
+        let narrow = is_narrow(cx);
         let number = |n: u32, color: Color, weight| {
             text(n.to_string())
                 .w(num_w)
@@ -702,8 +705,6 @@ impl GuardrailFunnel {
             };
             // What passed this gate, then what it blocked, against what entered the first.
             let flow = row()
-                .w(flow_w)
-                .shrink(0.0)
                 .h(6.0)
                 .radius(t.radii.pill)
                 .fill(meter_track(t))
@@ -722,6 +723,25 @@ impl GuardrailFunnel {
                         .fill(tone_color(t, Tone::Danger)),
                 )
                 .child(el().w(0.0).grow((1.0 - share - lost).max(0.0001)));
+            let title = text(g.name)
+                .font_size(t.text.sm.size)
+                .weight(t.text.weight.medium)
+                .color(c.text_strong);
+            // In a narrow window the bar goes under the name, which may take two lines.
+            let (title, flow) = if narrow {
+                let both = col()
+                    .w(0.0)
+                    .grow(1.0)
+                    .gap(t.spacing.s1)
+                    .child(title)
+                    .child(flow.w_full());
+                (both, None)
+            } else {
+                (
+                    title.w(0.0).grow(1.0).wrap(false),
+                    Some(flow.w(flow_w).shrink(0.0)),
+                )
+            };
             list = list.child(el().w_full().h(1.0).fill(c.line)).child(
                 row()
                     .key(format!("{k}:gate:{i}"))
@@ -745,16 +765,8 @@ impl GuardrailFunnel {
                             .color(if clean { c.success } else { c.warning })
                             .into(),
                     )
-                    .child(
-                        text(g.name)
-                            .w(0.0)
-                            .grow(1.0)
-                            .font_size(t.text.sm.size)
-                            .weight(t.text.weight.medium)
-                            .color(c.text_strong)
-                            .wrap(false),
-                    )
-                    .child(flow)
+                    .child(title)
+                    .children(flow)
                     .child(number(g.passed, c.text_strong, t.text.weight.semibold))
                     .child(number(
                         g.blocked,

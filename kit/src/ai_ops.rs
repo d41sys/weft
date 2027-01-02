@@ -10,6 +10,7 @@ use weft::{
 };
 
 use crate::agent_ui::SourceCitation;
+use crate::breakpoint::{is_narrow, row_or_wrap};
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::{Axis, Choice, Tone, key_move, reach};
@@ -196,7 +197,7 @@ impl<S: 'static> ContextMeter<S> {
                 );
         }
 
-        let mut header = row()
+        let mut header = row_or_wrap(is_narrow(cx))
             .w_full()
             .align(Align::Center)
             .gap(8.0)
@@ -221,7 +222,9 @@ impl<S: 'static> ContextMeter<S> {
                 ))
                 .family(Family::Mono)
                 .font_size(t.text.xs.size)
-                .color(c.text_muted),
+                .color(c.text_muted)
+                // On a line of its own it keeps the button at the end.
+                .grow(if is_narrow(cx) { 1.0 } else { 0.0 }),
             );
 
         if let Some(on_compact) = self.on_compact {

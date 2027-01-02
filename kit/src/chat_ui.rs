@@ -15,6 +15,7 @@ use weft::{
 };
 
 use crate::avatar::Avatar;
+use crate::breakpoint::is_narrow;
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::Tone;
@@ -152,7 +153,9 @@ impl<S: 'static> FormErrorSummary<S> {
                 None => item.message.clone(),
             };
 
+            let narrow = is_narrow(cx);
             let link = Button::new(format!("{k}:err-{}", item.field_id), display.clone())
+                .wraps(narrow)
                 .variant(ButtonVariant::Ghost)
                 .size(ButtonSize::Compact)
                 .danger(true)
@@ -166,7 +169,11 @@ impl<S: 'static> FormErrorSummary<S> {
                 .build(cx)
                 .label(format!("Jump to {display}"));
 
-            list = list.child(link);
+            list = list.child(if narrow {
+                link.w_full().justify(Justify::Start)
+            } else {
+                link
+            });
         }
 
         card_frame(t, CardStyle::Tone(Tone::Danger), col())
@@ -631,7 +638,8 @@ impl<S: 'static> EmojiPicker<S> {
     }
 
     /// The picker itself: in a card of its own when `framed` (inline), bare inside a dropdown's
-    /// panel. It is as wide as [`EMOJI_COLUMNS`] cells of the grid, whatever it is put in.
+    /// panel. It is as wide as [`EMOJI_COLUMNS`] cells of the grid, whatever it is put in, or as
+    /// the cells a narrow window has room for.
     fn build_picker(self, cx: &Cx, framed: bool) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
@@ -702,7 +710,11 @@ impl<S: 'static> EmojiPicker<S> {
 
         // In a dropdown's panel the panel pads it, as much as the frame does here.
         let pad = if framed { t.spacing.s3 } else { 0.0 };
-        let grid_w = EMOJI_COLUMNS as f32 * (EMOJI_CELL + EMOJI_GAP) - EMOJI_GAP;
+        // What is beside the grid: the padding of a page and the frame's, or the panel's.
+        let beside = if framed { 110.0 } else { 50.0 };
+        let fit = (cx.size().0 - beside + EMOJI_GAP) / (EMOJI_CELL + EMOJI_GAP);
+        let columns = (fit as usize).clamp(4, EMOJI_COLUMNS);
+        let grid_w = columns as f32 * (EMOJI_CELL + EMOJI_GAP) - EMOJI_GAP;
         let body = col()
             .key(self.key)
             .role(Role::Group)
