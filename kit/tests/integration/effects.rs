@@ -542,7 +542,20 @@ fn a_hold_in_an_overlay_that_takes_no_focus_confirms() {
     rt.frame();
     let r = rt.rect_of("purge").unwrap();
     rt.pointer_down(r.x + r.w / 2.0, r.y + r.h / 2.0);
-    for _ in 0..100 {
+    // Longer than two durations, with the button down all the while.
+    for _ in 0..150 {
+        rt.advance(FRAME);
+        rt.frame();
+    }
+    assert_eq!(rt.state().confirmed, 1);
+    // A key held down past it starts no other hold.
+    assert!(rt.focus("purge"));
+    let again = weft::KeyEvent {
+        repeat: true,
+        ..weft::KeyEvent::new("Enter")
+    };
+    rt.key_down(&again);
+    for _ in 0..150 {
         rt.advance(FRAME);
         rt.frame();
     }

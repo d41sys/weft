@@ -171,9 +171,11 @@ fn western_digits(text: &str) -> String {
 }
 
 /// Parses numeric text into a finite `f64`. The window's group mark is taken where it parts
-/// whole groups before the decimal mark; anything else with it is no number and the value
-/// stays. The one exception is a decimal mark typed by hand: a lone group mark before one or
-/// two digits, in a field that writes no group. A comma stands for `.` when there is none.
+/// whole groups before the decimal mark; in a field that writes groups, one may also be longer
+/// than its size, as digits typed into it make it. Anything else with the mark is no number and
+/// the value stays. The one exception is a decimal mark typed by hand: a lone `,` or `.` that
+/// is the group mark, before one or two digits, in a field that writes no group. A comma stands
+/// for `.` when there is none.
 pub(crate) fn parse_number(text: &str, marks: Marks) -> Option<f64> {
     let mut t = western_digits(text);
     if let Some(g) = marks.group {
@@ -212,11 +214,14 @@ fn ungroup(t: &str, g: char, marks: Marks) -> Option<String> {
     let grouped = last > 0
         && fraction.is_none_or(digits)
         && groups.iter().enumerate().all(|(i, group)| {
+            let full = if i == last { 3 } else { marks.middle };
             digits(group)
-                && match i {
-                    0 => (1..=marks.middle).contains(&group.len()) && !group.starts_with('0'),
-                    i if i == last => group.len() == 3,
-                    _ => group.len() == marks.middle,
+                && if i == 0 {
+                    !group.is_empty()
+                        && !group.starts_with('0')
+                        && (marks.grouped || group.len() <= full)
+                } else {
+                    group.len() == full || (marks.grouped && group.len() > full)
                 }
         });
     if grouped {
@@ -225,6 +230,7 @@ fn ungroup(t: &str, g: char, marks: Marks) -> Option<String> {
     }
     let (whole, fraction) = t.split_once(g)?;
     let typed = !marks.grouped
+        && matches!(g, ',' | '.')
         && !t.contains(marks.decimal)
         && (1..=2).contains(&fraction.len())
         && digits(fraction);
@@ -706,7 +712,12 @@ mod tests {
             ("en-US", "12", "-1,234,567", Some(-1_234_567.0)),
             ("en-US", "12", "1,5", Some(1.5)),
             ("en-US", "1,234", "1,23", None),
-            ("en-US", "1,234", "1,2345", None),
+            ("en-US", "1,234", "1,2345", Some(12345.0)),
+            ("en-US", "1,234", "1,2345.5", Some(12345.5)),
+            ("en-US", "12,345", "121,345", Some(121_345.0)),
+            ("en-US", "1,234,567", "1,2934,567", Some(12_934_567.0)),
+            ("en-US", "1,234", "1,5", None),
+            ("de-DE", "1.234", "1.2345", Some(12345.0)),
             ("de-DE", "12", "0.125", None),
             ("de-DE", "12", "1,234.5", None),
             ("de-DE", "12", "1.5", Some(1.5)),
@@ -714,6 +725,9 @@ mod tests {
             ("de-DE", "1.234", "1.5", None),
             ("fr-FR", "12", "1 2 3", None),
             ("fr-FR", "12", "1 234,5", Some(1234.5)),
+            ("fr-FR", "12", "12 34", None),
+            ("fr-FR", "12", "1 50", None),
+            ("de-CH", "12", "1\u{2019}5", None),
             ("de-CH", "12", "1'234.5", Some(1234.5)),
             ("hi-IN", "12", "12,34,567", Some(1_234_567.0)),
             ("hi-IN", "12", "123,456", None),

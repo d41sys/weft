@@ -711,7 +711,8 @@ impl<S: 'static> HoldToConfirm<S> {
         self
     }
 
-    /// Runs with `true` when the hold starts and `false` when it is let go.
+    /// Runs with `true` when the hold starts and `false` when it is let go, or once it has
+    /// lasted long enough and confirmed.
     pub fn on_hold(mut self, f: impl Fn(&mut S, &mut Act, bool) + 'static) -> Self {
         self.on_hold = Some(Rc::new(f));
         self
@@ -826,12 +827,19 @@ impl<S: 'static> HoldToConfirm<S> {
             );
         if held && let Some(cb) = self.on_confirm.clone() {
             // The timer of the hold: it is in the view only while the button is held, so it
-            // runs once the whole duration has passed.
+            // runs once the whole duration has passed. The hold is then over, or the timer
+            // would run again for as long as the button stayed down.
+            let over = self.on_hold.clone();
             btn = btn.child(
                 el().key(format!("{key}:timer"))
                     .absolute()
                     .a11y_hidden(true)
-                    .on_interval_with(self.seconds, move |s, a| cb(s, a)),
+                    .on_interval_with(self.seconds, move |s, a| {
+                        cb(s, a);
+                        if let Some(hold) = &over {
+                            hold(s, a, false);
+                        }
+                    }),
             );
         }
         if let Some((action, hint)) = self.a11y {
@@ -853,7 +861,8 @@ impl<S: 'static> HoldToConfirm<S> {
                 // not reach the page (Space would scroll it).
                 .on_key_with(move |s, a, ev: &KeyEvent| match ev.key.as_str() {
                     "Enter" | "Space" | " " => {
-                        if !held && !done {
+                        // A key still down after the hold is over starts no other.
+                        if !held && !done && !ev.repeat {
                             key_hold(s, a, true);
                         }
                         true
