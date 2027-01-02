@@ -72,7 +72,8 @@ fn headings_are_listed_with_a_unique_slug_and_the_key_they_are_drawn_under() {
 fn many_headings_of_one_name_are_numbered_in_order() {
     // Were each numbered from the start again, this would take hours.
     let n = 200_000;
-    let md: Markdown<()> = Markdown::from_text(&"# a\n".repeat(n));
+    let mut md: Markdown<()> = Markdown::new();
+    md.set(&"# a\n".repeat(n));
     let heads = md.headings();
     assert_eq!(heads[1].slug, "a-1");
     assert_eq!(heads[n - 1].slug, format!("a-{}", n - 1));
