@@ -357,6 +357,31 @@ fn a_changed_tree_fails_the_comparison_and_names_where() {
 }
 
 #[test]
+fn a_script_goes_on_after_a_snapshot_that_does_not_match_and_tells_of_them_all() {
+    let dir = TempDir::new();
+    let mut update = options(&dir);
+    update.update = true;
+    script::run(&mut scene(false), "snapshot start\n", &update).unwrap();
+
+    // The first differs from its golden and the second has none: both are written.
+    let source = "press switch\nsnapshot start\nsnapshot new\n";
+    let err = script::run(&mut scene(false), source, &options(&dir)).unwrap_err();
+    assert_eq!(err.line, 2);
+    let m = &err.message;
+    assert!(m.contains("the tree differs"), "{m}");
+    assert!(m.contains(":3: snapshot `new`: no golden tree"), "{m}");
+    assert!(dir.path().join("start.actual.tree").exists());
+    assert!(dir.path().join("new.actual.tree").exists());
+
+    // Any other line that fails still ends the script, and what was unlike before is told.
+    let source = "press switch\nsnapshot start\npress nowhere\nsnapshot later\n";
+    let err = script::run(&mut scene(false), source, &options(&dir)).unwrap_err();
+    assert!(err.message.contains("the tree differs"), "{}", err.message);
+    assert!(err.message.contains("nowhere"), "{}", err.message);
+    assert!(!dir.path().join("later.actual.tree").exists());
+}
+
+#[test]
 fn a_picture_of_another_size_fails_the_comparison() {
     if !pictures() {
         return;

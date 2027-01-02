@@ -109,6 +109,7 @@ pub fn parse_color_text(input: &str) -> Option<Hsv> {
     let s = input.trim();
     if let Some(hex) = s.strip_prefix('#')
         && hex.len() == 6
+        && hex.bytes().all(|b| b.is_ascii_hexdigit())
     {
         let r = u8::from_str_radix(&hex[0..2], 16).ok()?;
         let g = u8::from_str_radix(&hex[2..4], 16).ok()?;
@@ -321,5 +322,12 @@ mod tests {
         assert!(ColorFormat::Hsl.format(hsv).starts_with("hsl("));
         let hsv2 = parse_color_text("rgb(59, 130, 246)").unwrap();
         assert_eq!(ColorFormat::Hex.format(hsv2), "#3B82F6");
+    }
+
+    #[test]
+    fn what_is_six_bytes_long_and_not_six_hex_digits_is_no_color() {
+        for text in ["#aé123", "#€€", "#+1+2+3", "#12345g"] {
+            assert_eq!(parse_color_text(text), None, "{text}");
+        }
     }
 }
