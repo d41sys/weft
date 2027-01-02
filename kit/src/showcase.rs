@@ -485,7 +485,8 @@ impl StepItem {
 /// Horizontal multi-step wizard progress indicator with connecting hairline tracks. A change of
 /// step moves: the track behind a step that is done fills toward the next, the step's mark
 /// turns from a ring into a filled disc as its check draws itself in, and the halo round the
-/// current step slides to the new one. A narrow window has the steps under each other.
+/// current step slides to the new one. A window narrower than 560 px has the steps under each
+/// other.
 pub struct Steps<S = ()> {
     key: Key,
     items: Vec<StepItem>,
@@ -514,7 +515,7 @@ impl<S: 'static> Steps<S> {
         let c = &t.colors;
         let key = self.key.as_str().to_string();
         let narrow = is_narrow(cx);
-        let mut bar = row_or_col(cx)
+        let mut bar = row_or_col(is_narrow(cx))
             .key(self.key.clone())
             .role(Role::Group)
             .label("Progress steps")

@@ -6,6 +6,7 @@ use weft::{ColorExt, Cx, El, Family, Key, Path, Point, el, row, text};
 
 use super::board::{Board, Common, Mark, WIDE, Wide, board_builders, named_color, narrow_room};
 use super::stats::amount;
+use crate::breakpoint::is_narrow;
 use crate::chart_parts::LegendEntry;
 use crate::data_theme::{run_along, run_outward};
 use crate::look::{gentle, ink_on_fill, mark_in, scaled};
@@ -331,8 +332,12 @@ impl<S: 'static> SankeyChart<S> {
                         .wrap(false),
                 )
                 .children(total);
-            // No wider than the way to the next column, so none goes past the end of the plot.
-            let apart = (narrow_room(cx) / last as f32 - 24.0).max(1.0);
+            // On a phone no wider than the way to the next column, so none goes past the window.
+            let apart = if is_narrow(cx) {
+                (narrow_room(cx) / last as f32 - 24.0).max(1.0)
+            } else {
+                f32::INFINITY
+            };
             let (wide, high) = (scaled(t, 220.0).min(apart), scaled(t, 20.0));
             let name = row()
                 .absolute()

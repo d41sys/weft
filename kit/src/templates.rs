@@ -7,7 +7,7 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Cx, El, Icon, Justify, Key, Role, TextAlign, col, el, row, text};
 
-use crate::breakpoint::{is_narrow, row_or_col, row_or_wrap};
+use crate::breakpoint::{is_under, row_or_col, row_or_wrap};
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::card::{CardStyle, card_frame};
 use crate::check::Switch;
@@ -669,8 +669,9 @@ impl<S: 'static> DashboardBlock<S> {
             cell
         });
 
-        let narrow = is_narrow(cx);
-        let header = row_or_wrap(cx)
+        // Four figures on a line, and two charts under them, need far more than a phone does.
+        let narrow = is_under(cx, 760.0);
+        let header = row_or_wrap(narrow)
             .w_full()
             .align(Align::Center)
             .gap(10.0)
@@ -704,7 +705,7 @@ impl<S: 'static> DashboardBlock<S> {
                     .gap(4.0)
                     .child(text(k.label).font_size(t.text.xs.size).color(c.text_muted))
                     .child(
-                        row_or_wrap(cx)
+                        row_or_wrap(narrow)
                             .w_full()
                             .align(Align::Center)
                             .gap(6.0)
@@ -738,7 +739,7 @@ impl<S: 'static> DashboardBlock<S> {
                 part.w(0.0).grow(grow)
             }
         };
-        let charts_row = row_or_col(cx)
+        let charts_row = row_or_col(narrow)
             .w_full()
             .align(Align::Stretch)
             .gap(10.0)

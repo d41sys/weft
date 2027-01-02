@@ -22,7 +22,7 @@ use weft::{
     text,
 };
 
-use crate::breakpoint::row_or_wrap;
+use crate::breakpoint::{is_narrow, row_or_wrap};
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
@@ -1014,7 +1014,7 @@ impl<S: 'static> TransformHandles<S> {
                 .build(cx)
         };
 
-        let controls = row_or_wrap(cx)
+        let controls = row_or_wrap(is_narrow(cx))
             .w_full()
             .align(Align::Center)
             .gap(6.0)
@@ -1070,7 +1070,7 @@ impl<S: 'static> TransformHandles<S> {
                 .pad(t.spacing.s3)
                 .gap(10.0)
                 .child(
-                    row_or_wrap(cx)
+                    row_or_wrap(is_narrow(cx))
                         .w_full()
                         .align(Align::Center)
                         .gap(8.0)

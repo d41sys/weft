@@ -10,7 +10,7 @@ use weft::{
     Key, KeyEvent, Path, Point, Rect, Role, TextAlign, col, el, icon, path, row, text,
 };
 
-use crate::breakpoint::{is_narrow, row_or_col, row_or_wrap, scrolled_if_narrow};
+use crate::breakpoint::{is_narrow, is_under, row_or_col, row_or_wrap, scrolled_if};
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::{Tone, roving_keys, roving_stop};
@@ -390,7 +390,7 @@ impl<S: 'static> PetalChart<S> {
             });
         }
 
-        let mut body = row_or_col(cx)
+        let mut body = row_or_col(is_narrow(cx))
             .key(self.key)
             .role(Role::Region)
             .label(self.label)
@@ -847,6 +847,8 @@ impl<S: 'static> ApiHealthMonitor<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
+        // The endpoint, its state and two buttons on a line need more than a phone does.
+        let narrow = is_under(cx, 600.0);
 
         let latest_state = self
             .checks
@@ -929,7 +931,7 @@ impl<S: 'static> ApiHealthMonitor<S> {
             .or_else(|| self.checks.last().map(|ch| (self.checks.len() - 1, ch)));
 
         let footer = match inspect {
-            Some((idx, ch)) => row_or_wrap(cx)
+            Some((idx, ch)) => row_or_wrap(narrow)
                 .w_full()
                 .align(Align::Center)
                 .gap(16.0)
@@ -975,7 +977,7 @@ impl<S: 'static> ApiHealthMonitor<S> {
                 .pad(t.spacing.s4)
                 .gap(12.0)
                 .child(
-                    row_or_wrap(cx)
+                    row_or_wrap(narrow)
                         .w_full()
                         .align(Align::Center)
                         .gap(10.0)
@@ -984,7 +986,7 @@ impl<S: 'static> ApiHealthMonitor<S> {
                                 .grow(1.0)
                                 .gap(2.0)
                                 .child(
-                                    row_or_wrap(cx)
+                                    row_or_wrap(narrow)
                                         .align(Align::Center)
                                         .gap(8.0)
                                         .child(
@@ -1748,7 +1750,10 @@ impl<S: 'static> SectionPreview<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let narrow = is_narrow(cx);
+        // The words of a section beside its list need more than a phone does.
+        let narrow = is_under(cx, 620.0);
+        // And its two switches on a line still more, or their words are cut.
+        let stacked = is_under(cx, 760.0);
         let compact = narrow || self.viewport == ViewportPreset::Mobile;
         // What stands beside the words on a wide stage and under or over them on a compact one.
         let side = |part: El<S>, wide: f32| {
@@ -1829,7 +1834,7 @@ impl<S: 'static> SectionPreview<S> {
                             .color(c.text_body),
                     )
                     .child(
-                        row_or_wrap(cx)
+                        row_or_wrap(narrow)
                             .gap(12.0)
                             .align(Align::Center)
                             .child(primary_cta("open-work", "View case study", "Opened case study"))
@@ -2049,7 +2054,7 @@ impl<S: 'static> SectionPreview<S> {
             .animate(expand_spring())
             .child(stage_inner);
         frame = match self.viewport.stage_width() {
-            Some(w) if narrow => frame.w_full().max_w(w),
+            Some(w) if stacked => frame.w_full().max_w(w),
             Some(w) => frame.w(w).shrink(0.0),
             None => frame.w_full(),
         };
@@ -2065,11 +2070,11 @@ impl<S: 'static> SectionPreview<S> {
                 .pad(t.spacing.s4)
                 .gap(12.0)
                 .child(
-                    row_or_col(cx)
+                    row_or_col(stacked)
                         .w_full()
-                        .align(if narrow { Align::Start } else { Align::Center })
+                        .align(if stacked { Align::Start } else { Align::Center })
                         .gap(10.0)
-                        .child(scrolled_if_narrow(cx, sections_key, sec_tabs))
+                        .child(scrolled_if(stacked, sections_key, sec_tabs))
                         .child(vp_bar),
                 )
                 .child(row().w_full().center().child(frame)),

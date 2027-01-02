@@ -9,7 +9,9 @@ use weft::{
     icon, row, text,
 };
 
-use crate::breakpoint::{is_narrow, row_or_col, row_or_wrap, scrolled_if_narrow};
+use crate::breakpoint::{
+    is_narrow, is_under, row_or_col, row_or_wrap, scrolled_below, scrolled_if,
+};
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::Tone;
@@ -294,7 +296,9 @@ impl<S: 'static> DesignSystemGallery<S> {
             apply_btn = apply_btn.on_press_with(move |s, a| cb(s, a, sys_name_apply.clone()));
         }
 
-        let live_bar = row_or_wrap(cx)
+        // The names of five systems, and the bar under them, need more than a phone does.
+        let narrow = is_under(cx, 700.0);
+        let live_bar = row_or_wrap(narrow)
             .w_full()
             .pad_xy(14.0, 12.0)
             .gap(12.0)
@@ -346,9 +350,9 @@ impl<S: 'static> DesignSystemGallery<S> {
                 .w_full()
                 .pad(t.spacing.s4)
                 .gap(12.0)
-                .child(scrolled_if_narrow(cx, strip, tabs))
+                .child(scrolled_if(narrow, strip, tabs))
                 .child(
-                    row_or_wrap(cx)
+                    row_or_wrap(is_narrow(cx))
                         .w_full()
                         .gap(8.0)
                         .child(swatch_chip("Primary", &active_sys.accent_hex, btn_bg))
@@ -458,7 +462,8 @@ pub fn token_parity_counts(vars: &[TokenVariable]) -> (usize, usize) {
 }
 
 /// Interactive design-to-code variable parity inspector with category filtering,
-/// light/dark resolved value columns, and live sync status toggling.
+/// light/dark resolved value columns, and live sync status toggling. Where there is less than
+/// 460 px for them, the columns scroll sideways.
 pub struct TokenParityTable<S> {
     key: Key,
     vars: Vec<TokenVariable>,
@@ -510,7 +515,7 @@ impl<S: 'static> TokenParityTable<S> {
         ];
 
         let narrow = is_narrow(cx);
-        let bar = row_or_wrap(cx).gap(4.0).align(Align::Center);
+        let bar = row_or_wrap(narrow).gap(4.0).align(Align::Center);
         let mut bar = if narrow { bar.w_full() } else { bar.grow(1.0) };
         for (idx, (grp, lbl)) in filters.into_iter().enumerate() {
             let mut chip = Tag::new(lbl)
@@ -630,16 +635,7 @@ impl<S: 'static> TokenParityTable<S> {
             .child(header_row)
             .child(Divider::horizontal().build(cx))
             .child(list);
-        // A narrow window scrolls to the columns it has no room for.
-        let table = scrolled_if_narrow(
-            cx,
-            format!("{}-columns", self.key),
-            if narrow {
-                table.w(460.0)
-            } else {
-                table.w_full()
-            },
-        );
+        let table = scrolled_below(460.0, format!("{}-columns", self.key), table);
 
         card_frame(
             t,
@@ -652,7 +648,7 @@ impl<S: 'static> TokenParityTable<S> {
                 .pad(t.spacing.s4)
                 .gap(10.0)
                 .child(
-                    row_or_wrap(cx)
+                    row_or_wrap(is_narrow(cx))
                         .w_full()
                         .align(Align::Center)
                         .gap(10.0)
@@ -958,11 +954,11 @@ impl<S: 'static> TransactionLedger<S> {
                 .pad(t.spacing.s4)
                 .gap(10.0)
                 .child(
-                    row_or_wrap(cx)
+                    row_or_wrap(is_narrow(cx))
                         .w_full()
                         .align(Align::Center)
                         .gap(10.0)
-                        .child(scrolled_if_narrow(cx, strip, tabs))
+                        .child(scrolled_if(is_narrow(cx), strip, tabs))
                         .children((!narrow).then(|| el().grow(1.0)))
                         .child(
                             text(format!("{} entries", visible.len()))
@@ -1075,7 +1071,8 @@ impl<S: 'static> McpCatalogCard<S> {
         let t = cx.theme();
         let c = &t.colors;
 
-        let narrow = is_narrow(cx);
+        // The list and the tool beside it need more than a phone does.
+        let narrow = is_under(cx, 620.0);
         let mut rail = if narrow {
             col().w_full()
         } else {
@@ -1129,7 +1126,7 @@ impl<S: 'static> McpCatalogCard<S> {
         .fill(c.sunken)
         .border(1.0, c.line)
         .child(
-            row_or_wrap(cx)
+            row_or_wrap(narrow)
                 .w_full()
                 .align(Align::Center)
                 .gap(8.0)
@@ -1199,7 +1196,7 @@ impl<S: 'static> McpCatalogCard<S> {
         card_frame(
             t,
             CardStyle::Raised,
-            row_or_col(cx)
+            row_or_col(narrow)
                 .key(self.key)
                 .role(Role::Region)
                 .label("MCP design system catalog")

@@ -11,7 +11,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   check:
-    runs-on: macos-latest
+    # A draft's run only fails, and waits for no Mac to do it.
+    runs-on: ${{ github.event.pull_request.draft && 'ubuntu-latest' || 'macos-latest' }}
     steps:
       # A draft is red at once. Were the job skipped, GitHub would count it as passed.
       - if: ${{ github.event.pull_request.draft }}
@@ -32,7 +33,8 @@ jobs:
           path: dist/*.zip
   web:
     # Not Linux, whose runners have no GPU: Chrome's software one takes half an hour for the pages.
-    runs-on: macos-latest
+    # A draft's run as above.
+    runs-on: ${{ github.event.pull_request.draft && 'ubuntu-latest' || 'macos-latest' }}
     timeout-minutes: 30
     steps:
       # As above.

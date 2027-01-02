@@ -3,9 +3,9 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Cx, El, Key, Nav, Role, col, row};
+use weft::{Act, Align, Builtin, Cx, El, Key, Nav, Role, col, row, wrap_row};
 
-use crate::breakpoint::row_or_wrap;
+use crate::breakpoint::is_narrow;
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::choice::Tone;
 use crate::divider::Divider;
@@ -334,11 +334,11 @@ impl<S: 'static> ToggleGroup<S> {
         let nest = Inset::of(t);
         let strip = if self.vertical {
             col().shrink(0.0)
-        } else if attached {
+        } else if attached || !is_narrow(cx) {
             row().shrink(0.0)
         } else {
             // Buttons apart from each other may take a second line.
-            row_or_wrap(cx)
+            wrap_row()
         };
         let mut strip = strip
             .key(self.key.clone())

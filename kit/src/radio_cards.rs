@@ -8,7 +8,7 @@ use weft::{
     row, text,
 };
 
-use crate::breakpoint::is_narrow;
+use crate::breakpoint::is_under;
 use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::look::{
     Handler, Press, Pressing, held_surface, hover_surface, mark_border, pop_spring, pressable,
@@ -105,7 +105,8 @@ impl<S: 'static> RadioCards<S> {
     }
 
     /// Lays cards out in a horizontal row (`true`, default) or vertical column (`false`). A
-    /// narrow window always has the column.
+    /// window narrower than 560 px, or than 660 px with three cards or more, always has the
+    /// column.
     pub fn horizontal(mut self, on: bool) -> Self {
         self.horizontal = on;
         self
@@ -134,7 +135,9 @@ impl<S: 'static> RadioCards<S> {
             .map(|card| Choice::new(card.title.clone()).disabled(card.disabled))
             .collect();
 
-        let horizontal = self.horizontal && !is_narrow(cx);
+        // Three cards on a line need more than a phone does, or their tags run out of them.
+        let least = if self.cards.len() > 2 { 660.0 } else { 560.0 };
+        let horizontal = self.horizontal && !is_under(cx, least);
         let mut group = if horizontal {
             row().w_full().gap(t.spacing.s3)
         } else {

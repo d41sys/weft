@@ -211,7 +211,7 @@ impl<S: 'static> BlockQuote<S> {
         if self.author.is_some() || self.source.is_some() {
             body = body.child(
                 attribution(cx, &k, self.author, self.author_role, self.source)
-                    .justify(if centred {
+                    .justify(if centred && is_narrow(cx) {
                         Justify::Center
                     } else {
                         Justify::Start
@@ -318,7 +318,7 @@ impl<S: 'static> BlockQuote<S> {
 }
 
 /// Who said it and where it is from: the avatar, the name over the role, and after a hairline the
-/// source as a citation link or words, which in a narrow window may take a line of its own.
+/// source as a citation link or words, which in a window under 560 px may take a line of its own.
 fn attribution<S: 'static>(
     cx: &Cx,
     key: &str,
@@ -328,7 +328,9 @@ fn attribution<S: 'static>(
 ) -> El<S> {
     let t = cx.theme();
     let c = &t.colors;
-    let mut by = row_or_wrap(cx).gap(t.spacing.s3).align(Align::Center);
+    let mut by = row_or_wrap(is_narrow(cx))
+        .gap(t.spacing.s3)
+        .align(Align::Center);
     if let Some((name, picture)) = author {
         let mut avatar = Avatar::new(name.clone(), derive_initials(&name))
             .size(if role.is_some() { 36.0 } else { 24.0 });

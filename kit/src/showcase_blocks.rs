@@ -10,7 +10,7 @@ use weft::{
     TextAlign, col, el, icon, path, row, text, wrap_row,
 };
 
-use crate::breakpoint::{is_narrow, row_or_col, row_or_wrap, scrolled_if_narrow};
+use crate::breakpoint::{is_under, row_or_col, row_or_wrap, scrolled_if};
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::Card;
 use crate::card::{CardStyle, card_frame};
@@ -152,8 +152,14 @@ impl<S: 'static> CtaBanner<S> {
         let l = self.labels;
 
         let badge = Tag::new(self.eyebrow).tone(Tone::Accent).build(cx);
-        let narrow = is_narrow(cx);
-        let split = matches!(self.layout, CtaLayout::Split);
+        // The pitch, a field and a button stand side by side: more than a phone needs.
+        let narrow = is_under(cx, 620.0);
+        // What goes on to a second line there is centred as the words over it are.
+        let lines = if narrow && !matches!(self.layout, CtaLayout::Split) {
+            Justify::Center
+        } else {
+            Justify::Start
+        };
 
         let mut pri = Button::new(format!("{}:pri", self.key), self.primary_cta)
             .variant(ButtonVariant::Primary)
@@ -162,13 +168,9 @@ impl<S: 'static> CtaBanner<S> {
             pri = pri.on_press(move |s, a| cb(s, a));
         }
 
-        let mut actions = row_or_wrap(cx)
+        let mut actions = row_or_wrap(narrow)
             .align(Align::Center)
-            .justify(if split {
-                Justify::Start
-            } else {
-                Justify::Center
-            })
+            .justify(lines)
             .gap(8.0)
             .child(pri.build(cx));
 
@@ -207,11 +209,7 @@ impl<S: 'static> CtaBanner<S> {
             actions
         };
 
-        let mut bullet_row = wrap_row().gap(10.0).justify(if split {
-            Justify::Start
-        } else {
-            Justify::Center
-        });
+        let mut bullet_row = wrap_row().gap(10.0).justify(lines);
         for b in self.bullets {
             bullet_row = bullet_row.child(
                 row()
@@ -226,7 +224,7 @@ impl<S: 'static> CtaBanner<S> {
             CtaLayout::Split => card_frame(
                 t,
                 CardStyle::Raised,
-                row_or_col(cx)
+                row_or_col(narrow)
                     .key(self.key)
                     .role(Role::Region)
                     .label(l.name)
@@ -666,14 +664,15 @@ impl<S: 'static> ResourceDirectory<S> {
             }
             cell
         });
-        let narrow = is_narrow(cx);
+        // Three cards on a line need more than a phone does.
+        let narrow = is_under(cx, 580.0);
         let bar = if narrow {
             col()
                 .w_full()
                 .align(Align::Start)
                 .gap(8.0)
-                .child(scrolled_if_narrow(
-                    cx,
+                .child(scrolled_if(
+                    narrow,
                     format!("{}:cats-strip", self.key),
                     tabs,
                 ))

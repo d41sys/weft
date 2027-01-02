@@ -7,7 +7,7 @@ use weft::{
     Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, el, icon, row, text, wrap_row,
 };
 
-use crate::breakpoint::{is_narrow, row_or_col, row_or_wrap, scrolled_if_narrow};
+use crate::breakpoint::{is_narrow, row_or_col, row_or_wrap, scrolled_if};
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
@@ -565,7 +565,7 @@ impl<S: 'static> GenUiRenderer<S> {
                         s_btn = s_btn.on_press(move |s, a| f2(s, a, secondary.clone()));
                     }
                     rendered = rendered.child(
-                        row_or_wrap(cx)
+                        row_or_wrap(is_narrow(cx))
                             .w_full()
                             .gap(6.0)
                             .child(p_btn.build(cx))
@@ -582,9 +582,9 @@ impl<S: 'static> GenUiRenderer<S> {
             .label("Generative UI Renderer")
             .w_full()
             .gap(10.0)
-            .child(scrolled_if_narrow(cx, strip, presets))
+            .child(scrolled_if(is_narrow(cx), strip, presets))
             .child(
-                row_or_col(cx)
+                row_or_col(is_narrow(cx))
                     .w_full()
                     .align(Align::Start)
                     .gap(10.0)

@@ -191,7 +191,7 @@ impl<S: 'static> ContextMeter<S> {
                 );
         }
 
-        let mut header = row_or_wrap(cx)
+        let mut header = row_or_wrap(is_narrow(cx))
             .w_full()
             .align(Align::Center)
             .gap(8.0)
