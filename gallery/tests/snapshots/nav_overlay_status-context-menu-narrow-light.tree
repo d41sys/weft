@@ -31,8 +31,8 @@ generic @0,0,390,700 hov
        text @41,251,308,36 t="The menu opens where the pointer is, or under the element for the keyboard."
       generic @41,299,308,108
        generic @41,299,308,108
-        generic #context-menu-target @41,299,360,78 tab
-         generic @62,320,318,36
+        generic #context-menu-target @41,299,310,78 tab
+         generic @62,320,268,36
           image @62,328,20,20 deco
           generic @90,320,223.36,36
            text @90,320,223.36,18 t="report.pdf"

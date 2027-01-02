@@ -44,6 +44,8 @@ pub(crate) struct DomKey<'a> {
     pub alt_graph: bool,
     /// An input method has the key: `isComposing`, or the legacy key code 229.
     pub composing: bool,
+    /// The key is held, and this is not its first press.
+    pub repeat: bool,
 }
 
 /// The name a key goes by in a `KeyEvent`: the character it types, `"Space"` for the space bar,
@@ -84,7 +86,11 @@ pub(crate) fn key_event(k: &DomKey, apple: bool) -> Option<KeyEvent> {
         mods.alt = false;
     }
     let key = chord_key(key, k.code, mods);
-    Some(KeyEvent { key, mods })
+    Some(KeyEvent {
+        key,
+        mods,
+        repeat: k.repeat,
+    })
 }
 
 /// The Latin letter or digit of the key at `code` (`"KeyZ"` is `z`, `"Digit4"` is `4`), which
@@ -601,6 +607,22 @@ mod tests {
             ..DomKey::default()
         };
         assert_eq!(key_event(&state, true).unwrap(), KeyEvent::new("q"));
+    }
+
+    #[test]
+    fn a_key_that_is_held_says_so() {
+        let held = DomKey {
+            repeat: true,
+            ..press("Enter")
+        };
+        assert_eq!(
+            key_event(&held, false),
+            Some(KeyEvent::new("Enter").repeated())
+        );
+        assert_eq!(
+            key_event(&press("Enter"), false),
+            Some(KeyEvent::new("Enter"))
+        );
     }
 
     #[test]

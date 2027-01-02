@@ -1310,7 +1310,7 @@ mod tests {
 
     #[test]
     fn smooth_scroll_glides_on_arrow_keys_and_snaps_when_reduced() {
-        use crate::el::{KeyEvent, Mods};
+        use crate::el::KeyEvent;
         fn view(_: &(), _: &Cx) -> El<()> {
             col()
                 .key("s")
@@ -1323,10 +1323,7 @@ mod tests {
         let mut rt = Runtime::new((), view, (400.0, 300.0), 1.0, false);
         rt.frame();
         rt.focus("s");
-        let down = KeyEvent {
-            key: "ArrowDown".into(),
-            mods: Mods::default(),
-        };
+        let down = KeyEvent::new("ArrowDown");
         assert!(rt.key_down(&down));
         let si = rt.core.find_key("s").unwrap();
         assert_eq!(rt.core.nodes[si].scroll.as_deref().unwrap().y, 0.0);

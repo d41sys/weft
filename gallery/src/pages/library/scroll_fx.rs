@@ -13,7 +13,7 @@ use weft_kit::{
 };
 
 use crate::App;
-use crate::doc::{DocPage, Example, demos, note, say, stack};
+use crate::doc::{DocPage, Example, demos, note, say, stack, stage_w};
 
 const MAIL: [(&str, &str); 4] = [
     ("Mina Park", "The draft of the spring plan is ready"),
@@ -656,7 +656,7 @@ fn drag_dismiss(s: &App, cx: &Cx) -> Vec<Example> {
             .child(muted(cx, words))
     };
     let sheet_demo = if d.sheet_open {
-        col().w(320.0).child(
+        col().w(stage_w(cx, 320.0)).child(
             DragDismiss::new(
                 "share-sheet",
                 "Share",
@@ -675,7 +675,7 @@ fn drag_dismiss(s: &App, cx: &Cx) -> Vec<Example> {
         again("sheet-again", |d| d.sheet_open = true)
     };
     let toast_demo = if d.toast_open {
-        col().w(320.0).child(
+        col().w(stage_w(cx, 320.0)).child(
             DragDismiss::new(
                 "saved-note",
                 "Saved",

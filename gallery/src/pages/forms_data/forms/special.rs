@@ -120,11 +120,11 @@ pub fn password_strength(s: &App, cx: &Cx) -> El<App> {
                                 st.revealed = !st.revealed;
                             })
                             .build(cx)
-                            .w(360.0),
+                            .w(stage_w(cx, 360.0)),
                         PasswordStrength::new(st.password.as_str())
                             .show_rules(true)
                             .build(cx)
-                            .w(360.0),
+                            .w(stage_w(cx, 360.0)),
                         readout(cx, "password-strength-readout", format!("Strength: {}", score.label())),
                     ],
                 ),

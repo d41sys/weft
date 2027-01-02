@@ -32,10 +32,10 @@ use weft_base::Rect;
 use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use winit::window::Window;
 
+use crate::KeyEvent;
 use crate::arrival::Arrival;
 use crate::scene::Scene;
 use crate::softkeys::{Document, SceneDocument, Snapshot};
-use crate::{KeyEvent, Mods};
 
 /// The window's keyboard view as the host names it. There is one.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -221,10 +221,7 @@ fn field_class() -> &'static AnyClass {
             // Return is a key of the field (it commits, or breaks a line in a multi-line one).
             if let Some(client) = current() {
                 if let Ok(mut scene) = client.scene.try_borrow_mut() {
-                    scene.key_down(&KeyEvent {
-                        key: "Enter".into(),
-                        mods: Mods::default(),
-                    });
+                    scene.key_down(&KeyEvent::new("Enter"));
                 }
                 client.activity.note();
             }
@@ -239,10 +236,7 @@ fn field_class() -> &'static AnyClass {
     extern "C" fn delete_backward(_: &AnyObject, _: Sel) {
         if let Some(client) = current() {
             if let Ok(mut scene) = client.scene.try_borrow_mut() {
-                scene.key_down(&KeyEvent {
-                    key: "Backspace".into(),
-                    mods: Mods::default(),
-                });
+                scene.key_down(&KeyEvent::new("Backspace"));
             }
             client.activity.note();
         }

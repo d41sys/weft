@@ -11,7 +11,7 @@ use weft_kit::{
 
 use super::{model, st};
 use crate::App;
-use crate::doc::{DocPage, Example, caption, captioned, demos, note, say};
+use crate::doc::{DocPage, Example, caption, captioned, demos, note, say, stage_w};
 
 const VARIANTS: [(&str, ButtonVariant); 4] = [
     ("Primary", ButtonVariant::Primary),
@@ -878,7 +878,7 @@ pub fn copy_button(s: &App, cx: &Cx) -> El<App> {
                                     )),
                             )
                             .build(cx)
-                            .w(360.0),
+                            .w(stage_w(cx, 360.0)),
                     )
                     .child(note(s, cx, "copy-button", "Press the copy button.")),
             )

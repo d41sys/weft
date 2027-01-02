@@ -1,7 +1,7 @@
 //! A list of ten thousand rows of wrapped text. Only the rows in and around the view are built;
 //! the buttons jump about it and add rows at either end.
 
-use weft::{Align, Cx, col, el, list, row, text};
+use weft::{Align, Cx, col, el, list, row, text, wrap_row};
 
 use super::parts::{Kind, View, button, caption, section};
 use crate::App;
@@ -100,7 +100,7 @@ pub fn long_list(s: &App, cx: &Cx) -> View {
                     "The rows are measured as they are built; the ones not built yet count for the average of those that are.",
                 ))
                 .child(
-                    row()
+                    wrap_row()
                         .gap(t.spacing.s2)
                         .align(Align::Center)
                         .child(jump("jump-top", "Top", Kind::Secondary))

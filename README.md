@@ -37,6 +37,7 @@ Dependencies point strictly downward from apps and the `weft` facade to `weft-ba
 | `weft-text` | Shaping, bidi, line breaking, and glyph rasterisation (CoreText on macOS/iOS, portable Rust engine elsewhere) |
 | `weft-anim` / `weft-edit` / `weft-catalog` | Spring/easing motion, pure text editing model, and JSON message catalogs |
 | `weft-base` | Shared leaf value types (geometry, colour, transforms, filters) and debug-only dev env vars |
+| `weft-chat` | A chat with an AI agent on this computer, over the Agent Client Protocol (`omp acp`), built from `AgentChat` of the kit |
 | `weft-cli` / `weft-gallery` / `weft-mobile` | Developer CLI (`weft`), the gallery (every kit component and engine feature, with `.weft` scripts), and mobile sample app |
 
 ## Quick start
@@ -47,6 +48,7 @@ Run the gallery or headless script verification directly from the workspace:
 cargo run -p weft-gallery                                           # the gallery: 591 components and the engine
 cargo run -p weft-gallery -- --snap out.png --size 1100x760         # headless PNG render (add --dark)
 cargo run -p weft-gallery -- --script gallery/scripts/engine-layout.weft # run a script without a window
+cargo run -p weft-chat                                              # chat with Claude through omp, which has to be installed
 cargo test --workspace                                              # unit tests and script snapshots
 scripts/build-web.sh                                                # build gallery for WebGPU / WebGL2
 ```

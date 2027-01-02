@@ -8,7 +8,7 @@ use weft_kit::{
 };
 
 use crate::App;
-use crate::doc::{DocPage, Example, demos, readout, stack};
+use crate::doc::{DocPage, Example, demos, readout, stack, stage_w};
 
 const SIZES: [&str; 6] = ["XS", "S", "M", "L", "XL", "XXL"];
 
@@ -65,7 +65,7 @@ pub fn slider(s: &App, cx: &Cx) -> El<App> {
                             .value_text(format!("{:.0}%", st.volume.value()))
                             .bind(&st.volume, |s: &mut App| &mut rs(s).volume)
                             .build(cx)
-                            .w(360.0),
+                            .w(stage_w(cx, 360.0)),
                         readout(cx, "slider-readout", format!("Volume {:.0}%", st.volume.value())),
                     ],
                 ),
@@ -93,13 +93,13 @@ pub fn slider(s: &App, cx: &Cx) -> El<App> {
                             .value_text(format!("{:.2}", st.opacity.value()))
                             .bind(&st.opacity, |s: &mut App| &mut rs(s).opacity)
                             .build(cx)
-                            .w(360.0),
+                            .w(stage_w(cx, 360.0)),
                         Slider::new("slider-disabled", "Disabled")
                             .range(0.0, 100.0)
                             .value(60.0)
                             .disabled(true)
                             .build(cx)
-                            .w(360.0),
+                            .w(stage_w(cx, 360.0)),
                     ],
                 ),
             )
@@ -127,7 +127,7 @@ pub fn range_slider(s: &App, cx: &Cx) -> El<App> {
                             .step(10.0)
                             .bind(&st.price, |s: &mut App| &mut rs(s).price)
                             .build(cx)
-                            .w(360.0),
+                            .w(stage_w(cx, 360.0)),
                         readout(
                             cx,
                             "range-slider-readout",
@@ -155,7 +155,7 @@ pub fn range_slider(s: &App, cx: &Cx) -> El<App> {
                     .values(9.0, 17.0)
                     .disabled(true)
                     .build(cx)
-                    .w(360.0),
+                    .w(stage_w(cx, 360.0)),
             )
             .code(r#"RangeSlider::new("hours", "Hours").range(0.0, 24.0).values(9.0, 17.0).disabled(true).build(cx)"#),
         )
@@ -232,7 +232,7 @@ pub fn wave_slider(s: &App, cx: &Cx) -> El<App> {
                         WaveSlider::new("wave-slider-intensity", "Intensity", st.wave)
                             .on_change(|s: &mut App, _, v| rs(s).wave = v)
                             .build(cx)
-                            .w(360.0),
+                            .w(stage_w(cx, 360.0)),
                         readout(
                             cx,
                             "wave-slider-readout",

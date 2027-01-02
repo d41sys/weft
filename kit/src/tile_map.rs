@@ -1274,6 +1274,7 @@ mod tests {
             dy: 0.0,
             at: Point::new(100.0 + x, 100.0),
             size: Size::new(400.0, 300.0),
+            within: Size::new(400.0, 300.0),
             rtl: false,
         }
     }

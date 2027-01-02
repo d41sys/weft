@@ -265,7 +265,7 @@ MediaPlayer::new("player", &s.clip, labels, &s.media, |s: &mut App| &mut s.media
                     |s: &mut App| -> &mut MediaModel { &mut s.foundation_layout.content.bar },
                 )
                 .build(cx)
-                .w(560.0),
+                .w(stage_w(cx, 560.0)),
             )
             .description("The bar on its own, for a stage the app draws, or audio with none.")
             .code(
@@ -655,7 +655,7 @@ pub fn og_card(s: &App, cx: &Cx) -> El<App> {
                                 s.foundation_layout.content.og_note = "Opened weft.dev".into();
                             })
                             .build(cx)
-                            .w(360.0),
+                            .w(stage_w(cx, 360.0)),
                     )
                     .child(readout(cx, "og-card-note", st.og_note.clone())),
             )

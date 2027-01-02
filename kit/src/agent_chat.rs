@@ -20,7 +20,7 @@ use std::rc::Rc;
 
 use weft::{
     Act, Align, Builtin, Color, CopySep, Cross, Cx, El, Family, Icon, Justify, Key, Placement,
-    Popup, Role, Side, col, el, icon, list, overlay, row, text, wrap_row,
+    Popup, Role, ScrollState, Side, col, el, icon, list, overlay, row, text, wrap_row,
 };
 use weft_md::Markdown;
 
@@ -70,13 +70,15 @@ const CONTEXT_MAX_H: f32 = 440.0;
 /// The narrowest the transcript gets beside the session list before the list folds away.
 const MAIN_MIN: f32 = 360.0;
 
-/// The width under which the composer's toolbar leaves out the context meter, which the
-/// context panel shows in full.
-const TOOLBAR_FULL: f32 = 480.0;
+/// What the composer's edges take of the width of its toolbar.
+const TOOLBAR_EDGES: f32 = 16.0;
 
-/// How long the approval's keys wait after it shows, s: a key pressed for something else as
-/// it comes in does not answer it.
-const ARM_DELAY: f32 = 0.3;
+/// How long the approval's answers wait after it shows, s: a key pressed for something else as
+/// it comes in, or the second click of two on the one before it, does not answer it.
+const ARM_DELAY: f32 = 0.5;
+
+/// The tallest the approval shows what a call would do before that scrolls.
+const DETAIL_MAX_H: f32 = 220.0;
 
 /// Every word an [`AgentChat`] shows or tells tools. The app passes all of them.
 #[derive(Clone)]
@@ -109,6 +111,9 @@ pub struct AgentChatWords {
     pub always_allow: String,
     /// See [`AgentChatWords::allow_once`].
     pub deny: String,
+    /// The button in place of those that allow, while some of what the call would do was not in
+    /// view yet ("Show the rest").
+    pub rest: String,
     /// The retry button of an error.
     pub retry: String,
     /// The button that goes back to the newest message ("Jump to latest").
@@ -267,8 +272,12 @@ pub struct Approval {
     pub tool: String,
     /// The question.
     pub title: String,
-    /// What the call would do.
+    /// What the call would do. With nothing here the person can only deny it: nobody allows what
+    /// they are not told.
     pub detail: String,
+    /// What the answer that allows the calls after it says, when it is not
+    /// [`AgentChatWords::always_allow`].
+    pub always: Option<String>,
 }
 
 impl Approval {
@@ -282,12 +291,19 @@ impl Approval {
             tool: tool.into(),
             title: title.into(),
             detail: detail.into(),
+            always: None,
         }
+    }
+
+    /// Says what the answer that allows the calls after it allows ("Allow every command").
+    pub fn always(mut self, words: impl Into<String>) -> Approval {
+        self.always = Some(words.into());
+        self
     }
 }
 
 /// The person's answer to an [`Approval`]. The keys `1`, `2` and `3` (and Escape for Deny)
-/// answer while the prompt has the focus, from a moment after it shows.
+/// answer while the prompt has the focus; nothing answers in the first moment it shows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ApprovalChoice {
     /// Run this call.
@@ -488,8 +504,14 @@ pub struct AgentSession<S> {
     index: HashMap<String, usize>,
     status: Option<TurnStatus>,
     approval: Option<Approval>,
-    /// The approval's keys answer: it has shown for a moment.
+    /// The approval's answers are heard: it has shown for a moment.
     armed: bool,
+    /// How many approvals were asked: the buttons of each are its own.
+    asked: u64,
+    /// What shows of what the approval's call would do; `None` before it is laid out.
+    detail: Option<ScrollState>,
+    /// The end of that was in view.
+    read: bool,
     queued: Vec<Outgoing>,
     /// The id of each queued message, which its chip is keyed by.
     queued_ids: Vec<u64>,
@@ -529,6 +551,9 @@ impl<S> AgentSession<S> {
             status: None,
             approval: None,
             armed: false,
+            asked: 0,
+            detail: None,
+            read: false,
             queued: Vec::new(),
             queued_ids: Vec::new(),
             next_queued: 0,
@@ -545,6 +570,14 @@ impl<S> AgentSession<S> {
             spare: DiffModel::new("", ""),
             context_open: false,
         }
+    }
+
+    /// Says which of the sessions of one chat this is, for an app that keeps several and shows
+    /// one in the place of another: with a number of its own, its rows and its question are not
+    /// taken for those at the same places in the session shown before it.
+    pub fn numbered(mut self, n: u64) -> AgentSession<S> {
+        self.generation = n;
+        self
     }
 
     /// The entries, oldest first.
@@ -686,14 +719,28 @@ impl<S> AgentSession<S> {
     }
 
     /// Asks the person about a tool call. The prompt shows over the composer, which keeps the
-    /// focus: tools announce it, and its keys answer only while it has the focus, and not in
-    /// the first moment it shows.
+    /// focus: tools announce it, and its keys answer only while it has the focus. Nothing answers
+    /// it in the first moment it shows, or allows it before the end of what the call would do was
+    /// in view.
     pub fn ask(&mut self, approval: Approval) {
         if let Some(call) = self.tool_mut(&approval.tool) {
             call.status = ToolStatus::Pending;
         }
         self.approval = Some(approval);
         self.armed = false;
+        self.asked += 1;
+        self.detail = None;
+        self.read = false;
+    }
+
+    /// Which question waits, of those of every session of the chat.
+    fn question(&self) -> (u64, u64) {
+        (self.generation, self.asked)
+    }
+
+    /// Takes back what [`AgentSession::ask`] asked: the agent no longer waits for the answer.
+    pub fn take_back(&mut self) -> Option<Approval> {
+        self.approval.take()
     }
 
     /// The approval that waits, if one does.
@@ -715,8 +762,8 @@ impl<S> AgentSession<S> {
         Some(self.queued.remove(0))
     }
 
-    /// Queues a message, under an id of its own.
-    fn queue(&mut self, message: Outgoing) {
+    /// Queues a message, as the chat does with one sent while a turn runs.
+    pub fn queue(&mut self, message: Outgoing) {
         self.queued.push(message);
         self.queued_ids.push(self.next_queued);
         self.next_queued += 1;
@@ -854,9 +901,11 @@ struct Rows<S> {
 ///   key and what opens `<key>:e:<id>:body`; a thinking is that key, its header
 ///   `<key>:e:<id>:toggle` and what opens `<key>:e:<id>:body`; an error's retry is
 ///   `<key>:e:<id>:retry`.
-/// - `<key>:status` is the status line, `<key>:approval` the prompt (`:once`, `:always`,
-///   `:deny`), `<key>:queued:<n>` the message queued `n`th (from 0), `<key>:composer` the
-///   composer (`:field` its text), `<key>:model` and `<key>:effort` the pickers.
+/// - `<key>:status` is the status line, `<key>:approval` the prompt (`:<s>:<n>:once`,
+///   `:<s>:<n>:always`, `:<s>:<n>:deny` the answers to the `n`th asked, from 1, in the session
+///   numbered `s`, and `:<s>:<n>:rest` the button that shows more of it), `<key>:queued:<n>` the
+///   message queued `n`th (from 0), `<key>:composer` the composer (`:field` its text),
+///   `<key>:model` and `<key>:effort` the pickers.
 /// - `<key>:context` is the composer's button that opens the context panel `<key>:context:panel`
 ///   (`:close` its close button); in it a tool `id` is `<key>:tool:<id>`, a server's switch
 ///   `<key>:server:<id>` and its connect button `<key>:server:<id>:connect`.
@@ -892,6 +941,7 @@ pub struct AgentChat<S> {
     on_compact: Option<(String, Action<S>)>,
     on_copy_reply: Option<(String, Handler<S, String>)>,
     on_regenerate: Option<(String, Handler<S, String>)>,
+    greeting: Option<String>,
     starters: Vec<String>,
     width_hint: Option<f32>,
 }
@@ -934,6 +984,7 @@ impl<S: 'static> AgentChat<S> {
             on_compact: None,
             on_copy_reply: None,
             on_regenerate: None,
+            greeting: None,
             starters: Vec::new(),
             width_hint: None,
         }
@@ -1106,6 +1157,12 @@ impl<S: 'static> AgentChat<S> {
         self
     }
 
+    /// A heading over the [`AgentChat::starters`].
+    pub fn greeting(mut self, words: impl Into<String>) -> Self {
+        self.greeting = Some(words.into());
+        self
+    }
+
     /// Suggested prompt chips shown when the transcript is empty; clicking one triggers `on_send`.
     pub fn starters(mut self, prompts: impl IntoIterator<Item = impl Into<String>>) -> Self {
         self.starters = prompts.into_iter().map(Into::into).collect();
@@ -1149,7 +1206,7 @@ impl<S: 'static> AgentChat<S> {
             .min_w(0.0)
             .h_full()
             .child(self.transcript(session, cx))
-            .child(self.dock(session, main_w >= TOOLBAR_FULL, cx));
+            .child(self.dock(session, main_w, cx));
 
         let mut root = row()
             .key(key.clone())
@@ -1649,7 +1706,19 @@ impl<S: 'static> AgentChat<S> {
                 }
                 pills = pills.child(b.build(cx));
             }
-            scroll = scroll.child(col().w_full().grow(1.0).center().child(pills));
+            let mut start = col().w_full().grow(1.0).center().gap(t.spacing.s4);
+            if let Some(words) = &self.greeting {
+                start = start.child(
+                    text(words.clone())
+                        .role(Role::Heading)
+                        .font_size(t.text.xl.size)
+                        .line_height(t.text.xl.line)
+                        .weight(t.text.weight.semibold)
+                        .color(t.colors.text_strong)
+                        .text_align(weft::TextAlign::Center),
+                );
+            }
+            scroll = scroll.child(start.child(pills));
         }
         let mut area = col()
             .key(format!("{key}:transcript"))
@@ -1691,7 +1760,7 @@ impl<S: 'static> AgentChat<S> {
 
     /// Under the transcript: the status line of the turn, then the approval that waits or the
     /// queued messages and the composer, whose toolbar carries the clickable context circle.
-    fn dock(&self, session: &AgentSession<S>, roomy: bool, cx: &Cx) -> El<S> {
+    fn dock(&self, session: &AgentSession<S>, width: f32, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let key = &self.key;
         let mut dock = col()
@@ -1712,7 +1781,7 @@ impl<S: 'static> AgentChat<S> {
         // The prompt goes over the composer, which stays where it is with the focus it has:
         // what the person was typing goes on into it, and never answers the prompt.
         if let Some(approval) = &session.approval {
-            dock = dock.child(self.approval(approval, session.armed, cx));
+            dock = dock.child(self.approval(approval, session, cx));
         }
         if !session.queued.is_empty() {
             dock = dock.child(self.queue(session, cx));
@@ -1731,7 +1800,7 @@ impl<S: 'static> AgentChat<S> {
                 .role(Role::Status)
                 .label(notice),
         )
-        .child(self.composer(session, roomy, cx))
+        .child(self.composer(session, width, cx))
     }
 
     /// The status of the turn: the kit's working indicator as a quiet line, its verb
@@ -1748,8 +1817,8 @@ impl<S: 'static> AgentChat<S> {
     }
 
     /// The prompt of a call that waits: the question, what the call would do, and the three
-    /// answers with their keys, which answer once it is `armed`: a moment after it shows.
-    fn approval(&self, approval: &Approval, armed: bool, cx: &Cx) -> El<S> {
+    /// answers with their keys, which are heard once it is `armed`: a moment after it shows.
+    fn approval(&self, approval: &Approval, session: &AgentSession<S>, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
         let key = &self.key;
@@ -1757,8 +1826,23 @@ impl<S: 'static> AgentChat<S> {
         let write = self.write;
         let on = self.on_approval.clone();
         let field = format!("{key}:composer:field");
+        let (armed, which) = (session.armed, session.question());
+        // The question's own key: another session's has a box, marks and buttons of its own.
+        let qk = format!("{pk}:{}:{}", which.0, which.1);
+        let told = !approval.detail.trim().is_empty();
+        // Until it is laid out it is taken to be all in view, which most are.
+        let more = told && !session.read && session.detail.is_some();
         let decide: Handler<S, ApprovalChoice> = Rc::new(move |s, a, choice| {
-            let Some(asked) = write(s).approval.take() else {
+            let ses = write(s);
+            // The answer is to the question that was read, and another may have come in its
+            // place.
+            if !ses.armed || ses.question() != which {
+                return;
+            }
+            if choice != ApprovalChoice::Deny && !(told && ses.read) {
+                return;
+            }
+            let Some(asked) = ses.approval.take() else {
                 return;
             };
             if let Some(f) = &on {
@@ -1769,7 +1853,7 @@ impl<S: 'static> AgentChat<S> {
         let pad = Inset::at(t.radii.medium, t.spacing.s3);
         let answer = |part: &str, words: &str, keycap: &str, variant, choice| {
             let decide = Rc::clone(&decide);
-            Button::new(format!("{pk}:{part}"), words.to_string())
+            Button::new(format!("{qk}:{part}"), words.to_string())
                 .variant(variant)
                 .size(ButtonSize::Small)
                 .lead(
@@ -1780,6 +1864,29 @@ impl<S: 'static> AgentChat<S> {
                 .on_press(move |s, a| decide(s, a, choice))
                 .build(cx)
         };
+        // Space and the button go a view further on, with the last lines of this one still there.
+        // Each such view has a mark at its last px, where the text goes that far: the box glides
+        // to one that stays where it is, and none makes what scrolls longer.
+        let step = |now: &ScrollState| (now.viewport.h - 2.0 * t.spacing.s5).max(1.0);
+        let next = session.detail.filter(|_| more);
+        let next = next.map(|now| (now, ((now.offset.y + 1.0) / step(&now)) as u32 + 1));
+        let page = {
+            let mark = next.map(|(now, view)| {
+                // With one line of this view still there it goes to the end at once.
+                let left = now.content.h - now.offset.y - now.viewport.h;
+                let last = left <= now.viewport.h - t.spacing.s4;
+                (format!("{qk}:view:{view}"), last)
+            });
+            let (all, prompt) = (format!("{qk}:detail"), pk.clone());
+            move |a: &mut Act| {
+                match &mark {
+                    Some((mark, false)) => a.glide_into_view(mark.as_str()),
+                    _ => a.scroll_to_end(all.as_str()),
+                }
+                a.focus(prompt.as_str());
+            }
+        };
+        let turn = page.clone();
         let keys = Rc::clone(&decide);
         let prompt = card_frame(t, CardStyle::Panel, col())
             .key(pk.clone())
@@ -1804,6 +1911,10 @@ impl<S: 'static> AgentChat<S> {
                     return false;
                 }
                 let choice = match ev.key.as_str() {
+                    " " | "Space" if more => {
+                        turn(a);
+                        return true;
+                    }
                     "1" => ApprovalChoice::Once,
                     "2" => ApprovalChoice::Always,
                     "3" | "Escape" => ApprovalChoice::Deny,
@@ -1811,16 +1922,19 @@ impl<S: 'static> AgentChat<S> {
                 };
                 // A key that comes as the prompt shows was meant for something else: it is
                 // dropped, and does not stop the turn either.
-                if armed {
-                    keys(s, a, choice);
-                }
+                keys(s, a, choice);
                 true
             });
         let prompt = if armed {
             prompt
         } else {
             let write = self.write;
-            prompt.on_interval(ARM_DELAY, move |s| write(s).armed = true)
+            prompt.child(
+                // Another one once it is read: the buttons that allow come in then.
+                el().key(format!("{qk}:arm:{}", session.read))
+                    .absolute()
+                    .on_interval(ARM_DELAY, move |s| write(s).armed = true),
+            )
         };
         prompt
             .child(
@@ -1837,34 +1951,79 @@ impl<S: 'static> AgentChat<S> {
                             .grow(1.0),
                     ),
             )
-            .child(
-                text(approval.detail.clone())
-                    .key(format!("{pk}:detail"))
-                    .family(Family::Mono)
-                    .font_size(t.text.xs.size)
-                    .color(c.text_body)
+            .children(told.then(|| {
+                col()
+                    .key(format!("{qk}:detail"))
                     .w_full()
+                    .max_h(DETAIL_MAX_H)
+                    .scroll_y()
                     .pad_xy(t.spacing.s2, t.spacing.s2)
                     .fill(c.sunken)
-                    .radius(Inset::at(pad.radius, 0.0).radius.max(t.radii.small)),
-            )
+                    .radius(Inset::at(pad.radius, 0.0).radius.max(t.radii.small))
+                    .on_scroll(move |s, now| {
+                        let ses = write(s);
+                        if ses.question() != which {
+                            return;
+                        }
+                        ses.detail = Some(now);
+                        if now.at_end && !ses.read {
+                            ses.read = true;
+                            ses.armed = false;
+                        }
+                    })
+                    .children(next.into_iter().flat_map(|(now, view)| {
+                        let qk = &qk;
+                        // It comes into view with a margin below it.
+                        let low = now.viewport.h - t.spacing.s2 - 1.0;
+                        [view - 1, view].into_iter().filter_map(move |view| {
+                            let top = view as f32 * step(&now) + low;
+                            (top + 1.0 < now.content.h).then(|| {
+                                el().key(format!("{qk}:view:{view}"))
+                                    .absolute()
+                                    .top(top)
+                                    .w(1.0)
+                                    .h(1.0)
+                            })
+                        })
+                    }))
+                    .child(
+                        text(approval.detail.clone())
+                            .family(Family::Mono)
+                            .font_size(t.text.xs.size)
+                            .color(c.text_body)
+                            .w_full()
+                            .selectable(),
+                    )
+            }))
             .child(
                 wrap_row()
                     .gap(t.spacing.s2)
-                    .child(answer(
-                        "once",
-                        &self.words.allow_once,
-                        "1",
-                        ButtonVariant::Primary,
-                        ApprovalChoice::Once,
-                    ))
-                    .child(answer(
-                        "always",
-                        &self.words.always_allow,
-                        "2",
-                        ButtonVariant::Secondary,
-                        ApprovalChoice::Always,
-                    ))
+                    .children(more.then(|| {
+                        Button::new(format!("{qk}:rest"), self.words.rest.clone())
+                            .variant(ButtonVariant::Secondary)
+                            .size(ButtonSize::Small)
+                            .icon(Builtin::ArrowDown)
+                            .on_press(move |_, a| page(a))
+                            .build(cx)
+                    }))
+                    .children((told && !more).then(|| {
+                        answer(
+                            "once",
+                            &self.words.allow_once,
+                            "1",
+                            ButtonVariant::Primary,
+                            ApprovalChoice::Once,
+                        )
+                    }))
+                    .children((told && !more).then(|| {
+                        answer(
+                            "always",
+                            approval.always.as_ref().unwrap_or(&self.words.always_allow),
+                            "2",
+                            ButtonVariant::Secondary,
+                            ApprovalChoice::Always,
+                        )
+                    }))
                     .child(answer(
                         "deny",
                         &self.words.deny,
@@ -1908,12 +2067,49 @@ impl<S: 'static> AgentChat<S> {
         chips
     }
 
+    /// The figures of the context meter, when a chat `width` wide has room for them beside the
+    /// other controls of the toolbar: the ring, and the context panel, say the same.
+    fn readout(&self, session: &AgentSession<S>, width: f32, cx: &Cx) -> Option<String> {
+        let t = cx.theme();
+        let (_, used, capacity) = self.usage.as_ref()?;
+        let readout = format!("{} / {}", fmt_tokens(*used), fmt_tokens(*capacity));
+        let size = ButtonSize::Compact;
+        let (gap, glyph) = (t.spacing.s2, size.glyph());
+        let button = size.height();
+        let picker = |options: &[AgentOption], chosen: &str| {
+            let Some(o) = options.iter().find(|o| o.id == chosen).or(options.first()) else {
+                return 0.0;
+            };
+            let weight = t.text.weight.medium;
+            let label = cx.measure_text(&o.label, size.text(t), weight, Family::default(), None);
+            let mark = if o.mark.is_some() { glyph + gap } else { 0.0 };
+            2.0 * size.pad(t) + mark + label.width + gap + glyph + gap
+        };
+        let figures = cx.measure_text(
+            &readout,
+            t.text.xs.size,
+            t.text.weight.regular,
+            Family::Mono,
+            None,
+        );
+        let needs = picker(&self.models, &session.model)
+            + picker(&self.efforts, &session.effort)
+            + if self.on_attach.is_some() { button + gap } else { 0.0 }
+            // The ring and the room around it, as a button.
+            + button + gap + figures.width
+            // Send.
+            + gap + button;
+        let edges = 2.0 * t.spacing.s3 + TOOLBAR_EDGES;
+        (needs <= width.min(READABLE + 2.0 * t.spacing.s3) - edges).then_some(readout)
+    }
+
     /// The composer: the text with `/` and `@` menus, and under it the attach button, the
     /// pickers and the context meter, with send (or Stop while the turn runs) at the end.
-    fn composer(&self, session: &AgentSession<S>, roomy: bool, cx: &Cx) -> El<S> {
+    fn composer(&self, session: &AgentSession<S>, width: f32, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let key = &self.key;
         let write = self.write;
+        let readout = self.readout(session, width, cx);
         let mut controls = row().gap(t.spacing.s1).align(Align::Center);
         if let Some(attach) = self.on_attach.clone() {
             controls = controls.child(
@@ -1999,8 +2195,7 @@ impl<S: 'static> AgentChat<S> {
             let (ring_label, pct, words_opt) = match &self.usage {
                 Some((label, used, capacity)) => {
                     let p = context_utilization_pct(*used, (*capacity).max(1));
-                    let readout = format!("{} / {}", fmt_tokens(*used), fmt_tokens(*capacity));
-                    (label.clone(), p, roomy.then_some(readout))
+                    (label.clone(), p, readout)
                 }
                 None => (self.words.context.title.clone(), 0.0, None),
             };
@@ -2060,7 +2255,9 @@ impl<S: 'static> AgentChat<S> {
                 }
             });
             controls = controls.child(pressable(t, circle_btn, false));
-        } else if let Some((label, used, capacity)) = self.usage.as_ref().filter(|_| roomy) {
+        } else if let Some((label, used, capacity)) =
+            self.usage.as_ref().filter(|_| readout.is_some())
+        {
             controls = controls.child(
                 ContextMeter::new(
                     format!("{key}:usage"),
@@ -2268,10 +2465,13 @@ fn entry_row<S: 'static>(rows: &Rows<S>, session: &AgentSession<S>, cx: &Cx, i: 
                 .pad_xy(t.spacing.s3, t.spacing.s2)
                 .child(md.view(cx).selectable());
             if !*streaming && (rows.on_copy_reply.is_some() || rows.on_regenerate.is_some()) {
-                let mut bar = row().gap(t.spacing.s1).pad_edges(weft::Edges {
-                    top: t.spacing.s1,
-                    ..weft::Edges::default()
-                });
+                // The first icon stands under the start of the words: the room around it in its
+                // button hangs out.
+                let hangs = (ButtonSize::XSmall.height() - ButtonSize::XSmall.glyph()) / 2.0;
+                let mut bar = row()
+                    .gap(t.spacing.s1)
+                    .pad_edges(weft::Edges::top(t.spacing.s1))
+                    .margin_start(-hangs);
                 if let Some((lbl, f)) = &rows.on_copy_reply {
                     let f = Rc::clone(f);
                     let id = entry.id.clone();

@@ -514,7 +514,9 @@ impl<S: 'static> InputShell<S> {
         } else {
             frame = frame.h(h);
         }
-        frame = line.on(t, frame.fill(fill).radius(nest.outer()));
+        frame = line
+            .on(t, frame.fill(fill).radius(nest.outer()))
+            .press_to_field();
         if let Some(k) = self.key {
             frame = frame.key(k);
         }

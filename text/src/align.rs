@@ -25,7 +25,12 @@ pub fn contains_rtl(text: &str) -> bool {
 /// right to left (or a right-to-left mark), `Ltr` for any other letter, `None` when there is none
 /// (digits, spaces and punctuation have no direction of their own).
 pub fn first_strong(text: &str) -> Option<Direction> {
-    text.chars().find_map(|c| match c {
+    text.chars().find_map(strong)
+}
+
+/// The direction `c` has of its own.
+pub(crate) fn strong(c: char) -> Option<Direction> {
+    match c {
         '\u{200F}' | '\u{061C}' => Some(Direction::Rtl),
         '\u{200E}' => Some(Direction::Ltr),
         c if c.is_alphabetic() => Some(if is_rtl_char(c) {
@@ -34,7 +39,7 @@ pub fn first_strong(text: &str) -> Option<Direction> {
             Direction::Ltr
         }),
         _ => None,
-    })
+    }
 }
 
 #[cfg(all(coretext, not(feature = "portable")))]

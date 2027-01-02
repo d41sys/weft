@@ -12,7 +12,7 @@ use weft_kit::{
 
 use super::{action, play_pause, replay, staged};
 use crate::App;
-use crate::doc::{DocPage, Example, readout};
+use crate::doc::{DocPage, Example, readout, stage_w};
 
 /// Two days, three hours, four minutes and five seconds.
 const COUNTDOWN_START: f64 = 183_845.0;
@@ -745,7 +745,7 @@ pub fn tilt_fx(s: &App, cx: &Cx) -> El<App> {
                         TiltCard::new(
                             "tilt-card-demo",
                             col()
-                                .w(320.0)
+                                .w(stage_w(cx, 320.0))
                                 .h(196.0)
                                 .pad(t.spacing.s5)
                                 .radius(t.radii.large)

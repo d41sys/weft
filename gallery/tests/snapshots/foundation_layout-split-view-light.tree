@@ -222,28 +222,28 @@ generic @0,0,1100,900
       generic @301,640,758,266
        generic @301,640,758,266
         generic #split-view-ratio @301,640,758,240
-         generic @301,640,351.09,240
-          generic @301,640,351.09,240
+         generic @301,640,329.12,240
+          generic @301,640,329.12,240
            text @313,652,29.27,18 t="Files"
            text @313,674,137.61,16 t="A ratio of the whole width."
-         splitter #split-view-ratio:divider @652.09,640,10,240 lb="Resize panes" foc tab
-          generic @655.09,742,4,36
-          generic @652.09,640,10,240
-           generic @656.59,640,1,240
-         generic @662.09,640,396.91,240
-          generic #split-view-inner @662.09,640,396.91,240
-           generic @662.09,640,396.91,115
-            generic @662.09,640,396.91,115
-             text @674.09,652,37.71,18 t="Editor"
-             text @674.09,674,112.96,16 t="Top of the right pane."
-           splitter #split-view-inner:divider @662.09,755,396.91,10 lb="Resize panes" tab
-            generic @846.54,758.5,28,3
-            generic @662.09,755,396.91,10
-             generic @662.09,759.5,396.91,1
-           generic @662.09,765,396.91,115
-            generic @662.09,765,396.91,115
-             text @674.09,777,54.2,18 t="Terminal"
-             text @674.09,799,131.76,16 t="Bottom of the right pane."
+         splitter #split-view-ratio:divider @630.12,640,10,240 lb="Resize panes" foc tab
+          generic @633.12,742,4,36
+          generic @630.12,640,10,240
+           generic @634.62,640,1,240
+         generic @640.12,640,418.88,240
+          generic #split-view-inner @640.12,640,418.88,240
+           generic @640.12,640,418.88,115
+            generic @640.12,640,418.88,115
+             text @652.12,652,37.71,18 t="Editor"
+             text @652.12,674,112.96,16 t="Top of the right pane."
+           splitter #split-view-inner:divider @640.12,755,418.88,10 lb="Resize panes" tab
+            generic @835.56,758.5,28,3
+            generic @640.12,755,418.88,10
+             generic @640.12,759.5,418.88,1
+           generic @640.12,765,418.88,115
+            generic @640.12,765,418.88,115
+             text @652.12,777,54.2,18 t="Terminal"
+             text @652.12,799,131.76,16 t="Bottom of the right pane."
         text #split-view-ratio-readout @301,888,758,18 t="Files 44 %, editor 50 % of the right pane"
       generic @301,918,758,18
        generic @301,918,758,18
@@ -295,47 +295,47 @@ generic @0,0,1100,900
         generic @301,1594,758,104
          text @301,1594,758,16 t="Hairline (zero-gap 1 px rule)"
          generic #split-view-style-0 @301,1614,758,84
-          generic @302,1615,296.09,82
-           generic @302,1615,296.09,82
-            text @314,1627,272.09,18 t="Sidebar"
-          splitter #split-view-style-0:divider @594.09,1615,9,82 lb="Resize panes" tab
-           generic @598.09,1615,1,82
-          generic @599.09,1615,458.91,82
-           generic @599.09,1615,458.91,82
-            text @611.09,1627,434.91,18 t="Workspace"
+          generic @302,1615,286.9,82
+           generic @302,1615,286.9,82
+            text @314,1627,262.9,18 t="Sidebar"
+          splitter #split-view-style-0:divider @584.9,1615,9,82 lb="Resize panes" tab
+           generic @588.9,1615,1,82
+          generic @589.9,1615,468.1,82
+           generic @589.9,1615,468.1,82
+            text @601.9,1627,444.1,18 t="Workspace"
         generic @301,1710,758,104
          text @301,1710,758,16 t="Flush (0 px seamless seam)"
          generic #split-view-style-1 @301,1730,758,84
-          generic @302,1731,296.47,82
-           generic @302,1731,296.47,82
-            text @314,1743,272.47,18 t="Sidebar"
-          splitter #split-view-style-1:divider @593.97,1731,9,82 lb="Resize panes" tab
-           generic @597.47,1731,2,82
-          generic @598.47,1731,459.53,82
-           generic @598.47,1731,459.53,82
-            text @610.47,1743,435.53,18 t="Workspace"
+          generic @302,1731,287.28,82
+           generic @302,1731,287.28,82
+            text @314,1743,263.28,18 t="Sidebar"
+          splitter #split-view-style-1:divider @584.78,1731,9,82 lb="Resize panes" tab
+           generic @588.28,1731,2,82
+          generic @589.28,1731,468.72,82
+           generic @589.28,1731,468.72,82
+            text @601.28,1743,444.72,18 t="Workspace"
         generic @301,1826,758,104
          text @301,1826,758,16 t="Bar (4 px recessed track)"
          generic #split-view-style-2 @301,1846,758,84
-          generic @302,1847,294.95,82
-           generic @302,1847,294.95,82
-            text @314,1859,270.95,18 t="Sidebar"
-          splitter #split-view-style-2:divider @596.95,1847,4,82 lb="Resize panes" tab
-           generic @598.45,1847,1,82
-          generic @600.95,1847,457.05,82
-           generic @600.95,1847,457.05,82
-            text @612.95,1859,433.05,18 t="Workspace"
+          generic @302,1847,285.76,82
+           generic @302,1847,285.76,82
+            text @314,1859,261.76,18 t="Sidebar"
+          splitter #split-view-style-2:divider @587.76,1847,4,82 lb="Resize panes" tab
+           generic @589.26,1847,1,82
+          generic @591.76,1847,466.24,82
+           generic @591.76,1847,466.24,82
+            text @603.76,1859,442.24,18 t="Workspace"
         generic @301,1942,758,104
          text @301,1942,758,16 t="Ghost (hover-reveal handle)"
          generic #split-view-style-3 @301,1962,758,84
-          generic @302,1963,292.67,82
-           generic @302,1963,292.67,82
-            text @314,1975,268.67,18 t="Sidebar"
-          splitter #split-view-style-3:divider @594.67,1963,10,82 lb="Resize panes" tab
-           generic @598.17,1990,3,28
-          generic @604.67,1963,453.33,82
-           generic @604.67,1963,453.33,82
-            text @616.67,1975,429.33,18 t="Workspace"
+          generic @302,1963,283.48,82
+           generic @302,1963,283.48,82
+            text @314,1975,259.48,18 t="Sidebar"
+          splitter #split-view-style-3:divider @585.48,1963,10,82 lb="Resize panes" tab
+           generic @588.98,1990,3,28
+          generic @595.48,1963,462.52,82
+           generic @595.48,1963,462.52,82
+            text @607.48,1975,438.52,18 t="Workspace"
       generic #split-view-styles:code @301,2058,758,36
        button #split-view-styles:code:header @301,2058,758,36 lb="Code" tab
         image #split-view-styles:code:header:chevron @313,2069,14,14 deco

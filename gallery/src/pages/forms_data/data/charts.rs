@@ -1782,9 +1782,11 @@ pub fn gantt_chart(s: &App, cx: &Cx) -> El<App> {
         .build(cx);
     let mut builder = GanttChart::new(
         "gantt-chart-demo",
+        "Project roadmap",
         ["W1", "W2", "W3", "W4"],
         d.gantt_tasks.clone(),
     )
+    .header_label("Milestone")
     .today(2.65)
     .selected(d.gantt.clone())
     .on_select(|s: &mut App, _, id| {
@@ -1840,7 +1842,7 @@ pub fn gantt_chart(s: &App, cx: &Cx) -> El<App> {
             )
             .description("Bars run from start to end in bucket units with orthogonal dependency arrows, draggable rescheduling, edge resizing, and live progress scrubbing.")
             .code(
-                r#"GanttChart::new("roadmap", ["W1", "W2", "W3", "W4"], [
+                r#"GanttChart::new("roadmap", "Project roadmap", ["W1", "W2", "W3", "W4"], [
     GanttTask::new("core", "Core and layout", 0.0, 1.8, 1.0).owner("Engine").tone(Tone::Success),
     GanttTask::new("kit", "Kit components", 1.1, 3.2, 0.82).owner("Design").depends_on("core"),
     GanttTask::milestone("ship", "v1.0 release", 3.85).depends_on("kit").tone(Tone::Danger),

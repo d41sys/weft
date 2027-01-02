@@ -90,6 +90,14 @@ pub(crate) fn on_quit_request(hook: QuitHook) {
     imp::on_quit_request(hook);
 }
 
+/// The run is over: what decides a request to quit is let go of, with the scene it holds. Kept
+/// until the thread's locals are destroyed, the scene would drop its textures when those the GPU
+/// library needs for it are gone.
+pub(crate) fn forget_quit_request() {
+    #[cfg(target_os = "macos")]
+    imp::forget_quit_request();
+}
+
 /// Gives the application's delegate the methods asked for before it was made.
 pub(crate) fn flush_delegate() {
     #[cfg(target_os = "macos")]
@@ -190,6 +198,11 @@ mod imp {
             types: "Q@:@",
             imp,
         }]);
+    }
+
+    pub(super) fn forget_quit_request() {
+        let hook = QUIT.with(|q| q.borrow_mut().take());
+        drop(hook);
     }
 
     static REOPEN: Mutex<Option<Arc<dyn Fn() + Send + Sync>>> = Mutex::new(None);

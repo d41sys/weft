@@ -95,6 +95,19 @@ fn cmd_runtime() -> Runtime<CmdUi> {
 }
 
 #[test]
+fn return_runs_the_first_match_that_can_run() {
+    let mut rt = cmd_runtime();
+    assert!(rt.focus("cmd:search"));
+    // "Delete workspace", which is off, and "Quit app".
+    rt.type_text("t");
+    rt.frame();
+    assert_eq!(node(&mut rt, "cmd:search")["active"], "cmd:item:quit");
+    assert!(key(&mut rt, "Enter"));
+    rt.frame();
+    assert_eq!(rt.state().ran, ["quit"]);
+}
+
+#[test]
 fn command_exposes_listbox_controls_popup_and_tracks_active_descendant() {
     let mut rt = cmd_runtime();
 
@@ -163,6 +176,59 @@ fn command_exposes_listbox_controls_popup_and_tracks_active_descendant() {
 }
 
 #[test]
+fn a_press_on_the_empty_parts_of_a_palette_leaves_the_typing_in_its_field() {
+    let mut rt = cmd_runtime();
+    rt.update(|s, _| s.palette.open());
+    rt.advance(1.0);
+    rt.frame();
+    rt.type_text("fi");
+    rt.frame();
+
+    let card = rect(&mut rt, "pal-cmd");
+    let field = rect(&mut rt, "pal-cmd:search");
+    let row = rect(&mut rt, "pal-cmd:item:open");
+    for (what, x, y) in [
+        ("the picture", card.x + 16.0, field.y + field.h / 2.0),
+        ("the heading", row.x + 20.0, row.y - 8.0),
+        ("the edge of the list", card.right() - 2.0, row.y + 2.0),
+    ] {
+        rt.pointer_down(x, y);
+        assert_eq!(focused(&rt), "pal-cmd:search", "{what}");
+        rt.pointer_up(x, y);
+        rt.frame();
+        assert_eq!(focused(&rt), "pal-cmd:search", "{what}");
+        assert!(rt.state().palette.is_open(), "{what}");
+    }
+    assert!(rt.state().ran.is_empty());
+
+    // The caret is where it was.
+    rt.type_text("le");
+    rt.frame();
+    assert_eq!(rt.state().palette.query(), "file");
+}
+
+#[test]
+fn a_palette_grows_and_shrinks_at_its_bottom_as_it_is_filtered() {
+    let mut rt = cmd_runtime();
+    rt.update(|s, _| s.palette.open());
+    rt.advance(1.0);
+    let (open, field) = (rect(&mut rt, "pal-cmd"), rect(&mut rt, "pal-cmd:search"));
+    rt.type_text("save");
+    for _ in 0..30 {
+        rt.advance(1.0 / 60.0);
+        assert_eq!(rect(&mut rt, "pal-cmd:search").y, field.y);
+    }
+    let few = rect(&mut rt, "pal-cmd");
+    assert!(few.y == open.y && few.h < open.h, "{open:?} {few:?}");
+
+    // In a window too short for it, it is inside the window's margin.
+    rt.resize((640.0, 120.0), 1.0);
+    rt.advance(1.0);
+    let short = rect(&mut rt, "pal-cmd");
+    assert!(short.y >= 8.0 && short.bottom() <= 112.0, "{short:?}");
+}
+
+#[test]
 fn typing_in_a_command_box_puts_a_caret_in_it_and_no_line_round_it() {
     let mut rt = cmd_runtime();
     let line = rt.theme().colors.line;
@@ -197,6 +263,29 @@ fn command_palette_focuses_search_with_aria_wiring_and_no_focus_line_round_it() 
         !borders.is_empty() && !borders.contains(&accent),
         "the caret says where the typing goes, not a line round the palette: {borders:?}"
     );
+}
+
+#[test]
+fn a_return_still_held_runs_nothing_and_a_new_one_does() {
+    let mut rt = cmd_runtime();
+    rt.update(|s, _| s.palette.open());
+    rt.advance(1.0);
+    rt.frame();
+
+    assert!(rt.key_down(&KeyEvent::new("Enter").repeated()), "taken");
+    assert!(rt.state().ran.is_empty());
+    // What a Mac sends for the same key, by way of the input method.
+    assert!(rt.ime_command_with("insertNewline:", true), "taken");
+    assert!(rt.state().ran.is_empty());
+
+    // An arrow that is held goes on from row to row.
+    rt.key_down(&KeyEvent::new("ArrowDown").repeated());
+    rt.frame();
+    assert_eq!(rt.state().palette.active(), 1);
+
+    rt.key_down(&KeyEvent::new("Enter"));
+    assert!(rt.ime_command("insertNewline:"));
+    assert_eq!(rt.state().ran, ["save", "save"]);
 }
 
 // ---- Combobox ----

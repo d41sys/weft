@@ -19,6 +19,7 @@ case "$1 $2 $*" in
   "pr list "*"--state open"*) cat "$FAKE/open" ;;
   "pr list "*"--state merged"*) cat "$FAKE/merged" ;;
   "pr view "*) cat "$FAKE/view" ;;
+  "pr checks "*--json*skipping*) cat "$FAKE/skipped" ;;
   "pr checks "*--json*) cat "$FAKE/red" ;;
   "pr checks "*)
     if [ -s "$FAKE/drops" ]; then sed -i.bak 1d "$FAKE/drops"; exit 1; fi
@@ -52,7 +53,7 @@ fresh() {
   echo '[package]' >Cargo.toml
   git add -A && git commit -qm base && git push -q origin main
   git worktree add -q -b feat/a "$wt"
-  : >"$FAKE/open"; : >"$FAKE/merged"; : >"$FAKE/red"; echo 0 >"$FAKE/checks"
+  : >"$FAKE/open"; : >"$FAKE/merged"; : >"$FAKE/red"; : >"$FAKE/skipped"; echo 0 >"$FAKE/checks"
 }
 
 # Commits what is in the worktree and makes it the head of the pull request.
@@ -113,6 +114,9 @@ land 1 --owner-ok; is "owner said yes" 0 "$code"; is "owner: branch" no "$(there
 
 fresh; echo more >>"$wt/docs/a.md"; push; echo 1 >"$FAKE/checks"; echo web >"$FAKE/red"; base=$(git rev-parse origin/main)
 land 1; is "red CI" 1 "$code"; says "red CI" "red in CI: web"; git fetch -q; is "red CI: not merged" "$base" "$(git rev-parse origin/main)"
+
+fresh; echo more >>"$wt/docs/a.md"; push; echo check >"$FAKE/skipped"; base=$(git rev-parse origin/main)
+land 1; is "skipped in CI" 1 "$code"; says "skipped in CI" "skipped in CI: check"; git fetch -q; is "skipped in CI: not merged" "$base" "$(git rev-parse origin/main)"
 
 fresh; echo more >>"$wt/docs/a.md"; push; printf '1\n2\n' >"$FAKE/drops"; land 1; is "the network drops twice" 0 "$code"
 fresh; echo more >>"$wt/docs/a.md"; push; echo 1 >"$FAKE/checks"; land 1; is "CI cannot be read" 1 "$code"; says "CI cannot be read" "cannot be read"

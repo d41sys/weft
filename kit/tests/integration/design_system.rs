@@ -418,6 +418,7 @@ fn every_design_system_component_mounts_and_interacts_cleanly() {
     rt.key_down(&KeyEvent {
         key: "ArrowUp".into(),
         mods: Mods::default(),
+        repeat: false,
     });
     assert_eq!(rt.state().time.hour, 15);
 
@@ -441,6 +442,7 @@ fn every_design_system_component_mounts_and_interacts_cleanly() {
             cmd: true,
             ..Mods::default()
         },
+        repeat: false,
     });
     assert_eq!(rt.state().shortcut.chord().unwrap().key, "p");
 
@@ -457,6 +459,7 @@ fn every_design_system_component_mounts_and_interacts_cleanly() {
     rt.key_down(&KeyEvent {
         key: "ArrowRight".into(),
         mods: Mods::default(),
+        repeat: false,
     });
     assert!(rt.state().split_ratio > 0.5);
 
@@ -1553,7 +1556,9 @@ fn common_ui_bug_source_invariants() {
                 ]
                 .iter()
                 .any(|s| before.ends_with(s));
-                if !surfaced && !chain.contains(".exit(popover_exit(") {
+                // A modal held to a place in the window (the palette) moves as a dialog does.
+                let dialog = chain.contains(".modal()") && chain.contains(".exit(dialog_exit(");
+                if !surfaced && !dialog && !chain.contains(".exit(popover_exit(") {
                     let line_no = code[..start].lines().count();
                     overlay_transition_missing.push(format!("{rel}:{line_no}"));
                 }

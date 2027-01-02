@@ -49,7 +49,8 @@
 //! keys apple                # the keys follow Apple's habits (`apple`) or the others' (`pc`, the
 //!                           # default of a script): Enter renames and Option opens a whole
 //!                           # branch on Apple systems, F2 and `*` elsewhere
-//! key Tab                   # a key, with any of: shift cmd alt ctrl
+//! key Tab                   # a key, with any of: shift cmd alt ctrl, and `repeat` for one
+//!                           # the system types again because it is held
 //! key a cmd shift
 //! type Hello there          # the rest of the line goes into the focused field as typed text,
 //!                           # or, with none, is a key event for each character
@@ -1057,9 +1058,10 @@ fn parse_line(line: &str) -> Result<Option<Cmd>, String> {
                     "cmd" => ev.mods.cmd = true,
                     "alt" => ev.mods.alt = true,
                     "ctrl" => ev.mods.ctrl = true,
+                    "repeat" => ev.repeat = true,
                     other => {
                         return Err(format!(
-                            "`key` knows the modifiers shift, cmd, alt and ctrl, not `{other}`"
+                            "`key` knows shift, cmd, alt, ctrl and repeat, not `{other}`"
                         ));
                     }
                 }
@@ -1774,10 +1776,7 @@ fn execute(
                     } else {
                         c.to_string()
                     };
-                    rt.key_down(&KeyEvent {
-                        key,
-                        mods: Mods::default(),
-                    });
+                    rt.key_down(&KeyEvent::new(key));
                 }
             }
         }

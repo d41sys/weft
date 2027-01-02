@@ -6,8 +6,8 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Color, Cursor, Cx, DragPhase, El, Family, Key, Path, Point, Rect, Role, col, el,
-    path, row, text,
+    Act, Align, Color, Cursor, Cx, DragEvent, DragPhase, El, Family, Key, Path, Point, Rect, Role,
+    col, el, path, row, text,
 };
 
 use crate::card::{CardStyle, card_frame};
@@ -119,6 +119,7 @@ impl GanttTask {
 /// progress scrubbing, dependency connectors, and optional horizontal zoom/scrolling.
 pub struct GanttChart<S> {
     key: Key,
+    label: String,
     buckets: Vec<String>,
     tasks: Vec<GanttTask>,
     today_at: Option<f32>,
@@ -126,23 +127,31 @@ pub struct GanttChart<S> {
     label_width: f32,
     bucket_width: Option<f32>,
     snap: f32,
-    header_label: Option<String>,
-    aria_label: Option<String>,
+    header_label: String,
     on_select: Option<Handler<S, String>>,
     on_move: Option<GanttRangeHandler<S>>,
     on_resize: Option<GanttRangeHandler<S>>,
     on_progress: Option<GanttProgressHandler<S>>,
 }
 
+/// How far a drag went along the track, which starts on the right in a window laid out right to
+/// left.
+fn along(drag: &DragEvent) -> f32 {
+    if drag.rtl { -drag.dx } else { drag.dx }
+}
+
 impl<S: 'static> GanttChart<S> {
     /// Creates a Gantt chart spanning `buckets` (e.g. `["W1", "W2", "W3", "W4"]`) with `tasks`.
+    /// Tools announce it as `label`.
     pub fn new(
         key: impl Into<Key>,
+        label: impl Into<String>,
         buckets: impl IntoIterator<Item = impl Into<String>>,
         tasks: impl IntoIterator<Item = GanttTask>,
     ) -> GanttChart<S> {
         GanttChart {
             key: key.into(),
+            label: label.into(),
             buckets: buckets.into_iter().map(Into::into).collect(),
             tasks: tasks.into_iter().collect(),
             today_at: None,
@@ -150,8 +159,7 @@ impl<S: 'static> GanttChart<S> {
             label_width: 152.0,
             bucket_width: None,
             snap: 0.25,
-            header_label: None,
-            aria_label: None,
+            header_label: String::new(),
             on_select: None,
             on_move: None,
             on_resize: None,
@@ -183,15 +191,9 @@ impl<S: 'static> GanttChart<S> {
         self
     }
 
-    /// Overrides the label column header text (localized by caller).
+    /// The words over the column of the tasks' names (none by default).
     pub fn header_label(mut self, words: impl Into<String>) -> Self {
-        self.header_label = Some(words.into());
-        self
-    }
-
-    /// Overrides the accessible region label (localized by caller).
-    pub fn aria_label(mut self, words: impl Into<String>) -> Self {
-        self.aria_label = Some(words.into());
+        self.header_label = words.into();
         self
     }
 
@@ -276,10 +278,6 @@ impl<S: 'static> GanttChart<S> {
             );
         }
 
-        let header_title = self.header_label.unwrap_or_else(|| "Milestone".to_string());
-        let region_label = self
-            .aria_label
-            .unwrap_or_else(|| "Project roadmap".to_string());
         let row_h = scaled(t, 36.0);
         let snap_step = self.snap;
         let track_fixed_w = self.bucket_width.map(|bw| bw * total);
@@ -299,7 +297,7 @@ impl<S: 'static> GanttChart<S> {
             .align(Align::Center)
             .fill(c.sunken)
             .child(
-                text(header_title)
+                text(self.header_label)
                     .w(self.label_width)
                     .shrink(0.0)
                     .font_size(t.text.xs.size)
@@ -399,7 +397,7 @@ impl<S: 'static> GanttChart<S> {
                             if !matches!(drag.phase, DragPhase::Move | DragPhase::End) {
                                 return;
                             }
-                            let du = (drag.dx / track_w) * total;
+                            let du = (along(&drag) / track_w) * total;
                             let next = snap_gantt_unit(orig_start + du, snap_step, 0.0, total);
                             mv(s, a, id.clone(), next, (next + 0.1).min(total));
                         });
@@ -450,7 +448,7 @@ impl<S: 'static> GanttChart<S> {
                     .child(
                         row()
                             .absolute()
-                            .left(6.0)
+                            .start(6.0)
                             .top(0.0)
                             .bottom(0.0)
                             .align(Align::Center)
@@ -478,7 +476,7 @@ impl<S: 'static> GanttChart<S> {
                             if !matches!(drag.phase, DragPhase::Move | DragPhase::End) {
                                 return;
                             }
-                            let du = (drag.dx / track_w) * total;
+                            let du = (along(&drag) / track_w) * total;
                             let ns = snap_gantt_unit(
                                 orig_s + du,
                                 snap_step,
@@ -499,7 +497,7 @@ impl<S: 'static> GanttChart<S> {
                     let left_h = el()
                         .key(format!("{key_str}:bar:{}:resize-start", task.id))
                         .absolute()
-                        .left(0.0)
+                        .start(0.0)
                         .top(0.0)
                         .bottom(0.0)
                         .w(7.0)
@@ -510,7 +508,7 @@ impl<S: 'static> GanttChart<S> {
                             if !matches!(drag.phase, DragPhase::Move | DragPhase::End) {
                                 return;
                             }
-                            let du = (drag.dx / track_w) * total;
+                            let du = (along(&drag) / track_w) * total;
                             let ns = snap_gantt_unit(
                                 orig_s + du,
                                 snap_step,
@@ -522,7 +520,7 @@ impl<S: 'static> GanttChart<S> {
                     let right_h = el()
                         .key(format!("{key_str}:bar:{}:resize-end", task.id))
                         .absolute()
-                        .right(0.0)
+                        .end(0.0)
                         .top(0.0)
                         .bottom(0.0)
                         .w(7.0)
@@ -533,7 +531,7 @@ impl<S: 'static> GanttChart<S> {
                             if !matches!(drag.phase, DragPhase::Move | DragPhase::End) {
                                 return;
                             }
-                            let du = (drag.dx / track_w) * total;
+                            let du = (along(&drag) / track_w) * total;
                             let ne = snap_gantt_unit(
                                 orig_e + du,
                                 snap_step,
@@ -566,7 +564,7 @@ impl<S: 'static> GanttChart<S> {
                             if !matches!(drag.phase, DragPhase::Move | DragPhase::End) {
                                 return;
                             }
-                            let next = ((orig_p + drag.dx / bar_w) * 20.0).round() / 20.0;
+                            let next = ((orig_p + along(&drag) / bar_w) * 20.0).round() / 20.0;
                             pr(s, a, id.clone(), next.clamp(0.0, 1.0));
                         });
                     bar = bar.child(knob);
@@ -679,7 +677,7 @@ impl<S: 'static> GanttChart<S> {
         card_frame(t, CardStyle::Panel, col())
             .key(self.key)
             .role(Role::Region)
-            .label(region_label)
+            .label(self.label)
             .w_full()
             .clip()
             .child(body)

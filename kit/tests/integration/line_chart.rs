@@ -862,3 +862,35 @@ fn the_keys_step_the_crosshair_under_a_pointer_at_rest() {
     point_at_sample(&mut rt, 30, (10, 47), false);
     assert_eq!(rt.state().hover, Some(30));
 }
+
+/// The overview is drawn again when any sample changes, one out of the window too.
+#[test]
+fn the_overview_follows_a_change_of_one_sample() {
+    fn view(s: &(f64, ChartZoom), cx: &Cx) -> El<(f64, ChartZoom)> {
+        let values = (0..1_000).map(|i| if i == 777 { s.0 } else { f64::from(i % 24) });
+        col().w_full().child(
+            LineChart::new(
+                "c",
+                "Load",
+                [LineSeries::new("Load", values).color(colors()[0])],
+            )
+            .zoom(&s.1, |s: &mut (f64, ChartZoom)| &mut s.1, "Samples shown")
+            .build(cx),
+        )
+    }
+    let mut zoom = ChartZoom::default();
+    zoom.show(0, 100);
+    let mut rt = Runtime::new((1.0, zoom), view, (800.0, 500.0), 1.0, false);
+    let lines = |rt: &mut Runtime<(f64, ChartZoom)>| -> Vec<String> {
+        rt.advance(2.0);
+        let paths = rt
+            .frame()
+            .cmds
+            .iter()
+            .filter(|c| matches!(c, Cmd::Path { .. }));
+        paths.map(|c| format!("{c:?}")).collect()
+    };
+    let before = lines(&mut rt);
+    rt.update(|s, _| s.0 = 500.0);
+    assert_ne!(lines(&mut rt), before);
+}

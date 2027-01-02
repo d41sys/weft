@@ -3,8 +3,15 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+# A push to a pull request ends the run of the commit before it. Each commit of main runs.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   check:
+    # A draft waits: `scripts/land.sh` takes no check that was skipped.
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -22,6 +29,7 @@ jobs:
           name: gallery-macos
           path: dist/*.zip
   web:
+    if: ${{ !github.event.pull_request.draft }}
     # Not Linux, whose runners have no GPU: Chrome's software one takes half an hour for the pages.
     runs-on: macos-latest
     timeout-minutes: 30

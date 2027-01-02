@@ -12,7 +12,7 @@ use weft_kit::{
 
 use super::{NavigationState, model, st};
 use crate::App;
-use crate::doc::{DocPage, Example, caption, demos, note, say, with_note};
+use crate::doc::{DocPage, Example, caption, demos, note, say, stage_w, with_note};
 
 /// A quiet surface standing in for the page a navigation part sits beside.
 fn pane(cx: &Cx, words: impl Into<String>) -> El<App> {
@@ -689,7 +689,7 @@ Tabs::panel("project", s.tab.to_string(), content)"#,
                         files.insert(to.min(files.len()), f);
                     })
                     .build(cx)
-                    .w(420.0),
+                    .w(stage_w(cx, 420.0)),
                     note(s, cx, "tabs-files", "Nothing closed yet"),
                 ),
             )
@@ -971,7 +971,7 @@ pub fn tab_bar(s: &App, cx: &Cx) -> El<App> {
                                     .child(bar),
                             )
                             .build(cx)
-                            .w(390.0),
+                            .w(stage_w(cx, 390.0)),
                     )
                     .child(note(s, cx, "tab-bar", "Route: /home")),
             )

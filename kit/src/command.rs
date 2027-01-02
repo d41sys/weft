@@ -6,8 +6,8 @@ use std::rc::Rc;
 
 use weft::motion::Transition;
 use weft::{
-    Act, Align, Builtin, Cx, El, FieldList, Key, KeyEvent, ListAsk, Mods, Placement, Role, col,
-    icon, overlay, row, text, text_field,
+    Act, Align, Builtin, Cross, Cx, El, FieldList, Key, KeyEvent, ListAsk, Mods, Placement, Rect,
+    Role, col, icon, overlay, row, text, text_field,
 };
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
@@ -441,11 +441,12 @@ impl<S: 'static> Command<S> {
             }
         }
         let count = visible_ids.len();
-        let active = if count == 0 {
-            0
-        } else {
-            self.model.active.min(count - 1)
-        };
+        // The light goes past a row that is off, so Return runs the first match that can run.
+        let at = self.model.active.min(count.saturating_sub(1));
+        let active = (at..count)
+            .chain(0..at)
+            .find(|&i| !visible_ids[i].1)
+            .unwrap_or(at);
 
         let list_key = match &asked {
             Some(_) => format!("{}:{page}:list", self.key),
@@ -683,6 +684,7 @@ impl<S: 'static> Command<S> {
         card.key(self.key)
             .role(Role::Group)
             .label("Command menu")
+            .press_to_field()
             .w_full()
             .clip()
             .child(header)
@@ -738,6 +740,11 @@ impl<S: 'static> CommandPalette<S> {
             512.0
         };
         self.command.floating = true;
+        // With a full list it is in the middle of the window. A shorter one leaves the top, and
+        // the field with it, where they are: only the bottom edge moves under the typing.
+        let place = Placement::default().cross(Cross::Center).gap(0.0);
+        let full = HEADER_H + self.command.max_height + 3.0; // its border and the line
+        let top = ((h - full) * 0.5).round().max(place.margin);
 
         let dim = overlay()
             .key(format!("{}:scrim", self.key))
@@ -757,6 +764,8 @@ impl<S: 'static> CommandPalette<S> {
             .role(Role::Dialog)
             .label("Command palette")
             .modal()
+            .anchor_rect(Rect::new(w * 0.5, top, 0.0, 0.0))
+            .placement(place)
             .w(self.width.unwrap_or(wide))
             .max_w((w - 32.0).max(200.0))
             .radius(overlay_radius(t))

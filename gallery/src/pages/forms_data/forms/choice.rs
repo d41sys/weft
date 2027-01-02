@@ -11,7 +11,7 @@ use weft_kit::{
 };
 
 use crate::App;
-use crate::doc::{DocPage, Example, demos, readout, stack};
+use crate::doc::{DocPage, Example, demos, readout, stack, stage_w};
 
 const CHANNELS: [&str; 3] = ["Email", "Push", "Text message"];
 const PLANS: [&str; 3] = ["Free", "Team", "Enterprise"];
@@ -710,7 +710,7 @@ pub fn multi_select(s: &App, cx: &Cx) -> El<App> {
                             .bind(&st.labels_model, |s: &mut App| &mut cs(s).labels_model)
                             .on_change(|s: &mut App, _, v| cs(s).labels = v)
                             .build(cx)
-                            .w(420.0),
+                            .w(stage_w(cx, 420.0)),
                         readout(
                             cx,
                             "multi-select-readout",
@@ -758,7 +758,7 @@ pub fn combobox(s: &App, cx: &Cx) -> El<App> {
                             .placeholder("Type a fruit")
                             .bind(&st.fruit, |s: &mut App| &mut cs(s).fruit)
                             .build(cx)
-                            .w(320.0),
+                            .w(stage_w(cx, 320.0)),
                         readout(
                             cx,
                             "combobox-readout",
@@ -784,7 +784,7 @@ pub fn combobox(s: &App, cx: &Cx) -> El<App> {
                     .text("Mango")
                     .disabled(true)
                     .build(cx)
-                    .w(320.0),
+                    .w(stage_w(cx, 320.0)),
             )
             .code(r#"Combobox::new("fruit", "Fruit", FRUIT, "No match").text("Mango").disabled(true).build(cx)"#),
         )

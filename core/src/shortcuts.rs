@@ -75,6 +75,7 @@ impl Chord {
         KeyEvent {
             key: self.key.clone(),
             mods: self.mods,
+            repeat: false,
         }
     }
 

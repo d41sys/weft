@@ -4,7 +4,7 @@
 use crate::common;
 
 use common::{focused, key, node, rect};
-use weft::{Cx, El, Role, Runtime, col, el, text};
+use weft::{Cx, El, KeyEvent, Role, Runtime, col, el, text};
 use weft_kit::{
     Command, CommandAsk, CommandGroup, CommandItem, CommandModel, CommandPalette, Edge, Sheet,
     SheetModel, SheetStop, Tour, TourLabels, TourModel, TourStep,
@@ -428,6 +428,21 @@ fn a_command_asks_its_questions_and_runs_with_the_answers() {
 }
 
 #[test]
+fn a_return_still_held_answers_no_question() {
+    let mut rt = palette();
+    rt.press_key("cmd:item:move");
+    rt.advance(1.0);
+    rt.update(|s, _| s.leaked.clear());
+    rt.key_down(&KeyEvent::new("Enter").repeated());
+    rt.advance(1.0);
+    assert!(rt.rect_of("cmd:ask0:Work").is_some());
+    assert!(rt.state().leaked.is_empty(), "{:?}", rt.state().leaked);
+    key(&mut rt, "Enter");
+    rt.advance(1.0);
+    assert!(rt.rect_of("cmd:ask1:list").is_some());
+}
+
+#[test]
 fn escape_and_backspace_go_back_a_question_with_what_was_typed_there() {
     let mut rt = palette();
     rt.type_text("mov");
@@ -477,6 +492,7 @@ fn the_back_button_goes_back_and_leaves_the_focus_in_the_field() {
 fn the_palette_keeps_its_box_as_the_light_moves_and_fits_it_to_a_question() {
     let mut rt = palette();
     let (panel, list) = (rect(&mut rt, "palette"), rect(&mut rt, "cmd:list"));
+    let field = rect(&mut rt, "cmd:search").y;
     assert_eq!(panel.w, 720.0);
     assert!(rt.rect_of("cmd:preview:open").is_some());
     key(&mut rt, "ArrowDown");
@@ -496,8 +512,10 @@ fn the_palette_keeps_its_box_as_the_light_moves_and_fits_it_to_a_question() {
     key(&mut rt, "Enter");
     rt.advance(0.05);
     let between = rect(&mut rt, "palette").h;
+    assert_eq!(rect(&mut rt, "cmd:search").y, field, "the typing stays");
     rt.advance(1.0);
     let asked = rect(&mut rt, "palette").h;
+    assert_eq!(rect(&mut rt, "cmd:search").y, field);
     assert!(
         asked < between && between < panel.h,
         "{asked} {between} {}",

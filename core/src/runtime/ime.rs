@@ -316,10 +316,16 @@ impl RuntimeCore {
     /// not known, or when no field that can be changed has the focus: the key itself is for the
     /// window then.
     pub fn ime_command(&mut self, selector: &str) -> bool {
+        self.ime_command_with(selector, false)
+    }
+
+    /// `ime_command` for a key the system types again because it is held, when `repeat` is true.
+    pub fn ime_command_with(&mut self, selector: &str, repeat: bool) -> bool {
         self.note(Why::Input);
-        let Some(ev) = command_key(selector) else {
+        let Some(mut ev) = command_key(selector) else {
             return false;
         };
+        ev.repeat = repeat;
         if self.ime_field().is_none() {
             return false;
         }
