@@ -58,9 +58,9 @@ impl Country {
     }
 
     /// `digits` as they are dialled from abroad: without the zero that leads a call at home,
-    /// which only Italy's numbers keep.
+    /// which the numbers of Italy, Côte d'Ivoire, Benin and the Congo keep.
     fn national<'a>(&self, digits: &'a str) -> &'a str {
-        if self.dial == "39" {
+        if matches!(self.dial.as_str(), "39" | "225" | "229" | "242") {
             digits
         } else {
             digits.trim_start_matches('0')
@@ -452,6 +452,10 @@ mod tests {
         assert_eq!(phone.international(&all), None, "nine digits do not fit");
         phone.select(&all, "VN");
         assert_eq!(phone.international(&all).as_deref(), Some("+84912345678"));
+        // The zero of an Italian number is a part of it.
+        let mut rome = PhoneModel::new("IT");
+        rome.set_number("066 982 345");
+        assert_eq!(rome.international(&all).as_deref(), Some("+39066982345"));
     }
 
     #[test]

@@ -160,8 +160,9 @@ fn western_digits(text: &str) -> String {
 }
 
 /// Parses numeric text into a finite `f64`. The window's group mark is dropped where it parts
-/// groups; a lone one before one or two digits, in a field that writes none, is taken for a
-/// decimal mark typed by hand, as a comma is when there is no `.`.
+/// groups. A lone one before one or two digits is a decimal mark typed by hand in a field that
+/// writes no group, as a comma is when there is no `.`; in a field that writes one it may as
+/// well be a group that lost a digit, so the text is no number and the value stays.
 pub(crate) fn parse_number(text: &str, marks: Marks) -> Option<f64> {
     let mut t = western_digits(text);
     match marks.group {
@@ -174,8 +175,10 @@ pub(crate) fn parse_number(text: &str, marks: Marks) -> Option<f64> {
             let after = t.rsplit(g).next().map_or(0, |tail| {
                 tail.chars().take_while(char::is_ascii_digit).count()
             });
-            if count > 1 || marks.grouped || t.contains(marks.decimal) || after >= 3 {
+            if count > 1 || t.contains(marks.decimal) || after >= 3 {
                 t.retain(|c| c != g);
+            } else if marks.grouped && after > 0 {
+                return None;
             }
         }
         None => {}
@@ -649,10 +652,13 @@ mod tests {
         }
         let en = weft::Formats::for_locale("en-US");
         let probe = en.number(1_234_567.5, 1);
-        // A digit typed at the end of "1,234", and one taken from it.
+        // A digit typed at the end of "1,234"; one taken from it leaves no number to guess at.
         let edited = Marks::of(&probe, "1,234");
         assert_eq!(parse_number("1,2345", edited), Some(12345.0));
-        assert_eq!(parse_number("1,23", edited), Some(123.0));
+        assert_eq!(parse_number("1,23", edited), None);
+        let de = weft::Formats::for_locale("de-DE");
+        let grouped = Marks::of(&de.number(1_234_567.5, 1), "1.234");
+        assert_eq!(parse_number("1.5", grouped), None, "not fifteen");
         // A comma typed by hand where nothing is grouped.
         assert_eq!(parse_number("1,5", Marks::of(&probe, "12")), Some(1.5));
     }
