@@ -2,7 +2,9 @@
 # Puts the snapshots a red run of CI drew in the place of the goldens they did not match.
 #   scripts/take-snapshots.sh [RUN]
 # RUN is the id of a run of `ci`; without it, the newest one of this branch. The run has to be of
-# the commit that is checked out. Read the diff afterwards: CODEBASE-FIRST.md, "Snapshots".
+# the commit that is checked out, and that commit has to have all of `main`: CI draws a pull
+# request merged with `main`, so the changes of look there would be taken too.
+# Read the diff afterwards: CODEBASE-FIRST.md, "Snapshots".
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
@@ -10,6 +12,8 @@ run=${1:-$(gh run list --workflow ci --branch "$(git branch --show-current)" --l
 [ -n "$run" ] || { echo "no run of ci for this branch" >&2; exit 1; }
 of=$(gh run view "$run" --json headSha -q .headSha)
 [ "$of" = "$(git rev-parse HEAD)" ] || { echo "run $run is of $of, not of the commit checked out" >&2; exit 1; }
+git fetch -q origin main
+git merge-base --is-ancestor FETCH_HEAD HEAD || { echo "main has moved on: merge it, push, and take the snapshots of that run" >&2; exit 1; }
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
