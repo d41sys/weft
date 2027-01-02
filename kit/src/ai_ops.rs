@@ -157,12 +157,16 @@ impl<S: 'static> ContextMeter<S> {
         let c = &t.colors;
         let k = self.key.as_str().to_owned();
 
+        let att_sum = self
+            .attachments
+            .iter()
+            .map(|a| a.tokens)
+            .fold(0, u32::saturating_add);
         let total_used = self
             .segments
             .iter()
             .map(|s| s.tokens)
-            .chain(self.attachments.iter().map(|a| a.tokens))
-            .fold(0, u32::saturating_add);
+            .fold(att_sum, u32::saturating_add);
         let pct = context_utilization_pct(total_used, self.capacity);
 
         let status_tone = if pct >= 90.0 {
