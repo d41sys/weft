@@ -754,6 +754,7 @@ pub struct PaymentMethodCard<S> {
     default_id: String,
     adding: bool,
     on_select: Option<Handler<S, String>>,
+    add_note: Option<(String, String)>,
     on_toggle_add: Option<Action<S>>,
 }
 
@@ -771,6 +772,7 @@ impl<S: 'static> PaymentMethodCard<S> {
             default_id: default_id.into(),
             adding,
             on_select: None,
+            add_note: None,
             on_toggle_add: None,
         }
     }
@@ -784,6 +786,13 @@ impl<S: 'static> PaymentMethodCard<S> {
     /// Called when the user toggles the inline add-card drawer.
     pub fn on_toggle_add(mut self, f: impl Fn(&mut S, &mut weft::Act) + 'static) -> Self {
         self.on_toggle_add = Some(Rc::new(f));
+        self
+    }
+
+    /// The words of the panel that opens under the cards while a card is being added. Without
+    /// them no panel opens.
+    pub fn add_note(mut self, title: impl Into<String>, detail: impl Into<String>) -> Self {
+        self.add_note = Some((title.into(), detail.into()));
         self
     }
 
@@ -928,7 +937,9 @@ impl<S: 'static> PaymentMethodCard<S> {
             .child(header)
             .child(list);
 
-        if self.adding {
+        if self.adding
+            && let Some((title, detail)) = self.add_note
+        {
             root = root.child(
                 card_frame(t, CardStyle::Sunken, col())
                     .key(format!("{k}-add-panel"))
@@ -938,16 +949,12 @@ impl<S: 'static> PaymentMethodCard<S> {
                     .enter(reveal_slip(4.0))
                     .exit(collapse_exit(t))
                     .child(
-                        text("Tokenized billing vault ready")
+                        text(title)
                             .font_size(t.text.sm.size)
                             .weight(t.text.weight.semibold)
                             .color(c.text_strong),
                     )
-                    .child(
-                        text("New corporate cards are verified via 3DS and stored without raw PAN retention.")
-                            .font_size(t.text.xs.size)
-                            .color(c.text_muted),
-                    ),
+                    .child(text(detail).font_size(t.text.xs.size).color(c.text_muted)),
             );
         }
 

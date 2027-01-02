@@ -953,6 +953,23 @@ pub(crate) fn scrim(t: &Theme) -> Color {
     s.with_alpha((s.a * 2.0).min(0.5))
 }
 
+/// The letters of `text` as a person counts them: a letter with its marks is one, and so is a
+/// picture made of several characters.
+pub(crate) fn graphemes(text: &str) -> impl Iterator<Item = &str> {
+    let mut at = 0;
+    std::iter::from_fn(move || {
+        let from = at;
+        at = weft::grapheme_after(text, from);
+        (at > from).then(|| &text[from..at])
+    })
+}
+
+/// `pct` as the whole percentage that is written: 100 only once all of it is there.
+pub(crate) fn whole_percent(pct: f64) -> f64 {
+    let whole = pct.round();
+    if pct < 100.0 { whole.min(99.0) } else { whole }
+}
+
 /// `v` rounded to the step grid that starts at `min`, within `[min, max]`.
 pub(crate) fn snap(v: f64, min: f64, max: f64, step: f64) -> f64 {
     let v = v.clamp(min, max);

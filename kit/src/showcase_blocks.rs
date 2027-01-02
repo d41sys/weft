@@ -762,6 +762,8 @@ pub struct ShowcaseStep {
     pub preview_badge: String,
     /// Accent tone for this step's mockup stage.
     pub tone: Tone,
+    /// Facts under the preview, each a name and its value.
+    pub metrics: Vec<(String, String)>,
 }
 
 impl ShowcaseStep {
@@ -779,7 +781,14 @@ impl ShowcaseStep {
             preview_title: preview_title.into(),
             preview_badge: preview_badge.into(),
             tone,
+            metrics: Vec::new(),
         }
+    }
+
+    /// Adds a fact under the preview ("Cadence", "120 Hz").
+    pub fn metric(mut self, name: impl Into<String>, value: impl Into<String>) -> ShowcaseStep {
+        self.metrics.push((name.into(), value.into()));
+        self
     }
 }
 
@@ -931,11 +940,7 @@ impl<S: 'static> SplitShowcase<S> {
                 spark.line_to(Point::new(x, y));
             }
         }
-        let metrics: [(&str, &str); 2] = match self.active % 3 {
-            0 => [("Contrast", "WCAG AA"), ("Themes", "3 presets")],
-            1 => [("Frame p99", "2.39 ms"), ("Cadence", "120 Hz")],
-            _ => [("Blocks", "170+ parts"), ("Unsafe", "0 blocks")],
-        };
+        let metrics = cur.map(|s| s.metrics.clone()).unwrap_or_default();
 
         let preview = card_frame(
             t,
@@ -1016,7 +1021,7 @@ impl<S: 'static> SplitShowcase<S> {
                                 .stroke_join(Join::Round),
                         ),
                 )
-                .child(
+                .children((!metrics.is_empty()).then(|| {
                     row()
                         .w_full()
                         .gap(8.0)
@@ -1037,8 +1042,8 @@ impl<S: 'static> SplitShowcase<S> {
                                         .weight(t.text.weight.semibold)
                                         .color(c.text_strong),
                                 )
-                        })),
-                ),
+                        }))
+                })),
         );
 
         card_frame(
@@ -1090,6 +1095,7 @@ pub struct SlideDeckPreview<S> {
     key: Key,
     slides: Vec<DeckSlide>,
     active: usize,
+    note: String,
     on_select: Option<Handler<S, usize>>,
 }
 
@@ -1110,8 +1116,15 @@ impl<S: 'static> SlideDeckPreview<S> {
             key: key.into(),
             slides,
             active,
+            note: String::new(),
             on_select: None,
         }
+    }
+
+    /// A line on the deck under the stage (its format, when it was saved).
+    pub fn note(mut self, words: impl Into<String>) -> Self {
+        self.note = words.into();
+        self
     }
 
     /// Called when selecting a slide index.
@@ -1203,7 +1216,7 @@ impl<S: 'static> SlideDeckPreview<S> {
                     .align(Align::Center)
                     .gap(6.0)
                     .child(
-                        text("16:9 · Global design tokens synced")
+                        text(self.note)
                             .font_size(t.text.xs.size)
                             .color(c.text_muted)
                             .grow(1.0),
@@ -1318,11 +1331,12 @@ struct CoBrand<S> {
 }
 
 /// Complete multi-column product footer
-/// with brand column, structured link groups, copyright notice, and live [`StatusIndicator`].
+/// with brand column and structured link groups, and at its foot the app's legal line
+/// ([`FooterBlock::legal`]) and [`StatusIndicator`] ([`FooterBlock::status`]).
 ///
 /// For a family of products it adds the family row ([`FooterBlock::family`]): a tile for each
 /// sibling product (the product the footer is on is left out, [`FooterBlock::current`]), and
-/// the co-brand bar ([`FooterBlock::co_brand`]) in place of the status line. Both sit on neutral
+/// the co-brand bar ([`FooterBlock::co_brand`]) in place of those two. Both sit on neutral
 /// surfaces so the products read as one family.
 pub struct FooterBlock<S> {
     key: Key,
@@ -1334,6 +1348,8 @@ pub struct FooterBlock<S> {
     current: Option<String>,
     on_product: Option<Handler<S, String>>,
     co_brand: Option<CoBrand<S>>,
+    legal: Option<String>,
+    status: Option<(StatusState, String)>,
 }
 
 impl<S: 'static> FooterBlock<S> {
@@ -1354,7 +1370,21 @@ impl<S: 'static> FooterBlock<S> {
             current: None,
             on_product: None,
             co_brand: None,
+            legal: None,
+            status: None,
         }
+    }
+
+    /// The legal line at the foot: the year, the legal entity, the licence.
+    pub fn legal(mut self, words: impl Into<String>) -> Self {
+        self.legal = Some(words.into());
+        self
+    }
+
+    /// The state of the service and its words, at the end of the foot.
+    pub fn status(mut self, state: StatusState, words: impl Into<String>) -> Self {
+        self.status = Some((state, words.into()));
+        self
     }
 
     /// Called with the label of any clicked footer link.
@@ -1437,7 +1467,7 @@ impl<S: 'static> FooterBlock<S> {
                     .grow(1.4)
                     .gap(t.spacing.s2)
                     .child(
-                        text(self.brand.clone())
+                        text(self.brand)
                             .font_size(t.text.md.size)
                             .weight(t.text.weight.bold)
                             .color(c.text_strong),
@@ -1484,7 +1514,7 @@ impl<S: 'static> FooterBlock<S> {
                 if let Some(glyph) = cb.icon {
                     parent = parent.icon(glyph);
                 }
-                wrap_row()
+                let bar = wrap_row()
                     .key(format!("{k}:cobrand"))
                     .w_full()
                     .align(Align::Center)
@@ -1503,24 +1533,31 @@ impl<S: 'static> FooterBlock<S> {
                             .build(cx)
                             .grow(1.0),
                     )
-                    .children(cb.extras)
+                    .children(cb.extras);
+                Some(bar)
             }
-            None => wrap_row()
-                .w_full()
-                .gap(t.spacing.s2)
-                .align(Align::Center)
-                .child(
-                    text(format!("© 2026 {} · MIT License", self.brand))
-                        .font_size(t.text.xs.size)
-                        .color(c.text_muted)
-                        .grow(1.0),
-                )
-                .child(
-                    StatusIndicator::state(StatusState::Online)
-                        .pulse(false)
-                        .label("All systems operational")
-                        .build(cx),
-                ),
+            None if self.legal.is_none() && self.status.is_none() => None,
+            None => {
+                let mut bar = wrap_row()
+                    .w_full()
+                    .gap(t.spacing.s2)
+                    .align(Align::Center)
+                    .child(
+                        text(self.legal.unwrap_or_default())
+                            .font_size(t.text.xs.size)
+                            .color(c.text_muted)
+                            .grow(1.0),
+                    );
+                if let Some((state, words)) = self.status {
+                    bar = bar.child(
+                        StatusIndicator::state(state)
+                            .pulse(false)
+                            .label(words)
+                            .build(cx),
+                    );
+                }
+                Some(bar)
+            }
         };
         let mut body = col()
             .key(self.key)
@@ -1580,7 +1617,10 @@ impl<S: 'static> FooterBlock<S> {
         card_frame(
             t,
             CardStyle::Raised,
-            body.child(Divider::horizontal().build(cx)).child(bottom),
+            match bottom {
+                Some(bar) => body.child(Divider::horizontal().build(cx)).child(bar),
+                None => body,
+            },
         )
     }
 }

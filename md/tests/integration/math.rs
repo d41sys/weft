@@ -48,6 +48,14 @@ fn rules(tree: &Value) -> Vec<B> {
 }
 
 #[test]
+fn a_color_that_is_not_hex_digits_is_drawn_in_the_ink_of_the_text() {
+    for color in ["#1é234", "#€", "#é1", "#+1+2+3", "#12345", "#"] {
+        let tree = tree_of(&format!("$$\\textcolor{{{color}}}{{x}}$$"));
+        glyph(&tree, "x");
+    }
+}
+
+#[test]
 fn a_fraction_has_its_numerator_over_a_rule_over_its_denominator() {
     let tree = tree_of("$$\\frac{abc}{x}$$");
     let (num, den) = (glyph(&tree, "abc"), glyph(&tree, "x"));
@@ -339,6 +347,37 @@ fn a_formula_in_a_line_is_text_of_that_line() {
     assert_eq!(line("$\\sum_{i=1}^n i$"), "∑ᵢ₌₁ⁿ\u{2009}i");
     assert_eq!(line("$\\hat{x}$"), "x\u{302}");
     assert_eq!(line("$\\mathbb{R}^n$"), "ℝⁿ");
+}
+
+#[test]
+fn a_sign_after_not_is_the_negated_one() {
+    assert_eq!(line("$a \\not= b$"), "a ≠ b");
+    assert_eq!(line("$x \\not\\in A$"), "x ∉ A");
+    assert_eq!(line("$A \\not{\\subset} B$"), "A ⊄ B");
+    assert_eq!(line("$\\not p$"), "p\u{338}");
+    assert_eq!(line("${a \\not} b$"), "ab");
+    let tree = tree_of("$$a \\not= b$$");
+    assert!(glyph(&tree, "a").0 < glyph(&tree, "≠").0);
+}
+
+#[test]
+fn a_number_beside_a_fraction_in_a_line_is_apart_from_it() {
+    assert_eq!(line("$3\\frac{5}{7}$"), "3\u{2009}5⁄7");
+    assert_eq!(line("$\\frac{5}{7}3$"), "5⁄7\u{2009}3");
+    assert_eq!(line("$\\frac{5}{7}x$"), "5⁄7\u{2009}x");
+    assert_eq!(line("$\\frac{5}{7}\\frac{3}{5}$"), "5⁄7\u{2009}3⁄5");
+    assert_eq!(line("$2\\frac12$"), "2½");
+    assert_eq!(line("$\\frac{a}{b}^2$"), "a⁄b²");
+}
+
+#[test]
+fn a_tag_is_drawn_wherever_in_the_formula_it_is() {
+    let said = |text: &str| texts(&tree_of(text)).join("|");
+    assert!(
+        said("$$\\begin{aligned} a &= b \\tag{1} \\\\ c &= d \\tag{2} \\end{aligned}$$")
+            .contains("(1), (2)")
+    );
+    assert!(said("$$\\boxed{x = 1 \\tag{7}}$$").contains("(7)"));
 }
 
 #[test]

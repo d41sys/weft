@@ -892,7 +892,8 @@ impl Reader {
             ";" => Some(Node::Space(0.28)),
             "!" => Some(Node::Space(-0.17)),
             " " => Some(Node::Space(0.33)),
-            "displaystyle" | "textstyle" | "scriptstyle" | "limits" | "nolimits" | "not" => None,
+            "displaystyle" | "textstyle" | "scriptstyle" | "limits" | "nolimits" => None,
+            "not" => self.negated(),
             "mod" | "bmod" => Some(Node::Text("mod".into(), Face::Upright, Class::Op, false)),
             "{" => Some(Node::Sym("{".into(), Class::Open)),
             "}" => Some(Node::Sym("}".into(), Class::Close)),
@@ -948,6 +949,22 @@ impl Reader {
             }
             _ => Some(Node::Raw(format!("\\{name}"))),
         }
+    }
+
+    /// What follows `\not`, struck through.
+    fn negated(&mut self) -> Option<Node> {
+        self.skip_space();
+        let ends = matches!(self.peek(), None | Some('}' | '&' | '^' | '_'))
+            || (self.peek() == Some('\\') && self.peek_at(1) == Some('\\'))
+            || self.at_word("end")
+            || self.at_word("right");
+        if ends || self.depth >= MAX_DEPTH {
+            return None;
+        }
+        self.depth += 1;
+        let next = self.atom();
+        self.depth -= 1;
+        next.map(strike)
     }
 
     /// `\begin{name} rows \end{name}` with the `\begin{name}` read up to the name.
@@ -1021,6 +1038,55 @@ impl Reader {
     }
 }
 
+/// `n` as `\not` has it: its negated sign, or its first character with a stroke through it.
+fn strike(n: Node) -> Node {
+    let stroke = |s: String| {
+        let negated = match s.as_str() {
+            "=" => "≠",
+            "<" => "≮",
+            ">" => "≯",
+            "≤" => "≰",
+            "≥" => "≱",
+            "≡" => "≢",
+            "≈" => "≉",
+            "∼" => "≁",
+            "≃" => "≄",
+            "≅" => "≇",
+            "∈" => "∉",
+            "∋" => "∌",
+            "⊂" => "⊄",
+            "⊃" => "⊅",
+            "⊆" => "⊈",
+            "⊇" => "⊉",
+            "∣" => "∤",
+            "∥" => "∦",
+            "∃" => "∄",
+            "→" => "↛",
+            "←" => "↚",
+            "↔" => "↮",
+            "⇒" => "⇏",
+            "⇐" => "⇍",
+            "⇔" => "⇎",
+            _ => {
+                let first = s.chars().next().map_or(0, char::len_utf8);
+                return format!("{}\u{338}{}", &s[..first], &s[first..]);
+            }
+        };
+        negated.to_string()
+    };
+    match n {
+        Node::Sym(s, class) => Node::Sym(stroke(s), class),
+        Node::Var(s) => Node::Var(stroke(s)),
+        Node::Num(s) => Node::Num(stroke(s)),
+        Node::Text(s, face, class, limits) => Node::Text(stroke(s), face, class, limits),
+        Node::Group(mut g) if g.len() == 1 => {
+            Node::Group(g.pop().map(strike).into_iter().collect())
+        }
+        // Nothing to draw a stroke through: the command stays to be read.
+        other => Node::Group(vec![Node::Raw("\\not".into()), other]),
+    }
+}
+
 /// Letters next to each other are one piece of text, as are digits.
 fn merge(nodes: Vec<Node>) -> Vec<Node> {
     let mut out: Vec<Node> = Vec::with_capacity(nodes.len());
@@ -1081,6 +1147,8 @@ fn lift_pieces(pieces: &[Piece], from: &str, to: &str) -> Option<String> {
 
 struct Line<'a> {
     out: Vec<Piece>,
+    /// What was pushed last is a fraction, which a letter or a digit after it would run into.
+    fraction: bool,
     work: &'a mut usize,
 }
 
@@ -1088,6 +1156,7 @@ impl<'a> Line<'a> {
     fn new(work: &'a mut usize) -> Self {
         Self {
             out: Vec::new(),
+            fraction: false,
             work,
         }
     }
@@ -1095,6 +1164,9 @@ impl<'a> Line<'a> {
     fn push(&mut self, text: &str, italic: bool) {
         if text.is_empty() || *self.work == 0 {
             return;
+        }
+        if std::mem::take(&mut self.fraction) && text.starts_with(char::is_alphanumeric) {
+            self.push("\u{2009}", false);
         }
         let chars = text.chars().count();
         let slice = if chars <= *self.work {
@@ -1166,6 +1238,7 @@ impl<'a> Line<'a> {
 
     fn script(&mut self, prefix: &str, nodes: &[Node], from: &str, to: &str) {
         let pieces = self.render_sub(nodes);
+        self.fraction = false;
         match lift_pieces(&pieces, from, to) {
             Some(l) => self.push(&l, false),
             None => {
@@ -1225,7 +1298,16 @@ impl<'a> Line<'a> {
                         }
                     };
                     let sep = if *bar { "⁄" } else { "/" };
-                    self.push(&format!("{}{sep}{}", w(a, &ta), w(b, &tb)), false);
+                    let text = format!("{}{sep}{}", w(a, &ta), w(b, &tb));
+                    // `3` and `5⁄7` are not `35⁄7`.
+                    let digit = |c: char| c.is_ascii_digit();
+                    if text.starts_with(digit)
+                        && self.out.last().is_some_and(|(t, _)| t.ends_with(digit))
+                    {
+                        self.push("\u{2009}", false);
+                    }
+                    self.push(&text, false);
+                    self.fraction = true;
                 }
             }
             Node::Script { base, sup, sub } => {
@@ -1544,7 +1626,9 @@ struct Laying<'a> {
 
 fn resolve_math_color(name: &str, t: &Theme, fallback: Color) -> Color {
     let s = name.trim();
-    if let Some(hex) = s.strip_prefix('#') {
+    if let Some(hex) = s.strip_prefix('#')
+        && hex.bytes().all(|b| b.is_ascii_hexdigit())
+    {
         if hex.len() == 6
             && let (Ok(r), Ok(g), Ok(b)) = (
                 u8::from_str_radix(&hex[0..2], 16),
@@ -2437,20 +2521,52 @@ fn class_of(n: &Node) -> Class {
     }
 }
 
-fn extract_tag(nodes: &[Node]) -> (Vec<Node>, Option<String>) {
-    let mut out = Vec::with_capacity(nodes.len());
-    let mut tag = None;
+/// The pieces to draw on the line, and the tags of the equation, wherever in it they are.
+fn extract_tag(nodes: &[Node]) -> (Vec<Node>, Vec<String>) {
+    let mut found = Vec::new();
+    tags(nodes, &mut found);
+    let drawn = nodes.iter().filter(|n| !matches!(n, Node::Tag(_)));
+    (drawn.cloned().collect(), found)
+}
+
+fn tags(nodes: &[Node], out: &mut Vec<String>) {
     for n in nodes {
-        if let Node::Tag(label) = n {
-            let trimmed = label.trim();
-            if !trimmed.is_empty() {
-                tag = Some(trimmed.to_string());
+        match n {
+            Node::Tag(label) => {
+                let label = label.trim();
+                if !label.is_empty() {
+                    out.push(label.to_string());
+                }
             }
-        } else {
-            out.push(n.clone());
+            Node::Group(g)
+            | Node::Styled(_, g)
+            | Node::Accent(_, g)
+            | Node::Boxed(g)
+            | Node::Colored(_, g)
+            | Node::LeftRight { body: g, .. } => tags(g, out),
+            Node::Frac(a, b, _) => {
+                tags(a, out);
+                tags(b, out);
+            }
+            Node::Script { base, sup, sub } => {
+                tags(std::slice::from_ref(base.as_ref()), out);
+                tags(sup.as_deref().unwrap_or_default(), out);
+                tags(sub.as_deref().unwrap_or_default(), out);
+            }
+            Node::Sqrt { index, body } => {
+                tags(index.as_deref().unwrap_or_default(), out);
+                tags(body, out);
+            }
+            Node::Matrix { rows, .. } => rows.iter().flatten().for_each(|cell| tags(cell, out)),
+            Node::Var(_)
+            | Node::Num(_)
+            | Node::Sym(..)
+            | Node::Text(..)
+            | Node::Big(..)
+            | Node::Space(_)
+            | Node::Raw(_) => {}
         }
     }
-    (out, tag)
 }
 
 fn format_eq_tag(raw: &str) -> String {
@@ -2532,12 +2648,15 @@ fn render_display_inner<S: 'static>(
             .line_height(t.text.sm.line)
             .color(t.colors.text_muted);
     };
-    let (nodes, parsed_tag) = extract_tag(&raw_nodes);
+    let (nodes, parsed_tags) = extract_tag(&raw_nodes);
     let eq_tag = explicit_tag
         .map(str::trim)
         .filter(|s| !s.is_empty())
         .map(format_eq_tag)
-        .or_else(|| parsed_tag.as_deref().map(format_eq_tag));
+        .or_else(|| {
+            let tags: Vec<String> = parsed_tags.iter().map(|t| format_eq_tag(t)).collect();
+            (!tags.is_empty()).then(|| tags.join(", "))
+        });
     let size = font_size.unwrap_or(t.text.md.size * 1.15);
     let lay = Laying {
         size,
@@ -2756,7 +2875,7 @@ mod tests {
 
         let nodes = parse(r"\boxed{\color{accent}{e^{i\pi} + 1 = 0}} \tag{1}").unwrap();
         let (clean, tag) = extract_tag(&nodes);
-        assert_eq!(tag.as_deref(), Some("1"));
+        assert_eq!(tag, ["1"]);
         assert!(matches!(clean.first(), Some(Node::Boxed(_))));
 
         let inline_txt: String = inline_pieces(r"\(\boxed{a^2 + b^2 = c^2}\)")

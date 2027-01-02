@@ -206,6 +206,52 @@ struct Open {
     end: usize,
 }
 
+/// The marks that are open, in order.
+#[derive(Default)]
+struct Stack {
+    open: Vec<Open>,
+    /// Which of `open` are a `*`, a `_`, a `~` and a `[`. What closes one asks for the nearest of
+    /// its kind, and any number of others may be open after it.
+    of_kind: [Vec<usize>; 4],
+}
+
+const BRACKET: usize = 3;
+
+/// The place in `Stack::of_kind` of a mark made of `ch`.
+fn mark_kind(ch: u8) -> usize {
+    match ch {
+        b'*' => 0,
+        b'_' => 1,
+        _ => 2,
+    }
+}
+
+impl Stack {
+    fn push(&mut self, kind: Kind, pos: usize, end: usize) {
+        let of = match kind {
+            Kind::Mark { ch, .. } => Some(mark_kind(ch)),
+            Kind::Bracket => Some(BRACKET),
+            Kind::Code(_) | Kind::Dest(_) | Kind::Math(_) => None,
+        };
+        if let Some(of) = of {
+            self.of_kind[of].push(self.open.len());
+        }
+        self.open.push(Open { kind, pos, end });
+    }
+
+    fn truncate(&mut self, len: usize) {
+        self.open.truncate(len);
+        for at in &mut self.of_kind {
+            while at.pop_if(|k| *k >= len).is_some() {}
+        }
+    }
+
+    /// Which of the open marks is the nearest of this kind.
+    fn nearest(&self, kind: usize) -> Option<usize> {
+        self.of_kind[kind].last().copied()
+    }
+}
+
 fn is_punct(c: char) -> bool {
     c.is_ascii_punctuation() || (!c.is_alphanumeric() && !c.is_whitespace())
 }
@@ -215,7 +261,11 @@ fn is_punct(c: char) -> bool {
 fn close_inline(seg: &str) -> Option<(usize, String)> {
     let b = seg.as_bytes();
     let runs = backtick_runs(b);
-    let mut st: Vec<Open> = Vec::new();
+    let mut st = Stack::default();
+    // Whether there may still be a closer for a formula of one and of two `$`: where there is
+    // none for one formula, there is none for those after it.
+    let mut closers = [true; 2];
+    let last_tex = seg.rfind(['\\', '^', '_', '{']);
     let mut i = 0;
     let mut line_start = true;
     // A run of marks at the very end that opens and closes nothing.
@@ -225,7 +275,7 @@ fn close_inline(seg: &str) -> Option<(usize, String)> {
             line_start = false;
             let (skip, new_block) = block_mark(&seg[i..]);
             if new_block {
-                st.clear();
+                st.truncate(0);
             }
             i += skip;
             continue;
@@ -252,11 +302,7 @@ fn close_inline(seg: &str) -> Option<(usize, String)> {
                 match run.next_same {
                     Some(n) => i = runs[n].pos + runs[n].len,
                     None => {
-                        st.push(Open {
-                            kind: Kind::Code(run.len),
-                            pos: i,
-                            end: i + run.len,
-                        });
+                        st.push(Kind::Code(run.len), i, i + run.len);
                         break;
                     }
                 }
@@ -266,7 +312,7 @@ fn close_inline(seg: &str) -> Option<(usize, String)> {
                 if c == b'~' && n != 2 {
                     // A single tilde, or three, is not a mark; at the very end it may be the
                     // start of one.
-                    if seg[i + n..].trim().is_empty() {
+                    if seg[i + n..].trim_start().is_empty() {
                         stray = Some(i);
                     }
                     i += n;
@@ -289,33 +335,25 @@ fn close_inline(seg: &str) -> Option<(usize, String)> {
                 let mut rest = n;
                 while can_close && rest > 0 {
                     // The nearest open mark of this character, not past a link's text.
-                    let found = st.iter().rposition(
-                        |o| matches!(o.kind, Kind::Mark { ch, left } if ch == c && left > 0),
-                    );
-                    let Some(k) = found else { break };
-                    if st[k + 1..]
-                        .iter()
-                        .any(|o| matches!(o.kind, Kind::Bracket | Kind::Dest(_)))
-                    {
+                    let Some(k) = st.nearest(mark_kind(c)) else {
+                        break;
+                    };
+                    if st.nearest(BRACKET).is_some_and(|b| b > k) {
                         break;
                     }
                     st.truncate(k + 1);
-                    if let Kind::Mark { left, .. } = &mut st[k].kind {
+                    if let Kind::Mark { left, .. } = &mut st.open[k].kind {
                         let used = rest.min(*left);
                         *left -= used;
                         rest -= used;
                         if *left == 0 {
-                            st.pop();
+                            st.truncate(k);
                         }
                     }
                 }
                 if rest > 0 && can_open {
-                    st.push(Open {
-                        kind: Kind::Mark { ch: c, left: rest },
-                        pos: i,
-                        end: i + n,
-                    });
-                } else if rest == n && seg[i + n..].trim().is_empty() {
+                    st.push(Kind::Mark { ch: c, left: rest }, i, i + n);
+                } else if rest == n && seg[i + n..].trim_start().is_empty() {
                     stray = Some(i);
                 }
                 i += n;
@@ -330,43 +368,35 @@ fn close_inline(seg: &str) -> Option<(usize, String)> {
                 // A `$` with a space after it opens nothing. One that nothing closes yet is a
                 // formula only when what follows reads as TeX (`$x^2`, `$\\alpha`, `$a_i`): `$5`
                 // and `$HOME` are words, and are not drawn as a formula while they arrive.
-                let opens = n == 2 || next.is_none_or(|c| !c.is_whitespace());
-                let tex_like = n == 2 || seg[i + n..].contains(['\\', '^', '_', '{']);
-                match math_end(b, i + n, n) {
-                    _ if !opens => i += n,
+                if n == 1 && next.is_some_and(char::is_whitespace) {
+                    i += n;
+                    continue;
+                }
+                let tex_like = n == 2 || last_tex.is_some_and(|at| at >= i + n);
+                let end = closers[n - 1].then(|| math_end(b, i + n, n)).flatten();
+                closers[n - 1] = end.is_some();
+                match end {
                     Some(end) => i = end,
                     None if !tex_like && next.is_some() => i += n,
                     None => {
-                        st.push(Open {
-                            kind: Kind::Math(n),
-                            pos: i,
-                            end: i + n,
-                        });
+                        st.push(Kind::Math(n), i, i + n);
                         break;
                     }
                 }
             }
             b'[' => {
-                st.push(Open {
-                    kind: Kind::Bracket,
-                    pos: i,
-                    end: i + 1,
-                });
+                st.push(Kind::Bracket, i, i + 1);
                 i += 1;
             }
             b']' => {
                 i += 1;
-                if let Some(k) = st.iter().rposition(|o| matches!(o.kind, Kind::Bracket)) {
+                if let Some(k) = st.nearest(BRACKET) {
                     st.truncate(k);
                     if b.get(i) == Some(&b'(') {
                         match dest_end(b, i) {
                             Ok(end) => i = end,
                             Err(quote) => {
-                                st.push(Open {
-                                    kind: Kind::Dest(quote),
-                                    pos: i,
-                                    end: b.len(),
-                                });
+                                st.push(Kind::Dest(quote), i, b.len());
                                 break;
                             }
                         }
@@ -376,6 +406,7 @@ fn close_inline(seg: &str) -> Option<(usize, String)> {
             _ => i += 1,
         }
     }
+    let mut st = st.open;
     // A mark with nothing after it yet is not drawn; the others are closed after the text.
     let mut keep = stray.unwrap_or(seg.len());
     // A formula's open constructs (`{`, `\left`, `\begin{...}`) and incomplete trailing tokens.
@@ -894,6 +925,26 @@ mod tests {
         // A matcher that looks back over every earlier run would not finish.
         let out = shown(&s);
         assert!(out.len() >= s.len());
+    }
+
+    #[test]
+    fn marks_that_nothing_closes_are_looked_up_once_and_not_each_to_the_end() {
+        // Were the rest of the text, or every open mark, gone through for each mark, one of
+        // these would take hours.
+        let n = 2_000_000;
+        for (text, end) in [
+            ("$a ".repeat(n), "$a"),
+            ("$ ".repeat(n) + "x$", "x"),
+            ("*a ".repeat(n) + &"]".repeat(n), "**"),
+            (
+                "*a [".to_string() + &"_a ".repeat(n) + &"b* ".repeat(n),
+                "_*",
+            ),
+            ("~ ".repeat(n) + &" ".repeat(n), "~"),
+        ] {
+            let out = visible(&text);
+            assert!(out.trim_end().ends_with(end), "{end:?}");
+        }
     }
 
     #[test]

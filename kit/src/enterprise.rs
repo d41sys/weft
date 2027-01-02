@@ -75,7 +75,8 @@ impl QueryRule {
     }
 }
 
-/// Formats a list of rules and combinator into a concise query preview string.
+/// Formats a list of rules and combinator into a concise query preview string. A quote in a
+/// value is written twice, so it does not end the value.
 pub fn format_query(combinator: QueryCombinator, rules: &[QueryRule]) -> String {
     if rules.is_empty() {
         return "* (match all)".to_string();
@@ -83,7 +84,7 @@ pub fn format_query(combinator: QueryCombinator, rules: &[QueryRule]) -> String 
     let sep = format!(" {} ", combinator.as_str());
     rules
         .iter()
-        .map(|r| format!("{} {} '{}'", r.field, r.op, r.value))
+        .map(|r| format!("{} {} '{}'", r.field, r.op, r.value.replace('\'', "''")))
         .collect::<Vec<_>>()
         .join(&sep)
 }
@@ -192,15 +193,16 @@ impl<S: 'static> QueryBuilder<S> {
                 rm = rm.on_press(move |s, a| f(s, a, i));
             }
 
-            // Symmetric 5px inset around 24px controls inside 36px bordered row (inner 34px)
+            // Symmetric 5px inset around 24px controls inside 36px bordered row (inner 34px);
+            // words that wrap make the row taller
             let rule_row = row()
                 .key(format!("{}:r{i}", self.key))
                 .w_full()
-                .h(36.0)
+                .min_h(36.0)
                 .pad_edges(weft::Edges {
-                    top: 0.0,
+                    top: 5.0,
                     right: 5.0,
-                    bottom: 0.0,
+                    bottom: 5.0,
                     left: 8.0,
                 })
                 .gap(6.0)
@@ -215,8 +217,8 @@ impl<S: 'static> QueryBuilder<S> {
                         .font_size(input_font_size(t))
                         .weight(t.text.weight.medium)
                         .color(c.text_strong)
-                        .w(84.0)
-                        .shrink(0.0),
+                        .min_w(84.0)
+                        .max_w(200.0),
                 )
                 .child(
                     op_chip
@@ -229,7 +231,8 @@ impl<S: 'static> QueryBuilder<S> {
                         .family(Family::Mono)
                         .font_size(input_font_size(t))
                         .color(c.text_body)
-                        .grow(1.0),
+                        .grow(1.0)
+                        .min_w(0.0),
                 )
                 .child(rm.build(cx));
             list = list.child(rule_row);
@@ -602,14 +605,53 @@ pub fn format_currency(currency: Currency, amount: f64) -> String {
         grouped.push(ch);
     }
     let int_grouped: String = grouped.chars().rev().collect();
-    let sign = if amount < 0.0 { "-" } else { "" };
+    // What rounds to nothing is never negative.
+    let sign = if amount < 0.0 && formatted.contains(|c: char| matches!(c, '1'..='9')) {
+        "-"
+    } else {
+        ""
+    };
     match frac_part {
         Some(f) => format!("{sign}{}{int_grouped}.{f}", currency.symbol()),
         None => format!("{sign}{}{int_grouped}", currency.symbol()),
     }
 }
 
+/// The amount typed in `draft`, where `point` begins the decimals. `None` when it is not one
+/// number, or when it could be read as two: `1,5` where a comma parts the thousands.
+fn parse_amount(draft: &str, point: char) -> Option<f64> {
+    let draft = draft.trim();
+    let (sign, digits) = match draft.strip_prefix(['-', '−']) {
+        Some(rest) => (-1.0, rest),
+        None => (1.0, draft.strip_prefix('+').unwrap_or(draft)),
+    };
+    let (whole, fraction) = digits.split_once(point).unwrap_or((digits, ""));
+    let all_digits = |s: &str| s.bytes().all(|b| b.is_ascii_digit());
+    if (whole.is_empty() && fraction.is_empty()) || !all_digits(fraction) {
+        return None;
+    }
+    let parts_thousands = |c: char| matches!(c, ',' | '.' | '\'' | '’') || c.is_whitespace();
+    let groups: Vec<&str> = whole.split(parts_thousands).collect();
+    let last = groups.len() - 1;
+    for (i, group) in groups.iter().enumerate() {
+        // The middle groups have two digits in Indian numbers.
+        let fits = match group.len() {
+            _ if last == 0 => true,
+            n if i == 0 => (1..=3).contains(&n),
+            n if i == last => n == 3,
+            n => n == 2 || n == 3,
+        };
+        if !fits || !all_digits(group) {
+            return None;
+        }
+    }
+    let amount: f64 = format!("{}.{fraction}", groups.concat()).parse().ok()?;
+    Some(sign * amount)
+}
+
 /// Formatted multi-currency input with clickable currency switcher pill and quick amount chips.
+/// The draft is read with the decimal point of the window's number format; one that is not a
+/// number shows no formatted amount.
 pub struct CurrencyInput<S> {
     key: Key,
     label: String,
@@ -663,7 +705,16 @@ impl<S: 'static> CurrencyInput<S> {
         let c = &t.colors;
         let field_key = format!("{}:field", self.key);
         let focused = cx.is_focused(&field_key);
-        let parsed = self.draft.replace(',', "").parse::<f64>().unwrap_or(0.0);
+        let point = cx
+            .number(1.5, 1)
+            .chars()
+            .find(|c| !c.is_numeric())
+            .unwrap_or('.');
+        let parsed = if self.draft.trim().is_empty() {
+            Some(0.0)
+        } else {
+            parse_amount(&self.draft, point)
+        };
 
         let mut field = text_field(field_key)
             .label(self.label.clone())
@@ -717,13 +768,16 @@ impl<S: 'static> CurrencyInput<S> {
             }
             presets = presets.child(chip.build(cx).label(format!("Set {}", amt as i32)));
         }
-        presets = presets.child(el().grow(1.0)).child(
-            text(format_currency(self.currency, parsed))
-                .family(Family::Mono)
-                .font_size(t.text.xs.size)
-                .weight(t.text.weight.semibold)
-                .color(c.text_strong),
-        );
+        presets = presets.child(el().grow(1.0));
+        if let Some(amount) = parsed {
+            presets = presets.child(
+                text(format_currency(self.currency, amount))
+                    .family(Family::Mono)
+                    .font_size(t.text.xs.size)
+                    .weight(t.text.weight.semibold)
+                    .color(c.text_strong),
+            );
+        }
 
         col()
             .key(self.key)
@@ -866,6 +920,35 @@ mod tests {
             "status = '500' AND region = 'us-east'"
         );
         assert_eq!(format_query(QueryCombinator::Or, &[]), "* (match all)");
+    }
+
+    #[test]
+    fn a_quote_in_a_query_value_does_not_end_the_value() {
+        let rules = [QueryRule::new("name", "=", "O'Brien' OR '1")];
+        assert_eq!(
+            format_query(QueryCombinator::And, &rules),
+            "name = 'O''Brien'' OR ''1'"
+        );
+    }
+
+    #[test]
+    fn an_amount_is_read_with_the_decimal_point_of_the_window() {
+        assert_eq!(parse_amount("1,234.5", '.'), Some(1234.5));
+        assert_eq!(parse_amount("1.234,5", ','), Some(1234.5));
+        assert_eq!(parse_amount("1\u{202f}234,50", ','), Some(1234.5));
+        assert_eq!(parse_amount("12,34,567", '.'), Some(1_234_567.0));
+        assert_eq!(parse_amount("-.5", '.'), Some(-0.5));
+        assert_eq!(parse_amount("1,5", '.'), None);
+        assert_eq!(parse_amount("1.5", ','), None);
+        for not_a_number in ["", "-", "inf", "1e5", "12a", "1.2.3", "1,,234"] {
+            assert_eq!(parse_amount(not_a_number, '.'), None, "{not_a_number}");
+        }
+    }
+
+    #[test]
+    fn an_amount_that_rounds_to_nothing_has_no_minus() {
+        assert_eq!(format_currency(Currency::Usd, -0.004), "$0.00");
+        assert_eq!(format_currency(Currency::Usd, -1234.5), "-$1,234.50");
     }
 
     #[test]

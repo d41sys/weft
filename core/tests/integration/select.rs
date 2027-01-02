@@ -484,6 +484,20 @@ fn dragging_below_the_scroller_scrolls_it_on_the_clock_and_extends_the_selection
     assert!(got.starts_with(&row_says(2)));
 }
 
+#[test]
+fn a_button_held_still_near_the_edge_of_a_view_neither_scrolls_it_nor_selects() {
+    let mut rt = long();
+    to_row(&mut rt, 100);
+    let view = rt.rect_of("sc").unwrap();
+    let start = rt.scroll_offset("sc").unwrap();
+    rt.pointer_down(view.x + 40.0, view.y + 5.0);
+    for _ in 0..12 {
+        rt.advance(1.0 / 60.0);
+    }
+    assert_eq!(rt.scroll_offset("sc").unwrap(), start);
+    assert!(rt.selected_text().is_none_or(|t| t.is_empty()));
+}
+
 // ---- Rows that come in front ----
 
 struct Feed {

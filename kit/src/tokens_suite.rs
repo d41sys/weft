@@ -710,7 +710,7 @@ pub struct LedgerEntry {
     /// Short date string (e.g. `"Dec 05"`).
     pub date: String,
     /// Signed USD amount (`negative` = outflow, `positive` = inflow).
-    pub amount_usd: f32,
+    pub amount_usd: f64,
     /// Settlement state.
     pub status: LedgerStatus,
 }
@@ -722,7 +722,7 @@ impl LedgerEntry {
         merchant: impl Into<String>,
         category: impl Into<String>,
         date: impl Into<String>,
-        amount_usd: f32,
+        amount_usd: f64,
         status: LedgerStatus,
     ) -> LedgerEntry {
         LedgerEntry {
@@ -737,12 +737,25 @@ impl LedgerEntry {
 }
 
 /// Computes the net signed USD total across visible `entries` matching `filter`.
-pub fn ledger_net_total(entries: &[LedgerEntry], filter: Option<LedgerStatus>) -> f32 {
+pub fn ledger_net_total(entries: &[LedgerEntry], filter: Option<LedgerStatus>) -> f64 {
     entries
         .iter()
         .filter(|e| filter.is_none_or(|st| e.status == st))
         .map(|e| e.amount_usd)
-        .sum()
+        .sum::<f64>()
+        // The sum of no amounts is a negative zero.
+        + 0.0
+}
+
+/// An amount with its sign and cents. What rounds to nothing is never negative.
+fn signed_usd(amount: f64) -> String {
+    let digits = format!("{:.2}", amount.abs());
+    let sign = if amount < 0.0 && digits != "0.00" {
+        '-'
+    } else {
+        '+'
+    };
+    format!("{sign}${digits}")
 }
 
 /// Dense enterprise financial and operations ledger with status
@@ -841,11 +854,7 @@ impl<S: 'static> TransactionLedger<S> {
                 rows = rows.child(Divider::horizontal().build(cx));
             }
             let is_sel = self.selected.as_deref() == Some(e.id.as_str());
-            let amt_str = if e.amount_usd >= 0.0 {
-                format!("+${:.2}", e.amount_usd)
-            } else {
-                format!("-${:.2}", e.amount_usd.abs())
-            };
+            let amt_str = signed_usd(e.amount_usd);
             let id_owned = e.id.clone();
             let line = row()
                 .w_full()
@@ -911,12 +920,6 @@ impl<S: 'static> TransactionLedger<S> {
             rows = rows.child(item.build(cx).w_full());
         }
 
-        let net_str = if net >= 0.0 {
-            format!("+${net:.2}")
-        } else {
-            format!("-${:.2}", net.abs())
-        };
-
         card_frame(
             t,
             CardStyle::Raised,
@@ -940,7 +943,7 @@ impl<S: 'static> TransactionLedger<S> {
                                 .color(c.text_muted),
                         )
                         .child(
-                            text(net_str)
+                            text(signed_usd(net))
                                 .family(Family::Mono)
                                 .font_size(t.text.sm.size)
                                 .weight(t.text.weight.semibold)
@@ -1198,6 +1201,18 @@ mod tests {
             TokenVariable::new("spacing.s4", TokenGroup::Spacing, "16 px", "16 px", true),
         ];
         assert_eq!(token_parity_counts(&vars), (2, 1));
+    }
+
+    #[test]
+    fn a_ledger_amount_keeps_its_cents_and_nothing_has_no_minus() {
+        let entry = |amount| LedgerEntry::new("a", "M", "C", "D", amount, LedgerStatus::Settled);
+        assert_eq!(signed_usd(entry(1_234_567.89).amount_usd), "+$1234567.89");
+        assert_eq!(signed_usd(-218.5), "-$218.50");
+        assert_eq!(signed_usd(-0.0), "+$0.00");
+        assert_eq!(signed_usd(-0.004), "+$0.00");
+        let pair = [entry(20_000_000.01), entry(-20_000_000.0)];
+        assert_eq!(signed_usd(ledger_net_total(&pair, None)), "+$0.01");
+        assert!(ledger_net_total(&[], None).is_sign_positive());
     }
 
     #[test]

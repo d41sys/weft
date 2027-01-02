@@ -4,8 +4,8 @@
 
 use crate::common;
 
-use common::rect;
-use weft::{Cx, El, Runtime, col, el, text};
+use common::{key, rect};
+use weft::{Cx, Direction, El, Runtime, col, el, text};
 use weft_kit::{
     Animation, AnimationModel, AnimationPreset, AnimationTrigger, Button, Carousel, CarouselMode,
     Column, ContextualSaveBar, InfiniteScroll, RevealModel, RevealScroll, ScrollLock, Scroller,
@@ -404,6 +404,103 @@ fn a_snapping_carousel_glides_to_a_slide_and_follows_a_scroll() {
         (x - 2.0 * width).abs() < 1.0,
         "once still it settles on slide 2: {x}"
     );
+}
+
+/// A carousel that snaps, and every slide it told the app of.
+struct Tour {
+    index: usize,
+    told: Vec<usize>,
+}
+
+fn tour(index: usize, direction: Direction) -> Runtime<Tour> {
+    let view = |s: &Tour, cx: &Cx| -> El<Tour> {
+        let slides = (0..4).map(|i| text(format!("Slide {i}"))).collect();
+        col().pad(8.0).w(500.0).child(
+            Carousel::new("c", "Photos", slides, s.index)
+                .mode(CarouselMode::Snap)
+                .on_change(|s: &mut Tour, _, i| {
+                    s.index = i;
+                    s.told.push(i);
+                })
+                .build(cx),
+        )
+    };
+    let state = Tour {
+        index,
+        told: Vec::new(),
+    };
+    let mut rt = Runtime::new(state, view, (600.0, 400.0), 1.0, false);
+    rt.set_direction(direction);
+    come_to_rest(&mut rt);
+    rt
+}
+
+fn come_to_rest(rt: &mut Runtime<Tour>) {
+    for _ in 0..120 {
+        rt.advance(1.0 / 60.0);
+        rt.frame();
+    }
+}
+
+/// The slide that fills the strip.
+fn slide_shown(rt: &mut Runtime<Tour>) -> Option<usize> {
+    let track = rect(rt, "c:track");
+    (0..4).find(|i| (rect(rt, &format!("c:slide:{i}")).x - track.x).abs() < 1.0)
+}
+
+#[test]
+fn a_snapping_carousel_shows_the_slide_of_the_app() {
+    for direction in [Direction::Ltr, Direction::Rtl] {
+        let mut rt = tour(2, direction);
+        assert_eq!(
+            slide_shown(&mut rt),
+            Some(2),
+            "{direction:?}: from the start"
+        );
+        for index in [0, 3] {
+            rt.update(|s, _| s.index = index);
+            come_to_rest(&mut rt);
+            assert_eq!(slide_shown(&mut rt), Some(index), "{direction:?}");
+        }
+        assert!(
+            rt.state().told.is_empty(),
+            "{direction:?}: the app chose them"
+        );
+    }
+}
+
+#[test]
+fn a_dot_of_a_snapping_carousel_says_its_slide_once_on_the_way_past_others() {
+    let mut rt = tour(0, Direction::Ltr);
+    press(&mut rt, "c:dot3");
+    come_to_rest(&mut rt);
+    assert_eq!(rt.state().told, [3_usize]);
+    assert_eq!(slide_shown(&mut rt), Some(3));
+}
+
+#[test]
+fn a_snapping_carousel_stays_on_its_slide_when_the_window_changes_size() {
+    let mut rt = tour(2, Direction::Ltr);
+    rt.resize((380.0, 400.0), 1.0);
+    come_to_rest(&mut rt);
+    assert_eq!(slide_shown(&mut rt), Some(2));
+    assert!(rt.state().told.is_empty());
+}
+
+#[test]
+fn the_arrows_of_a_carousel_follow_the_way_its_slides_run() {
+    for (direction, next, previous) in [
+        (Direction::Ltr, "ArrowRight", "ArrowLeft"),
+        (Direction::Rtl, "ArrowLeft", "ArrowRight"),
+    ] {
+        let mut rt = tour(1, direction);
+        rt.focus("c:next");
+        for (name, index) in [(next, 2), (previous, 1)] {
+            assert!(key(&mut rt, name));
+            come_to_rest(&mut rt);
+            assert_eq!(rt.state().index, index, "{direction:?} {name}");
+        }
+    }
 }
 
 // ---- InfiniteScroll ----

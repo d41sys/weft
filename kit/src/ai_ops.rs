@@ -16,7 +16,7 @@ use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::divider::Divider;
 use crate::look::{
     Action, Handler, Travel, control_border, eased_height, reveal_slip, switch_in, tone_color,
-    tone_ink,
+    tone_ink, whole_percent,
 };
 use crate::progress::ProgressCircle;
 use crate::segment_track::{Segment, SegmentTrack};
@@ -156,9 +156,12 @@ impl<S: 'static> ContextMeter<S> {
         let c = &t.colors;
         let k = self.key.as_str().to_owned();
 
-        let seg_sum: u32 = self.segments.iter().map(|s| s.tokens).sum();
-        let att_sum: u32 = self.attachments.iter().map(|a| a.tokens).sum();
-        let total_used = seg_sum.saturating_add(att_sum);
+        let total_used = self
+            .segments
+            .iter()
+            .map(|s| s.tokens)
+            .chain(self.attachments.iter().map(|a| a.tokens))
+            .fold(0, u32::saturating_add);
         let pct = context_utilization_pct(total_used, self.capacity);
 
         let status_tone = if pct >= 90.0 {
@@ -205,7 +208,7 @@ impl<S: 'static> ContextMeter<S> {
                     .color(c.text_strong),
             )
             .child(
-                Tag::new(format!("{pct:.0}% used"))
+                Tag::new(format!("{:.0}% used", whole_percent(f64::from(pct))))
                     .tone(status_tone)
                     .build(cx),
             )
@@ -1181,7 +1184,17 @@ impl<S: 'static> TestResultsPanel<S> {
             .iter()
             .filter(|tc| tc.status == TestCaseStatus::Skipped)
             .count();
-        let pass_rate = test_pass_rate(&self.cases);
+        let (rate, rate_ink) = if self.cases.is_empty() {
+            ("No tests".to_string(), c.text_muted)
+        } else {
+            let rate = whole_percent(f64::from(test_pass_rate(&self.cases)));
+            let tone = if failed > 0 {
+                Tone::Danger
+            } else {
+                Tone::Success
+            };
+            (format!("{rate:.0}% passed"), tone_ink(t, tone))
+        };
 
         let mut header = row()
             .w_full()
@@ -1195,14 +1208,10 @@ impl<S: 'static> TestResultsPanel<S> {
                     .color(c.text_strong),
             )
             .child(
-                text(format!("{pass_rate:.0}% passed"))
+                text(rate)
                     .family(Family::Mono)
                     .font_size(t.text.xs.size)
-                    .color(if failed > 0 {
-                        tone_ink(t, Tone::Danger)
-                    } else {
-                        tone_ink(t, Tone::Success)
-                    }),
+                    .color(rate_ink),
             )
             .child(el().grow(1.0));
 

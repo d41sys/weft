@@ -1467,6 +1467,10 @@ impl RuntimeCore {
         let si = self.index_of(sp.scroller?)?;
         let p = self.pointer?;
         let r = self.on_screen(si);
+        // A button held still near an edge is a press and asks for nothing that is out of view.
+        if !sp.dragged && p.y >= r.y && p.y <= r.bottom() {
+            return None;
+        }
         let sc = self.nodes[si].scroll.as_deref()?;
         let top = r.y + AUTOSCROLL_EDGE;
         let bottom = r.bottom() - AUTOSCROLL_EDGE;

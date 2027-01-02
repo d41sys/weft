@@ -11,6 +11,7 @@ mod agent_chat;
 mod ai_mascot;
 mod arrow;
 mod bars;
+mod blocks;
 mod board;
 mod button_finite_scale;
 mod button_stacked;

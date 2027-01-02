@@ -2220,33 +2220,40 @@ fn markdown(lx: &mut Lexer, state: State) -> State {
             return State::Normal;
         }
     }
+    // What closes a mark is looked for to the end of the line: where there is none for one mark,
+    // there is none for those after it, and it is not looked for again.
+    let (mut links, mut tags) = (true, true);
+    let ticks = tick_runs(lx.b);
     while !lx.done() {
         let c = lx.b[lx.i];
         let at = lx.i;
         match c {
             b'`' => {
                 let n = lx.b[lx.i..].iter().take_while(|&&b| b == b'`').count();
-                let fence = "`".repeat(n);
                 lx.i += n;
-                match lx.line[lx.i..].find(&fence) {
-                    Some(p) => {
-                        lx.i += p + n;
-                        lx.push(at, lx.i, Kind::String);
-                    }
-                    None => lx.push(at, lx.i, Kind::String),
+                let next = ticks.partition_point(|&(pos, _)| pos <= at);
+                if ticks.get(next).is_some_and(|&(_, longest)| longest >= n)
+                    && let Some(p) = lx.line[lx.i..].find(&"`".repeat(n))
+                {
+                    lx.i += p + n;
                 }
+                lx.push(at, lx.i, Kind::String);
             }
             b'[' => {
                 // `[text](url)`: the text as a function name, the address as a comment.
                 lx.i += 1;
-                if let Some(p) = lx.line[lx.i..].find("](") {
+                let rest = &lx.line[lx.i..];
+                let found = links
+                    .then(|| rest.find("]("))
+                    .flatten()
+                    .and_then(|p| Some((p, rest[p + 2..].find(')')?)));
+                links = found.is_some();
+                if let Some((p, q)) = found {
                     let text_end = lx.i + p;
-                    if let Some(q) = lx.line[text_end + 2..].find(')') {
-                        lx.push(at, text_end + 1, Kind::Function);
-                        let end = text_end + 2 + q + 1;
-                        lx.push(text_end + 1, end, Kind::Comment);
-                        lx.i = end;
-                    }
+                    lx.push(at, text_end + 1, Kind::Function);
+                    let end = text_end + 2 + q + 1;
+                    lx.push(text_end + 1, end, Kind::Comment);
+                    lx.i = end;
                 }
             }
             b'*' | b'_' if lx.at(1) == c => {
@@ -2262,11 +2269,12 @@ fn markdown(lx: &mut Lexer, state: State) -> State {
                     lx.i += 2;
                 }
             }
-            b'<' if lx.at(1).is_ascii_alphabetic() || lx.at(1) == b'/' => {
+            b'<' if tags && (lx.at(1).is_ascii_alphabetic() || lx.at(1) == b'/') => {
                 if let Some(p) = lx.line[lx.i..].find('>') {
                     lx.i += p + 1;
                     lx.push(at, lx.i, Kind::Type);
                 } else {
+                    tags = false;
                     lx.i += 1;
                 }
             }
@@ -2274,6 +2282,23 @@ fn markdown(lx: &mut Lexer, state: State) -> State {
         }
     }
     State::Normal
+}
+
+/// Where each run of backticks of a line starts, and how long the longest from it on is.
+fn tick_runs(line: &[u8]) -> Vec<(usize, usize)> {
+    let mut runs: Vec<(usize, usize)> = Vec::new();
+    for (i, _) in line.iter().enumerate().filter(|&(_, &b)| b == b'`') {
+        match runs.last_mut() {
+            Some((pos, n)) if *pos + *n == i => *n += 1,
+            _ => runs.push((i, 1)),
+        }
+    }
+    let mut longest = 0;
+    for (_, n) in runs.iter_mut().rev() {
+        longest = longest.max(*n);
+        *n = longest;
+    }
+    runs
 }
 
 fn diff(lx: &mut Lexer, _state: State) -> State {
@@ -2421,6 +2446,30 @@ mod tests {
             .into_iter()
             .map(|(k, r)| (k, &text[r]))
             .collect()
+    }
+
+    #[test]
+    fn markdown_marks_that_a_line_does_not_close_are_looked_for_once() {
+        // Were the rest of the line gone through for each, these would take hours.
+        let n = 4_000_000;
+        for mark in ["[", "<a", "[a](b "] {
+            assert!(
+                highlight(Lang::Markdown, &mark.repeat(n)).is_empty(),
+                "{mark}"
+            );
+        }
+        let ticks: String = (1..3_000).rev().map(|n| "`".repeat(n) + " ").collect();
+        assert_eq!(highlight(Lang::Markdown, &ticks).len(), 2_999);
+        assert_eq!(
+            kinds(Lang::Markdown, "``a `b` [c](d) <i>"),
+            [
+                (Kind::String, "``"),
+                (Kind::String, "`b`"),
+                (Kind::Function, "[c]"),
+                (Kind::Comment, "(d)"),
+                (Kind::Type, "<i>"),
+            ]
+        );
     }
 
     #[test]

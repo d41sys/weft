@@ -598,7 +598,7 @@ impl DashboardKpi {
     }
 }
 
-/// Complete composed SaaS analytics dashboard block combining a header with live
+/// Complete composed SaaS analytics dashboard block combining a header with an optional
 /// [`StatusIndicator`] and timeframe switch (`7d`/`30d`/`90d`), a 4-up KPI strip, an interactive
 /// smooth [`LineChart`], and a GPU [`PieChart`] breakdown.
 pub struct DashboardBlock<S> {
@@ -609,6 +609,8 @@ pub struct DashboardBlock<S> {
     series: Vec<LineSeries>,
     x_labels: Vec<String>,
     slices: Vec<PieSlice>,
+    status: Option<(StatusState, String)>,
+    center: Option<(String, String)>,
     on_range: Option<Handler<S, usize>>,
 }
 
@@ -631,8 +633,22 @@ impl<S: 'static> DashboardBlock<S> {
             series: series.into_iter().collect(),
             x_labels: x_labels.into_iter().map(Into::into).collect(),
             slices: slices.into_iter().collect(),
+            status: None,
+            center: None,
             on_range: None,
         }
+    }
+
+    /// The state of what the dashboard shows, and its words, under the title.
+    pub fn status(mut self, state: StatusState, words: impl Into<String>) -> Self {
+        self.status = Some((state, words.into()));
+        self
+    }
+
+    /// The value and the caption in the middle of the breakdown.
+    pub fn center(mut self, value: impl Into<String>, caption: impl Into<String>) -> Self {
+        self.center = Some((value.into(), caption.into()));
+        self
     }
 
     /// Called when switching the timeframe (`0` = 7d, `1` = 30d, `2` = 90d).
@@ -668,27 +684,25 @@ impl<S: 'static> DashboardBlock<S> {
             cell
         });
 
+        let mut words = col().grow(1.0).gap(2.0).child(
+            text(self.title)
+                .font_size(t.text.md.size)
+                .weight(t.text.weight.semibold)
+                .color(c.text_strong),
+        );
+        if let Some((state, label)) = self.status {
+            words = words.child(
+                StatusIndicator::state(state)
+                    .pulse(false)
+                    .label(label)
+                    .build(cx),
+            );
+        }
         let header = row()
             .w_full()
             .align(Align::Center)
             .gap(10.0)
-            .child(
-                col()
-                    .grow(1.0)
-                    .gap(2.0)
-                    .child(
-                        text(self.title)
-                            .font_size(t.text.md.size)
-                            .weight(t.text.weight.semibold)
-                            .color(c.text_strong),
-                    )
-                    .child(
-                        StatusIndicator::state(StatusState::Online)
-                            .pulse(false)
-                            .label("Live telemetry · 120 Hz Metal")
-                            .build(cx),
-                    ),
-            )
+            .child(words)
             .child(seg);
 
         let mut kpi_row = row().w_full().gap(8.0);
@@ -720,6 +734,13 @@ impl<S: 'static> DashboardBlock<S> {
             ));
         }
 
+        let mut donut = PieChart::new(format!("{}:donut", self.key), "Runtime share", self.slices)
+            .size(118.0)
+            .framed(false);
+        if let Some((value, caption)) = self.center {
+            donut = donut.center(value, caption);
+        }
+
         let charts_row = row()
             .w_full()
             .align(Align::Stretch)
@@ -740,13 +761,7 @@ impl<S: 'static> DashboardBlock<S> {
                     .grow(1.0)
                     .pad(12.0)
                     .justify(Justify::Center)
-                    .child(
-                        PieChart::new(format!("{}:donut", self.key), "Runtime share", self.slices)
-                            .size(118.0)
-                            .framed(false)
-                            .center("99.9%", "uptime")
-                            .build(cx),
-                    ),
+                    .child(donut.build(cx)),
             ));
 
         card_frame(
@@ -793,6 +808,8 @@ pub struct SettingsPageBlock<S> {
     telemetry: bool,
     keys: Vec<ApiKeyEntry>,
     quotas: Vec<UsageQuota>,
+    plan: String,
+    renews: String,
     on_tab: Option<Handler<S, SettingsTab>>,
     on_toggle_setting: Option<Handler<S, &'static str>>,
 }
@@ -816,9 +833,19 @@ impl<S: 'static> SettingsPageBlock<S> {
             telemetry,
             keys: keys.into_iter().collect(),
             quotas: quotas.into_iter().collect(),
+            plan: String::new(),
+            renews: String::new(),
             on_tab: None,
             on_toggle_setting: None,
         }
+    }
+
+    /// The name of the plan and when its usage starts again ("Resets in 14 days"), under the
+    /// usage.
+    pub fn plan(mut self, name: impl Into<String>, renews: impl Into<String>) -> Self {
+        self.plan = name.into();
+        self.renews = renews.into();
+        self
     }
 
     /// Called when switching preferences categories.
@@ -932,8 +959,8 @@ impl<S: 'static> SettingsPageBlock<S> {
             }
             SettingsTab::Billing => UsageMeter::new(
                 format!("{}:um", self.key),
-                "Pro Plan",
-                "Resets in 14 days",
+                self.plan,
+                self.renews,
                 self.quotas,
             )
             .build(cx),

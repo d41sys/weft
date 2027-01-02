@@ -9,9 +9,9 @@ use std::rc::Rc;
 
 use weft::motion::{Motion, Transition};
 use weft::{
-    Act, Align, Builtin, Cap, ColorExt, Cursor, Cx, DragEvent, DragPhase, El, Family, Join,
-    Justify, Key, KeyEvent, Path, Placement, Point, Rect, Role, col, el, icon, overlay, path, row,
-    text,
+    Act, Align, Builtin, Cap, ColorExt, Cursor, Cx, Direction, DragEvent, DragPhase, El, Family,
+    Join, Justify, Key, KeyEvent, Path, Placement, Point, Rect, Role, col, el, icon, overlay, path,
+    row, text,
 };
 
 use crate::board::finite_f32;
@@ -22,7 +22,7 @@ use crate::divider::Divider;
 use crate::effects::FRAME;
 use crate::look::{
     Action, Handler, Press, Pressing, dialog_enter, dialog_exit, mark_border, pressable, quick,
-    scrim_for, slip_spring, tone_color, tone_ink, tone_tint,
+    scrim_for, slip_spring, tone_color, tone_ink, tone_tint, whole_percent,
 };
 use crate::progress::ProgressBar;
 use crate::search::{SearchBar, fuzzy_match};
@@ -315,6 +315,9 @@ pub struct ScrubberModel {
     last_at: f32,
     /// How fast the drag went over its last moves, px a second.
     speed: f32,
+    /// Where the part of the time shown began when the drag did, ms: it stays there until the
+    /// drag ends, so that the time under a still pointer does not change.
+    window: f64,
 }
 impl ScrubberModel {
     /// A scrubber with nothing under the pointer.
@@ -483,7 +486,11 @@ impl<S: 'static> Scrubber<S> {
 
         // Visible window [win_start, win_end] centered near playhead when zoomed in.
         let win_span = (dur / zoom).max(100.0);
-        let win_start = (ph - win_span * 0.5).clamp(0.0, (dur - win_span).max(0.0));
+        let win_start = match &self.bind {
+            Some((m, _)) if m.dragging => m.window,
+            _ => ph - win_span * 0.5,
+        }
+        .clamp(0.0, (dur - win_span).max(0.0));
         let win_end = (win_start + win_span).min(dur);
         let eff_span = (win_end - win_start).max(1.0);
         let ph_frac = ((ph - win_start) / eff_span).clamp(0.0, 1.0) as f32;
@@ -667,7 +674,9 @@ impl<S: 'static> Scrubber<S> {
             let cb_k = Rc::clone(on_seek);
             let (drag_marks, key_marks) = (Rc::clone(&marks), Rc::clone(&marks));
             ruler_bar = ruler_bar
-                .on_drag_with(move |s, a, ev: DragEvent| {
+                // The handler of the press goes on to the end, as each seek moves the part of the
+                // time shown.
+                .on_drag_from_press(move |s, a, ev: DragEvent| {
                     let lane_w = (ev.size.w - gutter_w - 1.0).max(1.0);
                     let mut x = ev.at.x;
                     if let Some(get) = bound {
@@ -677,6 +686,7 @@ impl<S: 'static> Scrubber<S> {
                                 *m = ScrubberModel {
                                     dragging: true,
                                     last_x: x,
+                                    window: win_start,
                                     ..ScrubberModel::default()
                                 };
                             }
@@ -780,7 +790,14 @@ impl<S: 'static> Scrubber<S> {
                 .clip();
 
             for block in track.blocks {
-                if block.end_ms <= win_start || block.start_ms >= win_end {
+                // A clip that only touches the window is out of it; one with no length is a mark,
+                // which shows on the edge too.
+                let out = if block.end_ms > block.start_ms {
+                    block.end_ms <= win_start || block.start_ms >= win_end
+                } else {
+                    block.start_ms < win_start || block.start_ms > win_end
+                };
+                if out {
                     continue;
                 }
                 let vis_s = block.start_ms.max(win_start);
@@ -953,7 +970,9 @@ impl<S: 'static> Scrubber<S> {
                     .grow((1.0 - ph_frac).max(0.0)),
             );
 
+        // Time runs from left to right, as in a player, in every language.
         let mut timeline_body = col()
+            .dir(Direction::Ltr)
             .w_full()
             .gap(6.0)
             .child(ruler_bar)
@@ -1099,6 +1118,9 @@ pub struct PhotoViewerLabels {
     pub hint: String,
 }
 
+/// A thumbnail gets no narrower than this: with more photos than fit, the strip scrolls.
+const THUMB_MIN_W: f32 = 72.0;
+
 /// Fullscreen modal lightbox gallery (`build_overlay`) paired with a clean inline preview card
 /// and selectable filmstrip trigger (`build`).
 ///
@@ -1201,11 +1223,20 @@ impl<S: 'static> PhotoViewer<S> {
             .icon(Builtin::Expand);
         if let Some(on_open) = &self.on_open {
             let f = Rc::clone(on_open);
-            open_btn = open_btn.on_press(move |s, a| f(s, a, cur));
+            let thumb = format!("{k}:thumb-{cur}");
+            open_btn = open_btn.on_press(move |s, a| {
+                a.scroll_into_view(thumb.clone());
+                f(s, a, cur);
+            });
         }
         let open_btn = open_btn.build(cx);
 
-        let mut strip = row().w_full().gap(8.0);
+        let mut strip = row()
+            .key(format!("{k}:strip"))
+            .w_full()
+            .gap(8.0)
+            .scroll_x()
+            .hide_bar_x();
         for (i, item) in self.items.iter().enumerate() {
             let is_cur = i == cur;
             let mut thumb = Card::new()
@@ -1235,7 +1266,7 @@ impl<S: 'static> PhotoViewer<S> {
                 let f = Rc::clone(on_sel);
                 thumb = thumb.on_press(item.title.clone(), move |s, a| f(s, a, i));
             }
-            strip = strip.child(thumb.build(cx).w(0.0).grow(1.0).gap(4.0));
+            strip = strip.child(thumb.build(cx).w(0.0).grow(1.0).min_w(THUMB_MIN_W).gap(4.0));
         }
 
         card_frame(
@@ -1304,11 +1335,19 @@ impl<S: 'static> PhotoViewer<S> {
 
     /// Builds the fullscreen modal lightbox `[scrim, dialog_panel]` overlays to append to the
     /// root view when open.
-    pub fn build_overlay(self, cx: &Cx) -> [El<S>; 2] {
+    pub fn build_overlay(mut self, cx: &Cx) -> [El<S>; 2] {
         let t = cx.theme();
         let c = &t.colors;
         let (vw, vh) = cx.size();
         let k = self.key.as_str().to_owned();
+        // However a photo is chosen, its thumbnail comes into view.
+        if let Some(on_select) = self.on_select.take() {
+            let k = k.clone();
+            self.on_select = Some(Rc::new(move |s, a, i| {
+                a.scroll_into_view(format!("{k}:thumb-{i}"));
+                on_select(s, a, i);
+            }));
+        }
         let total = self.items.len();
         let cur = if total == 0 {
             0
@@ -1478,7 +1517,12 @@ impl<S: 'static> PhotoViewer<S> {
         }
 
         // Bottom selectable thumbnail filmstrip
-        let mut filmstrip = row().w_full().gap(8.0);
+        let mut filmstrip = row()
+            .key(format!("{k}:thumbs"))
+            .w_full()
+            .gap(8.0)
+            .scroll_x()
+            .hide_bar_x();
         for (i, item) in self.items.iter().enumerate() {
             let is_cur = i == cur;
             let mut thumb = Card::new()
@@ -1508,6 +1552,7 @@ impl<S: 'static> PhotoViewer<S> {
                     .build(cx)
                     .w(0.0)
                     .grow(1.0)
+                    .min_w(THUMB_MIN_W)
                     .gap(3.0)
                     .radius(t.radii.small),
             );
@@ -2067,7 +2112,8 @@ pub fn filter_media_assets(
                 .as_deref()
                 .is_some_and(|d| fuzzy_match(q, d, false).is_some());
             let kind_hit = fuzzy_match(q, asset.kind.label(), false).is_some();
-            if name_hit || dim_hit || kind_hit {
+            let size_hit = fuzzy_match(q, &asset.size, false).is_some();
+            if name_hit || dim_hit || kind_hit || size_hit {
                 Some(i)
             } else {
                 None
@@ -2263,7 +2309,7 @@ impl<S: 'static> MediaLibrary<S> {
 
         // Optional active upload progress row composing canonical ProgressBar
         let upload_row = self.uploading.map(|(fname, prog)| {
-            let pct = (prog * 100.0).round();
+            let pct = whole_percent(prog * 100.0);
             col()
                 .key(format!("{k}:upload"))
                 .w_full()
@@ -2615,6 +2661,7 @@ mod tests {
         );
         assert_eq!(filter_media_assets(&assets, None, "HERO"), vec![0]);
         assert_eq!(filter_media_assets(&assets, None, "2400"), vec![0]);
+        assert_eq!(filter_media_assets(&assets, None, "18.2"), vec![1]);
         assert_eq!(
             filter_media_assets(&assets, Some(MediaKind::Audio), "hero"),
             Vec::<usize>::new()

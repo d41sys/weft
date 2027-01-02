@@ -5,7 +5,7 @@
 use std::fs;
 use std::path::PathBuf;
 
-use weft_cli::{Cmd, check_manifest_hygiene, parse_args, scaffold_project};
+use weft_cli::{Cmd, check_manifest_hygiene, parse_args, run, scaffold_project};
 
 fn temp_dir(tag: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("weft-cli-test-{tag}-{}", std::process::id()));
@@ -214,6 +214,55 @@ fn scaffold_escapes_weft_path_as_valid_toml_v1_basic_string() {
     ));
     assert!(!manifest.contains("\\u{"));
     assert!(check_manifest_hygiene(&created).is_ok());
+    let _ = fs::remove_dir_all(&tmp);
+}
+
+#[test]
+fn a_weft_path_given_from_here_is_found_from_the_new_crate() {
+    let tmp = temp_dir("relative-path");
+    let new = parse_args([
+        "new",
+        "app",
+        "--dir",
+        &tmp.to_string_lossy(),
+        "--weft-path",
+        "./src",
+    ]);
+    run(new.unwrap()).unwrap();
+    let manifest = fs::read_to_string(tmp.join("app/Cargo.toml")).unwrap();
+    let path = manifest.split("path = \"").nth(1).expect("a path");
+    let path = path.split('"').next().unwrap().replace("\\\\", "\\");
+    assert_eq!(
+        PathBuf::from(path),
+        std::env::current_dir().unwrap().join("src")
+    );
+    let _ = fs::remove_dir_all(&tmp);
+}
+
+#[test]
+fn a_check_reads_every_member_of_a_workspace() {
+    let tmp = temp_dir("members");
+    let member = tmp.join("part");
+    fs::create_dir_all(tmp.join("src")).unwrap();
+    fs::create_dir_all(member.join("src")).unwrap();
+    let package = |name: &str| {
+        format!("[package]\nname = \"{name}\"\nversion = \"0.1.0\"\nedition = \"2024\"\n")
+    };
+    let workspace = package("whole-app") + "\n[workspace]\nmembers = [\"part\"]\n";
+    fs::write(tmp.join("Cargo.toml"), workspace).unwrap();
+    fs::write(tmp.join("src/lib.rs"), "//! The whole.\n").unwrap();
+    fs::write(member.join("Cargo.toml"), package("its-part")).unwrap();
+    let check = |source: &str, fast: bool| {
+        fs::write(member.join("src/lib.rs"), source).unwrap();
+        run(Cmd::Check {
+            root: Some(tmp.clone()),
+            fast,
+        })
+    };
+    let fails = "#[test]\nfn fails() {\n    assert_eq!(1, 2);\n}\n";
+    assert!(check(fails, true).is_ok());
+    assert!(check(fails, false).is_err());
+    assert!(check("fn unused() {}\n", true).is_err());
     let _ = fs::remove_dir_all(&tmp);
 }
 

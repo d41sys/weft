@@ -10,13 +10,13 @@ use weft::{
 };
 
 use crate::card::{CardStyle, card_frame};
-use crate::choice::Tone;
+use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::disclosure::Disclosure;
 use crate::divider::Divider;
 use crate::kbd::{Kbd, KbdVariant};
 use crate::look::{
-    Action, Handler, RowLight, collapse_exit, disclosure_body, eased_height, held, pressable,
-    quick, reveal_slip, row_ink, row_weight, tone_ink,
+    Action, Handler, RowLight, collapse_exit, disclosure_body, eased_height, graphemes, held,
+    pressable, quick, reveal_slip, row_ink, row_weight, tone_ink,
 };
 use crate::tag::Tag;
 use crate::typography::TypeSize;
@@ -461,12 +461,16 @@ impl<S: 'static> List<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let keys: Vec<String> = self
+        let keys: Rc<[String]> = self
             .items
             .iter()
             .map(|it| format!("{}:{}", self.key, it.key))
             .collect();
-        let count = self.items.len();
+        let choices: Rc<[Choice]> = self
+            .items
+            .iter()
+            .map(|it| Choice::new("").disabled(it.disabled))
+            .collect();
         let any_shortcut = self.items.iter().any(|it| it.shortcut.is_some());
         let any_chevron = self.items.iter().any(|it| it.chevron);
 
@@ -483,7 +487,7 @@ impl<S: 'static> List<S> {
                 container = container.child(Divider::horizontal().build(cx));
             }
             let row_key = keys[idx].clone();
-            let nav_keys = keys.clone();
+            let (keys, choices) = (Rc::clone(&keys), Rc::clone(&choices));
 
             let mut text_col = col().grow(1.0).gap(2.0).child(
                 text(item.title.clone())
@@ -561,19 +565,12 @@ impl<S: 'static> List<S> {
                 line = line.on_press_with(move |s, a| cb(s, a));
             }
             line = line.on_key_with(move |_, a, k: &KeyEvent| {
-                let target = match k.key.as_str() {
-                    "ArrowDown" => Some((idx + 1) % count),
-                    "ArrowUp" => Some((idx + count - 1) % count),
-                    "Home" => Some(0),
-                    "End" => Some(count.saturating_sub(1)),
-                    _ => None,
-                };
-                if let Some(ni) = target {
-                    a.focus(nav_keys[ni].clone());
-                    true
-                } else {
-                    false
+                let to = key_move(k, Axis::Vertical, false)
+                    .and_then(|mv| reach(&choices, Some(idx), mv));
+                if let Some(to) = to {
+                    a.focus(keys[to].clone());
                 }
+                to.is_some()
             });
             container = container.child(pressable(t, line, item.disabled));
         }
@@ -849,9 +846,9 @@ impl RollingText {
                     c.sunken
                 };
                 out = out.gap(3.0);
-                let mut place = self.value.chars().filter(char::is_ascii_digit).count();
-                for (i, ch) in self.value.chars().enumerate() {
-                    let inner = match ch.to_digit(10) {
+                let mut place = graphemes(&self.value).filter_map(figure).count();
+                for (i, ch) in graphemes(&self.value).enumerate() {
+                    let inner = match figure(ch) {
                         Some(d) => {
                             place -= 1;
                             digit_wheel(
@@ -866,7 +863,7 @@ impl RollingText {
                             .key(format!("{}:f:{i}:{ch}", self.key))
                             .h(flap_h)
                             .center()
-                            .child(glyph(ch.to_string())),
+                            .child(glyph(ch.to_owned())),
                     };
                     let tile = el()
                         .size(flap_w, flap_h)
@@ -890,9 +887,9 @@ impl RollingText {
                 out
             }
             RollStyle::Odometer | RollStyle::Spring => {
-                let mut place = self.value.chars().filter(char::is_ascii_digit).count();
-                for ch in self.value.chars() {
-                    out = out.child(match ch.to_digit(10) {
+                let mut place = graphemes(&self.value).filter_map(figure).count();
+                for ch in graphemes(&self.value) {
+                    out = out.child(match figure(ch) {
                         Some(d) => {
                             place -= 1;
                             let m = if self.style == RollStyle::Spring {
@@ -909,13 +906,18 @@ impl RollingText {
                                 &|d| glyph(d.to_string()),
                             )
                         }
-                        None => el().h(cell).center().child(glyph(ch.to_string())),
+                        None => el().h(cell).center().child(glyph(ch.to_owned())),
                     });
                 }
                 out
             }
         }
     }
+}
+
+/// The figure a letter is, when it is one of `0` to `9`.
+fn figure(letter: &str) -> Option<u32> {
+    letter.parse::<char>().ok()?.to_digit(10)
 }
 
 /// One wheel of the figures `0` to `9`, and `0` again after them for a wheel that rolls over,

@@ -1002,12 +1002,12 @@ fn glyph(c: char) -> f32 {
     }
 }
 
-fn width_of(s: &str, size: f32, bold: bool) -> f32 {
-    s.chars().map(glyph).sum::<f32>() * size * if bold { 1.07 } else { 1.0 }
+pub(crate) fn width_of(s: &str, size: f32, bold: bool) -> f32 {
+    s.chars().map(glyph).sum::<f32>() * size * if bold { BOLD } else { 1.0 }
 }
 
 /// A label broken at spaces into lines no wider than `limit`, and where it already breaks.
-fn wrap(label: &str, m: Metrics, limit: f32) -> Vec<String> {
+pub(crate) fn wrap(label: &str, m: Metrics, limit: f32) -> Vec<String> {
     let mut out = Vec::new();
     for part in label.split('\n') {
         let mut cur = String::new();
@@ -1029,7 +1029,7 @@ fn wrap(label: &str, m: Metrics, limit: f32) -> Vec<String> {
     out
 }
 
-fn widest(lines: &[String], m: Metrics, bold: bool) -> f32 {
+pub(crate) fn widest(lines: &[String], m: Metrics, bold: bool) -> f32 {
     lines
         .iter()
         .map(|l| width_of(l, m.size, bold))
@@ -1043,7 +1043,13 @@ const PAD_Y: f32 = 8.0;
 const NODE_GAP: f32 = 26.0;
 const GROUP_PAD: f32 = 12.0;
 const TITLE_H: f32 = 22.0;
-const LABEL_LIMIT: f32 = 220.0;
+/// How far inside its box a group's title begins.
+const TITLE_X: f32 = 8.0;
+/// How much wider bold text is.
+const BOLD: f32 = 1.07;
+/// How far a link of a node to itself goes out from it.
+const LOOP: f32 = 18.0;
+pub(crate) const LABEL_LIMIT: f32 = 220.0;
 
 /// The size of a node's box.
 fn node_size(n: &Node, m: Metrics) -> (f32, f32, Vec<String>) {
@@ -1215,7 +1221,23 @@ fn grouped(items: &[(usize, f32)], paths: &[Vec<usize>], depth: usize) -> Vec<us
 pub(crate) fn flow_scene(f: &Flow, m: Metrics) -> Scene {
     let n = f.nodes.len();
     let horizontal = matches!(f.dir, Dir::LeftRight | Dir::RightLeft);
-    let sizes: Vec<(f32, f32, Vec<String>)> = f.nodes.iter().map(|x| node_size(x, m)).collect();
+    let mut sizes: Vec<(f32, f32, Vec<String>)> = f.nodes.iter().map(|x| node_size(x, m)).collect();
+    // Vertices: the nodes, then the places a long link passes through.
+    let mut paths: Vec<Vec<usize>> = f
+        .nodes
+        .iter()
+        .map(|x| path_of(&f.groups, x.group))
+        .collect();
+    // A word of a group's title is not broken, so a node in the group is as wide as the longest.
+    for (g, group) in f.groups.iter().enumerate() {
+        let words = group.title.split_whitespace();
+        let word = words.map(|w| width_of(w, m.size, true)).fold(0.0, f32::max);
+        let need = (word + 2.0 * TITLE_X - 2.0 * GROUP_PAD).ceil();
+        let inside = (0..n).filter(|&v| paths[v].contains(&g));
+        if let Some(v) = inside.max_by(|&a, &b| sizes[a].0.total_cmp(&sizes[b].0)) {
+            sizes[v].0 = sizes[v].0.max(need);
+        }
+    }
     // Along and across the layers.
     let (rs, cs): (Vec<f32>, Vec<f32>) = sizes
         .iter()
@@ -1236,12 +1258,6 @@ pub(crate) fn flow_scene(f: &Flow, m: Metrics) -> Scene {
         .collect();
     let lay = layering(n, &links);
     let mut layer = lay.layer.clone();
-    // Vertices: the nodes, then the places a long link passes through.
-    let mut paths: Vec<Vec<usize>> = f
-        .nodes
-        .iter()
-        .map(|x| path_of(&f.groups, x.group))
-        .collect();
     let mut chains: Vec<Vec<usize>> = Vec::with_capacity(lay.forward.len());
     for &(a, b, _) in &lay.forward {
         let mut chain = vec![a];
@@ -1317,12 +1333,89 @@ pub(crate) fn flow_scene(f: &Flow, m: Metrics) -> Scene {
     // two lines that pass do not touch.
     let c_of = |v: usize| if v < n { cs[v] } else { 4.0 };
     let r_of = |v: usize| if v < n { rs[v] } else { 0.0 };
+    // Along: layers one after another, with room for the boxes of groups that begin or end.
+    let first: Vec<Option<usize>> = (0..f.groups.len())
+        .map(|g| {
+            (0..n)
+                .filter(|&v| paths[v].contains(&g))
+                .map(|v| layer[v])
+                .min()
+        })
+        .collect();
+    let last: Vec<Option<usize>> = (0..f.groups.len())
+        .map(|g| {
+            (0..n)
+                .filter(|&v| paths[v].contains(&g))
+                .map(|v| layer[v])
+                .max()
+        })
+        .collect();
+    let labels: Vec<Vec<String>> = f
+        .edges
+        .iter()
+        .map(|e| {
+            if e.label.is_empty() {
+                Vec::new()
+            } else {
+                wrap(&e.label, m, 160.0)
+            }
+        })
+        .collect();
+    let widest_label = labels
+        .iter()
+        .map(|l| widest(l, m, false))
+        .fold(0.0, f32::max);
+    let any_label = labels.iter().any(|l| !l.is_empty());
+    let rank_gap = if horizontal {
+        (widest_label + 30.0).max(46.0)
+    } else if any_label {
+        m.line + 30.0
+    } else {
+        38.0
+    };
+    // A link of a node to itself is a loop beside it, with its words after that: how far across
+    // they reach, and how many lines of words are there.
+    let mut loops = vec![(0.0f32, 0usize); n];
+    for (e, lines) in f.edges.iter().zip(&labels).filter(|(e, _)| e.from == e.to) {
+        let (reach, count) = &mut loops[e.from];
+        *count += lines.len();
+        *reach = if horizontal {
+            LOOP + *count as f32 * m.line + 4.0
+        } else {
+            (*reach).max(LOOP + widest(lines, m, false) + 8.0)
+        };
+    }
+    // The lines of a group's title, as wide as the box round its nodes lets them be.
+    let title = |g: usize, inner: f32| -> Vec<String> {
+        let room = inner + 2.0 * GROUP_PAD - 2.0 * TITLE_X;
+        wrap(&f.groups[g].title, m, (room / BOLD).max(40.0))
+    };
+    let mut titles: Vec<Vec<String>> = vec![Vec::new(); f.groups.len()];
+    if horizontal {
+        for (g, lines) in titles.iter_mut().enumerate() {
+            let (Some(a), Some(b)) = (first[g], last[g]) else {
+                continue;
+            };
+            let along: f32 = (a..=b)
+                .map(|l| {
+                    let inside = layers[l]
+                        .iter()
+                        .filter(|&&v| v < n && paths[v].contains(&g));
+                    inside.map(|&v| rs[v]).fold(0.0, f32::max)
+                })
+                .sum();
+            *lines = title(g, along + (b - a) as f32 * rank_gap);
+        }
+    }
+    // What a title has past its first line.
+    let more = |titles: &[Vec<String>], g: usize| titles[g].len().saturating_sub(1) as f32 * m.line;
     let gap_between = |a: usize, b: usize| -> f32 {
         let (pa, pb) = (&paths[a], &paths[b]);
         let common = pa.iter().zip(pb).take_while(|(x, y)| x == y).count();
         let crossings = (pa.len() - common + pb.len() - common) as f32;
         let base = if a >= n || b >= n { 12.0 } else { NODE_GAP };
-        base + crossings * GROUP_PAD
+        let over: f32 = pb[common..].iter().map(|&g| more(&titles, g)).sum();
+        base + crossings * GROUP_PAD + over + loops.get(a).map_or(0.0, |l| l.0)
     };
     // Across: each layer packed and centred, then moved toward the neighbours.
     let mut across = vec![0.0f32; total];
@@ -1393,55 +1486,28 @@ pub(crate) fn flow_scene(f: &Flow, m: Metrics) -> Scene {
     for a in &mut across {
         *a += margin - if low.is_finite() { low } else { 0.0 };
     }
-    // Along: layers one after another, with room for the boxes of groups that begin or end.
-    let first: Vec<Option<usize>> = (0..f.groups.len())
-        .map(|g| {
-            (0..n)
-                .filter(|&v| paths[v].contains(&g))
-                .map(|v| layer[v])
-                .min()
-        })
-        .collect();
-    let last: Vec<Option<usize>> = (0..f.groups.len())
-        .map(|g| {
-            (0..n)
-                .filter(|&v| paths[v].contains(&g))
-                .map(|v| layer[v])
-                .max()
-        })
-        .collect();
+    if !horizontal {
+        for (g, lines) in titles.iter_mut().enumerate() {
+            let inside = (0..n).filter(|&v| paths[v].contains(&g));
+            let (lo, hi) = inside.fold((f32::MAX, f32::MIN), |(lo, hi), v| {
+                (lo.min(across[v]), hi.max(across[v] + cs[v]))
+            });
+            *lines = title(g, hi - lo);
+        }
+    }
     let mut top = vec![0.0f32; depth];
     let mut bottom = vec![0.0f32; depth];
     for v in 0..n {
         let l = layer[v];
-        let starts = paths[v].iter().filter(|&&g| first[g] == Some(l)).count() as f32;
+        let starts: f32 = paths[v]
+            .iter()
+            .filter(|&&g| first[g] == Some(l))
+            .map(|&g| TITLE_H + GROUP_PAD + if horizontal { 0.0 } else { more(&titles, g) })
+            .sum();
         let ends = paths[v].iter().filter(|&&g| last[g] == Some(l)).count() as f32;
-        top[l] = top[l].max(starts * (TITLE_H + GROUP_PAD));
+        top[l] = top[l].max(starts);
         bottom[l] = bottom[l].max(ends * GROUP_PAD);
     }
-    let labels: Vec<Vec<String>> = f
-        .edges
-        .iter()
-        .map(|e| {
-            if e.label.is_empty() {
-                Vec::new()
-            } else {
-                wrap(&e.label, m, 160.0)
-            }
-        })
-        .collect();
-    let widest_label = labels
-        .iter()
-        .map(|l| widest(l, m, false))
-        .fold(0.0, f32::max);
-    let any_label = labels.iter().any(|l| !l.is_empty());
-    let rank_gap = if horizontal {
-        (widest_label + 30.0).max(46.0)
-    } else if any_label {
-        m.line + 30.0
-    } else {
-        38.0
-    };
     let mut start = vec![0.0f32; depth];
     let mut len = vec![0.0f32; depth];
     let mut cursor = GROUP_PAD;
@@ -1511,10 +1577,12 @@ pub(crate) fn flow_scene(f: &Flow, m: Metrics) -> Scene {
                 Some(o) => (o.0.min(r.0), o.1.min(r.1), o.2.max(r.2), o.3.max(r.3)),
             });
         };
-        for (node, spot) in f.nodes.iter().zip(&spots).take(n) {
+        for (v, (node, spot)) in f.nodes.iter().zip(&spots).enumerate() {
             if node.group == Some(g) {
                 let (x, y, w, h) = rect_of(spot);
-                add((x, y, x + w, y + h));
+                let room = loops[v].0;
+                let (right, down) = if horizontal { (0.0, room) } else { (room, 0.0) };
+                add((x, y, x + w + right, y + h + down));
             }
         }
         for (group, bx) in f.groups.iter().zip(&boxes) {
@@ -1525,21 +1593,16 @@ pub(crate) fn flow_scene(f: &Flow, m: Metrics) -> Scene {
             }
         }
         boxes[g] = b.map(|(x0, y0, x1, y1)| {
-            let title = if matches!(f.dir, Dir::BottomUp) {
-                0.0
-            } else {
-                TITLE_H
+            let title = TITLE_H + more(&titles, g);
+            let (over, under) = match f.dir {
+                Dir::BottomUp => (0.0, title),
+                _ => (title, 0.0),
             };
             (
                 x0 - GROUP_PAD,
-                y0 - GROUP_PAD - title,
+                y0 - GROUP_PAD - over,
                 x1 + GROUP_PAD,
-                y1 + GROUP_PAD
-                    + if matches!(f.dir, Dir::BottomUp) {
-                        TITLE_H
-                    } else {
-                        0.0
-                    },
+                y1 + GROUP_PAD + under,
             )
         });
     }
@@ -1559,19 +1622,19 @@ pub(crate) fn flow_scene(f: &Flow, m: Metrics) -> Scene {
             line: Some(Paint::Line),
             radius: 6.0,
         });
-        let title = wrap(&f.groups[g].title, m, (x1 - x0 - 16.0).max(40.0));
+        let title = TITLE_H + more(&titles, g);
         let ty = if matches!(f.dir, Dir::BottomUp) {
-            y1 - TITLE_H
+            y1 - title
         } else {
             y0
         };
         scene.prims.push(Prim::Text {
             key: Some(format!("g{g}/t")),
-            x: x0 + 8.0,
+            x: x0 + TITLE_X,
             y: ty + 2.0,
-            w: (x1 - x0 - 16.0).max(0.0),
-            h: TITLE_H - 2.0,
-            lines: title.into_iter().take(1).collect(),
+            w: (x1 - x0 - 2.0 * TITLE_X).max(0.0),
+            h: title - 2.0,
+            lines: titles[g].clone(),
             bold: true,
             paint: Paint::Muted,
             centre: false,
@@ -1734,19 +1797,28 @@ pub(crate) fn flow_scene(f: &Flow, m: Metrics) -> Scene {
             });
         }
     }
-    // Links from a node to itself: a loop at its side.
+    // Links from a node to itself: a loop at the side no other link leaves by.
+    let mut said = vec![0usize; n];
     for (k, e) in f.edges.iter().enumerate() {
         if e.from != e.to {
             continue;
         }
         let (x, y, w, h) = rect_of(&spots[e.from]);
-        let (x0, y0) = (x + w, y + h / 2.0 - 7.0);
         let key = format!("e{k}");
+        // Its corners, `out` from the side and `over` from the middle of it.
+        let corner = |out: f32, over: f32| {
+            if horizontal {
+                (x + w / 2.0 + over, y + h + out)
+            } else {
+                (x + w + out, y + h / 2.0 + over)
+            }
+        };
+        let pad = |head: Head| if head == Head::None { 0.0 } else { HEAD_L };
         let pts = [
-            (x0, y0),
-            (x0 + 18.0, y0),
-            (x0 + 18.0, y0 + 14.0),
-            (x0 + HEAD_L, y0 + 14.0),
+            corner(pad(e.start), -7.0),
+            corner(LOOP, -7.0),
+            corner(LOOP, 7.0),
+            corner(pad(e.end), 7.0),
         ];
         for (s, wv) in pts.windows(2).enumerate() {
             scene.prims.push(Prim::Seg {
@@ -1755,19 +1827,44 @@ pub(crate) fn flow_scene(f: &Flow, m: Metrics) -> Scene {
                 y1: wv[0].1,
                 x2: wv[1].0,
                 y2: wv[1].1,
-                thick: EDGE,
-                dash: false,
+                thick: if e.line == Line::Thick { 2.5 } else { EDGE },
+                dash: e.line == Line::Dotted,
                 paint: Paint::Muted,
             });
         }
-        scene.prims.push(tip(
-            Some(format!("{key}/head")),
-            x0,
-            y0 + 14.0,
-            Toward::Left,
-            Head::Arrow,
-            Paint::Muted,
-        ));
+        let toward = if horizontal { Toward::Up } else { Toward::Left };
+        for (head, over, name) in [(e.end, 7.0, "head"), (e.start, -7.0, "tail")] {
+            if head != Head::None {
+                let (px, py) = corner(0.0, over);
+                let key = Some(format!("{key}/{name}"));
+                scene
+                    .prims
+                    .push(tip(key, px, py, toward, head, Paint::Muted));
+            }
+        }
+        let lines = &labels[k];
+        if !lines.is_empty() {
+            let above = said[e.from] as f32 * m.line;
+            said[e.from] += lines.len();
+            let (tw, th) = (widest(lines, m, false), lines.len() as f32 * m.line);
+            let (lx, ly) = if horizontal {
+                (x + (w - tw) / 2.0, y + h + LOOP + 2.0 + above)
+            } else {
+                let all = loops[e.from].1 as f32 * m.line;
+                (x + w + LOOP + 5.0, y + (h - all) / 2.0 + above)
+            };
+            scene.prims.push(Prim::Text {
+                key: Some(format!("{key}/label")),
+                x: lx,
+                y: ly,
+                w: tw,
+                h: th,
+                lines: lines.clone(),
+                bold: false,
+                paint: Paint::Body,
+                centre: false,
+            });
+        }
     }
     // Nodes.
     for (v, node) in f.nodes.iter().enumerate() {

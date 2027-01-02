@@ -70,6 +70,10 @@ impl<S> Clone for Entry<S> {
     }
 }
 
+/// How many components may be in one another before the body of the innermost is drawn as it is
+/// written.
+const MAX_NESTED: usize = 16;
+
 /// A registry of component builders by name, put on a [`Markdown`] with [`Mdx::apply`]: a
 /// component written in the text (`<Card tone="success">…</Card>`, see [`Component`]) is drawn
 /// by the builder of its name, and one with no builder is drawn as written. Cloning is cheap.
@@ -90,6 +94,8 @@ pub struct Mdx<S> {
     entries: Rc<HashMap<String, Entry<S>>>,
     link: Option<LinkFn<S>>,
     images: Option<ImageFn>,
+    /// How many components are around what this draws.
+    depth: usize,
 }
 
 impl<S> Clone for Mdx<S> {
@@ -98,6 +104,7 @@ impl<S> Clone for Mdx<S> {
             entries: Rc::clone(&self.entries),
             link: self.link.clone(),
             images: self.images.clone(),
+            depth: self.depth,
         }
     }
 }
@@ -115,6 +122,7 @@ impl<S> Mdx<S> {
             entries: Rc::new(HashMap::new()),
             link: None,
             images: None,
+            depth: 0,
         }
     }
 
@@ -142,6 +150,7 @@ impl<S> Mdx<S> {
             ),
             link: None,
             images: None,
+            depth: 0,
         }
     }
 
@@ -354,7 +363,12 @@ impl<S: 'static> Mdx<S> {
         if c.body.trim().is_empty() {
             return col();
         }
-        let mut md = self.apply(Markdown::new().key(format!("{}:body", c.key)));
+        if self.depth >= MAX_NESTED {
+            return text(c.body.trim());
+        }
+        let mut inner = self.clone();
+        inner.depth += 1;
+        let mut md = inner.apply(Markdown::new().key(format!("{}:body", c.key)));
         md.set(&c.body);
         md.view(cx)
     }

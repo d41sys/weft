@@ -825,6 +825,59 @@ fn only_the_output_copied_last_shows_its_check() {
 }
 
 #[test]
+fn output_changed_to_one_as_long_is_counted_again() {
+    let output: String = (1..=450).map(|n| format!("line {n}\n")).collect();
+    let mut chat = session(1);
+    let mut call = ToolCall::new(
+        "Ran",
+        "make test",
+        ToolDetail::Shell {
+            command: "make test".into(),
+            output,
+            exit: Some(0),
+        },
+    );
+    call.status = ToolStatus::Done;
+    call.open = true;
+    chat.push("t1", AgentBody::Tool(Box::new(call)));
+    let mut rt = app(chat);
+    assert_eq!(
+        node(&mut rt, "chat:e:t1:earlier")["name"],
+        "50 earlier lines"
+    );
+    rt.update(|s, _| {
+        if let Some(ToolDetail::Shell { output, .. }) = s.chat.tool_mut("t1").map(|c| &mut c.detail)
+        {
+            output.replace_range(6..7, " ");
+        }
+    });
+    settle(&mut rt);
+    assert_eq!(
+        node(&mut rt, "chat:e:t1:earlier")["name"],
+        "49 earlier lines",
+        "two lines are one"
+    );
+}
+
+/// Scrolled up in one session, the person opens another: it shows its end, and no button back
+/// to it.
+#[test]
+fn another_session_opens_at_its_end() {
+    let mut rt = app(session(30).numbered(1));
+    let (_, end) = rt.scroll_offset("chat:scroll").unwrap();
+    assert!(end > 100.0, "the session is longer than the view: {end}");
+    rt.scroll_by("chat:scroll", 0.0, -1e6);
+    settle(&mut rt);
+    assert!(rt.scroll_offset("chat:scroll").unwrap().1 < 1.0);
+
+    rt.update(|s, _| s.chat = session(30).numbered(2));
+    settle(&mut rt);
+    let (_, at) = rt.scroll_offset("chat:scroll").unwrap();
+    assert!((at - end).abs() < 1.0, "{at} of {end}");
+    assert!(rt.rect_of("chat:latest:bar").is_none());
+}
+
+#[test]
 fn output_that_grows_after_the_call_ends_is_counted_again() {
     let output: String = (1..=450).map(|n| format!("line {n}\n")).collect();
     let mut chat = session(1);

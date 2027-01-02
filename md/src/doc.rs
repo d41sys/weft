@@ -9,7 +9,7 @@
 //! shown, and nothing before it is touched.
 
 use std::cell::{Cell, RefCell};
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::ops::Range;
 use std::rc::Rc;
 
@@ -60,17 +60,50 @@ pub struct DocHeading {
 }
 
 /// `slugify(text)`, with `-1`, `-2` ... after it until it is unlike every slug in `seen`, and
-/// put in `seen`.
-fn unique_slug(seen: &mut HashSet<String>, text: &str) -> String {
+/// put in `seen`, which has the last number that was put after each.
+fn unique_slug(seen: &mut HashMap<String, usize>, text: &str) -> String {
     let base = slugify(text);
     let mut slug = base.clone();
-    let mut n = 0;
-    while seen.contains(&slug) {
-        n += 1;
-        slug = format!("{base}-{n}");
+    if let Some(&last) = seen.get(&base) {
+        let mut n = last;
+        while seen.contains_key(&slug) {
+            n += 1;
+            slug = format!("{base}-{n}");
+        }
+        seen.insert(base, n);
     }
-    seen.insert(slug.clone());
+    seen.insert(slug.clone(), 0);
     slug
+}
+
+/// How many of the blocks at `spans` are finished, and where the text of the rest starts: at the
+/// start of a line that every one of them begins after and every finished one ends before, so a
+/// block is neither read twice nor cut in two. `line_start` finds the start of the line a place
+/// is in.
+fn commit_point(spans: &[Range<usize>], line_start: impl Fn(usize) -> usize) -> (usize, usize) {
+    let mut before = Vec::with_capacity(spans.len());
+    let mut end = 0;
+    for s in spans {
+        before.push(end);
+        end = end.max(s.end);
+    }
+    let mut start = usize::MAX;
+    let mut line = usize::MAX;
+    for split in (1..spans.len()).rev() {
+        start = start.min(spans[split].start);
+        // Many blocks may begin on one line: it is looked for once.
+        if start < line {
+            line = line_start(start);
+        }
+        // `start` only falls as `split` does, so no later split has a line boundary.
+        if line == 0 {
+            break;
+        }
+        if before[split] <= line {
+            return (split, line);
+        }
+    }
+    (0, 0)
 }
 
 /// Markdown that is read as it is written. `S` is the app's state (what a link's handler gets).
@@ -278,11 +311,10 @@ impl<S> Markdown<S> {
             return self.reparse();
         };
         let text = &self.src[self.done[k].range.clone()];
-        let mut refs = self.refs.clone();
         let mut colour = |lang: Option<Lang>, text: &str| -> Vec<Run> {
             lang.map_or_else(Vec::new, |lang| Highlighter::new(lang).update(text))
         };
-        let mut parsed = block::parse(text, &mut refs, &mut colour, self.soft_breaks);
+        let (mut parsed, _) = block::parse(text, &self.refs, &mut colour, self.soft_breaks);
         if parsed.len() == 1 {
             let d = &mut self.done[k];
             d.block = Rc::new(parsed.remove(0).1);
@@ -337,7 +369,7 @@ impl<S> Markdown<S> {
     /// earlier ones) and the key each is drawn under. Give the key to `Act::scroll_into_view` to
     /// bring the heading into view; find the heading of a link's `#fragment` by its slug.
     pub fn headings(&self) -> Vec<DocHeading> {
-        let mut seen = HashSet::new();
+        let mut seen = HashMap::new();
         self.blocks()
             .filter_map(|(key, b)| match b {
                 Block::Heading(level, runs) => Some((key, *level, runs)),
@@ -578,7 +610,7 @@ impl<S> Markdown<S> {
         let mut hls = std::mem::take(&mut self.hls);
         let mut ordinal = 0;
         let mut lines = 0u64;
-        let parsed = {
+        let (parsed, defs) = {
             let mut colour = |lang: Option<Lang>, text: &str| -> Vec<Run> {
                 let k = ordinal;
                 ordinal += 1;
@@ -598,7 +630,7 @@ impl<S> Markdown<S> {
                 lines += h.lines_highlighted - before;
                 runs
             };
-            block::parse(&shown, &mut self.refs, &mut colour, self.soft_breaks)
+            block::parse(&shown, &self.refs, &mut colour, self.soft_breaks)
         };
         hls.truncate(ordinal);
         self.hls = hls;
@@ -622,38 +654,12 @@ impl<S> Markdown<S> {
         let hidden = parsed.last().is_some_and(|(range, b)| {
             matches!(b, Block::Para(_)) && shown[range.clone()].trim_start().starts_with('|')
         });
-        // Only commit a prefix whose spans end at or before a line boundary `tail_shift` that
-        // precedes every remaining open block, so a subsequent tail re-parse never duplicates
-        // committed blocks or slices an open block in half.
-        let (commit, tail_shift) = if n > 1 {
-            let mut max_end = vec![0usize; n];
-            let mut cur_max = 0usize;
-            for (k, (range, _)) in parsed.iter().enumerate() {
-                max_end[k] = cur_max;
-                cur_max = cur_max.max(range.end);
-            }
-            let mut min_start = usize::MAX;
-            let mut found = (0, 0);
-            for split in (1..n).rev() {
-                min_start = min_start.min(parsed[split].0.start);
-                let start = min_start.min(shown.len());
-                let shift = shown[..start]
-                    .rfind('\n')
-                    .map_or(0, |p| p + 1)
-                    .min(tail.len());
-                // `min_start` only falls as `split` does, so no later split has a line boundary.
-                if shift == 0 {
-                    break;
-                }
-                if max_end[split] <= shift && min_start >= shift {
-                    found = (split, shift);
-                    break;
-                }
-            }
-            found
-        } else {
-            (0, 0)
-        };
+        let ranges: Vec<Range<usize>> = parsed.iter().map(|(range, _)| range.clone()).collect();
+        let (commit, tail_shift) = commit_point(&ranges, |at| {
+            let at = at.min(shown.len());
+            let line = shown[..at].rfind('\n').map_or(0, |p| p + 1);
+            line.min(tail.len())
+        });
         let prev_ids = std::mem::take(&mut self.open_ids);
         let mut finished_code = 0;
         self.open.clear();
@@ -684,6 +690,10 @@ impl<S> Markdown<S> {
             }
         }
         if commit > 0 {
+            // The text of a definition may still grow until what follows it is finished.
+            for def in defs.into_iter().filter(|d| d.end <= tail_shift) {
+                self.refs.add(def);
+            }
             self.tail_start += tail_shift;
             self.hls.drain(..finished_code.min(self.hls.len()));
         }
@@ -1016,6 +1026,47 @@ mod tests {
         let mut whole: Markdown<()> = Markdown::new();
         whole.set("A\n\nB\nC $$x$$ after");
         assert_eq!(snapshot(&md), snapshot(&whole));
+    }
+
+    #[test]
+    fn a_line_that_many_blocks_begin_on_is_looked_for_once() {
+        // A paragraph of two lines, and a thousand formulas of their own on the second.
+        let spans: Vec<Range<usize>> = std::iter::once(0..4)
+            .chain((0..1_000).map(|k| 4 + k * 6..9 + k * 6))
+            .collect();
+        let looked = Cell::new(0);
+        let at = commit_point(&spans, |_| {
+            looked.set(looked.get() + 1);
+            2
+        });
+        assert_eq!(at, (0, 0));
+        assert_eq!(looked.get(), 1);
+    }
+
+    #[test]
+    fn a_link_goes_to_the_whole_of_an_address_that_came_in_pieces() {
+        let text = "[docs]: https://example.com\n\nSee [docs].\n\nAlso [docs] and more";
+        let whole_address = |md: &Markdown<()>| {
+            let mut urls = Vec::new();
+            for (_, b) in md.blocks() {
+                block::links(b, &mut urls);
+            }
+            assert_eq!(urls.len(), 2);
+            assert!(
+                urls.iter().all(|u| &**u == "https://example.com"),
+                "{urls:?}"
+            );
+        };
+        let mut md: Markdown<()> = Markdown::new();
+        for piece in [&text[..19], &text[19..48], &text[48..]] {
+            md.push_str(piece);
+        }
+        whole_address(&md);
+        let mut md: Markdown<()> = Markdown::new();
+        for c in text.chars() {
+            md.push_str(c.encode_utf8(&mut [0; 4]));
+        }
+        whole_address(&md);
     }
 
     #[test]

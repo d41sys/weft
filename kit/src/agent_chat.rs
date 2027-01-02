@@ -602,7 +602,12 @@ impl<S> AgentSession<S> {
 
     /// The entry `id`, to change.
     pub fn get_mut(&mut self, id: &str) -> Option<&mut AgentBody<S>> {
-        self.index.get(id).map(|&i| &mut self.entries[i].body)
+        let &i = self.index.get(id)?;
+        let body = &mut self.entries[i].body;
+        if let AgentBody::Tool(call) = body {
+            call.recount();
+        }
+        Some(body)
     }
 
     /// Adds an entry at the end; an entry with the same id is put in its place instead. An
@@ -1720,8 +1725,10 @@ impl<S: 'static> AgentChat<S> {
             }
             scroll = scroll.child(start.child(pills));
         }
+        // Keyed by the session too: the view that scrolls is another one for the next session,
+        // which opens at its end and not where this one was left.
         let mut area = col()
-            .key(format!("{key}:transcript"))
+            .key(format!("{key}:transcript:{}", session.generation))
             .w_full()
             .grow(1.0)
             .min_h(0.0)
