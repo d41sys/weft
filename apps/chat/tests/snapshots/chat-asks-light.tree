@@ -122,20 +122,20 @@ generic @0,0,1100,760
      generic @276.5,557,796,16
       image @276.5,558,14,14 deco
       text @298.5,557,774,16 t="Run this command?"
-     generic #chat:approval:2:detail @276.5,581,796,29 sc=0,0,0,0 end
+     generic #chat:approval:0:2:detail @276.5,581,796,29 sc=0,0,0,0 end
       text @284.5,589,780,13 t="cargo test total"
      generic @276.5,618,796,32
-      button #chat:approval:2:once @276.5,618,117.35,32 lb="Allow once" tab
+      button #chat:approval:0:2:once @276.5,618,117.35,32 lb="Allow once" tab
        group @288.5,624,20,20 lb="1"
         generic @288.5,624,20,20
          text @295.82,627.5,5.36,13 t="1"
        text @314.5,626,67.35,16 t="Allow once"
-      button #chat:approval:2:always @401.85,618,257.59,32 lb="Allow every command in this chat" tab
+      button #chat:approval:0:2:always @401.85,618,257.59,32 lb="Allow every command in this chat" tab
        group @413.85,624,20,20 lb="2"
         generic @413.85,624,20,20
          text @420.42,627.5,6.86,13 t="2"
        text @439.85,626,207.59,16 t="Allow every command in this chat"
-      button #chat:approval:2:deny @667.44,618,81.69,32 lb="Deny" tab
+      button #chat:approval:0:2:deny @667.44,618,81.69,32 lb="Deny" tab
        group @679.44,624,20,20 lb="3"
         generic @679.44,624,20,20
          text @685.87,627.5,7.13,13 t="3"

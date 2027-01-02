@@ -111,20 +111,20 @@ generic @0,0,1100,760
      generic @276.5,466,796,16
       image @276.5,467,14,14 deco
       text @298.5,466,774,16 t="Make this change?"
-     generic #chat:approval:1:detail @276.5,490,796,120 sc=0,0,0,0 end
+     generic #chat:approval:0:1:detail @276.5,490,796,120 sc=0,0,0,0 end
       text @284.5,498,780,104 t="src/total.rs\n@@:open src/total.rs\n@@:find\n    for i in 0..prices.len() - 1 {\n        sum += prices[i];\n@@:rep\n    for price in prices {\n        sum += price;"
      generic @276.5,618,796,32
-      button #chat:approval:1:once @276.5,618,117.35,32 lb="Allow once" tab
+      button #chat:approval:0:1:once @276.5,618,117.35,32 lb="Allow once" tab
        group @288.5,624,20,20 lb="1"
         generic @288.5,624,20,20
          text @295.82,627.5,5.36,13 t="1"
        text @314.5,626,67.35,16 t="Allow once"
-      button #chat:approval:1:always @401.85,618,220.16,32 lb="Allow every edit in this chat" tab
+      button #chat:approval:0:1:always @401.85,618,220.16,32 lb="Allow every edit in this chat" tab
        group @413.85,624,20,20 lb="2"
         generic @413.85,624,20,20
          text @420.42,627.5,6.86,13 t="2"
        text @439.85,626,170.16,16 t="Allow every edit in this chat"
-      button #chat:approval:1:deny @630.01,618,81.69,32 lb="Deny" tab
+      button #chat:approval:0:1:deny @630.01,618,81.69,32 lb="Deny" tab
        group @642.01,624,20,20 lb="3"
         generic @642.01,624,20,20
          text @648.44,627.5,7.13,13 t="3"

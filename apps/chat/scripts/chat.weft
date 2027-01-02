@@ -22,7 +22,7 @@ settle
 snapshot chat-edit-dark
 scheme light
 
-press chat:approval:1:once
+press chat:approval:0:1:once
 tick 2000
 settle
 snapshot chat-asks-light
@@ -31,7 +31,7 @@ settle
 snapshot chat-asks-dark
 scheme light
 
-press chat:approval:2:once
+press chat:approval:0:2:once
 tick 4000
 settle
 snapshot chat-answer-light

@@ -573,8 +573,8 @@ impl<S> AgentSession<S> {
     }
 
     /// Says which of the sessions of one chat this is, for an app that keeps several and shows
-    /// one in the place of another: with a number of its own, its rows are not taken for the
-    /// rows at the same places in the session shown before it.
+    /// one in the place of another: with a number of its own, its rows and its question are not
+    /// taken for those at the same places in the session shown before it.
     pub fn numbered(mut self, n: u64) -> AgentSession<S> {
         self.generation = n;
         self
@@ -731,6 +731,11 @@ impl<S> AgentSession<S> {
         self.asked += 1;
         self.detail = None;
         self.read = false;
+    }
+
+    /// Which question waits, of those of every session of the chat.
+    fn question(&self) -> (u64, u64) {
+        (self.generation, self.asked)
     }
 
     /// Takes back what [`AgentSession::ask`] asked: the agent no longer waits for the answer.
@@ -896,9 +901,9 @@ struct Rows<S> {
 ///   key and what opens `<key>:e:<id>:body`; a thinking is that key, its header
 ///   `<key>:e:<id>:toggle` and what opens `<key>:e:<id>:body`; an error's retry is
 ///   `<key>:e:<id>:retry`.
-/// - `<key>:status` is the status line, `<key>:approval` the prompt (`:<n>:once`,
-///   `:<n>:always`, `:<n>:deny` the answers to the `n`th asked, from 1,
-///   and `:<n>:rest` the button that shows more of it), `<key>:queued:<n>` the
+/// - `<key>:status` is the status line, `<key>:approval` the prompt (`:<s>:<n>:once`,
+///   `:<s>:<n>:always`, `:<s>:<n>:deny` the answers to the `n`th asked, from 1, in the session
+///   numbered `s`, and `:<s>:<n>:rest` the button that shows more of it), `<key>:queued:<n>` the
 ///   message queued `n`th (from 0), `<key>:composer` the composer (`:field` its text),
 ///   `<key>:model` and `<key>:effort` the pickers.
 /// - `<key>:context` is the composer's button that opens the context panel `<key>:context:panel`
@@ -1821,7 +1826,9 @@ impl<S: 'static> AgentChat<S> {
         let write = self.write;
         let on = self.on_approval.clone();
         let field = format!("{key}:composer:field");
-        let (armed, n) = (session.armed, session.asked);
+        let (armed, which) = (session.armed, session.question());
+        // The question's own key: another session's has a box, marks and buttons of its own.
+        let qk = format!("{pk}:{}:{}", which.0, which.1);
         let told = !approval.detail.trim().is_empty();
         // Until it is laid out it is taken to be all in view, which most are.
         let more = told && !session.read && session.detail.is_some();
@@ -1829,7 +1836,7 @@ impl<S: 'static> AgentChat<S> {
             let ses = write(s);
             // The answer is to the question that was read, and another may have come in its
             // place.
-            if !ses.armed || ses.asked != n {
+            if !ses.armed || ses.question() != which {
                 return;
             }
             if choice != ApprovalChoice::Deny && !(told && ses.read) {
@@ -1846,7 +1853,7 @@ impl<S: 'static> AgentChat<S> {
         let pad = Inset::at(t.radii.medium, t.spacing.s3);
         let answer = |part: &str, words: &str, keycap: &str, variant, choice| {
             let decide = Rc::clone(&decide);
-            Button::new(format!("{pk}:{n}:{part}"), words.to_string())
+            Button::new(format!("{qk}:{part}"), words.to_string())
                 .variant(variant)
                 .size(ButtonSize::Small)
                 .lead(
@@ -1868,9 +1875,9 @@ impl<S: 'static> AgentChat<S> {
                 // With one line of this view still there it goes to the end at once.
                 let left = now.content.h - now.offset.y - now.viewport.h;
                 let last = left <= now.viewport.h - t.spacing.s4;
-                (format!("{pk}:{n}:view:{view}"), last)
+                (format!("{qk}:view:{view}"), last)
             });
-            let (all, prompt) = (format!("{pk}:{n}:detail"), pk.clone());
+            let (all, prompt) = (format!("{qk}:detail"), pk.clone());
             move |a: &mut Act| {
                 match &mark {
                     Some((mark, false)) => a.glide_into_view(mark.as_str()),
@@ -1924,7 +1931,7 @@ impl<S: 'static> AgentChat<S> {
             let write = self.write;
             prompt.child(
                 // Another one once it is read: the buttons that allow come in then.
-                el().key(format!("{pk}:{n}:arm:{}", session.read))
+                el().key(format!("{qk}:arm:{}", session.read))
                     .absolute()
                     .on_interval(ARM_DELAY, move |s| write(s).armed = true),
             )
@@ -1946,7 +1953,7 @@ impl<S: 'static> AgentChat<S> {
             )
             .children(told.then(|| {
                 col()
-                    .key(format!("{pk}:{n}:detail"))
+                    .key(format!("{qk}:detail"))
                     .w_full()
                     .max_h(DETAIL_MAX_H)
                     .scroll_y()
@@ -1955,7 +1962,7 @@ impl<S: 'static> AgentChat<S> {
                     .radius(Inset::at(pad.radius, 0.0).radius.max(t.radii.small))
                     .on_scroll(move |s, now| {
                         let ses = write(s);
-                        if ses.asked != n {
+                        if ses.question() != which {
                             return;
                         }
                         ses.detail = Some(now);
@@ -1965,13 +1972,13 @@ impl<S: 'static> AgentChat<S> {
                         }
                     })
                     .children(next.into_iter().flat_map(|(now, view)| {
-                        let pk = &pk;
+                        let qk = &qk;
                         // It comes into view with a margin below it.
                         let low = now.viewport.h - t.spacing.s2 - 1.0;
                         [view - 1, view].into_iter().filter_map(move |view| {
                             let top = view as f32 * step(&now) + low;
                             (top + 1.0 < now.content.h).then(|| {
-                                el().key(format!("{pk}:{n}:view:{view}"))
+                                el().key(format!("{qk}:view:{view}"))
                                     .absolute()
                                     .top(top)
                                     .w(1.0)
@@ -1992,7 +1999,7 @@ impl<S: 'static> AgentChat<S> {
                 wrap_row()
                     .gap(t.spacing.s2)
                     .children(more.then(|| {
-                        Button::new(format!("{pk}:{n}:rest"), self.words.rest.clone())
+                        Button::new(format!("{qk}:rest"), self.words.rest.clone())
                             .variant(ButtonVariant::Secondary)
                             .size(ButtonSize::Small)
                             .icon(Builtin::ArrowDown)
