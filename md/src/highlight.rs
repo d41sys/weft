@@ -2458,8 +2458,12 @@ mod tests {
                 "{mark}"
             );
         }
+        // After a word, as three at the start of a line open a fence.
         let ticks: String = (1..3_000).rev().map(|n| "`".repeat(n) + " ").collect();
-        assert_eq!(highlight(Lang::Markdown, &ticks).len(), 2_999);
+        assert_eq!(
+            highlight(Lang::Markdown, &format!("a {ticks}")).len(),
+            2_999
+        );
         assert_eq!(
             kinds(Lang::Markdown, "``a `b` [c](d) <i>"),
             [
