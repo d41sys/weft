@@ -249,11 +249,11 @@ generic @0,0,1100,900
             generic @585.34,270.96,175.3,57.49
              heading @585.34,270.96,175.3,33.41 t="weft 1.0"
              text @585.34,307.91,175.3,20.53 t="Press to turn it over."
-          generic #flip-fx-card:back @569.65,251.4,202.09,165.21
-           generic @569.65,251.4,202.09,165.21
-            generic @585.34,270.96,175.3,57.49
-             heading @585.34,270.96,175.3,33.41 t="What's new"
-             text @585.34,307.91,175.3,20.53 t="Tags, sheets and a docs gallery."
+          generic #flip-fx-card:back @569.65,251.4,202.09,165.21 dis
+           generic @569.65,251.4,202.09,165.21 dis
+            generic @585.34,270.96,175.3,57.49 dis
+             heading @585.34,270.96,175.3,33.41 t="What's new" dis
+             text @585.34,307.91,175.3,20.53 t="Tags, sheets and a docs gallery." dis
           generic @569.65,251.4,202.09,165.21
           generic @569.65,251.4,202.09,165.21
         generic @301,421,758,32
@@ -282,11 +282,11 @@ generic @0,0,1100,900
              generic @318,648,226,52
               heading @318,648,226,26 t="Front"
               text @318,682,226,18 t="Turns every two seconds."
-           generic #flip-fx-auto:back @301,631,260,150
-            generic @301,631,260,150
-             generic @318,648,226,52
-              heading @318,648,226,26 t="Back"
-              text @318,682,226,18 t="And back again."
+           generic #flip-fx-auto:back @301,631,260,150 dis
+            generic @301,631,260,150 dis
+             generic @318,648,226,52 dis
+              heading @318,648,226,26 t="Back" dis
+              text @318,682,226,18 t="And back again." dis
         generic @301,793,758,32
          button #flip-fx-auto-play @301,793,81.53,32 lb="Pause" tab
           image @313,802,14,14 deco

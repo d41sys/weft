@@ -155,11 +155,27 @@ impl InputMask {
                     took_past = slots.pop().is_some();
                 }
             }
-        } else if cut == 0
-            && (added == 0
-                || (change.inserted.chars().count() == 1 && start + after.len() == self.capacity()))
+        }
+        // What is after the edit moves as one. Where that would bring a character to a place
+        // not of its kind, one typed character takes the next one's place, and any other edit
+        // is refused, as those after it would be lost.
+        let moves = self.takes_from(slots.len(), &after);
+        if !moves
+            && cut == 0
+            && added == 1
+            && after
+                .get(1..)
+                .is_some_and(|rest| self.takes_from(slots.len(), rest))
         {
-            // Nothing of what was typed fits: the text stays as it is.
+            after.remove(0);
+        } else if !moves
+            || (!change.inserted.is_empty()
+                && cut == 0
+                && (added == 0
+                    || (change.inserted.chars().count() == 1
+                        && start + after.len() == self.capacity())))
+        {
+            // The text stays as it is.
             return (old.to_string(), change.start);
         }
         let caret = slots.len();
@@ -180,6 +196,14 @@ impl InputMask {
             self.caret(&text, caret)
         };
         (text, caret)
+    }
+
+    /// Whether each character of `tail`, put from the `n`-th place on, comes to a place that
+    /// takes it, or past the last.
+    fn takes_from(&self, n: usize, tail: &[char]) -> bool {
+        tail.iter()
+            .enumerate()
+            .all(|(i, &c)| self.slot(n + i).is_none_or(|p| p.takes(c)))
     }
 
     /// The `n`-th place that takes a character.
@@ -455,6 +479,18 @@ mod tests {
         assert_eq!((text.as_str(), caret), ("15/56", 2));
         let (text, _) = date().edit("12/34", Some((0, 5)), "7");
         assert_eq!(text, "7");
+    }
+
+    #[test]
+    fn a_digit_is_corrected_in_a_mixed_mask_without_losing_what_is_after_it() {
+        let iban = InputMask::new("aa99 aaaa 9999");
+        let old = "GB82 WEST 1234";
+        // Backspace after "GB8" would move "2" and the letters to places not of their kind.
+        let (text, caret) = iban.edit(old, Some((3, 3)), "GB2 WEST 1234");
+        assert_eq!((text.as_str(), caret), (old, 2));
+        // The digit typed there takes the place of the one to correct.
+        let (text, caret) = iban.edit(old, Some((2, 2)), "GB782 WEST 1234");
+        assert_eq!((text.as_str(), caret), ("GB72 WEST 1234", 3));
     }
 
     #[test]

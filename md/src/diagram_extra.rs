@@ -1,6 +1,7 @@
 //! Bounded readers and geometry for the smaller Mermaid diagram families.
 //! Unsupported statements reject the whole diagram so its exact source remains visible.
 
+use crate::diagram::{LABEL_LIMIT, Metrics, widest, width_of, wrap};
 use crate::view::Ctx;
 use weft::{El, Path, Point, Rect, Role, Theme, col, el, path, text};
 
@@ -38,7 +39,7 @@ pub(crate) enum Kind {
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum Extra {
     Graph(Kind, Vec<Node>, Vec<Edge>),
-    Pie(String, Vec<(String, f32)>),
+    Pie(String, Vec<(String, f64)>),
     Gantt(String, Vec<Task>),
     Timeline(String, Vec<(String, String)>),
 }
@@ -263,8 +264,10 @@ pub(crate) fn parse(head: &str, lines: &[&str]) -> Option<Extra> {
                 }
                 let (label, value) = line.rsplit_once(':')?;
                 let label = label.trim().trim_matches('"');
-                let value: f32 = value.trim().parse().ok()?;
-                if !bounded(label) || !value.is_finite() || value < 0.0 {
+                let value: f64 = value.trim().parse().ok()?;
+                // A number past these would be written with hundreds of digits.
+                let drawn = f64::from(f32::MIN_POSITIVE)..=f64::from(f32::MAX);
+                if !bounded(label) || !(value == 0.0 || drawn.contains(&value)) {
                     return None;
                 }
                 pie.push((label.into(), value));
@@ -341,11 +344,7 @@ pub(crate) fn parse(head: &str, lines: &[&str]) -> Option<Extra> {
         "stateDiagram" | "stateDiagram-v2" | "classDiagram" | "erDiagram" if !nodes.is_empty() => {
             Some(Extra::Graph(graph_kind?, nodes, edges))
         }
-        "pie"
-            if !pie.is_empty()
-                && pie.iter().map(|(_, v)| *v as f64).sum::<f64>().is_finite()
-                && pie.iter().any(|(_, v)| *v > 0.0) =>
-        {
+        "pie" if !pie.is_empty() && pie.iter().any(|(_, v)| *v > 0.0) => {
             Some(Extra::Pie(title, pie))
         }
         "gantt" if !tasks.is_empty() => Some(Extra::Gantt(title, tasks)),
@@ -353,6 +352,190 @@ pub(crate) fn parse(head: &str, lines: &[&str]) -> Option<Extra> {
         _ => None,
     }
 }
+/// The type of these drawings. Boxes, columns and steps are sized from it.
+const TYPE: Metrics = Metrics {
+    size: 14.0,
+    line: 20.0,
+};
+/// How far apart the lines of the words on a link are.
+const CAPTION: f32 = 16.0;
+/// How wide the words on a link may be before they are broken.
+const CAPTION_LIMIT: f32 = 160.0;
+/// How wide the words of a timeline may be before they are broken.
+const EVENT_LIMIT: f32 = 170.0;
+
+fn wide(s: &str) -> f32 {
+    width_of(s, TYPE.size, false)
+}
+
+/// A link of a graph, as it is drawn: the corners of its line, and its words with the place of
+/// the first.
+struct Way {
+    points: Vec<(f32, f32)>,
+    words: Vec<String>,
+    x: f32,
+    y: f32,
+}
+
+/// A graph laid out: nodes in rows of three, links between them.
+struct Grid {
+    /// The box of each node: its left, top, width and height.
+    boxes: Vec<(f32, f32, f32, f32)>,
+    /// The lines of each node's name.
+    names: Vec<Vec<String>>,
+    ways: Vec<Way>,
+    width: f32,
+    height: f32,
+}
+
+/// Where a link runs.
+enum Run {
+    /// Straight, beside the node or to the next, above it this many lines of the words of others.
+    Beside(usize),
+    /// Above the row it leaves by and the row it comes in by, this high over the lowest there.
+    Above {
+        leave: (usize, f32),
+        enter: (usize, f32),
+    },
+}
+
+fn grid(nodes: &[Node], edges: &[Edge]) -> Grid {
+    let cols = nodes.len().clamp(1, 3);
+    let rows = nodes.len().div_ceil(cols);
+    let names: Vec<Vec<String>> = nodes
+        .iter()
+        .map(|n| wrap(&n.label, TYPE, LABEL_LIMIT))
+        .collect();
+    let node_w = nodes
+        .iter()
+        .zip(&names)
+        .flat_map(|(n, name)| name.iter().chain(&n.members))
+        .map(|s| wide(s) + 20.0)
+        .fold(180.0, f32::max);
+    let node_h = |i: usize| 16.0 + (names[i].len() + nodes[i].members.len()) as f32 * TYPE.line;
+    let tallest = (0..nodes.len()).map(node_h).fold(0.0, f32::max);
+    let place = |id: &str| nodes.iter().position(|n| n.id == id).unwrap();
+
+    // Which way each link goes: straight where nothing is between its ends, else over the rows,
+    // where each has a height of its own.
+    let mut gap = 80.0f32;
+    let mut beside = vec![(0usize, 0usize); rows * cols];
+    let mut above = vec![0.0f32; rows];
+    let mut runs = Vec::with_capacity(edges.len());
+    for e in edges {
+        let caption = if e.label.is_empty() {
+            e.relation.clone()
+        } else {
+            format!("{} {}", e.relation, e.label)
+        };
+        let words = wrap(&caption, TYPE, CAPTION_LIMIT);
+        let (a, b) = (place(&e.from), place(&e.to));
+        let (row_a, row_b) = (a / cols, b / cols);
+        let (links, lines) = &mut beside[a.min(b)];
+        let run = if a == b || (row_a == row_b && a.abs_diff(b) == 1 && *links < 2) {
+            let under = *lines;
+            *links += 1;
+            *lines += words.len();
+            gap = gap.max(widest(&words, TYPE, false) + 24.0);
+            Run::Beside(under)
+        } else {
+            let (leave, enter) = match row_a.cmp(&row_b) {
+                std::cmp::Ordering::Equal => (row_a, row_a),
+                std::cmp::Ordering::Less => (row_a + 1, row_b),
+                std::cmp::Ordering::Greater => (row_a, row_b + 1),
+            };
+            let out = above[leave];
+            above[leave] += words.len() as f32 * CAPTION + 6.0;
+            let into = if enter == leave {
+                out
+            } else {
+                let into = above[enter];
+                above[enter] += 8.0;
+                into
+            };
+            Run::Above {
+                leave: (leave, out),
+                enter: (enter, into),
+            }
+        };
+        runs.push((a, b, run, words));
+    }
+
+    // Each row under the links that pass over it and the words that rise from beside its nodes.
+    let mut tops = Vec::with_capacity(rows);
+    let mut lowest = Vec::with_capacity(rows);
+    let mut y = 19.0;
+    for (r, links) in above.iter().enumerate() {
+        let lines = beside[r * cols..(r + 1) * cols].iter().map(|b| b.1).max();
+        let rise = lines.unwrap_or(0).saturating_sub(1) as f32 * CAPTION;
+        let room = rise.max(if r == 0 { 16.0 } else { 29.0 });
+        y += links;
+        lowest.push(y);
+        y += room;
+        tops.push(y);
+        y += tallest;
+    }
+    let boxes: Vec<(f32, f32, f32, f32)> = (0..nodes.len())
+        .map(|i| {
+            let x = 20.0 + (i % cols) as f32 * (node_w + gap);
+            (x, tops[i / cols], node_w, node_h(i))
+        })
+        .collect();
+
+    let mut width = cols as f32 * (node_w + gap) + 40.0;
+    let mut ways = Vec::with_capacity(runs.len());
+    for (a, b, run, words) in runs {
+        let (from, to) = (boxes[a], boxes[b]);
+        let tall = words.len() as f32 * CAPTION;
+        let (points, over) = match run {
+            Run::Beside(under) => {
+                let y = from.1 + 18.0;
+                let (x1, x2) = if a == b {
+                    (from.0 + node_w, from.0 + node_w + 30.0)
+                } else if a < b {
+                    (from.0 + node_w, to.0)
+                } else {
+                    (from.0, to.0 + node_w)
+                };
+                (vec![(x1, y), (x2, y)], y - under as f32 * CAPTION)
+            }
+            Run::Above { leave, enter } => {
+                let (x1, x2) = (from.0 + node_w / 2.0, to.0 + node_w / 2.0);
+                let (out, into) = (lowest[leave.0] - leave.1, lowest[enter.0] - enter.1);
+                // From the side of the one that faces the other.
+                let y1 = if out < from.1 {
+                    from.1
+                } else {
+                    from.1 + from.3
+                };
+                let y2 = if into < to.1 { to.1 } else { to.1 + to.3 };
+                let mut points = vec![(x1, y1), (x1, out)];
+                if leave.0 != enter.0 {
+                    // Past the rows between, in the gap before the column.
+                    points.extend([(to.0 - 8.0, out), (to.0 - 8.0, into)]);
+                }
+                points.extend([(x2, into), (x2, y2)]);
+                (points, out)
+            }
+        };
+        let x = points[0].0.min(points[points.len() - 1].0) + 4.0;
+        width = width.max(x + widest(&words, TYPE, false) + 10.0);
+        ways.push(Way {
+            points,
+            words,
+            x,
+            y: over - 2.0 - tall,
+        });
+    }
+    Grid {
+        boxes,
+        names,
+        ways,
+        width,
+        height: y + 64.0,
+    }
+}
+
 fn at<S>(e: El<S>, x: f32, y: f32) -> El<S> {
     e.absolute().left(x).top(y)
 }
@@ -362,6 +545,7 @@ fn line<S>(x: f32, y: f32, w: f32, h: f32, t: &Theme) -> El<S> {
 fn label<S: 'static>(s: &str, x: f32, y: f32, t: &Theme) -> El<S> {
     at(
         text(s.to_string())
+            .font_size(TYPE.size)
             .color(t.colors.text_strong)
             .wrap(false)
             .unselectable(),
@@ -401,22 +585,27 @@ pub(crate) fn view<S: 'static>(d: &Extra, source: &str, key: String, cx: &Ctx<S>
     let (w, h) = match d {
         Extra::Graph(kind, nodes, edges) => {
             kids.push(label(cx.w.diagram(*kind), 10.0, 0.0, t));
-            let count = nodes.len();
-            let cols = if count <= 3 { count } else { 3 };
-            let nw = 180.0;
-            let gap = 80.0;
-            let step =
-                65.0 + nodes.iter().map(|n| n.members.len()).max().unwrap_or(0) as f32 * 20.0;
-            let pos = |i: usize| {
-                let c = i % cols;
-                let r = i / cols;
-                (20.0 + c as f32 * (nw + gap), 35.0 + r as f32 * step)
-            };
+            let Grid {
+                boxes,
+                names,
+                ways,
+                width,
+                height,
+            } = grid(nodes, edges);
+            for w in &ways {
+                for ends in w.points.windows(2) {
+                    let ((x1, y1), (x2, y2)) = (ends[0], ends[1]);
+                    if x1 != x2 {
+                        kids.push(line(x1.min(x2), y1, (x2 - x1).abs(), 2.0, t));
+                    } else if y1 != y2 {
+                        kids.push(line(x1, y1.min(y2), 2.0, (y2 - y1).abs(), t));
+                    }
+                }
+            }
             for (i, n) in nodes.iter().enumerate() {
-                let (x, y) = pos(i);
-                let nh = 36.0 + n.members.len() as f32 * 20.0;
+                let (x, y, w, h) = boxes[i];
                 kids.push(at(
-                    el().size(nw, nh)
+                    el().size(w, h)
                         .key(format!("{key}/node{i}"))
                         .fill(t.colors.raised)
                         .border(1.0, t.colors.line)
@@ -424,53 +613,27 @@ pub(crate) fn view<S: 'static>(d: &Extra, source: &str, key: String, cx: &Ctx<S>
                     x,
                     y,
                 ));
-                kids.push(label(&n.label, x + 10.0, y + 8.0, t));
+                for (j, l) in names[i].iter().enumerate() {
+                    kids.push(label(l, x + 10.0, y + 8.0 + j as f32 * TYPE.line, t));
+                }
+                let under = y + 14.0 + names[i].len() as f32 * TYPE.line;
                 if !n.members.is_empty() {
-                    kids.push(line(x, y + 34.0, nw, 1.0, t));
+                    kids.push(line(x, under, w, 1.0, t));
                 }
                 for (j, m) in n.members.iter().enumerate() {
-                    kids.push(label(m, x + 10.0, y + 38.0 + j as f32 * 20.0, t));
+                    kids.push(label(m, x + 10.0, under + 4.0 + j as f32 * TYPE.line, t));
                 }
             }
-            for (i, e) in edges.iter().enumerate() {
-                let a = nodes.iter().position(|n| n.id == e.from).unwrap();
-                let b = nodes.iter().position(|n| n.id == e.to).unwrap();
-                let (ax, ay) = pos(a);
-                let (bx, by) = pos(b);
-                let (x1, y1, x2, y2) = if a == b {
-                    (ax + nw, ay + 18.0, ax + nw + 30.0, ay + 18.0)
-                } else if ay == by && ax < bx {
-                    (ax + nw, ay + 18.0, bx, by + 18.0)
-                } else if ay == by {
-                    (ax, ay + 18.0, bx + nw, by + 18.0)
-                } else {
-                    (ax + nw / 2.0, ay + 36.0, bx + nw / 2.0, by)
-                };
-                if (y1 - y2).abs() < 1.0 {
-                    kids.push(line(x1.min(x2), y1, (x2 - x1).abs(), 2.0, t));
-                } else {
-                    let mid = (y1 + y2) / 2.0;
-                    kids.push(line(x1.min(x2), mid, (x2 - x1).abs(), 2.0, t));
-                    kids.push(line(x1, y1.min(mid), 2.0, (mid - y1).abs(), t));
-                    kids.push(line(x2, y2.min(mid), 2.0, (y2 - mid).abs(), t));
+            for w in &ways {
+                let (x, y) = w.points[w.points.len() - 1];
+                kids.push(dot(x, y, t));
+                // Another link may pass behind the words.
+                for (j, l) in w.words.iter().enumerate() {
+                    let l = label(l, w.x, w.y + j as f32 * CAPTION, t);
+                    kids.push(l.fill(t.colors.sunken));
                 }
-                kids.push(dot(x2, y2, t));
-                let caption = if e.label.is_empty() {
-                    e.relation.clone()
-                } else {
-                    format!("{} {}", e.relation, e.label)
-                };
-                kids.push(label(
-                    &caption,
-                    x1.min(x2) + 4.0,
-                    y1.min(y2) - 18.0 - (i % 2) as f32 * 16.0,
-                    t,
-                ));
             }
-            (
-                cols as f32 * (nw + gap) + 40.0,
-                35.0 + count.div_ceil(cols) as f32 * step + 35.0,
-            )
+            (width, height)
         }
         Extra::Pie(title, entries) => {
             kids.push(label(
@@ -483,10 +646,11 @@ pub(crate) fn view<S: 'static>(d: &Extra, source: &str, key: String, cx: &Ctx<S>
                 0.0,
                 t,
             ));
-            let total: f64 = entries.iter().map(|(_, v)| *v as f64).sum();
+            let total: f64 = entries.iter().map(|(_, v)| v).sum();
             let mut angle = -std::f32::consts::FRAC_PI_2;
+            let mut w = 500.0f32;
             for (i, (name, value)) in entries.iter().enumerate() {
-                let sweep = (*value as f64 / total * std::f64::consts::TAU) as f32;
+                let sweep = (value / total * std::f64::consts::TAU) as f32;
                 if sweep > 0.0 {
                     let mut p = Path::new();
                     let center = Point::new(105.0, 125.0);
@@ -517,19 +681,11 @@ pub(crate) fn view<S: 'static>(d: &Extra, source: &str, key: String, cx: &Ctx<S>
                     ));
                 }
                 angle += sweep;
-                kids.push(label(
-                    &format!(
-                        "{}: {} ({:.0}%)",
-                        name,
-                        value,
-                        *value as f64 / total * 100.0
-                    ),
-                    220.0,
-                    45.0 + i as f32 * 25.0,
-                    t,
-                ));
+                let words = format!("{name}: {value} ({:.0}%)", value / total * 100.0);
+                w = w.max(230.0 + wide(&words));
+                kids.push(label(&words, 220.0, 45.0 + i as f32 * 25.0, t));
             }
-            (500.0, 240.0f32.max(50.0 + entries.len() as f32 * 25.0))
+            (w, 240.0f32.max(50.0 + entries.len() as f32 * 25.0))
         }
         Extra::Gantt(title, tasks) => {
             kids.push(label(
@@ -546,23 +702,22 @@ pub(crate) fn view<S: 'static>(d: &Extra, source: &str, key: String, cx: &Ctx<S>
             let end = tasks.iter().map(|e| e.start + e.days).max().unwrap();
             let span = (end - start) as f32;
             let scale = (440.0 / span).min(32.0);
+            let names: Vec<String> = tasks
+                .iter()
+                .map(|task| match task.section.as_str() {
+                    "" => task.label.clone(),
+                    section => format!("{section} · {}", task.label),
+                })
+                .collect();
+            // The bars begin after the longest name.
+            let bars = names
+                .iter()
+                .map(|n| 10.0 + wide(n) + 20.0)
+                .fold(220.0, f32::max);
             let mut y = 35.0;
-            for (i, task) in tasks.iter().enumerate() {
-                kids.push(label(
-                    &format!(
-                        "{}{}",
-                        if task.section.is_empty() {
-                            String::new()
-                        } else {
-                            format!("{} · ", task.section)
-                        },
-                        task.label
-                    ),
-                    10.0,
-                    y,
-                    t,
-                ));
-                let x = 220.0 + (task.start - start) as f32 * scale;
+            for (i, (task, name)) in tasks.iter().zip(&names).enumerate() {
+                kids.push(label(name, 10.0, y, t));
+                let x = bars + (task.start - start) as f32 * scale;
                 kids.push(at(
                     el().size(task.days as f32 * scale, 16.0)
                         .fill(t.colors.accent)
@@ -573,7 +728,7 @@ pub(crate) fn view<S: 'static>(d: &Extra, source: &str, key: String, cx: &Ctx<S>
                 ));
                 y += 30.0;
             }
-            (680.0, y + 10.0)
+            (bars + 460.0, y + 10.0)
         }
         Extra::Timeline(title, events) => {
             kids.push(label(
@@ -587,20 +742,41 @@ pub(crate) fn view<S: 'static>(d: &Extra, source: &str, key: String, cx: &Ctx<S>
                 t,
             ));
             let y = 55.0;
-            let step = 190.0;
+            let words: Vec<_> = events
+                .iter()
+                .map(|(when, event)| [when, event].map(|s| wrap(s, TYPE, EVENT_LIMIT)))
+                .collect();
+            let step = words
+                .iter()
+                .flatten()
+                .map(|lines| widest(lines, TYPE, false) + 20.0)
+                .fold(190.0, f32::max);
+            let most = |k: usize| words.iter().map(|w| w[k].len()).max().unwrap_or(1) as f32;
+            // Every event begins under the longest date.
+            let under = y + 22.0 + most(0) * TYPE.line;
             if events.len() > 1 {
                 kids.push(line(55.0, y, (events.len() - 1) as f32 * step, 2.0, t));
             }
-            for (i, (when, event)) in events.iter().enumerate() {
+            for (i, [when, event]) in words.iter().enumerate() {
                 let x = 55.0 + i as f32 * step;
                 kids.push(dot(x, y, t).key(format!("{key}/marker{i}")));
-                kids.push(label(when, x - 25.0, y + 18.0, t));
-                kids.push(label(event, x - 25.0, y + 42.0, t));
+                for (lines, top) in [(when, y + 18.0), (event, under)] {
+                    for (j, l) in lines.iter().enumerate() {
+                        kids.push(label(l, x - 25.0, top + j as f32 * TYPE.line, t));
+                    }
+                }
             }
-            (events.len() as f32 * step + 45.0, 125.0)
+            (
+                events.len() as f32 * step + 45.0,
+                under + 8.0 + most(1) * TYPE.line,
+            )
         }
     };
-    canvas(kids, w, h, source, key, t)
+    let title = match d {
+        Extra::Graph(..) => "",
+        Extra::Pie(title, _) | Extra::Gantt(title, _) | Extra::Timeline(title, _) => title.as_str(),
+    };
+    canvas(kids, w.max(20.0 + wide(title)), h, source, key, t)
 }
 
 #[cfg(test)]

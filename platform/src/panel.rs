@@ -391,9 +391,20 @@ pub(crate) fn made_as<R>(options: &WindowOptions, make: impl FnOnce() -> R) -> R
     }
 }
 
-/// Sets what the options say about `window`, which is not shown yet.
-pub(crate) fn prepare(window: &Window, options: &WindowOptions) {
-    imp::prepare(window, options);
+/// Where a window is put as it opens: one that is already where it was left (`remembered`) stays
+/// there, whatever place its options ask for the first time.
+fn opening_place(asked: WindowPlace, remembered: bool) -> WindowPlace {
+    if remembered {
+        WindowPlace::System
+    } else {
+        asked
+    }
+}
+
+/// Sets what the options say about `window`, which is not shown yet, and puts it in its place
+/// unless it is where it was left (`remembered`).
+pub(crate) fn prepare(window: &Window, options: &WindowOptions, remembered: bool) {
+    imp::prepare(window, options, opening_place(options.place, remembered));
     represented_file(window, options.represented_file.as_deref(), options.edited);
 }
 
@@ -630,7 +641,7 @@ mod imp {
         }
     }
 
-    pub(super) fn prepare(window: &Window, options: &WindowOptions) {
+    pub(super) fn prepare(window: &Window, options: &WindowOptions, place: WindowPlace) {
         let Some(win) = ns_window(window) else {
             return;
         };
@@ -654,7 +665,7 @@ mod imp {
             if options.borderless {
                 let _: () = msg_send![&*win, setHasShadow: Bool::YES];
             }
-            match options.place {
+            match place {
                 WindowPlace::System => {}
                 WindowPlace::Center => {
                     let _: () = msg_send![&*win, center];
@@ -675,11 +686,11 @@ mod imp {
 mod imp {
     use winit::window::Window;
 
-    use super::WindowOptions;
+    use super::{WindowOptions, WindowPlace};
 
     pub(super) fn center(_: &Window) {}
 
-    pub(super) fn prepare(_: &Window, _: &WindowOptions) {}
+    pub(super) fn prepare(_: &Window, _: &WindowOptions, _: WindowPlace) {}
 }
 
 #[cfg(not(any(target_os = "macos", target_family = "wasm")))]
@@ -695,11 +706,11 @@ mod imp {
 
     /// A raised window is one the window manager keeps above the others. The levels above
     /// Normal are not told apart: windows have two, the usual and the raised.
-    pub(super) fn prepare(window: &Window, options: &WindowOptions) {
+    pub(super) fn prepare(window: &Window, options: &WindowOptions, place: WindowPlace) {
         if options.level != WindowLevel::Normal {
             window.set_window_level(Level::AlwaysOnTop);
         }
-        screens::place(window, options.place);
+        screens::place(window, place);
     }
 }
 
@@ -756,6 +767,17 @@ mod tests {
         assert_eq!(o.limits.max, Some(weft_base::Size::new(1200.0, 900.0)));
         assert_eq!(o.limits.aspect, Some(1.5));
         assert_eq!(o.remember.as_deref(), Some("main"));
+    }
+
+    #[test]
+    fn a_remembered_place_wins_over_the_one_asked_for() {
+        let o = WindowOptions::default().centered().remember("main");
+        // The first time there is nothing to remember.
+        assert_eq!(opening_place(o.place, false), WindowPlace::Center);
+        assert_eq!(opening_place(o.place, true), WindowPlace::System);
+        let by_pointer = WindowPlace::PointerScreen { x: 0.5, y: 0.3 };
+        assert_eq!(opening_place(by_pointer, false), by_pointer);
+        assert_eq!(opening_place(by_pointer, true), WindowPlace::System);
     }
 
     #[test]

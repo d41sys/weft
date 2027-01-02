@@ -8,7 +8,8 @@ use weft_kit::{
     CtaBanner, CtaBannerLabels, CtaLayout, DashboardBlock, DashboardKpi, DeckSlide, DirectoryItem,
     FamilyProduct, FooterBlock, FooterColumn, HeroSection, HeroStat, LineSeries, OnboardingBlock,
     OnboardingLabels, OnboardingRole, PieSlice, ResourceDirectory, SettingsPageBlock, SettingsTab,
-    ShowcaseStep, SlideDeckPreview, SplitShowcase, Testimonial, TestimonialGrid, Tone, UsageQuota,
+    ShowcaseStep, SlideDeckPreview, SplitShowcase, StatusState, Testimonial, TestimonialGrid, Tone,
+    UsageQuota,
 };
 
 use super::st;
@@ -363,10 +364,17 @@ pub fn family_footer(s: &App, cx: &Cx) -> El<App> {
                     "A native UI engine and component kit.",
                     footer_columns(),
                 )
+                .legal("© 2026 Weft Studio · MIT License")
+                .status(StatusState::Online, "All systems operational")
                 .build(cx),
             )
-            .description("Without a family, the footer ends with its copyright and a live status line.")
-            .code(r#"FooterBlock::new("footer-plain", "Weft Studio", "A native UI engine and component kit.", columns).build(cx)"#),
+            .description("Without a family, the footer ends with the app's legal line and its status.")
+            .code(
+                r#"FooterBlock::new("footer-plain", "Weft Studio", "A native UI engine and component kit.", columns)
+    .legal("© 2026 Weft Studio · MIT License")
+    .status(StatusState::Online, "All systems operational")
+    .build(cx)"#,
+            ),
         )
         .build(s, cx)
 }
@@ -430,9 +438,15 @@ pub fn split_showcase(s: &App, cx: &Cx) -> El<App> {
                 SplitShowcase::new(
                     "tour",
                     [
-                        ShowcaseStep::new("Design tokens", "Switch systems, accents and radii in one frame.", "tokens.rs", "AA contrast", Tone::Accent),
-                        ShowcaseStep::new("Spring physics", "Interruptible springs at 120 Hz.", "motion.weft", "2.39 ms p99", Tone::Success),
-                        ShowcaseStep::new("Composed blocks", "Charts, AI, auth and dashboards in one pass.", "blocks.rs", "330+ components", Tone::Warning),
+                        ShowcaseStep::new("Design tokens", "Switch systems, accents and radii in one frame.", "tokens.rs", "AA contrast", Tone::Accent)
+                            .metric("Contrast", "WCAG AA")
+                            .metric("Themes", "3 presets"),
+                        ShowcaseStep::new("Spring physics", "Interruptible springs at 120 Hz.", "motion.weft", "2.39 ms p99", Tone::Success)
+                            .metric("Frame p99", "2.39 ms")
+                            .metric("Cadence", "120 Hz"),
+                        ShowcaseStep::new("Composed blocks", "Charts, AI, auth and dashboards in one pass.", "blocks.rs", "330+ components", Tone::Warning)
+                            .metric("Blocks", "170+ parts")
+                            .metric("Unsafe", "0 blocks"),
                     ],
                     b.tour_step,
                 )
@@ -444,7 +458,9 @@ pub fn split_showcase(s: &App, cx: &Cx) -> El<App> {
                 r#"SplitShowcase::new(
     "tour",
     [
-        ShowcaseStep::new("Design tokens", "Switch systems, accents and radii…", "tokens.rs", "AA contrast", Tone::Accent),
+        ShowcaseStep::new("Design tokens", "Switch systems, accents and radii…", "tokens.rs", "AA contrast", Tone::Accent)
+            .metric("Contrast", "WCAG AA")
+            .metric("Themes", "3 presets"),
         ShowcaseStep::new("Spring physics", "Interruptible springs at 120 Hz.", "motion.weft", "2.39 ms p99", Tone::Success),
         ShowcaseStep::new("Composed blocks", "Charts, AI, auth and dashboards…", "blocks.rs", "330+ components", Tone::Warning),
     ],
@@ -533,6 +549,7 @@ pub fn slide_deck_preview(s: &App, cx: &Cx) -> El<App> {
                     ],
                     b.slide,
                 )
+                .note("16:9 · Global design tokens synced")
                 .on_select(|s: &mut App, _, idx| bl(s).slide = idx)
                 .build(cx),
             )
@@ -549,6 +566,7 @@ pub fn slide_deck_preview(s: &App, cx: &Cx) -> El<App> {
     ],
     s.slide,
 )
+.note("16:9 · Global design tokens synced")
 .on_select(|s: &mut App, _, idx| s.slide = idx)
 .build(cx)"#,
             ),
@@ -764,6 +782,8 @@ pub fn dashboard_block(s: &App, cx: &Cx) -> El<App> {
                         PieSlice::new("Windows", 15.0, Tone::Warning),
                     ],
                 )
+                .status(StatusState::Online, "Live telemetry · 120 Hz Metal")
+                .center("99.9%", "uptime")
                 .on_range(|s: &mut App, _, idx| bl(s).dash_range = idx)
                 .build(cx),
             )
@@ -786,6 +806,8 @@ pub fn dashboard_block(s: &App, cx: &Cx) -> El<App> {
     ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
     [PieSlice::new("macOS", 58.0, Tone::Accent), PieSlice::new("Linux", 27.0, Tone::Success)],
 )
+.status(StatusState::Online, "Live telemetry · 120 Hz Metal")
+.center("99.9%", "uptime")
 .on_range(|s: &mut App, _, idx| s.range = idx)
 .build(cx)"#,
             )
@@ -889,6 +911,7 @@ pub fn settings_page_block(s: &App, cx: &Cx) -> El<App> {
                                 UsageQuota::new("Cloud sync", 18.5, 25.0, "GB"),
                             ],
                         )
+                        .plan("Pro Plan", "Resets in 14 days")
                         .on_tab(|s: &mut App, _, tab| {
                             let b = bl(s);
                             b.set_tab = tab;
@@ -923,6 +946,7 @@ pub fn settings_page_block(s: &App, cx: &Cx) -> El<App> {
     s.keys.clone(),
     [UsageQuota::new("AI tokens", 4.2, 10.0, "M"), UsageQuota::new("Cloud sync", 18.5, 25.0, "GB")],
 )
+.plan("Pro Plan", "Resets in 14 days")
 .on_tab(|s: &mut App, _, tab| s.tab = tab)
 .on_toggle_setting(|s: &mut App, _, slug| { /* flip "gpu", "update" or "telemetry" */ })
 .build(cx)"#,

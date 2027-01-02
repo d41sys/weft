@@ -387,3 +387,21 @@ fn the_hand_tool_pans_instead_of_choosing() {
         (30.0, 20.0)
     );
 }
+
+#[test]
+fn an_item_removed_under_a_drag_leaves_the_held_one_under_the_pointer() {
+    let mut rt = app();
+    let b = rect(&mut rt, "b:item:b");
+    let (x, y) = (b.x + 20.0, b.y + 20.0);
+    rt.pointer_down(x, y);
+    rt.pointer_move(x + 20.0, y);
+    rt.update(|s, _| {
+        s.board.items.remove(0);
+    });
+    rt.frame();
+    rt.pointer_move(x + 40.0, y);
+    rt.pointer_up(x + 40.0, y);
+    let items = &rt.state().board.items;
+    assert_eq!(items.len(), 1);
+    assert_eq!((items[0].id.as_str(), items[0].frame.x), ("b", 260.0));
+}

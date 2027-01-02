@@ -231,6 +231,68 @@ fn right_to_left_text_is_laid_out_visually_with_clusters_falling() {
 }
 
 #[test]
+fn a_right_to_left_line_that_is_cut_has_the_mark_at_its_left() {
+    let mut e = engine();
+    let text = "\u{5D0}\u{5D1} \u{5D2}\u{5D3} \u{5D4}\u{5D5}";
+    let room = width_of(&mut e, text) * 0.7;
+    for wrap in [TextWrap::Word, TextWrap::None] {
+        let opts = LayoutOptions {
+            max_width: Some(room),
+            max_lines: Some(1),
+            ellipsis: true,
+            wrap,
+            ..LayoutOptions::default()
+        };
+        let l = lay(&mut e, text, &opts);
+        assert!(l.truncated && l.glyphs.len() > 2);
+        let left = l.glyphs.iter().min_by(|a, b| a.x.total_cmp(&b.x)).unwrap();
+        let mark = e.fonts.face(left.font.0).hb().glyph_index('\u{2026}');
+        assert_eq!(left.id, mark.unwrap().0);
+    }
+}
+
+#[test]
+fn a_tab_goes_to_the_next_stop_of_its_line_and_no_control_character_is_drawn() {
+    let mut e = engine();
+    let blank = |e: &mut Engine, g: &crate::GlyphPos| {
+        let key = GlyphRasterKey {
+            font: g.font,
+            id: g.id,
+            size_64: 16 * 64,
+            subpixel: 0,
+        };
+        g.id != 0 && e.rasterize(key).is_none()
+    };
+    let near = |a: f32, b: f32| (a - b).abs() < 0.02;
+    let l = lay(&mut e, "a\tb\t\tc", &LayoutOptions::default());
+    assert_eq!(l.glyphs.len(), 6);
+    for tab in [1, 3, 4] {
+        assert!(blank(&mut e, &l.glyphs[tab]), "glyph {tab}");
+    }
+    let x: Vec<f32> = l.glyphs.iter().map(|g| g.x).collect();
+    assert!(
+        near(x[2], 28.0) && near(x[4], 56.0) && near(x[5], 84.0),
+        "{x:?}"
+    );
+
+    // On the second line it counts from the start of that line.
+    let text = "xxxxxxxxxx a\tb";
+    let opts = LayoutOptions {
+        max_width: Some(width_of(&mut e, "xxxxxxxxxx") + 1.0),
+        ..LayoutOptions::default()
+    };
+    let l = lay(&mut e, text, &opts);
+    assert_eq!(l.lines.len(), 2);
+    assert!(near(l.glyphs.last().unwrap().x, 28.0));
+    assert!(l.lines[1].width > 28.0);
+
+    let l = lay(&mut e, "a\u{1}b", &LayoutOptions::default());
+    assert_eq!(l.glyphs.len(), 3);
+    assert!(blank(&mut e, &l.glyphs[1]));
+    assert_eq!(l.glyphs[1].x, l.glyphs[2].x);
+}
+
+#[test]
 fn a_right_to_left_word_inside_left_to_right_text_is_reversed_in_place() {
     let mut e = engine();
     let text = "ab \u{5D0}\u{5D1} cd";

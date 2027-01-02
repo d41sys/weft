@@ -5,15 +5,15 @@ use std::rc::Rc;
 
 use weft::motion::{Motion, Transition};
 use weft::{
-    Act, Adjust, Align, Builtin, Cap, Current, Cursor, Cx, El, Join, Key, KeyEvent, Path, Point,
-    Rect, Role, col, el, path, row, text,
+    Act, Adjust, Align, Builtin, Cap, Current, Cursor, Cx, Direction, El, Join, Key, KeyEvent,
+    Path, Point, Rect, Role, col, el, path, row, text,
 };
 
 use crate::avatar::Avatar;
 use crate::breakpoint::{is_narrow, row_or_col};
 use crate::button::{ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
-use crate::choice::Tone;
+use crate::choice::{Axis, Move, Tone, key_move};
 use crate::look::{
     Handler, Press, Pressing, Travel, gentle, held, hover, pressable, quick, selection_mark,
     slip_spring, switch_in, tone_color,
@@ -31,7 +31,7 @@ pub enum CarouselMode {
     /// The slides cross-fade in place.
     Fade,
     /// The slides sit side by side in a strip that scrolls, by the wheel and the trackpad too, and
-    /// settles on the nearest slide once it stops.
+    /// settles on the slide shown once it stops: the nearest, which `on_change` was told of.
     Snap,
 }
 
@@ -166,8 +166,10 @@ impl<S: 'static> Carousel<S> {
 
         let stage = if snap {
             let track_key = format!("{key}:track");
-            let state = cx.scroll(&track_key);
-            let width = state.map_or(cx.size().0 * 0.5, |s| s.viewport.w).max(1.0);
+            // How far the strip is from its start, whichever side that is, and its width.
+            let strip_at = cx.horizontal_viewport(&track_key);
+            let width = strip_at.map_or(cx.size().0 * 0.5, |(_, w)| w).max(1.0);
+            let synced = strip_at.is_some_and(|(at, _)| snap_index(at, width, count) == current);
             let mut strip = row();
             for (i, slide) in std::mem::take(&mut self.slides).into_iter().enumerate() {
                 strip = strip.child(
@@ -189,24 +191,41 @@ impl<S: 'static> Carousel<S> {
                 .child(strip);
             if let Some(cb) = &self.on_change {
                 let cb = Rc::clone(cb);
+                let rtl = cx.direction() == Some(Direction::Rtl);
                 track = track.on_scroll_with(move |s, a, st| {
-                    let near = snap_index(st.offset.x, st.viewport.w, count);
-                    if near != current {
+                    let at = if rtl {
+                        st.content.w - st.viewport.w - st.offset.x
+                    } else {
+                        st.offset.x
+                    };
+                    let near = snap_index(at, st.viewport.w, count);
+                    // A strip on its way to the app's slide passes others, and one with a new
+                    // width stands between two: neither is a choice of the person's.
+                    if synced && (st.viewport.w - width).abs() < 0.5 && near != current {
                         cb(s, a, near);
                     }
                 });
             }
             let mut frame = el().grow(1.0).min_w(0.0).clip().child(track);
-            // Once the strip has stood off a slide for a moment, it settles on the nearest one:
-            // the timer is keyed by where the strip is, so each move starts it again.
-            if let Some(st) = state {
-                let near = snap_index(st.offset.x, width, count);
-                let off = st.offset.x - near as f32 * width;
-                if off.abs() > 0.5 {
-                    let slide = format!("{key}:slide:{near}");
+            // Once the strip has stood off its slide for a moment, it settles on it: the timer is
+            // keyed by where the strip is, so each move starts it again. That slide is the one
+            // shown, or the nearest where no `on_change` can be told of another.
+            if let Some((at, _)) = strip_at {
+                let rest = if self.on_change.is_some() {
+                    current
+                } else {
+                    snap_index(at, width, count)
+                };
+                if (at - rest as f32 * width).abs() > 0.5 {
+                    let slide = format!("{key}:slide:{rest}");
+                    let wait = if synced || self.on_change.is_none() {
+                        0.18
+                    } else {
+                        0.05
+                    };
                     frame = frame.child(
-                        el().key(format!("{key}:settle:{}", st.offset.x.round() as i64))
-                            .on_interval_with(0.18, move |_, a| a.scroll_center(slide.as_str())),
+                        el().key(format!("{key}:settle:{rest}:{}", at.round() as i64))
+                            .on_interval_with(wait, move |_, a| a.scroll_center(slide.as_str())),
                     );
                 }
             }
@@ -298,16 +317,18 @@ impl<S: 'static> Carousel<S> {
         if let Some(cb) = go
             && count > 1
         {
-            root = root.on_key_with(move |s, a, ev: &KeyEvent| match ev.key.as_str() {
-                "ArrowLeft" if current > 0 => {
-                    cb(s, a, current - 1);
-                    true
+            root = root.on_key_with(move |s, a, ev: &KeyEvent| {
+                match key_move(ev, Axis::Horizontal, a.rtl()) {
+                    Some(Move::Previous) if current > 0 => {
+                        cb(s, a, current - 1);
+                        true
+                    }
+                    Some(Move::Next) if current + 1 < count => {
+                        cb(s, a, current + 1);
+                        true
+                    }
+                    _ => false,
                 }
-                "ArrowRight" if current + 1 < count => {
-                    cb(s, a, current + 1);
-                    true
-                }
-                _ => false,
             });
         }
         root
@@ -888,24 +909,27 @@ impl<S: 'static> Rating<S> {
         if let Some(cb) = self.on_change {
             let cb_adj = Rc::clone(&cb);
             row_el = row_el
-                .on_key_with(move |s, a, ev: &KeyEvent| match ev.key.as_str() {
-                    "ArrowRight" | "ArrowUp" if val < max => {
-                        cb(s, a, val + 1);
-                        true
+                .on_key_with(move |s, a, ev: &KeyEvent| {
+                    // More stars are toward the end of the line, which is the left in a line
+                    // that runs right to left.
+                    let (more, less) = if a.rtl() {
+                        ("ArrowLeft", "ArrowRight")
+                    } else {
+                        ("ArrowRight", "ArrowLeft")
+                    };
+                    let next = match ev.key.as_str() {
+                        "ArrowUp" => val.saturating_add(1).min(max),
+                        "ArrowDown" => val.saturating_sub(1),
+                        "Home" => 0,
+                        "End" => max,
+                        key if key == more => val.saturating_add(1).min(max),
+                        key if key == less => val.saturating_sub(1),
+                        _ => return false,
+                    };
+                    if next != val {
+                        cb(s, a, next);
                     }
-                    "ArrowLeft" | "ArrowDown" if val > 0 => {
-                        cb(s, a, val - 1);
-                        true
-                    }
-                    "Home" if val > 0 => {
-                        cb(s, a, 0);
-                        true
-                    }
-                    "End" if val < max => {
-                        cb(s, a, max);
-                        true
-                    }
-                    _ => false,
+                    next != val
                 })
                 .on_adjust_with(move |s, a, adjust| {
                     let next = match adjust {

@@ -340,7 +340,12 @@ pub fn parse_genui_dsl(source: &str) -> Vec<GenBlock> {
         if line.is_empty() || line.starts_with('#') {
             continue;
         }
-        let parts: Vec<&str> = line.split('|').map(str::trim).collect();
+        // The last part of a line keeps any `|` in it.
+        let fields = match line.split('|').next().map(str::trim) {
+            Some("metric") => 4,
+            _ => 3,
+        };
+        let parts: Vec<&str> = line.splitn(fields, '|').map(str::trim).collect();
         match parts.first().copied().unwrap_or("") {
             "metric" if parts.len() >= 4 => out.push(GenBlock::Metric {
                 label: parts[1].into(),
@@ -512,7 +517,8 @@ impl<S: 'static> GenUiRenderer<S> {
                                             .color(c.text_strong),
                                     ),
                             )
-                            .child(Tag::new(delta).tone(Tone::Success).build(cx)),
+                            // The line does not say which way is good.
+                            .child(Tag::new(delta).tone(Tone::Neutral).build(cx)),
                     );
                 }
                 GenBlock::Callout { tone, text: msg } => {
@@ -962,6 +968,14 @@ impl<S: 'static> PrototypePinStage<S> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_last_part_of_a_line_keeps_its_bars() {
+        let blocks = parse_genui_dsl("callout|warning|Use a | b\nkv|Flags|x|y\nmetric|a|b|c|d");
+        assert!(matches!(&blocks[0], GenBlock::Callout { text, .. } if text == "Use a | b"));
+        assert!(matches!(&blocks[1], GenBlock::Kv { value, .. } if value == "x|y"));
+        assert!(matches!(&blocks[2], GenBlock::Metric { delta, .. } if delta == "c|d"));
+    }
 
     #[test]
     fn parse_genui_dsl_extracts_metrics_callouts_kv_and_actions() {

@@ -1236,7 +1236,9 @@ impl<S: 'static> TokenUsageChart<S> {
                 .enumerate()
                 .filter(|(mi, _)| self.enabled.get(*mi).copied().unwrap_or(true))
                 .map(|(_, &v)| v)
-                .sum();
+                .sum::<f32>()
+                // The sum of nothing is a negative zero.
+                + 0.0;
             let day_usd: f32 = d
                 .thousands_by_model
                 .iter()
@@ -1247,7 +1249,8 @@ impl<S: 'static> TokenUsageChart<S> {
                         .get(mi)
                         .map_or(0.0, |m| (v / 1000.0) * m.usd_per_m)
                 })
-                .sum();
+                .sum::<f32>()
+                + 0.0;
             row()
                 .w_full()
                 .align(Align::Center)

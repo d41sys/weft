@@ -623,10 +623,6 @@ fn extra_diagram_upward_cross_row_edge_legs_connect_source_to_target() {
     let d = el(&t, "md/b1/node3");
     assert!(d.1 > a.1, "D is below A: d={d:?} a={a:?}");
 
-    let y1 = d.1 + 36.0;
-    let y2 = a.1;
-    let mid = (y1 + y2) / 2.0;
-
     // Collect vertical connector legs (width == 2, height > 2) inside the diagram canvas.
     let diag = find(&t, "md/b1").unwrap();
     let mut vlegs: Vec<B> = all(diag)
@@ -638,24 +634,130 @@ fn extra_diagram_upward_cross_row_edge_legs_connect_source_to_target() {
     vlegs.sort_by(|l, r| l.1.total_cmp(&r.1));
     assert_eq!(vlegs.len(), 2, "expected 2 vertical legs: {vlegs:?}");
 
-    // Upper leg: connects target top (y2) to mid, starting at y2.min(mid).
-    let upper = vlegs[0];
-    assert!(
-        (upper.1 - y2.min(mid)).abs() < 1.0 && (upper.3 - (y2 - mid).abs()).abs() < 1.0,
-        "upper leg {upper:?} should start at {} with height {}",
-        y2.min(mid),
-        (y2 - mid).abs()
+    // The link runs from the top of D to the bottom of A, and through neither.
+    let (upper, lower) = (vlegs[0], vlegs[1]);
+    assert!((upper.1 - bottom(a)).abs() < 1.0, "{upper:?} under {a:?}");
+    assert!((lower.1 - bottom(upper)).abs() < 1.0, "{upper:?} {lower:?}");
+    assert!((bottom(lower) - d.1).abs() < 1.0, "{lower:?} over {d:?}");
+}
+
+/// The elements that say just this.
+fn saying(tree: &Value, words: &str) -> Vec<B> {
+    all(find(tree, "md/b1").unwrap())
+        .into_iter()
+        .filter(|n| n["text"] == words)
+        .map(bounds)
+        .collect()
+}
+
+#[test]
+fn the_bars_of_a_schedule_begin_after_its_longest_name() {
+    let t = tree_of(
+        "gantt\n  section Implementation\n  Build the new settings page: 2026-01-01, 2d\n  Test: 2026-01-05, 5d",
     );
-    // Lower leg: connects mid to source bottom (y1), starting at y1.min(mid).
-    let lower = vlegs[1];
-    assert!(
-        (lower.1 - y1.min(mid)).abs() < 1.0 && (lower.3 - (mid - y1).abs()).abs() < 1.0,
-        "lower leg {lower:?} should start at {} with height {}",
-        y1.min(mid),
-        (mid - y1).abs()
+    let name = saying(&t, "Implementation · Build the new settings page")[0];
+    for bar in ["md/b1/bar0", "md/b1/bar1"] {
+        assert!(el(&t, bar).0 > right(name), "{bar} after {name:?}");
+    }
+}
+
+#[test]
+fn what_happened_at_one_time_does_not_run_into_the_next() {
+    let t = tree_of(
+        "timeline\n  2024 : Launched the new mobile application\n  2025 : Donaudampfschifffahrtsgesellschaft\n  2026 : Done",
     );
-    assert!(
-        bottom(lower) <= y1 + 1.0,
-        "lower leg must not dangle below source y1={y1}: {lower:?}"
+    let diagram = find(&t, "md/b1").unwrap();
+    let said: Vec<B> = all(diagram)
+        .into_iter()
+        .filter(|n| n["text"].as_str().is_some_and(|s| !s.is_empty()))
+        .map(bounds)
+        .collect();
+    assert!(said.len() > 7, "the long one is broken: {said:?}");
+    for (i, a) in said.iter().enumerate() {
+        for b in &said[i + 1..] {
+            assert!(!meets(*a, *b), "{a:?} {b:?}");
+        }
+    }
+}
+
+#[test]
+fn a_node_of_a_graph_is_as_wide_as_what_it_says() {
+    let member = "+transferOwnership(from: Account, to: Account): Result";
+    let t = tree_of(&format!(
+        "classDiagram\n  class Bank {{\n    {member}\n  }}\n  Bank --> Log"
+    ));
+    let node = el(&t, "md/b1/node0");
+    assert!(inside(node, saying(&t, member)[0]), "{node:?}");
+    assert!(el(&t, "md/b1/node1").0 > right(node));
+}
+
+#[test]
+fn a_link_of_a_graph_goes_round_the_nodes_between_its_ends() {
+    let t = tree_of(
+        "stateDiagram-v2\n  A --> B\n  B --> C\n  A --> C: skips the second\n  C --> D\n  D --> E\n  E --> F\n  F --> G\n  B --> G: far\n  G --> C: back",
     );
+    let nodes: Vec<B> = (0..7).map(|i| el(&t, &format!("md/b1/node{i}"))).collect();
+    let pieces: Vec<B> = all(find(&t, "md/b1").unwrap())
+        .into_iter()
+        .filter(|n| n["role"] == "generic" && n["children"].as_array().is_none_or(Vec::is_empty))
+        .map(bounds)
+        .filter(|b| (b.2 - 2.0).abs() < 0.5 || (b.3 - 2.0).abs() < 0.5)
+        .collect();
+    assert!(pieces.len() > 10, "{pieces:?}");
+    for (i, n) in nodes.iter().enumerate() {
+        // A line may touch the side it starts from.
+        let within = (n.0 + 3.0, n.1 + 3.0, n.2 - 6.0, n.3 - 6.0);
+        for p in &pieces {
+            assert!(!meets(within, *p), "node {i} {n:?} under {p:?}");
+        }
+        for words in ["--> skips the second", "--> far", "--> back"] {
+            assert!(!meets(*n, saying(&t, words)[0]), "{words} on node {i}");
+        }
+    }
+}
+
+#[test]
+fn a_pie_says_its_numbers_as_they_are_written() {
+    let t = tree_of("pie\n  \"Users\" : 123456789\n  \"Share\" : 0.1");
+    let said = said(&t, "md/b1");
+    assert!(said.contains("Users: 123456789 ("), "{said}");
+    assert!(said.contains("Share: 0.1 ("), "{said}");
+}
+
+#[test]
+fn a_link_of_a_node_to_itself_has_its_words_its_line_and_its_ends() {
+    for dir in ["TD", "LR"] {
+        let t = tree_of(&format!(
+            "flowchart {dir}\n  A -->|try again| A\n  A --> B\n  C --- C\n  B --> C"
+        ));
+        let label = el(&t, "md/b1/e0/label");
+        assert_eq!(said(&t, "md/b1/e0/label"), "try again");
+        for n in ["md/b1/n0", "md/b1/n1", "md/b1/n2"] {
+            assert!(!meets(label, el(&t, n)), "{dir}: {label:?} on {n}");
+        }
+        assert!(has(&t, "md/b1/e0/head"));
+        assert!(has(&t, "md/b1/e2/s0"));
+        assert!(!has(&t, "md/b1/e2/head"), "`---` has no head");
+    }
+}
+
+#[test]
+fn a_title_wider_than_its_group_is_all_there() {
+    for dir in ["TD", "LR", "BT"] {
+        let t = tree_of(&format!(
+            "flowchart {dir}\n  subgraph g [Everything the customer sees first]\n    A\n  end\n  A --> B"
+        ));
+        assert_eq!(
+            said(&t, "md/b1/g0/t"),
+            "Everything the customer sees first",
+            "{dir}"
+        );
+        let (group, node) = (el(&t, "md/b1/g0"), el(&t, "md/b1/n0"));
+        let lines = all(find(&t, "md/b1/g0/t").unwrap());
+        for line in lines.into_iter().filter(|n| n["text"].is_string()) {
+            let line = bounds(line);
+            assert!(inside(group, line), "{dir}: {line:?} in {group:?}");
+            assert!(!meets(node, line), "{dir}: {line:?} on {node:?}");
+        }
+    }
 }

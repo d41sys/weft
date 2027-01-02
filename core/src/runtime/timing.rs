@@ -250,6 +250,18 @@ impl RuntimeCore {
         r.w > 0.0 && r.h > 0.0
     }
 
+    /// The timers that came with what woke the window start at the end of the step of `seconds`
+    /// that is about to be made: it went by before they were there.
+    pub(super) fn start_new_timers(&self, seconds: f32) {
+        let start = self.clock + f64::from(seconds);
+        for &i in &self.lively {
+            let timer = &self.nodes[i].timer;
+            if timer.get().is_none() && self.ticking(i).is_some() {
+                timer.set(Some(start));
+            }
+        }
+    }
+
     /// The clock moved from `before` to `self.clock`: the view runs again if a step that it
     /// read (`Cx::phase`) is over, and every timer that is due runs once (a timer that fell
     /// several periods behind runs once, not once for each).

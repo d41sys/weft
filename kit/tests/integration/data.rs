@@ -450,6 +450,20 @@ fn a_press_on_a_header_sorts_and_a_sort_keeps_equal_rows_in_the_order_of_the_dat
 }
 
 #[test]
+fn enter_on_a_header_sorts_while_a_row_is_active() {
+    let mut rt = runtime(30, false);
+    rt.focus("t");
+    rt.frame();
+    assert!(key(&mut rt, "ArrowDown"));
+    assert!(rt.focus("t:h:g"));
+    rt.frame();
+    assert!(key(&mut rt, "Enter"));
+    rt.frame();
+    assert_eq!(rt.state().sorts, [(2, Some(SortOrder::Ascending))]);
+    assert!(rt.state().opened.is_empty());
+}
+
+#[test]
 fn the_choice_stays_with_the_rows_when_they_are_sorted() {
     let mut rt = runtime(30, false);
     press_row(&mut rt, 4, Mods::default());

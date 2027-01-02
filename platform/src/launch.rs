@@ -144,7 +144,8 @@ pub(crate) use imp::announce_launch;
 #[cfg(target_os = "macos")]
 const PENDING_WAIT: std::time::Duration = std::time::Duration::from_millis(300);
 
-/// What a second launch hands the running copy: its arguments, then what the system handed it
+/// What a second launch hands the running copy: its arguments, the files among them by their whole
+/// paths, since the running copy may have started in another folder, and then what the system handed it
 /// as it started, each once. macOS gives a starting application its links and files as events
 /// (`application:openURLs:`), not as arguments, so they are waited for here, a short while.
 pub fn handoff_args(args: &[String]) -> Vec<String> {
@@ -152,7 +153,22 @@ pub fn handoff_args(args: &[String]) -> Vec<String> {
     let pending = imp::pending(PENDING_WAIT);
     #[cfg(not(target_os = "macos"))]
     let pending = Vec::new();
-    merge(args, pending)
+    let args = match std::env::current_dir() {
+        Ok(folder) => args.iter().map(|arg| whole(arg, &folder)).collect(),
+        Err(_) => args.to_vec(),
+    };
+    merge(&args, pending)
+}
+
+/// `arg`, with the whole path when it is the path of a file as seen from `folder`. An argument is
+/// one as in `targets_from_args`.
+fn whole(arg: &str, folder: &std::path::Path) -> String {
+    let path = folder.join(arg);
+    let other = arg.is_empty() || arg.starts_with('-');
+    if other || scheme_of(arg).is_some() && !path.exists() {
+        return arg.to_string();
+    }
+    path.to_string_lossy().into_owned()
 }
 
 /// `args`, then each of `targets` as an argument that `targets_from_args` reads back, when it
@@ -553,6 +569,18 @@ mod tests {
 
     fn args(a: &[&str]) -> Vec<String> {
         a.iter().map(|s| (*s).to_string()).collect()
+    }
+
+    #[test]
+    fn a_file_of_a_second_launch_is_handed_over_by_its_whole_path() {
+        let folder = std::env::temp_dir();
+        let whole = |arg: &str| whole(arg, &folder);
+        let notes = folder.join("notes.txt").to_string_lossy().into_owned();
+        assert_eq!(whole("notes.txt"), notes);
+        assert_eq!(whole(&notes), notes);
+        for other in ["--dark", "", "bate://chat/1", "file:///tmp/a"] {
+            assert_eq!(whole(other), other);
+        }
     }
 
     #[test]

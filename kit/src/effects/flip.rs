@@ -141,12 +141,20 @@ impl<S: 'static> FlipFx<S> {
             .key(format!("{k}:front"))
             .opacity(if back_up { 0.0 } else { 1.0 })
             .a11y_hidden(back_up)
+            .disabled(back_up)
             .child(self.front);
         let back = fill_parent()
             .key(format!("{k}:back"))
             .opacity(if back_up { 1.0 } else { 0.0 })
             .a11y_hidden(!back_up)
+            .disabled(!back_up)
             .child(self.back);
+        // The side that is not up takes no press.
+        let (front, back) = if back_up {
+            (front.ignore_pointer(), back)
+        } else {
+            (front, back.ignore_pointer())
+        };
         let mut face = el()
             .key(format!("{k}:face"))
             .align_self(Align::Center)

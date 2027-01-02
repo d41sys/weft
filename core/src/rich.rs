@@ -24,7 +24,7 @@ use weft_text::{
 };
 
 use crate::act::Act;
-use crate::decoration::{self, Line};
+use crate::decoration::{self, Line, LineStyle};
 use crate::el::{Cursor, El, Props, Role, el};
 use crate::image::{Picture, image};
 use crate::keep::Node;
@@ -1001,9 +1001,15 @@ pub(crate) fn geometry(
             let mut marks = Vec::new();
             let mut open: Option<(usize, Rect)> = None;
             for p in pieces.iter().filter(|p| runs.contains(&p.run)) {
-                let b = run_box(p.run);
-                let top = p.baseline - b.ascent;
-                let here = at(p.l, top, p.r - p.l, b.ascent + b.descent);
+                let (up, down) = match &spans[p.run].inline {
+                    // A box or a picture stands on the baseline, as tall as it is.
+                    Some(inline) => (inline.size().1, 0.0),
+                    None => {
+                        let b = run_box(p.run);
+                        (b.ascent, b.descent)
+                    }
+                };
+                let here = at(p.l, p.baseline - up, p.r - p.l, up + down);
                 match &mut open {
                     Some((line, r)) if *line == p.line => *r = r.union(&here),
                     _ => {
@@ -1026,6 +1032,31 @@ pub(crate) fn geometry(
         links,
         inlines,
     })
+}
+
+/// Where what the marks of node `n` draw can reach.
+pub(crate) fn reaches(n: &Node) -> impl Iterator<Item = Rect> + '_ {
+    let spans = n.props.para.spans.as_deref();
+    n.marks
+        .iter()
+        // A link keeps the underline it shows while the pointer is over it.
+        .filter(move |_| spans.is_some() || n.hovered)
+        .map(move |m| {
+            let span = spans.map(|s| &s[m.run]);
+            let line = match m.kind {
+                Kind::Background => None,
+                Kind::Underline => span.and_then(|s| s.underline),
+                Kind::Strike => span.and_then(|s| s.strike),
+            };
+            match line.map(|l| l.style) {
+                // The second line, or the crests of the wave, are off the plain line.
+                Some(LineStyle::Double | LineStyle::Wavy) => {
+                    let off = 2.0 * m.rect.h;
+                    Rect::new(m.rect.x, m.rect.y - off, m.rect.w, m.rect.h + 2.0 * off)
+                }
+                _ => m.rect,
+            }
+        })
 }
 
 // ---- Paint ----

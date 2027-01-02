@@ -239,27 +239,27 @@ generic @0,0,1100,900
           link #heading-nav-toc:h:install @301,259,200,26 lb="Install" tab
            generic @301,263,2,18
            generic @311,272,0,0
-           text @319,265.5,31.15,13 t="Install"
+           text @319,265.5,174,13 t="Install"
           link #heading-nav-toc:h:setup @301,287,200,26 lb="Set up the theme" tab
            generic @301,291,2,18
            generic @311,300,0,0
-           text @319,293.5,90.09,13 t="Set up the theme"
+           text @319,293.5,174,13 t="Set up the theme"
           link #heading-nav-toc:h:tokens @301,315,200,26 lb="Tokens" tab
            generic @301,319,2,18
            generic @311,328,12,0
-           text @331,321.5,36.95,13 t="Tokens"
+           text @331,321.5,162,13 t="Tokens"
           link #heading-nav-toc:h:dark @301,343,200,26 lb="Dark mode" tab
            generic @301,347,2,18
            generic @311,356,12,0
-           text @331,349.5,59.1,13 t="Dark mode"
+           text @331,349.5,162,13 t="Dark mode"
           link #heading-nav-toc:h:usage @301,371,200,26 lb="Usage" tab
            generic @301,375,2,18
            generic @311,384,0,0
-           text @319,377.5,33.25,13 t="Usage"
+           text @319,377.5,174,13 t="Usage"
           link #heading-nav-toc:h:api @301,399,200,26 lb="API" tab
            generic @301,403,2,18
            generic @311,412,12,0
-           text @331,405.5,17.54,13 t="API"
+           text @331,405.5,162,13 t="API"
          text #heading-nav-active @301,437,200,18 t="Active: dark"
         generic @525,259,534,342
          generic #heading-nav-doc-install @525,259,534,48

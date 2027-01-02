@@ -244,11 +244,11 @@ generic @0,0,1100,900
        generic @301,259,758,194
         group #flip-fx-card @550,259,260,150 lb="Release card" tab
          generic #flip-fx-card:face @550,259,260,150
-          generic #flip-fx-card:front @550,259,260,150
-           generic @550,259,260,150
-            generic @567,276,226,52
-             heading @567,276,226,26 t="weft 1.0"
-             text @567,310,226,18 t="Press to turn it over."
+          generic #flip-fx-card:front @550,259,260,150 dis
+           generic @550,259,260,150 dis
+            generic @567,276,226,52 dis
+             heading @567,276,226,26 t="weft 1.0" dis
+             text @567,310,226,18 t="Press to turn it over." dis
           generic #flip-fx-card:back @550,259,260,150
            generic @550,259,260,150
             generic @567,276,226,52
@@ -280,11 +280,11 @@ generic @0,0,1100,900
              generic @318,648,226,52
               heading @318,648,226,26 t="Front"
               text @318,682,226,18 t="Turns every two seconds."
-           generic #flip-fx-auto:back @301,631,260,150
-            generic @301,631,260,150
-             generic @318,648,226,52
-              heading @318,648,226,26 t="Back"
-              text @318,682,226,18 t="And back again."
+           generic #flip-fx-auto:back @301,631,260,150 dis
+            generic @301,631,260,150 dis
+             generic @318,648,226,52 dis
+              heading @318,648,226,26 t="Back" dis
+              text @318,682,226,18 t="And back again." dis
         generic @301,793,758,32
          button #flip-fx-auto-play @301,793,70.27,32 lb="Play" tab
           image @313,802,14,14 deco

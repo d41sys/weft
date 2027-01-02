@@ -894,3 +894,33 @@ fn the_rows_a_scroll_brings_in_are_laid_out_once() {
     }
     assert!(brought > 12, "{brought} rows");
 }
+
+/// More rows than may be built are near the view: the ones in it are among those that are.
+#[test]
+fn the_rows_in_view_are_built_when_more_are_near_it_than_may_be() {
+    fn view(overscan: &f32, _: &Cx) -> El<f32> {
+        let rows = list(
+            "l",
+            5000,
+            |i| format!("r{i}"),
+            |_: &f32, _: &Cx, i| el().h(if i < 100 { 0.0 } else { 40.0 }),
+        )
+        .overscan(*overscan);
+        col().child(col().key("sc").size(300.0, 400.0).scroll_y().child(rows))
+    }
+    for overscan in [240.0, 25_000.0] {
+        let mut rt = Runtime::new(overscan, view, (400.0, 600.0), 1.0, false);
+        rt.frame();
+        for _ in 0..4 {
+            rt.scroll_by("sc", 0.0, 30_000.0);
+            rt.finish_rows();
+            let tree = rt.tree();
+            let rows = find(&tree, "l").unwrap()["children"].as_array().unwrap();
+            let seen = rows.iter().any(|r| {
+                let y = r["bounds"]["y"].as_f64().unwrap();
+                r["placeholder"] != true && (0.0..400.0).contains(&y)
+            });
+            assert!(seen, "overscan {overscan}: no row in view");
+        }
+    }
+}

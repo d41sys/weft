@@ -10,7 +10,7 @@ use crate::choice::Tone;
 use crate::context_menu::MenuOption;
 use crate::dropdown::{Dropdown, DropdownModel};
 use crate::look::loaded_exit;
-use crate::look::{held, hover, quick};
+use crate::look::{graphemes, held, hover, quick};
 use crate::progress::Skeleton;
 use crate::tag::{Tag, TagSize};
 
@@ -364,13 +364,16 @@ impl<S: 'static> User<S> {
 
 /// Derives up to two uppercase initials from a person's full name.
 pub fn derive_initials(name: &str) -> String {
-    let mut parts = name.split_whitespace();
-    let first = parts.next().and_then(|w| w.chars().next());
-    let second = parts.next().and_then(|w| w.chars().next());
-    match (first, second) {
-        (Some(a), Some(b)) => format!("{}{}", a.to_ascii_uppercase(), b.to_ascii_uppercase()),
-        (Some(a), None) => a.to_ascii_uppercase().to_string(),
-        _ => "?".to_string(),
+    let initials: String = name
+        .split_whitespace()
+        .take(2)
+        .filter_map(|word| graphemes(word).next())
+        .map(str::to_uppercase)
+        .collect();
+    if initials.is_empty() {
+        "?".to_string()
+    } else {
+        initials
     }
 }
 
@@ -383,6 +386,9 @@ mod tests {
         assert_eq!(derive_initials("Ada Lovelace"), "AL");
         assert_eq!(derive_initials("Zed"), "Z");
         assert_eq!(derive_initials("  grace hopper  "), "GH");
+        assert_eq!(derive_initials("đặng ánh"), "ĐÁ");
+        // A letter keeps its marks when they are characters of their own.
+        assert_eq!(derive_initials("e\u{301}mile zola"), "E\u{301}Z");
         assert_eq!(derive_initials(""), "?");
     }
 }

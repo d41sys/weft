@@ -113,7 +113,13 @@ pub fn seconds(time: &str) -> Option<i64> {
     };
     let [year, month, day] = numbers(date, '-')?;
     let [hour, minute, second] = numbers(clock.split('.').next()?, ':')?;
-    if !(1..=12).contains(&month) || !(1970..=9999).contains(&year) {
+    if !(1970..=9999).contains(&year)
+        || !(1..=12).contains(&month)
+        || !(1..=31).contains(&day)
+        || !(0..=23).contains(&hour)
+        || !(0..=59).contains(&minute)
+        || !(0..=60).contains(&second)
+    {
         return None;
     }
     // Years that begin in March have the day that is sometimes there at their end.
@@ -141,6 +147,11 @@ mod tests {
             "2027-01-01",
             "2027-13-01T00:00:00Z",
             "a-b-cT0:0:0Z",
+            "2027-01-9223372036854775807T00:00:00Z",
+            "2027-01-00T00:00:00Z",
+            "2027-01-01T24:00:00Z",
+            "2027-01-01T00:-1:00Z",
+            "2027-01-01T00:00:9223372036854775807Z",
         ] {
             assert_eq!(seconds(bad), None, "{bad}");
         }

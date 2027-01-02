@@ -803,7 +803,7 @@ pub(crate) const QUIET: f64 = 0.6;
 /// What is known of a live region: which of its blocks were told, and how the last one is
 /// doing.
 pub(crate) struct Track {
-    /// The text of the blocks that were told, as it was then.
+    /// What each of `blocks` said when it was last told; empty for one that was not told yet.
     said: Vec<String>,
     blocks: Vec<String>,
     /// The last block as of the last look, and since when it has been so.
@@ -829,6 +829,40 @@ fn told(said: &str, now: &str) -> String {
         }
         _ => now.trim().to_string(),
     }
+}
+
+/// What was told of each block of `now`, where the region said `was` at the last look and `said`
+/// was told of those. Blocks may have come or gone anywhere, so a block is found again by its
+/// text; one that is in the place of a block that is no longer there is that block, changed.
+fn carried(was: &[String], mut said: Vec<String>, now: &[String]) -> Vec<String> {
+    let head = was.iter().zip(now).take_while(|(a, b)| a == b).count();
+    let tail = was[head..]
+        .iter()
+        .rev()
+        .zip(now[head..].iter().rev())
+        .take_while(|(a, b)| a == b)
+        .count();
+    let (was_end, now_end) = (was.len() - tail, now.len() - tail);
+    let mut out = Vec::with_capacity(now.len());
+    out.extend(said[..head].iter_mut().map(std::mem::take));
+    let mut at = head;
+    for (k, b) in now[..now_end].iter().enumerate().skip(head) {
+        let left = &was[at..was_end];
+        let same = left.iter().position(|old| old == b);
+        let changed = || {
+            let old = left.first()?;
+            (!now[k + 1..now_end].contains(old)).then_some(0)
+        };
+        out.push(match same.or_else(changed) {
+            Some(skip) => {
+                at += skip + 1;
+                std::mem::take(&mut said[at - 1])
+            }
+            None => String::new(),
+        });
+    }
+    out.extend(said[was_end..].iter_mut().map(std::mem::take));
+    out
 }
 
 impl Track {
@@ -880,31 +914,24 @@ impl Track {
     ) {
         self.live = live;
         self.pending = false;
+        self.said = carried(&self.blocks, std::mem::take(&mut self.said), &blocks);
         for (i, b) in blocks.iter().enumerate() {
-            let heard = self.said.get(i).cloned();
-            if heard.as_deref() == Some(b.as_str()) {
+            if self.said[i] == *b {
                 continue;
             }
             if self.immediate || i + 1 < blocks.len() {
                 let text = if self.immediate {
                     b.trim().to_string()
                 } else {
-                    told(heard.as_deref().unwrap_or(""), b)
+                    told(&self.said[i], b)
                 };
-                if i < self.said.len() {
-                    self.said[i] = b.clone();
-                } else {
-                    self.said.push(b.clone());
-                }
+                self.said[i].clone_from(b);
                 if !text.is_empty() {
                     out.push((live, text));
                 }
             } else {
                 self.pending = true;
             }
-        }
-        if blocks.len() < self.said.len() {
-            self.said.truncate(blocks.len());
         }
         let last = blocks.last().cloned().unwrap_or_default();
         if last != self.last {
@@ -922,12 +949,8 @@ impl Track {
         self.pending = false;
         let Some(b) = self.blocks.last() else { return };
         let i = self.blocks.len() - 1;
-        let text = told(self.said.get(i).map_or("", String::as_str), b);
-        if i < self.said.len() {
-            self.said[i] = b.clone();
-        } else {
-            self.said.push(b.clone());
-        }
+        let text = told(&self.said[i], b);
+        self.said[i].clone_from(b);
         if !text.is_empty() {
             out.push((self.live, text));
         }
@@ -1343,7 +1366,7 @@ mod tests {
         track.tick(10.0, &mut out);
         assert_eq!(out, [(Live::Polite, "ALPHA".to_string())]);
 
-        // Shrinking truncates `said` after the loop so re-adding a trailing block announces it.
+        // A block that went is forgotten, so it is told when it comes again.
         out.clear();
         track.observe(
             vec!["ALPHA".into(), "beta".into()],
@@ -1361,6 +1384,39 @@ mod tests {
         assert!(out.is_empty());
         track.tick(12.0 + QUIET + 0.1, &mut out);
         assert_eq!(out, [(Live::Polite, "gamma".to_string())]);
+    }
+
+    #[test]
+    fn a_region_that_loses_its_first_block_says_only_what_is_new() {
+        let blocks = |b: &[&str]| b.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        let mut track = Track::new(blocks(&["a", "b", "c"]), Live::Polite, 0.0);
+        let mut out = Vec::new();
+        track.observe(blocks(&["b", "c"]), Live::Polite, 1.0, &mut out);
+        track.tick(1.0 + QUIET + 0.1, &mut out);
+        assert!(out.is_empty(), "{out:?}");
+
+        // The oldest goes as a new one comes: the new one is told, once.
+        track.observe(blocks(&["c", "d"]), Live::Polite, 3.0, &mut out);
+        track.tick(3.0 + QUIET + 0.1, &mut out);
+        assert_eq!(out, [(Live::Polite, "d".to_string())]);
+
+        // One that had not been told yet still is when those before it go.
+        out.clear();
+        track.observe(blocks(&["c", "d", "e"]), Live::Polite, 5.0, &mut out);
+        track.observe(blocks(&["e"]), Live::Polite, 5.1, &mut out);
+        assert!(out.is_empty(), "{out:?}");
+        track.tick(5.0 + QUIET + 0.1, &mut out);
+        assert_eq!(out, [(Live::Polite, "e".to_string())]);
+    }
+
+    #[test]
+    fn a_block_put_before_the_others_is_told_alone() {
+        let blocks = |b: &[&str]| b.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        let mut track = Track::new(blocks(&["b", "c"]), Live::Polite, 0.0);
+        let mut out = Vec::new();
+        track.observe(blocks(&["a", "b", "c"]), Live::Polite, 1.0, &mut out);
+        track.tick(1.0 + QUIET + 0.1, &mut out);
+        assert_eq!(out, [(Live::Polite, "a".to_string())]);
     }
 
     #[test]

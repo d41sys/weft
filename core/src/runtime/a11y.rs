@@ -35,11 +35,33 @@ struct Built {
     keys: Vec<(AkId, String)>,
     /// The id the node of each kept node stands for it by, when it has one.
     exposed: Vec<Option<AkId>>,
-    /// The live regions and what each says, block by block; whether the region is live only
-    /// because of its role (an alert, a status), which is told whole when it appears.
-    lives: Vec<(NodeId, Live, Vec<String>, bool)>,
+    /// The live regions, one in another after it.
+    lives: Vec<Region>,
     /// The nodes that name, describe or control others by key: the node and its kept node.
     relations: Vec<(AkId, usize)>,
+}
+
+/// A live region and what it says now.
+struct Region {
+    id: NodeId,
+    live: Live,
+    /// Block by block, without the regions in it.
+    says: Vec<String>,
+    /// It is live only because of its role (an alert, a status), which is told whole when it
+    /// appears.
+    by_role: bool,
+    /// The region it is in.
+    outer: Option<NodeId>,
+}
+
+/// How what the element says is told when it changes, when it is a live region.
+fn region_live(p: &Props) -> Option<Live> {
+    let implied = match p.role {
+        Some(Role::Alert) => Some(Live::Assertive),
+        Some(Role::Status) => Some(Live::Polite),
+        _ => None,
+    };
+    p.a11y.live.or(implied).filter(|l| *l != Live::Off)
 }
 
 struct Walk<'a> {
@@ -87,6 +109,7 @@ fn laid(n: &Kept, acc: &Projective) -> (Rect, Projective, Projective) {
         n.props.perspective,
         n.props.transform_origin,
     );
+    xf = n.turned(&n.rect, xf);
     // Where a sticky node is kept, and where a held one is, is where a tool finds them.
     let (dx, dy) = n.carried();
     if dx != 0.0 || dy != 0.0 {
@@ -119,10 +142,11 @@ impl Walk<'_> {
     }
 
     /// The text in the node and what is in it, a space between the parts. What is hidden from
-    /// the tools is not in it, so a live region tells it when it stops being hidden.
-    fn content(&self, i: usize, out: &mut String) {
+    /// the tools is not in it, so a live region tells it when it stops being hidden. With
+    /// `apart`, neither is what is a live region of its own, which tells it itself.
+    fn content(&self, i: usize, apart: bool, out: &mut String) {
         let n = &self.rt.nodes[i];
-        if n.leaving || n.props.a11y.hidden {
+        if n.leaving || n.props.a11y.hidden || apart && region_live(&n.props).is_some() {
             return;
         }
         // A text is what it says (the links in a paragraph say the same again), a label is its
@@ -140,12 +164,13 @@ impl Walk<'_> {
         }
         if n.field.is_none() {
             for &c in &n.children {
-                self.content(c, out);
+                self.content(c, apart, out);
             }
         }
     }
 
-    /// The blocks of a live region: its text, or the text of each child.
+    /// The blocks of a live region: its text, or the text of each child, but for the live
+    /// regions in it.
     fn blocks(&self, i: usize) -> Vec<String> {
         let n = &self.rt.nodes[i];
         if n.leaving || n.props.a11y.hidden {
@@ -161,11 +186,19 @@ impl Walk<'_> {
             .iter()
             .map(|&c| {
                 let mut s = String::new();
-                self.content(c, &mut s);
+                self.content(c, true, &mut s);
                 s
             })
             .filter(|s| !s.is_empty())
             .collect()
+    }
+
+    /// The live region node `i` is in.
+    fn region_around(&self, i: usize) -> Option<NodeId> {
+        let nodes = &self.rt.nodes;
+        std::iter::successors(nodes[i].parent, |&p| nodes[p].parent)
+            .find(|&p| region_live(&nodes[p].props).is_some())
+            .map(|p| nodes[p].id)
     }
 
     /// Whether anything in the node's subtree takes the focus, is pressed or is a link.
@@ -264,20 +297,19 @@ impl Walk<'_> {
         let disabled = disabled || p.disabled;
         let hidden = hidden || p.a11y.hidden;
         let (r, _, inner) = laid(n, acc);
-        let implied = match p.role {
-            Some(Role::Alert) => Some(Live::Assertive),
-            Some(Role::Status) => Some(Live::Polite),
-            _ => None,
-        };
         // A hidden region says nothing. One that was asked for (`El::live`) is still kept, so that
         // what it holds is news when it stops being hidden.
-        if let Some(live) = p.a11y.live.or(implied).filter(|l| *l != Live::Off)
+        if let Some(live) = region_live(p)
             && (!hidden || p.a11y.live.is_some())
         {
             let says = if hidden { Vec::new() } else { self.blocks(i) };
-            self.built
-                .lives
-                .push((n.id, live, says, p.a11y.live.is_none()));
+            self.built.lives.push(Region {
+                id: n.id,
+                live,
+                says,
+                by_role: p.a11y.live.is_none(),
+                outer: self.region_around(i),
+            });
         }
         if n.field.is_some() {
             let id = self.field(i, acc, r, disabled, hidden);
@@ -408,7 +440,7 @@ impl Walk<'_> {
                 Some(l) => Some(l.clone()),
                 None if whole && ak_role != AkRole::Image => {
                     let mut s = String::new();
-                    self.content(i, &mut s);
+                    self.content(i, false, &mut s);
                     Some(s)
                 }
                 None => None,
@@ -1109,7 +1141,10 @@ impl RuntimeCore {
         let mut said = Vec::new();
         let mut seen = HashSet::new();
         let told_first = self.a11y.initialized;
-        for (id, live, blocks, by_role) in std::mem::take(&mut built.lives) {
+        // The regions whose first words are not told.
+        let mut quiet = HashSet::new();
+        for r in std::mem::take(&mut built.lives) {
+            let (id, live, blocks, by_role) = (r.id, r.live, r.says, r.by_role);
             seen.insert(id);
             match self.a11y.tracks.get_mut(&id) {
                 Some(t) => t.observe(blocks, live, clock, &mut said),
@@ -1119,7 +1154,14 @@ impl RuntimeCore {
                         .tracks
                         .insert(id, Track::appeared(&blocks, live, clock, &mut said));
                 }
+                None if r.outer.is_some_and(|o| !quiet.contains(&o)) => {
+                    // It came in a region that was there, which leaves it to tell what it says.
+                    let mut track = Track::new(Vec::new(), live, clock);
+                    track.observe(blocks, live, clock, &mut said);
+                    self.a11y.tracks.insert(id, track);
+                }
                 None => {
+                    quiet.insert(id);
                     let mut track = Track::new(blocks, live, clock);
                     track.set_immediate(by_role);
                     self.a11y.tracks.insert(id, track);

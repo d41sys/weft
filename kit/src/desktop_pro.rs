@@ -16,7 +16,7 @@ use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::look::{
     Action, Handler, disclosure_body, disclosure_chevron, quick, scaled, tone_color, tone_ink,
-    tone_tint,
+    tone_tint, whole_percent,
 };
 use crate::option_row::{OptionRow, menu_surface};
 use crate::persona::derive_initials;
@@ -235,20 +235,23 @@ impl<S: 'static> WorkspaceSwitcher<S> {
 // 2. ApiKeyManager (Developer / BYOK Secret Vault)
 // ---------------------------------------------------------------------------
 
-/// Masks an API key secret keeping the prefix and last 4 characters visible
-/// (e.g. `"wft_live_••••9a3f"`).
+/// Masks an API key secret, keeping a prefix and up to the last 4 characters visible
+/// (e.g. `"wft_••••9a3f"`). At least half of the secret, and at least 8 characters of it, stay
+/// hidden: a short one shows less of its prefix, then less of its end.
 pub fn mask_api_key(secret: &str) -> String {
     let chars: Vec<char> = secret.chars().collect();
-    if chars.len() <= 8 {
+    let shown = chars.len().saturating_sub(chars.len().div_ceil(2).max(8));
+    if shown == 0 {
         return "••••••••".to_string();
     }
-    let prefix_len = secret
-        .find('_')
-        .map(|i| (i + 1).min(9))
-        .unwrap_or(4)
-        .min(chars.len().saturating_sub(4));
+    let suffix_len = shown.min(4);
+    let prefix_len = chars
+        .iter()
+        .position(|&c| c == '_')
+        .map_or(4, |i| (i + 1).min(9))
+        .min(shown - suffix_len);
     let prefix: String = chars[..prefix_len].iter().collect();
-    let suffix: String = chars[chars.len() - 4..].iter().collect();
+    let suffix: String = chars[chars.len() - suffix_len..].iter().collect();
     format!("{prefix}••••{suffix}")
 }
 
@@ -579,7 +582,8 @@ pub struct UsageMeter<S> {
 }
 
 impl<S: 'static> UsageMeter<S> {
-    /// Creates a usage meter for `plan`, `resets_in` label, and `quotas`.
+    /// Creates a usage meter for `plan`, `resets_in` label, and `quotas`. Empty words are not
+    /// shown.
     pub fn new(
         key: impl Into<Key>,
         plan: impl Into<String>,
@@ -609,7 +613,7 @@ impl<S: 'static> UsageMeter<S> {
         let mut rows = col().w_full().gap(10.0);
         for q in self.quotas {
             let (ratio, tone) = usage_ratio_and_tone(q.used, q.limit);
-            let pct = (ratio * 100.0).round() as u32;
+            let pct = whole_percent(f64::from(ratio) * 100.0);
             let fmt_num = |v: f64| {
                 if (v - v.round()).abs() < 1e-2 {
                     format!("{v:.0}")
@@ -649,7 +653,7 @@ impl<S: 'static> UsageMeter<S> {
                                     .color(c.text_muted),
                             )
                             .child(
-                                text(format!("{pct}%"))
+                                text(format!("{pct:.0}%"))
                                     .w(34.0)
                                     .shrink(0.0)
                                     .text_align(TextAlign::End)
@@ -667,8 +671,14 @@ impl<S: 'static> UsageMeter<S> {
             );
         }
 
+        let mut plan = self.plan;
+        if !plan.is_empty() && !self.resets_in.is_empty() {
+            plan.push_str(" · ");
+        }
+        plan.push_str(&self.resets_in);
+        let has_footer = !plan.is_empty() || self.on_upgrade.is_some();
         let mut footer = row().w_full().align(Align::Center).gap(8.0).child(
-            text(format!("{} · {}", self.plan, self.resets_in))
+            text(plan)
                 .font_size(t.text.xs.size)
                 .color(c.text_muted)
                 .grow(1.0),
@@ -682,16 +692,19 @@ impl<S: 'static> UsageMeter<S> {
             footer = footer.child(btn);
         }
 
-        card_frame(t, CardStyle::Panel, col())
+        let card = card_frame(t, CardStyle::Panel, col())
             .key(self.key)
             .role(Role::Region)
             .label("Usage meter")
             .w_full()
             .pad(12.0)
             .gap(12.0)
-            .child(rows)
-            .child(Divider::horizontal().build(cx))
-            .child(footer)
+            .child(rows);
+        if has_footer {
+            card.child(Divider::horizontal().build(cx)).child(footer)
+        } else {
+            card
+        }
     }
 }
 
@@ -1270,6 +1283,23 @@ mod tests {
     fn mask_api_key_preserves_prefix_and_last_four_chars() {
         assert_eq!(mask_api_key("wft_live_8392ab199a3f"), "wft_••••9a3f");
         assert_eq!(mask_api_key("short"), "••••••••");
+    }
+
+    #[test]
+    fn mask_api_key_keeps_half_of_a_secret_and_at_least_eight_characters_hidden() {
+        assert_eq!(mask_api_key("abcdefgh"), "••••••••");
+        assert_eq!(mask_api_key("abcdefghi"), "••••i");
+        assert_eq!(mask_api_key("hunter2_pass"), "••••pass");
+        assert_eq!(mask_api_key("abcdefg_ijklmnop"), "abcd••••mnop");
+        for n in 0..64 {
+            for at in 0..n {
+                let secret: String = (0..n).map(|i| if i == at { '_' } else { 'x' }).collect();
+                let masked = mask_api_key(&secret);
+                let shown = masked.chars().filter(|&c| c != '•').count();
+                let hidden = n - shown;
+                assert!(hidden >= n.min(8) && hidden * 2 >= n, "{secret}: {masked}");
+            }
+        }
     }
 
     #[test]

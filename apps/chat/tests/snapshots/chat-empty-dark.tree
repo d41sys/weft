@@ -26,7 +26,7 @@ generic @0,0,1100,760
           text @216.04,125.5,13.96,13 t="4d"
     generic @248,0,1,760
   generic #chat:main @249,0,851,760
-   generic #chat:transcript @249,0,851,670
+   generic #chat:transcript:0 @249,0,851,670
     generic #chat:scroll @249,0,851,670 sc=0,0,0,0 end
      feed #chat:log:0 @264.5,12,820,0 lb="Conversation" ls=0,0,0
      generic @261,12,827,646

@@ -197,9 +197,9 @@ fn elbow_path(path: &mut Path, pts: &[Point], radius: f32) {
     }
 }
 
-/// A part that is moving: its number, where it started and how far from there it was drawn, in
-/// cells.
-type Grab = (usize, (f32, f32), (f32, f32));
+/// A part that is moving: its id, where it started and how far from there it was drawn, in
+/// cells. Held by id, as the app may change the parts under a drag.
+type Grab = (String, (f32, f32), (f32, f32));
 
 /// The parts of an editable [`Schematic`] and what a person does to them: which are chosen,
 /// which the pointer is over, and a move in progress. Keep one in the state and give the
@@ -216,7 +216,7 @@ pub struct SchematicModel {
     grab: Option<Vec<Grab>>,
     /// How far from its place each part is drawn, in cells: a held part is under the pointer,
     /// its place the cell it would land on, and a part let go or moved by a key glides there.
-    off: Vec<(usize, (f32, f32))>,
+    off: Vec<(String, (f32, f32))>,
     /// Once the held parts have moved, the gesture is no longer a click.
     moved: bool,
 }
@@ -251,18 +251,18 @@ impl SchematicModel {
         self.grab.is_some()
     }
 
-    /// How far part `i` is drawn from its place, in cells.
-    fn offset(&self, i: usize) -> (f32, f32) {
+    /// How far part `id` is drawn from its place, in cells.
+    fn offset(&self, id: &str) -> (f32, f32) {
         self.off
             .iter()
-            .find(|(j, _)| *j == i)
+            .find(|(j, _)| j == id)
             .map_or((0.0, 0.0), |&(_, off)| off)
     }
 
-    fn set_offset(&mut self, i: usize, off: (f32, f32)) {
-        self.off.retain(|(j, _)| *j != i);
+    fn set_offset(&mut self, id: &str, off: (f32, f32)) {
+        self.off.retain(|(j, _)| j != id);
         if off != (0.0, 0.0) {
-            self.off.push((i, off));
+            self.off.push((id.to_string(), off));
         }
     }
 
@@ -287,8 +287,9 @@ impl SchematicModel {
             let was = p.at;
             p.at = clamp_at((was.0 + dx, was.1 + dy), p.size, cells);
             let at = p.at;
-            let off = self.offset(i);
-            self.set_offset(i, (off.0 + was.0 - at.0, off.1 + was.1 - at.1));
+            let id = p.id.clone();
+            let off = self.offset(&id);
+            self.set_offset(&id, (off.0 + was.0 - at.0, off.1 + was.1 - at.1));
         }
     }
 
@@ -312,9 +313,8 @@ impl SchematicModel {
                 self.grab = Some(
                     self.parts
                         .iter()
-                        .enumerate()
-                        .filter(|(_, p)| p.id == id || (keep && self.is_selected(&p.id)))
-                        .map(|(i, p)| (i, p.at, self.offset(i)))
+                        .filter(|p| p.id == id || (keep && self.is_selected(&p.id)))
+                        .map(|p| (p.id.clone(), p.at, self.offset(&p.id)))
                         .collect(),
                 );
                 false
@@ -324,8 +324,9 @@ impl SchematicModel {
                     return false;
                 };
                 let cell = cell.max(1.0);
-                for &(i, at, off) in &grab {
-                    let Some(p) = self.parts.get_mut(i) else {
+                for (held, at, off) in &grab {
+                    let (at, off) = (*at, *off);
+                    let Some(p) = self.parts.iter_mut().find(|p| p.id == *held) else {
                         continue;
                     };
                     let (dx, dy) = (off.0 + ev.dx / cell, off.1 + ev.dy / cell);
@@ -333,7 +334,7 @@ impl SchematicModel {
                     let to = clamp_at((at.0 + dx.round(), at.1 + dy.round()), p.size, cells);
                     self.moved |= to != at;
                     p.at = to;
-                    self.set_offset(i, (under.0 - to.0, under.1 - to.1));
+                    self.set_offset(held, (under.0 - to.0, under.1 - to.1));
                 }
                 self.grab = Some(grab);
                 if self.moved && !self.is_selected(id) {
@@ -484,8 +485,8 @@ impl<S: 'static> Schematic<S> {
                 let mut parts = m.parts.clone();
                 // With less motion a part let go is at its place at once.
                 if moving || !cx.reduced_motion() {
-                    for &(i, off) in &m.off {
-                        if let Some(p) = parts.get_mut(i) {
+                    for (id, off) in &m.off {
+                        if let Some(p) = parts.iter_mut().find(|p| p.id == *id) {
                             p.at = (p.at.0 + off.0, p.at.1 + off.1);
                         }
                     }
@@ -606,7 +607,10 @@ impl<S: 'static> Schematic<S> {
             && let Some(grab) = &m.grab
             && m.moved
         {
-            for p in grab.iter().filter_map(|&(i, ..)| m.parts.get(i)) {
+            for p in grab
+                .iter()
+                .filter_map(|(id, ..)| m.parts.iter().find(|p| p.id == *id))
+            {
                 let r = p.rect(cell);
                 list = list.child(
                     el().absolute()
@@ -950,10 +954,10 @@ mod tests {
         assert_eq!(m.parts[0].at, (2.0, 2.0));
         let near = |a: (f32, f32), b: (f32, f32)| (a.0 - b.0).hypot(a.1 - b.1) < 1e-4;
         assert!(
-            near(m.offset(0), (0.45, 0.0)),
+            near(m.offset("a"), (0.45, 0.0)),
             "under the pointer, on the sheet"
         );
-        assert!(near(m.offset(1), (0.0, -0.45)), "each up to its own edge");
+        assert!(near(m.offset("b"), (0.0, -0.45)), "each up to its own edge");
         m.drag_part("a", ev(DragPhase::Move, 200.0, 0.0), 20.0, (8, 4), false);
         assert_eq!(m.parts[0].at, (6.0, 1.0));
         assert_eq!(m.parts[1].at, (6.0, 1.0), "held at the right edge");
@@ -968,18 +972,18 @@ mod tests {
         m.drag_part("a", ev(DragPhase::End, 28.0, 0.0), 20.0, (8, 4), false);
         assert_eq!(m.parts[0].at, (2.0, 1.0));
         m.settle(0.02);
-        let on_the_way = m.offset(0).0;
+        let on_the_way = m.offset("a").0;
         assert!((0.1..0.4).contains(&on_the_way), "{on_the_way}");
         m.drag_part("a", ev(DragPhase::Start, 0.0, 0.0), 20.0, (8, 4), false);
         m.drag_part("a", ev(DragPhase::Move, 0.0, 0.0), 20.0, (8, 4), false);
-        assert!((m.offset(0).0 - on_the_way).abs() < 1e-4, "no jump");
+        assert!((m.offset("a").0 - on_the_way).abs() < 1e-4, "no jump");
         m.drag_part("a", ev(DragPhase::End, 0.0, 0.0), 20.0, (8, 4), false);
         m.settle(1.0);
         assert!(m.off.is_empty());
         // A key's step glides too.
         m.select("a", false);
         m.nudge(1.0, 0.0, (8, 4));
-        assert_eq!((m.parts[0].at, m.offset(0)), ((3.0, 1.0), (-1.0, 0.0)));
+        assert_eq!((m.parts[0].at, m.offset("a")), ((3.0, 1.0), (-1.0, 0.0)));
     }
 
     #[test]

@@ -62,6 +62,43 @@ fn the_ligature_is_one_glyph_until_ligatures_are_off_or_the_letters_are_spaced()
     assert!(near(width(&mut f, "fi", spaced), 16.0));
 }
 
+/// The font with another family name, the same length and the same PostScript name.
+fn renamed() -> Vec<u8> {
+    let mut font = FONT.to_vec();
+    let name = "Weft Features";
+    let wide: Vec<u8> = name.encode_utf16().flat_map(u16::to_be_bytes).collect();
+    for name in [name.as_bytes(), &wide] {
+        for at in 0..font.len() - name.len() {
+            if font[at..].starts_with(name) {
+                font[at + name.len() - 1] = b'z';
+            }
+        }
+    }
+    font
+}
+
+#[test]
+fn a_font_with_the_postscript_name_of_one_in_use_is_a_face_of_its_own() {
+    let mut f = fonts();
+    let face = |f: &mut FontSystem, family: &str| {
+        let runs = [TextRun {
+            range: 0..1,
+            style: TextStyle {
+                families: Arc::new(vec![family.to_string()]),
+                ..style(FontFeatures::NONE)
+            },
+        }];
+        f.layout("a", &runs, &LayoutOptions::default()).glyphs[0].font
+    };
+    let old = face(&mut f, "Weft Features");
+    f.register_font(renamed()).expect("the font loads");
+    let new = face(&mut f, "Weft Featurez");
+    assert_eq!(f.font_name(old), f.font_name(new));
+    assert_eq!(f.font_family(new), Some("Weft Featurez"));
+    // The key given out before still names its own.
+    assert_eq!(f.font_family(old), Some("Weft Features"));
+}
+
 #[test]
 fn discretionary_ligatures_are_off_until_asked_for() {
     let mut f = fonts();

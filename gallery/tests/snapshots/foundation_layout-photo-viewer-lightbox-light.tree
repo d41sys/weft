@@ -231,7 +231,7 @@ generic @0,0,1100,900
            generic @315,314,730,106
             generic @663,350,34,34
              image @672,359,16,16 deco
-         generic @314,431,732,80
+         generic #photo-viewer-gallery:strip @314,431,732,80 sc=0,0,0,0 end
           button #photo-viewer-gallery:strip-0 @314,431,176.75,80 lb="Harbour at dawn" tab
            generic @319,436,166.75,52
             generic @319,436,166.75,52
@@ -314,7 +314,7 @@ generic @0,0,1100,900
    generic @177,581.5,746,16
     text @177,581.5,620.4,16 t="← → to browse, Esc to close"
     text @807.4,583,115.6,13 t="5472 × 3648 · RAW"
-   generic @177,609.5,746,67
+   generic #photo-viewer-gallery:thumbs @177,609.5,746,67 sc=0,0,0,0 end
     button #photo-viewer-gallery:thumb-0 @177,609.5,180.25,67 lb="Harbour at dawn" tab
      generic @182,614.5,170.25,40
       generic @182,614.5,170.25,40

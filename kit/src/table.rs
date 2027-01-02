@@ -605,6 +605,8 @@ struct Shared<S> {
     style: TableStyle,
     page: usize,
     viewport: (f32, f32),
+    /// Whether the focus is on the table itself, not on something in it.
+    focused: bool,
 }
 
 impl<S: 'static> Shared<S> {
@@ -778,7 +780,8 @@ impl<S: 'static> Shared<S> {
                 a.scroll_into_view(self.header_key(model.active_col));
                 true
             }
-            "Space" | " " if !m.alt => {
+            // A header or a control in a cell has these keys for itself.
+            "Space" | " " if !m.alt && self.focused => {
                 let Some(p) = at else {
                     return false;
                 };
@@ -805,7 +808,7 @@ impl<S: 'static> Shared<S> {
                 self.selection_changed(s, a, before);
                 true
             }
-            "F2" => {
+            "F2" if self.focused => {
                 let Some(p) = at else {
                     return false;
                 };
@@ -817,7 +820,7 @@ impl<S: 'static> Shared<S> {
                     None => false,
                 }
             }
-            "Enter" if !m.shift && !m.alt && !m.cmd => {
+            "Enter" if self.focused && !m.shift && !m.alt && !m.cmd => {
                 let Some(p) = at else {
                     return false;
                 };
@@ -1572,6 +1575,7 @@ impl<S: 'static> Table<S> {
             .then(|| toolbar(cx, &key, &chrome, &self.columns, self.get_mut));
         let shared = Rc::new(Shared {
             key: key.clone(),
+            focused: cx.is_focused(&key),
             rows: Rows {
                 count: rows,
                 id: Rc::clone(&self.row_id),

@@ -118,6 +118,7 @@ impl Note {
                         .key(format!("{}:md{i}", self.key))
                         .ease(false);
                     md.push_str(&src);
+                    md.finish();
                     root = root.child(md.view(cx));
                 }
                 NoteBlock::Facts(pairs) => {

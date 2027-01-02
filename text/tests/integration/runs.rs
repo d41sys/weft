@@ -3,6 +3,7 @@
 
 use std::sync::Arc;
 
+use weft_base::TextWrap;
 use weft_text::{FontSystem, LayoutOptions, TextLayout, TextRun, TextStyle};
 
 fn style(no_break: bool) -> TextStyle {
@@ -91,6 +92,64 @@ fn a_run_kept_whole_that_is_wider_than_the_line_breaks_as_a_long_word_does() {
     );
     assert!(l.lines.len() > 1, "it does not run out of the line");
     assert!(l.lines.iter().all(|x| x.width <= 30.5), "{:?}", l.lines);
+}
+
+#[test]
+fn a_text_at_its_narrowest_is_not_broken_where_it_is_kept_together() {
+    let mut fonts = FontSystem::new();
+    for (text, no_break) in [
+        ("50\u{a0}%", false),
+        ("1\u{2007}000", false),
+        ("\u{4e2d}\u{a0}\u{6587}", false),
+        ("Friday 14 March, 17:30", true),
+    ] {
+        let runs = [TextRun {
+            range: 0..text.len(),
+            style: style(no_break),
+        }];
+        let natural = lay(&mut fonts, text, &runs, &LayoutOptions::default());
+        let opts = LayoutOptions {
+            max_width: Some(0.0),
+            wrap: TextWrap::WordsOnly,
+            ..LayoutOptions::default()
+        };
+        let narrow = lay(&mut fonts, text, &runs, &opts);
+        assert_eq!(narrow.lines.len(), 1, "{text:?}");
+        assert!((narrow.size.w - natural.size.w).abs() < 0.01, "{text:?}");
+    }
+}
+
+#[test]
+fn text_that_a_cut_line_hides_does_not_make_it_taller() {
+    let text = "small words that go on and on until the line ends, and then BIG ones";
+    let big = text.find("BIG").unwrap();
+    let mut fonts = FontSystem::new();
+    let opts = LayoutOptions {
+        max_width: Some(120.0),
+        max_lines: Some(1),
+        ellipsis: true,
+        ..LayoutOptions::default()
+    };
+    let plain = lay(&mut fonts, text, &whole(text), &opts);
+    let runs = [
+        TextRun {
+            range: 0..big,
+            style: style(false),
+        },
+        TextRun {
+            range: big..text.len(),
+            style: TextStyle {
+                size: 40.0,
+                ..style(false)
+            },
+        },
+    ];
+    let mixed = lay(&mut fonts, text, &runs, &opts);
+    assert!(mixed.truncated);
+    assert_eq!(mixed.lines[0].height, plain.lines[0].height);
+    assert_eq!(mixed.lines[0].baseline, plain.lines[0].baseline);
+    // The line still stands for all of the text.
+    assert_eq!(mixed.lines[0].range, 0..text.len());
 }
 
 #[test]

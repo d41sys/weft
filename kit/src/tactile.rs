@@ -711,7 +711,8 @@ impl<S: 'static> HoldToConfirm<S> {
         self
     }
 
-    /// Runs with `true` when the hold starts and `false` when it is let go.
+    /// Runs with `true` when the hold starts and `false` when it is let go, or once it has
+    /// lasted long enough and confirmed.
     pub fn on_hold(mut self, f: impl Fn(&mut S, &mut Act, bool) + 'static) -> Self {
         self.on_hold = Some(Rc::new(f));
         self
@@ -729,8 +730,11 @@ impl<S: 'static> HoldToConfirm<S> {
         let c = &t.colors;
         let key = self.key.as_str().to_string();
         let done = self.confirmed;
-        let held = self.holding && !done;
-        let lit = done || self.holding;
+        // A hold is the pointer's or, by the keys, the focused button's. In an overlay that
+        // takes no focus the pointer's has none. A flag left from a button that went away in
+        // the middle of a hold holds nothing.
+        let held = self.holding && !done && (cx.is_focused(&key) || cx.pointer_holds(&key));
+        let lit = done || held;
         // Reduced motion finishes a sweep at once, which would show the hold done before it
         // is: the fill then stays empty while held and is full only once confirmed.
         let full: f32 = if done || (held && !cx.reduced_motion()) {
@@ -823,12 +827,19 @@ impl<S: 'static> HoldToConfirm<S> {
             );
         if held && let Some(cb) = self.on_confirm.clone() {
             // The timer of the hold: it is in the view only while the button is held, so it
-            // runs once the whole duration has passed.
+            // runs once the whole duration has passed. The hold is then over, or the timer
+            // would run again for as long as the button stayed down.
+            let over = self.on_hold.clone();
             btn = btn.child(
                 el().key(format!("{key}:timer"))
                     .absolute()
                     .a11y_hidden(true)
-                    .on_interval_with(self.seconds, move |s, a| cb(s, a)),
+                    .on_interval_with(self.seconds, move |s, a| {
+                        cb(s, a);
+                        if let Some(hold) = &over {
+                            hold(s, a, false);
+                        }
+                    }),
             );
         }
         if let Some((action, hint)) = self.a11y {
@@ -850,7 +861,8 @@ impl<S: 'static> HoldToConfirm<S> {
                 // not reach the page (Space would scroll it).
                 .on_key_with(move |s, a, ev: &KeyEvent| match ev.key.as_str() {
                     "Enter" | "Space" | " " => {
-                        if !holding && !done {
+                        // A key still down after the hold is over starts no other.
+                        if !held && !done && !ev.repeat {
                             key_hold(s, a, true);
                         }
                         true
@@ -861,8 +873,9 @@ impl<S: 'static> HoldToConfirm<S> {
                     }
                     _ => false,
                 })
-                .on_focus_change_with(move |s, a, within| {
-                    if !within && held {
+                .on_focus_change_with(move |s, a, _| {
+                    // Lost, the hold ends; gained, a flag already up is a stale one.
+                    if holding && !done {
                         blur(s, a, false);
                     }
                 });

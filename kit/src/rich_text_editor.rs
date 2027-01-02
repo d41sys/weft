@@ -820,6 +820,7 @@ impl<S: 'static> RichTextEditor<S> {
         if showing.1 {
             let mut md: Markdown<S> = Markdown::new().key(format!("{k}:preview"));
             md.set(self.model.text());
+            md.finish();
             body = body.child(
                 card_frame(t, CardStyle::Panel, col())
                     .key(format!("{k}:preview-frame"))

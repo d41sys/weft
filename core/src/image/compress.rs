@@ -1,6 +1,8 @@
 //! A picture made smaller before it is sent or kept: read, scaled down to fit a size, written
 //! again as a PNG or a JPEG.
 
+use std::sync::Arc;
+
 use super::{decode, encode, jpeg};
 
 /// What [`compress`] writes.
@@ -39,15 +41,12 @@ pub enum CompressFormat {
 /// ```
 pub fn compress(bytes: &[u8], max_side: u32, format: CompressFormat) -> Result<Vec<u8>, String> {
     let max_side = max_side.max(1);
-    let decoded = decode::decode(bytes, max_side)?;
-    let level = &decoded.frames[0].levels[0];
-    let mut px = level.rgba.clone();
-    if level.bgra {
-        for p in px.chunks_exact_mut(4) {
-            p.swap(0, 2);
-        }
-    }
-    let (w, h, px) = fit(level.width, level.height, px, max_side);
+    let mut decoded = decode::decode_full(bytes, max_side)?;
+    let level = decoded.frames.swap_remove(0).levels.swap_remove(0);
+    let (w, h) = (level.width, level.height);
+    // Taken and not copied: a large photo has hundreds of megabytes of them.
+    let px = Arc::try_unwrap(level).map_or_else(|l| l.rgba.clone(), |l| l.rgba);
+    let (w, h, px) = fit(w, h, px, max_side);
     match format {
         CompressFormat::Png => encode::png(w, h, &px),
         CompressFormat::Jpeg { quality } => {
@@ -117,6 +116,15 @@ mod tests {
         assert_eq!(size_of(&small), (100, 40));
         let same = compress(&png, 1000, CompressFormat::Png).unwrap();
         assert_eq!(size_of(&same), (300, 120));
+    }
+
+    #[test]
+    fn a_picture_longer_than_a_screen_shows_keeps_its_size_when_it_is_allowed_to() {
+        let png = gradient(5000, 10);
+        let same = compress(&png, 6000, CompressFormat::Png).unwrap();
+        assert_eq!(size_of(&same), (5000, 10));
+        let less = compress(&png, 4500, CompressFormat::Png).unwrap();
+        assert_eq!(size_of(&less), (4500, 9));
     }
 
     fn size_of(bytes: &[u8]) -> (u32, u32) {

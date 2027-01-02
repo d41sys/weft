@@ -377,17 +377,14 @@ pub fn filter_emojis<'a>(
     category: Option<EmojiCategory>,
     query: &str,
 ) -> Vec<&'a EmojiItem> {
-    let q = query.trim().to_ascii_lowercase();
+    let q = query.trim().to_lowercase();
     if !q.is_empty() {
         items
             .iter()
             .filter(|it| {
                 it.glyph.contains(&q)
-                    || it.name.to_ascii_lowercase().contains(&q)
-                    || it
-                        .keywords
-                        .iter()
-                        .any(|kw| kw.to_ascii_lowercase().contains(&q))
+                    || it.name.to_lowercase().contains(&q)
+                    || it.keywords.iter().any(|kw| kw.to_lowercase().contains(&q))
             })
             .collect()
     } else if let Some(cat) = category {
@@ -735,7 +732,7 @@ impl<S: 'static> EmojiPicker<S> {
 
         // Recent strip when not searching
         if !searching && !self.recent.is_empty() {
-            let mut rec_row = row()
+            let mut rec_row = wrap_row()
                 .hover_group()
                 .w_full()
                 .align(Align::Center)
@@ -2052,6 +2049,16 @@ mod tests {
         // Non-empty query ignores active category and matches keywords case-insensitively
         let deploy = filter_emojis(&catalog, Some(EmojiCategory::Nature), "DEPLOY");
         assert!(deploy.iter().any(|e| e.name == "rocket"));
+
+        // Capitals outside ASCII match too.
+        let named = [EmojiItem::new(
+            "🍵",
+            "té verde",
+            EmojiCategory::Nature,
+            ["ÉTÉ"],
+        )];
+        assert_eq!(filter_emojis(&named, None, "TÉ").len(), 1);
+        assert_eq!(filter_emojis(&named, None, "été").len(), 1);
 
         // Non-matching query returns empty
         assert!(filter_emojis(&catalog, Some(EmojiCategory::Smileys), "zzzz-nope").is_empty());

@@ -1,6 +1,6 @@
 //! HEIC through the host's native decoder (`weft_platform::heic`).
 
-use super::decode::{MAX_PIXELS, MAX_SIDE};
+use super::decode::MAX_PIXELS;
 use super::decoded::Decoded;
 
 /// Whether the bytes are a HEIF container of the kinds a phone writes for HEVC pictures.
@@ -13,8 +13,9 @@ pub(crate) fn is_heic(bytes: &[u8]) -> bool {
         )
 }
 
-pub(crate) fn decode(bytes: &[u8], want: u32) -> Result<Decoded, String> {
-    let decoded = weft_platform::heic::decode(bytes, want, MAX_SIDE, MAX_PIXELS)?;
+/// The picture with its longest side at `want` px, or all it has, and no more than `most`.
+pub(crate) fn decode(bytes: &[u8], want: u32, most: u32) -> Result<Decoded, String> {
+    let decoded = weft_platform::heic::decode(bytes, want, most, MAX_PIXELS)?;
     Ok(Decoded::still(
         decoded.natural_size,
         decoded.bitmap_size,

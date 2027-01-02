@@ -12,7 +12,9 @@ use super::words::{TimeUnits, swapping};
 use crate::choice::Tone;
 use crate::containers::RollingText;
 use crate::effects::{CountdownModel, split_countdown};
-use crate::look::{Action, Travel, quick, scaled, slip_spring, switch_in, tone_ink, tone_tint};
+use crate::look::{
+    Action, Travel, graphemes, quick, scaled, slip_spring, switch_in, tone_ink, tone_tint,
+};
 use crate::typography::TypeSize;
 
 /// What a non-number is written as.
@@ -72,11 +74,12 @@ pub(crate) fn rolling<S>(cx: &Cx, key: &str, words: &str, face: Face) -> El<S> {
         .align(Align::Center)
         .shrink(0.0)
         .a11y_hidden(true);
-    let chars: Vec<char> = words.chars().collect();
-    let mut digits_after = chars.iter().filter(|c| c.is_numeric()).count();
-    for (i, &ch) in chars.iter().enumerate() {
-        let place = chars.len() - 1 - i;
-        let delay = if ch.is_numeric() {
+    let letters: Vec<&str> = graphemes(words).collect();
+    let is_figure = |g: &str| g.parse::<char>().is_ok_and(char::is_numeric);
+    let mut digits_after = letters.iter().filter(|g| is_figure(g)).count();
+    for (i, &ch) in letters.iter().enumerate() {
+        let place = letters.len() - 1 - i;
+        let delay = if is_figure(ch) {
             digits_after -= 1;
             match digits_after {
                 0 => 0.08,
@@ -86,7 +89,7 @@ pub(crate) fn rolling<S>(cx: &Cx, key: &str, words: &str, face: Face) -> El<S> {
         } else {
             0.0
         };
-        let glyph = text(ch.to_string())
+        let glyph = text(ch)
             .font_size(face.size)
             .line_height(cell)
             .weight(face.weight)
@@ -115,7 +118,7 @@ pub(crate) fn rolling<S>(cx: &Cx, key: &str, words: &str, face: Face) -> El<S> {
             .justify(Justify::Center)
             .child(glyph);
         // A space on its own is measured as nothing, so it is given its width.
-        line = line.child(if ch == ' ' {
+        line = line.child(if ch == " " {
             slot.w((face.size * 0.28).round())
         } else {
             slot

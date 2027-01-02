@@ -244,6 +244,26 @@ fn an_agent_that_ends_says_so_and_is_tried_again() {
 }
 
 #[test]
+fn an_agent_that_does_not_greet_is_let_go_and_another_is_tried() {
+    let state = Chat::new(Link::Demo(Demo::new()), PathBuf::from(crate::demo::FOLDER));
+    let mut rt = Runtime::new(state, view, (1100.0, 760.0), 1.0, false);
+    rt.update(|s, _| s.connect());
+    let hello = demo(&rt).heard.last().expect("a greeting")["id"].clone();
+    say(&mut rt, "Go");
+    rt.update(|s, a| s.heard(&json!({"id": hello, "error": {"message": "Too old"}}), a));
+    assert!(!rt.state().busy());
+    assert_eq!(faults(&rt), ["Too old"]);
+    assert!(matches!(rt.state().link, Link::Off));
+    rt.update(|s, _| {
+        s.link = Link::Demo(Demo::new());
+        s.connect();
+        s.retry();
+    });
+    play(&mut rt);
+    assert_eq!(sent(&rt, "session/prompt")[0]["prompt"][0]["text"], "Go");
+}
+
+#[test]
 fn an_error_of_a_turn_is_shown_with_its_details() {
     let mut rt = app();
     say(&mut rt, "Go");
@@ -290,6 +310,23 @@ fn a_new_name_goes_to_the_agent_and_the_list() {
     });
     assert_eq!(sent(&rt, "session/set_title")[0]["title"], "Stable sorts");
     assert!(titles(&rt).iter().any(|(title, _)| title == "Stable sorts"));
+}
+
+#[test]
+fn a_name_the_agent_does_not_take_is_taken_back() {
+    let mut rt = app();
+    rt.update(|s, a| s.go("sort", a));
+    play(&mut rt);
+    rt.update(|s, a| {
+        s.rename = Some("Stable sorts".into());
+        s.renamed(a);
+    });
+    let asked = demo(&rt).heard.last().expect("a name")["id"].clone();
+    rt.update(|s, a| s.heard(&json!({"id": asked, "error": {"message": "Read only"}}), a));
+    assert_eq!(rt.state().talk().title, "Why merge sort is stable");
+    assert_eq!(faults(&rt), ["Read only"]);
+    let named = |name: &str| titles(&rt).iter().any(|(title, _)| title == name);
+    assert!(named("Why merge sort is stable") && !named("Stable sorts"));
 }
 
 /// The agent asks about the call `id`, as omp 19.9 does for an edit: it says no kind.

@@ -344,6 +344,11 @@ pub fn run(cmd: Cmd) -> Result<(), String> {
             weft_path,
         } => {
             let parent = dir.unwrap_or_else(|| PathBuf::from("."));
+            // It is given from here, and Cargo reads it from inside the new crate.
+            let weft_path = weft_path
+                .map(std::path::absolute)
+                .transpose()
+                .map_err(|e| format!("cannot resolve --weft-path: {e}"))?;
             let created = scaffold_project(&parent, &name, kit, md, weft_path.as_deref())?;
             println!("Created Weft project at {}", created.display());
             Ok(())
@@ -786,10 +791,17 @@ fn run_check(root: Option<&Path>, fast: bool) -> Result<(), String> {
         &root,
         "cargo clippy",
         "cargo",
-        &["clippy", "--all-targets", "--", "-D", "warnings"],
+        &[
+            "clippy",
+            "--workspace",
+            "--all-targets",
+            "--",
+            "-D",
+            "warnings",
+        ],
     )?;
     if !fast {
-        run_step(&root, "cargo test", "cargo", &["test"])?;
+        run_step(&root, "cargo test", "cargo", &["test", "--workspace"])?;
     }
     eprintln!("weft check: all checks passed.");
     Ok(())

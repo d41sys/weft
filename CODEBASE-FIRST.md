@@ -61,6 +61,8 @@ Regenerating a golden records whatever the code does now, right or wrong. So:
    cd core && WEFT_UPDATE_SNAPSHOTS=1 cargo run --locked -p weft-core --example hello -- --script scripts/hello.weft
    ```
 
+   Or take them from CI, which needs no build here: push, and when `check` is red for the snapshots alone run `scripts/take-snapshots.sh`. It puts the pictures and trees that run drew, on both text engines, in the place of the goldens they did not match.
+
 4. **Read the tree diff** (`git diff -U0 -- '*.tree'`) and sort every changed line by cause. A line that fits no explained cause stops the work.
 5. **Look at pictures** for each cause, at full size. A match judged from a scaled-down picture is not evidence; the tree is.
 6. **Run the tests again without the variable.**
@@ -96,7 +98,7 @@ It has a `MEANT` of its own. Its clock is its own too, so it says nothing of how
 ## When the gate is already red
 
 1. Prove the failure was there before your change: read the CI log of the same commit (`gh run list --commit <sha>`), or run a clean worktree. Without that evidence, treat it as yours.
-2. Get the whole picture before fixing, once: `cargo test --workspace --locked --no-fail-fast`. The default run stops at the first failing binary. Keep its output, then rerun only the tests that failed (`cargo test -p <crate> <name>`) until they pass.
+2. Get the whole picture before fixing, once: `make -k check`, as CI runs it, goes on after a step that fails. Keep its output, then rerun only the tests that failed (`cargo test -p <crate> <name>`) until they pass.
 3. A yanked or vulnerable crate turns the gate red with no change to the code. Update only those crates (`cargo update -p <crate>`), in a commit of its own.
 4. A risk that is accepted is written in `deny.toml` with its reason, and approved by the owner. A whole class of checks is never switched off.
 5. `No space left on device` says nothing about the code. Free the space, discard that run, and run again.

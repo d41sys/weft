@@ -254,7 +254,7 @@ generic @0,0,1100,900
        text @301,229,758,18 t="The first press arms it; it then asks, with a confirm and a cancel beside it."
       generic @301,259,758,66
        generic @301,259,758,66
-        button #confirm-button-branch @301,259,142.91,36 lb="Delete branch" tab
+        button #confirm-button-branch @301,259,142.91,36 lb="Delete branch" foc tab
          image @318,269,16,16 deco
          text @340,269,86.91,16 t="Delete branch"
         text #confirm-button-note @301,307,63.6,18 t="Confirmed"

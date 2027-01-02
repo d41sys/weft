@@ -211,6 +211,33 @@ fn a_pasted_international_number_chooses_its_country() {
 }
 
 #[test]
+fn a_phone_number_is_shown_whole_and_keeps_a_zero_that_a_deletion_brought_forward() {
+    let digits = |rt: &mut Runtime<App>| -> String {
+        value(rt, "phone:input")
+            .chars()
+            .filter(char::is_ascii_digit)
+            .collect()
+    };
+    // Nine digits in a country whose numbers have eight, and then digits that fit.
+    for (number, left) in [("902345678", "02345678"), ("90234567", "0234567")] {
+        let mut phone = PhoneModel::new("SG");
+        phone.set_number(number);
+        let mut rt = run(
+            phone_field,
+            App {
+                phone,
+                ..App::default()
+            },
+        );
+        assert_eq!(digits(&mut rt), number);
+        rt.focus("phone:input");
+        tap(&mut rt, "Home");
+        tap(&mut rt, "Delete");
+        assert_eq!(digits(&mut rt), left, "{number}");
+    }
+}
+
+#[test]
 fn an_address_takes_only_what_an_address_has() {
     let mut rt = run(
         |s, cx| {

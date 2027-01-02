@@ -190,3 +190,15 @@ fn text_does_not_jump_back_when_the_closer_arrives() {
         last = now;
     }
 }
+
+#[test]
+fn a_finished_text_holds_nothing_back() {
+    let mut md = markdown();
+    md.push_str("|x| is the absolute value");
+    assert_eq!(md.plain_text(), "", "it may be a table that is on its way");
+    md.finish();
+    assert_eq!(md.plain_text(), "|x| is the absolute value");
+    md.push_str(" and **more");
+    md.finish();
+    assert!(md.plain_text().contains("**more"), "{}", md.plain_text());
+}

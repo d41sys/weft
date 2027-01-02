@@ -1106,7 +1106,9 @@ impl<S: 'static> Calendar<S> {
         let get = self.get;
         let id = id.to_string();
         let tell = self.on_change.clone();
-        el.on_drag_with(move |s, a, ev| {
+        // The event moves to another day's cell as it is dragged: the handler of the press hears it
+        // to the end.
+        el.on_drag_from_press(move |s, a, ev| {
             if get(s).drag_event(&id, grip, ev, step)
                 && let Some(f) = &tell
             {

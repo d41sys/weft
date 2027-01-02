@@ -53,7 +53,7 @@ pub struct ClipboardItem {
     /// Set by the reader when a form was left unread because it was over `CLIPBOARD_LIMIT`.
     pub oversized: bool,
     /// When set, the host marks the pasteboard item as concealed/transient so clipboard history
-    /// managers and Universal Clipboard do not persist it.
+    /// managers and Universal Clipboard do not persist it. Only macOS does so today.
     pub concealed: bool,
 }
 
@@ -348,7 +348,7 @@ fn tag(html: &str, i: usize, gap: &mut Gap, pre: &mut u32) -> usize {
     let name_end = name_start
         + b[name_start..]
             .iter()
-            .take_while(|c| c.is_ascii_alphanumeric())
+            .take_while(|c| !is_tag_name_end(Some(c)))
             .count();
     let name = &html[name_start..name_end];
     let after = end_of_tag(b, name_end);
@@ -886,6 +886,14 @@ mod tests {
             html_to_text("&lt;script&gt;x&lt;/script&gt;"),
             "<script>x</script>"
         );
+    }
+
+    #[test]
+    fn an_element_whose_name_begins_as_a_dropped_one_is_kept() {
+        for name in ["svg-icon", "title-bar", "head-x", "style_guide"] {
+            let html = format!("a<{name}>b</{name}>c <{name}/>d");
+            assert_eq!(html_to_text(&html), "abc d", "{name}");
+        }
     }
 
     #[test]

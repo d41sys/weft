@@ -162,6 +162,22 @@ fn a_shown_video_opens_and_its_first_frame_is_drawn_before_it_plays() {
 }
 
 #[test]
+fn a_video_whose_size_a_command_finds_out_gets_its_box() {
+    // A view that shows the video and asks nothing of it, so that only its size moves the layout.
+    fn bare(clip: &Video, _: &Cx) -> El<Video> {
+        col().child(video::<Video>(clip).key("video"))
+    }
+    let clip = Video::from_bytes(vec![0; 4], "mp4");
+    let mut rt = Runtime::new(clip, bare, (400.0, 400.0), 1.0, false);
+    rt.frame();
+    rt.update(|clip, a| a.video_play(clip));
+    rt.advance(0.05);
+    rt.frame();
+    let r = rt.rect_of("video").unwrap();
+    assert_eq!((r.w, r.h), (64.0, 36.0));
+}
+
+#[test]
 fn frames_arrive_while_it_plays_into_one_stream_and_stop_when_it_pauses() {
     let mut rt = app();
     let first = images(&mut rt)[0].1.clone();

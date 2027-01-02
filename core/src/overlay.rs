@@ -72,6 +72,8 @@ pub(crate) struct OverlaySpec {
     /// The element with this key, and what is in it, still answers the pointer while the
     /// overlay is open: the bar a menu drops from, whose other buttons open their menus on hover.
     pub hover_through: Option<Key>,
+    /// The overlay it was written in, if it was in one (`lift`).
+    pub owner: Option<Key>,
 }
 
 /// Where an overlay was put: the side of its anchor it is on, and where the anchor was.
@@ -138,6 +140,7 @@ pub fn overlay<S>() -> El<S> {
         press_through: false,
         submenu: None,
         hover_through: None,
+        owner: None,
     }));
     e
 }
@@ -326,7 +329,8 @@ impl Props {
 
 /// Takes the overlays out of where they were written, in the order they are met (one inside
 /// another comes after the ones that are not, so it is above them), and returns them. An
-/// overlay that is the root itself stays where it is.
+/// overlay that is the root itself stays where it is. One with no key gets one, and each is told
+/// the key of the one it was in (`OverlaySpec::owner`).
 ///
 /// A submenu is taken out only when `open` says its item has it open; its item is told so for
 /// tools (expanded or not), and a submenu that is not open is left out.
@@ -335,7 +339,18 @@ pub(crate) fn lift(root: &mut RawEl, open: &dyn Fn(&Key) -> bool) -> Vec<RawEl> 
     let mut queue = std::collections::VecDeque::new();
     queue.extend(extract(root, open));
     while let Some(mut el) = queue.pop_front() {
-        queue.extend(extract(&mut el, open));
+        let n = done.len();
+        let key = el
+            .props
+            .key
+            .get_or_insert_with(|| Key::from(format!("overlay#{n}")))
+            .clone();
+        queue.extend(extract(&mut el, open).into_iter().map(|mut inner| {
+            if let Some(o) = inner.props.overlay.as_deref_mut() {
+                o.owner = Some(key.clone());
+            }
+            inner
+        }));
         done.push(el);
     }
     done

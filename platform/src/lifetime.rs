@@ -126,8 +126,8 @@ mod imp {
 mod imp {
     use std::sync::{Arc, Mutex};
 
-    use std::cell::RefCell;
-    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::cell::{Cell, RefCell};
+    use std::time::{Duration, Instant};
 
     use objc2::encode::Encode;
     use objc2::rc::Retained;
@@ -139,10 +139,13 @@ mod imp {
 
     thread_local! {
         static QUIT: RefCell<Option<QuitHook>> = const { RefCell::new(None) };
+        /// When the workspace last said that the machine powers off or the person logs out.
+        static POWER_OFF: Cell<Option<Instant>> = const { Cell::new(None) };
     }
 
-    /// The workspace said the machine is powering off or the person is logging out.
-    static POWERING_OFF: AtomicBool = AtomicBool::new(false);
+    /// How long that says why a quit with no reason of its own is asked for. Nothing says that
+    /// the system gave it up, as it does when any program refuses.
+    const POWER_OFF_HOLDS: Duration = Duration::from_secs(120);
 
     const NS_TERMINATE_CANCEL: usize = 0;
     const NS_TERMINATE_NOW: usize = 1;
@@ -162,13 +165,14 @@ mod imp {
         }
     }
 
-    fn reason() -> QuitReason {
-        let code = quit_reason_code().map(|c| c.to_be_bytes());
-        match code.as_ref().map(|c| &c[..]) {
+    /// Why a quit is asked for: the reason it came with, `code`, or else that the system said
+    /// `since` ago that it powers off.
+    fn reason(code: Option<u32>, since: Option<Duration>) -> QuitReason {
+        match code.map(u32::to_be_bytes).as_ref().map(|c| &c[..]) {
             Some(b"logo" | b"rlgo") => QuitReason::Logout,
             Some(b"shut") => QuitReason::Shutdown,
             Some(b"rest") => QuitReason::Restart,
-            _ if POWERING_OFF.load(Ordering::Relaxed) => QuitReason::Shutdown,
+            _ if since.is_some_and(|d| d < POWER_OFF_HOLDS) => QuitReason::Shutdown,
             _ => QuitReason::User,
         }
     }
@@ -176,8 +180,13 @@ mod imp {
     /// `applicationShouldTerminate:`: the application is asked whether it may end.
     extern "C" fn should_terminate(_: *mut AnyObject, _: Sel, _: *mut AnyObject) -> usize {
         let hook = QUIT.with(|q| q.borrow().clone());
+        let since = POWER_OFF.get().map(|at| at.elapsed());
         match hook {
-            Some(hook) if !hook(reason()) => NS_TERMINATE_CANCEL,
+            Some(hook) if !hook(reason(quit_reason_code(), since)) => {
+                // The system gives up what it was about: the next quit is not for that.
+                POWER_OFF.set(None);
+                NS_TERMINATE_CANCEL
+            }
             _ => NS_TERMINATE_NOW,
         }
     }
@@ -185,7 +194,7 @@ mod imp {
     pub(super) fn on_quit_request(hook: QuitHook) {
         QUIT.with(|q| *q.borrow_mut() = Some(hook));
         crate::power::observe("NSWorkspaceWillPowerOffNotification", || {
-            POWERING_OFF.store(true, Ordering::Relaxed);
+            POWER_OFF.set(Some(Instant::now()));
         });
         // SAFETY: the function has the arguments and result of the selector.
         let imp: unsafe extern "C-unwind" fn() = unsafe {
@@ -238,6 +247,40 @@ mod imp {
             types,
             imp,
         }]);
+    }
+
+    #[cfg(test)]
+    mod mac_tests {
+        use super::*;
+
+        #[test]
+        fn a_quit_after_a_refused_one_is_not_for_the_same_shutdown() {
+            let asked = std::rc::Rc::new(RefCell::new(Vec::new()));
+            let heard = std::rc::Rc::clone(&asked);
+            let hook: QuitHook = std::rc::Rc::new(move |reason| {
+                heard.borrow_mut().push(reason);
+                false
+            });
+            QUIT.with(|q| *q.borrow_mut() = Some(hook));
+            POWER_OFF.set(Some(Instant::now()));
+            for _ in 0..2 {
+                let null = std::ptr::null_mut();
+                let answer = should_terminate(null, sel!(applicationShouldTerminate:), null);
+                assert_eq!(answer, NS_TERMINATE_CANCEL);
+            }
+            assert_eq!(*asked.borrow(), [QuitReason::Shutdown, QuitReason::User]);
+        }
+
+        #[test]
+        fn a_shutdown_another_program_refused_is_forgotten() {
+            let code = |c: &[u8; 4]| Some(u32::from_be_bytes(*c));
+            let (soon, late) = (Duration::from_secs(5), POWER_OFF_HOLDS);
+            assert_eq!(reason(None, Some(soon)), QuitReason::Shutdown);
+            assert_eq!(reason(None, Some(late)), QuitReason::User);
+            assert_eq!(reason(None, None), QuitReason::User);
+            assert_eq!(reason(code(b"rest"), None), QuitReason::Restart);
+            assert_eq!(reason(code(b"logo"), Some(soon)), QuitReason::Logout);
+        }
     }
 }
 

@@ -140,15 +140,12 @@ impl ValueFormat {
             return String::new();
         }
         match self {
-            ValueFormat::Plain => plain_value(v),
+            ValueFormat::Plain => cx.number(v, plain_decimals(v)),
             ValueFormat::Number(d) => cx.number(v, *d),
             ValueFormat::Compact => {
                 let (scaled, suffix) = compact_parts(v);
-                let decimals = if scaled.abs() < 10.0 && scaled.fract().abs() > 0.05 {
-                    1
-                } else {
-                    0
-                };
+                let tenths = (scaled * 10.0).round() / 10.0;
+                let decimals = usize::from(tenths.abs() < 10.0 && tenths.fract() != 0.0);
                 format!("{}{suffix}", cx.number(scaled, decimals))
             }
             ValueFormat::Percent(d) => cx.percent(v, *d),
@@ -168,26 +165,33 @@ impl ValueFormat {
     }
 }
 
-/// `v` scaled down to the largest of thousands, millions, billions and trillions it reaches,
-/// with the letter that says which.
+/// `v` scaled down to the largest of thousands, millions, billions and trillions it reaches
+/// once rounded, with the letter that says which.
 pub fn compact_parts(v: f64) -> (f64, &'static str) {
     let a = v.abs();
     for (step, suffix) in [(1e12, "T"), (1e9, "B"), (1e6, "M"), (1e3, "K")] {
-        if a >= step {
+        // From here on it would be written as 1000 of the step below.
+        if a >= step * 0.9995 {
             return (v / step, suffix);
         }
     }
     (v, "")
 }
 
-/// Whole numbers plain, fractions with one or two places.
-pub(crate) fn plain_value(v: f64) -> String {
-    if (v.round() - v).abs() < 1e-3 {
-        format!("{v:.0}")
+/// The places of a plain number: none for a whole one, one or two for a fraction, and for one
+/// under a hundredth as many as show its first digit, and a second where there is one.
+fn plain_decimals(v: f64) -> usize {
+    let size = v.abs();
+    if (1e-6..0.01).contains(&size) {
+        let first = (-size.log10()).ceil() as usize;
+        let digit = size * 10f64.powi(first as i32);
+        first + usize::from((digit - digit.round()).abs() > 0.05)
+    } else if (v.round() - v).abs() < 1e-3 {
+        0
     } else if (v * 10.0 - (v * 10.0).round()).abs() < 1e-2 {
-        format!("{v:.1}")
+        1
     } else {
-        format!("{v:.2}")
+        2
     }
 }
 
@@ -599,6 +603,33 @@ mod tests {
         assert_eq!(compact_parts(-3_500.0), (-3.5, "K"));
         assert_eq!(compact_parts(999.0), (999.0, ""));
         assert_eq!(compact_parts(2e12).1, "T");
+    }
+
+    #[test]
+    fn a_short_number_is_never_written_as_a_thousand_of_the_step_below() {
+        let theme = Theme::light();
+        let cx = Cx::new(&theme, (100.0, 100.0), 1.0, false);
+        let short = |v: f64| ValueFormat::Compact.format(&cx, v);
+        assert_eq!(short(999.4), "999");
+        assert_eq!(short(999.6), "1K");
+        assert_eq!(short(999_949.0), "1M");
+        assert_eq!(short(-999_600_000.0), "-1B");
+        // Nor with a place that says nothing.
+        assert_eq!(short(9_960.0), "10K");
+        assert_eq!(short(2_060.0), "2.1K");
+    }
+
+    #[test]
+    fn a_small_plain_number_shows_its_first_figures() {
+        let theme = Theme::light();
+        let cx = Cx::new(&theme, (100.0, 100.0), 1.0, false);
+        let plain = |v: f64| ValueFormat::Plain.format(&cx, v);
+        assert_eq!(plain(0.004), "0.004");
+        assert_eq!(plain(-0.0025), "-0.0025");
+        assert_eq!(plain(0.0004), "0.0004");
+        assert_eq!(plain(0.05), "0.05");
+        assert_eq!(plain(1e-12), "0");
+        assert_eq!(plain(0.0), "0");
     }
 
     #[test]

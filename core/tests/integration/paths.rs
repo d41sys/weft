@@ -3,7 +3,9 @@
 
 use serde_json::Value;
 use weft_core::motion::Motion;
-use weft_core::{Cap, Color, Cx, El, Path, Point, Rect, Runtime, Transition, col, el, path, text};
+use weft_core::{
+    Cap, Color, Cx, El, Path, Point, Rect, Repeat, Runtime, Transition, col, el, path, text,
+};
 use weft_gfx::{Cmd, DisplayList, Paint, Seg};
 
 struct S {
@@ -300,4 +302,83 @@ fn a_stretched_path_rounds_its_corners_by_screen_px_however_far_it_is_stretched(
     // The first corner is at (50, 0): the cut starts 4 px before it and ends 4 px below it.
     assert_eq!(corners[0], (Point::new(46.0, 0.0), Point::new(50.0, 4.0)));
     assert_eq!(corners[1], (Point::new(50.0, 46.0), Point::new(54.0, 50.0)));
+}
+
+#[test]
+fn reduced_motion_leaves_a_line_that_draws_itself_over_and_over_whole() {
+    fn view(_: &S, _: &Cx) -> El<S> {
+        col().child(
+            path(Path::circle(Point::new(50.0, 50.0), 40.0))
+                .key("ring")
+                .size(100.0, 100.0)
+                .path_stroke(Color::BLACK, 4.0)
+                .enter(
+                    Transition::new(Motion::linear(1.0).repeat(Repeat::Forever, true)).draw(0.0),
+                ),
+        )
+    }
+    let mut rt = rt(view);
+    rt.frame();
+    rt.advance(0.25);
+    assert!(trim_of(&mut rt).1 < 0.5);
+    rt.set_reduced_motion(true);
+    rt.frame();
+    assert_eq!(trim_of(&mut rt), (0.0, 1.0));
+}
+
+/// The segments of the one path `view` draws.
+fn drawn_segments(view: fn(&S, &Cx) -> El<S>) -> Vec<Seg> {
+    let mut rt = rt(view);
+    let list = rt.frame().clone();
+    let Cmd::Path { path, .. } = paths(&list)[0] else {
+        unreachable!()
+    };
+    path.segments().to_vec()
+}
+
+#[test]
+fn a_path_in_small_units_rounds_its_corners_by_screen_px() {
+    let segs = drawn_segments(|_, _| {
+        let mut corner = Path::new();
+        corner
+            .move_to(Point::new(0.0, 0.0))
+            .line_to(Point::new(1.0, 0.0))
+            .line_to(Point::new(1.0, 1.0));
+        el().child(
+            path(corner)
+                .view_box(Rect::new(0.0, 0.0, 1.0, 1.0))
+                .path_round_corners(10.0)
+                .size(200.0, 200.0)
+                .path_stroke(Color::BLACK, 2.0),
+        )
+    });
+    // 10 px of 200 are a twentieth of the path's one unit.
+    let near = |a: Point, x: f32, y: f32| (a.x - x).abs() < 1e-4 && (a.y - y).abs() < 1e-4;
+    assert!(
+        segs.iter().any(|s| matches!(s, Seg::Quad(c, p)
+            if near(*c, 1.0, 0.0) && near(*p, 1.0, 0.05))),
+        "{segs:?}"
+    );
+}
+
+#[test]
+fn a_line_after_a_close_is_kept_when_corners_are_rounded() {
+    let segs = drawn_segments(|_, _| {
+        let mut p = Path::new();
+        p.move_to(Point::new(0.0, 0.0))
+            .line_to(Point::new(40.0, 0.0))
+            .line_to(Point::new(40.0, 40.0))
+            .close()
+            .line_to(Point::new(0.0, 80.0));
+        el().child(
+            path(p)
+                .path_round_corners(4.0)
+                .size(80.0, 80.0)
+                .path_stroke(Color::BLACK, 2.0),
+        )
+    });
+    assert!(
+        matches!(segs[..], [.., Seg::Close, Seg::Line(p)] if p == Point::new(0.0, 80.0)),
+        "{segs:?}"
+    );
 }

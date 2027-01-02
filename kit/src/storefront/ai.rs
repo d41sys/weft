@@ -240,10 +240,14 @@ impl<S: 'static> SourceStack<S> {
                 .border(1.5, c.raised)
                 .a11y_hidden(true)
                 .child(
-                    text(derive_initials(&s.site).chars().take(1).collect::<String>())
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.bold)
-                        .color(tone_ink(t, tone)),
+                    text(
+                        crate::look::graphemes(&derive_initials(&s.site))
+                            .take(1)
+                            .collect::<String>(),
+                    )
+                    .font_size(t.text.xs.size)
+                    .weight(t.text.weight.bold)
+                    .color(tone_ink(t, tone)),
                 )
         };
         let mut marks = row().shrink(0.0).a11y_hidden(true);

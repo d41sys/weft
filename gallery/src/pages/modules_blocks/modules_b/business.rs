@@ -740,6 +740,10 @@ pub fn payment_method_card(s: &App, cx: &Cx) -> El<App> {
                     cx,
                     [
                         PaymentMethodCard::new("pay", cards(), b.pay_default.clone(), b.pay_adding)
+                            .add_note(
+                                "Tokenized billing vault ready",
+                                "New corporate cards are verified via 3DS and stored without raw PAN retention.",
+                            )
                             .on_select(|s: &mut App, _, id| {
                                 let b = bz(s);
                                 b.pay_note = format!("Default: {id}");
@@ -773,6 +777,7 @@ pub fn payment_method_card(s: &App, cx: &Cx) -> El<App> {
     s.adding,
 )
 .on_select(|s: &mut App, _, id| s.default = id)
+.add_note("Tokenized billing vault ready", "New corporate cards are verified via 3DS…")
 .on_toggle_add(|s: &mut App, _| s.adding = !s.adding)
 .build(cx)"#,
             )

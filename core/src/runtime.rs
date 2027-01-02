@@ -206,6 +206,12 @@ pub(crate) struct CollectTree<'a> {
     pub(crate) trails: &'a Trails,
 }
 
+/// What a handler asked that is done when a layout is over, and may bring about another.
+enum AfterLayout {
+    Zoom(Key, Option<f32>),
+    CaretBrowsing(bool),
+}
+
 /// Type-erased core of [`Runtime`].
 ///
 /// Holds the entire layout, painting, input, accessibility and animation machinery once per crate
@@ -293,6 +299,10 @@ pub struct RuntimeCore {
     pending_selects: Vec<(Key, usize, usize)>,
     /// Marks handlers asked to put in a field, once the view has run with their change.
     pending_marks: Vec<(Key, String, weft_edit::Mark)>,
+    /// Misspelled words handlers asked to replace, as `pending_marks`.
+    pending_words: Vec<(Key, std::ops::Range<usize>, String)>,
+    /// What handlers asked that needs a layout to be over.
+    after_layout: Vec<AfterLayout>,
     /// What handlers asked of the search, waiting for a layout.
     find_reqs: Vec<finding::FindReq>,
     /// The search that is on, if one is.
@@ -834,6 +844,8 @@ impl RuntimeCore {
             pending_focus: None,
             pending_selects: Vec::new(),
             pending_marks: Vec::new(),
+            pending_words: Vec::new(),
+            after_layout: Vec::new(),
             find_reqs: Vec::new(),
             find: None,
             find_handler: None,
@@ -1187,19 +1199,20 @@ impl RuntimeCore {
     /// that is no number (NaN, infinite) or not after now moves nothing.
     pub fn advance(&mut self, seconds: f32) {
         let asked = self.delays_asked;
-        self.run_proxied();
-        if seconds.is_finite() && seconds > 0.0 {
-            // The step went by before these were asked for.
-            for d in &mut self.delays {
-                d.put_off(asked, seconds);
-            }
-        }
+        let woken = self.run_proxied() > 0;
         if seconds > 0.0 {
             self.row_budget.begin(self.stats.texts_shaped);
         }
         self.ensure_layout();
         if !seconds.is_finite() || seconds <= 0.0 {
             return;
+        }
+        // The step went by before these were asked for.
+        for d in &mut self.delays {
+            d.put_off(asked, seconds);
+        }
+        if woken {
+            self.start_new_timers(seconds);
         }
         self.see();
         if self.trace.is_some() && self.is_animating() {
@@ -2346,7 +2359,8 @@ impl RuntimeCore {
     }
 
     /// Does what a handler asked, in the order it asked. None of it moves or removes a node, so
-    /// it is safe in the middle of input that holds indices into the nodes.
+    /// it is safe in the middle of input that holds indices into the nodes: what needs a layout
+    /// waits for the next one (`after_layout`).
     fn apply(&mut self, act: Act) {
         for request in act.into_requests() {
             match request {
@@ -2427,7 +2441,7 @@ impl RuntimeCore {
                 Request::CopyPicture(picture) => {
                     self.copy_picture(&picture);
                 }
-                Request::Zoom(key, scale) => self.zoom_request(key, scale),
+                Request::Zoom(key, scale) => self.ask_after_layout(AfterLayout::Zoom(key, scale)),
                 Request::FileAction(what, path) => self.file_action(what, path),
                 Request::CopySelection { markdown } => {
                     self.copy_selected(markdown);
@@ -2437,7 +2451,8 @@ impl RuntimeCore {
                     self.pending_marks.push((key, text, mark));
                 }
                 Request::ReplaceWord(key, range, text) => {
-                    self.replace_word(key.as_str(), range, &text);
+                    self.pending_words.push((key, range, text));
+                    self.list = None;
                 }
                 Request::Frame => self.list = None,
                 Request::OpenPanel(tag, options) => {
@@ -2464,7 +2479,9 @@ impl RuntimeCore {
                 Request::Badge(label) => self.ask_app(AppRequest::Badge(label)),
                 Request::Title(title) => self.set_title(title),
                 Request::RepresentedFile(path, edited) => self.set_represented_file(path, edited),
-                Request::CaretBrowsing(on) => self.set_caret_browsing(on),
+                Request::CaretBrowsing(on) => {
+                    self.ask_after_layout(AfterLayout::CaretBrowsing(on));
+                }
                 Request::Announce(text, live) => self.announce(text, live),
                 Request::Video(call) => self.video_asked(*call),
                 Request::Sound(call) => self.sound_asked(*call),
@@ -2495,12 +2512,35 @@ impl RuntimeCore {
     }
 
     /// At the end of an input: a focus request that waited for the view is met now, so that
-    /// `focused` is right when the call returns. (Not earlier, while the input still holds
-    /// indices into the nodes the view is about to replace.)
+    /// `focused` is right when the call returns, and so is what else its handlers asked that
+    /// needs a layout. (Not earlier, while the input still holds indices into the nodes the view
+    /// is about to replace.)
     fn settle_focus(&mut self) {
-        if self.pending_focus.is_some() {
+        if self.pending_focus.is_some()
+            || !self.pending_words.is_empty()
+            || !self.after_layout.is_empty()
+        {
             self.ensure_layout();
         }
+    }
+
+    fn ask_after_layout(&mut self, what: AfterLayout) {
+        self.after_layout.push(what);
+        // A frame is due even when the handler changed nothing else.
+        self.list = None;
+    }
+
+    /// Does what waited for a layout. True when there was something.
+    fn do_after_layout(&mut self) -> bool {
+        let asked = std::mem::take(&mut self.after_layout);
+        let some = !asked.is_empty();
+        for what in asked {
+            match what {
+                AfterLayout::Zoom(key, scale) => self.zoom_request(key, scale),
+                AfterLayout::CaretBrowsing(on) => self.set_caret_browsing(on),
+            }
+        }
+        some
     }
 
     fn copy(&mut self, text: String) {
@@ -2629,6 +2669,7 @@ impl RuntimeCore {
                 p.perspective,
                 p.transform_origin,
             );
+            let xf = n.turned(&n.rect, xf);
             if !xf.is_identity() {
                 r = xf.map_rect(&r);
             }
@@ -3074,6 +3115,12 @@ impl RuntimeCore {
             visible: self.focus.is_some() && self.focus_visible,
             ..FocusPath::default()
         };
+        path.held = self
+            .press
+            .as_ref()
+            .and_then(|p| p.drag.as_ref())
+            .and_then(|d| self.index_of(d.id))
+            .and_then(|i| self.nodes[i].props.key.clone());
         let mut at = self.focus.and_then(|id| self.index_of(id));
         if let Some(i) = at {
             path.focused = self.nodes[i].props.key.clone();
@@ -3546,7 +3593,8 @@ impl RuntimeCore {
                 let scrolled = self.report_scrolls();
                 let selected = self.report_selections();
                 let found = self.report_find();
-                if !scrolled && !selected && !found {
+                let asked = self.do_after_layout();
+                if !scrolled && !selected && !found && !asked {
                     return;
                 }
             }
@@ -3625,6 +3673,9 @@ impl RuntimeCore {
             }
             if let Some(key) = self.pending_focus.take() {
                 self.try_focus(key.as_str());
+            }
+            for (key, range, text) in std::mem::take(&mut self.pending_words) {
+                self.replace_word_in(key.as_str(), range, &text);
             }
             for (key, from, to) in std::mem::take(&mut self.pending_selects) {
                 self.select_in(key.as_str(), from, to);

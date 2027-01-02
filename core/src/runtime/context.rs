@@ -150,6 +150,8 @@ impl RuntimeCore {
             }
         }
         self.dismiss_quiet(&path);
+        // What a handler asked that needs a layout is done here, where the path is found again.
+        self.settle_focus();
         path = self.resolve_path(&path_ids);
         if path.iter().any(|&i| self.nodes[i].props.disabled) {
             return false;
@@ -168,6 +170,7 @@ impl RuntimeCore {
                 .find(|&&i| self.nodes[i].props.focusable)
                 .map(|&i| self.nodes[i].id);
             self.set_focus(focus, false);
+            self.settle_focus();
             path = self.resolve_path(&path_ids);
             if path.iter().any(|&i| self.nodes[i].props.disabled) {
                 return false;
@@ -215,6 +218,14 @@ impl RuntimeCore {
             .find(|&i| self.nodes[i].field.is_some())
         else {
             return self.open_other_menu(&path, p);
+        };
+        let id = self.nodes[fi].id;
+        if self.cancel_composition(fi) {
+            // The click is on the text as it is without what was being composed.
+            self.ensure_layout();
+        }
+        let Some(fi) = self.index_of(id) else {
+            return false;
         };
         // The caret goes where the click is, unless it is inside what is selected.
         let off = self.field_offset(fi, p);

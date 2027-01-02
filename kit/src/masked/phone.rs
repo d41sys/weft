@@ -8,7 +8,7 @@ use weft::{
 
 use crate::input_shell::{InputShell, InputSize};
 use crate::look::{Action, Press, Pressing, held, hover, pressable};
-use crate::masked::mask::InputMask;
+use crate::masked::mask::{InputMask, diff};
 use crate::masked::shaped::{Refusal, Shaped, with_words};
 use crate::popup_look::KitLook;
 
@@ -55,6 +55,16 @@ impl Country {
 
     fn mask(&self) -> InputMask {
         InputMask::new(&self.pattern)
+    }
+
+    /// `digits` as they are dialled from abroad: without the zero that leads a call at home,
+    /// which the numbers of Italy, Côte d'Ivoire, Benin and the Congo keep.
+    fn national<'a>(&self, digits: &'a str) -> &'a str {
+        if matches!(self.dial.as_str(), "39" | "225" | "229" | "242") {
+            digits
+        } else {
+            digits.trim_start_matches('0')
+        }
     }
 }
 
@@ -149,12 +159,18 @@ impl PhoneModel {
         self.refusal.on = false;
     }
 
-    /// Chooses a country of `countries` and groups the number its way.
+    /// Chooses a country of `countries` and groups the number its way. Digits that do not fit
+    /// are kept, and the number is not whole while it has them.
     pub fn select(&mut self, countries: &[Country], id: &str) {
         let digits: String = self.number.chars().filter(char::is_ascii_digit).collect();
         if let Some(c) = countries.iter().find(|c| c.id == id) {
             self.country = id.to_string();
-            self.number = c.mask().apply(&digits);
+            let mask = c.mask();
+            self.number = if digits.len() > mask.capacity() {
+                digits
+            } else {
+                mask.apply(&digits)
+            };
             self.refusal.on = false;
         }
     }
@@ -171,10 +187,10 @@ impl PhoneModel {
     pub fn international(&self, countries: &[Country]) -> Option<String> {
         let c = self.chosen(countries)?;
         let mask = c.mask();
-        mask.complete(&self.number).then(|| {
-            let digits: String = self.number.chars().filter(char::is_ascii_digit).collect();
-            format!("+{}{digits}", c.dial)
-        })
+        let digits: String = self.number.chars().filter(char::is_ascii_digit).collect();
+        let digits = c.national(&digits);
+        (digits.len() <= mask.capacity() && mask.complete(&mask.apply(digits)))
+            .then(|| format!("+{}{digits}", c.dial))
     }
 
     /// Refuses the number unless it is whole; whether it is.
@@ -279,6 +295,11 @@ impl<S: 'static> PhoneField<S> {
             mask.clone(),
             &self.model.number,
         );
+        let digits_of = |t: &str| -> String { t.chars().filter(char::is_ascii_digit).collect() };
+        // Digits that do not fit the country are all shown, never cut to look whole.
+        if digits_of(&self.model.number).len() > mask.capacity() {
+            field.text = self.model.number.clone();
+        }
         field.template = mask.template('0');
         field.disabled = self.disabled;
         field.invalid = self.model.refusal.on;
@@ -291,7 +312,50 @@ impl<S: 'static> PhoneField<S> {
                 self.model.country.clone(),
                 field_key.clone(),
             );
-            field.intercept = Some(Rc::new(move |s, a, _, typed| {
+            let home = chosen.clone();
+            field.intercept = Some(Rc::new(move |s, a, old, typed| {
+                let digits = digits_of(typed);
+                let had = digits_of(old);
+                // The mask would cut digits that do not fit: they are edited as they are.
+                if !typed.trim_start().starts_with('+')
+                    && let Some(home) = &home
+                    && had.len() > home.mask().capacity()
+                {
+                    if digits.len() > had.len() {
+                        get(s).refusal.refuse();
+                        return true;
+                    }
+                    let mask = home.mask();
+                    let number = if digits.len() > mask.capacity() {
+                        digits
+                    } else {
+                        mask.apply(&digits)
+                    };
+                    if number != typed {
+                        a.set_caret(caret.as_str(), number.len());
+                    }
+                    get(s).set_number(number);
+                    return true;
+                }
+                // The zero of a number as it is dialled at home is not part of it. One that a
+                // deletion brought to the front stays, as it was not typed as that zero.
+                if !typed.trim_start().starts_with('+')
+                    && !diff(old, None, typed).inserted.is_empty()
+                    && !had.starts_with('0')
+                    && let Some(home) = &home
+                    && home.national(&digits) != digits
+                {
+                    let mask = home.mask();
+                    if home.national(&digits).len() > mask.capacity() {
+                        get(s).refusal.refuse();
+                        return true;
+                    }
+                    let number = mask.apply(home.national(&digits));
+                    let at = if number == old { 0 } else { number.len() };
+                    a.set_caret(caret.as_str(), at);
+                    get(s).set_number(number);
+                    return true;
+                }
                 // A whole international number pasted: its code chooses the country.
                 if typed.len() < 8 {
                     return false;
@@ -300,8 +364,15 @@ impl<S: 'static> PhoneField<S> {
                     return false;
                 };
                 let model = get(s);
+                let mask = country.mask();
+                let rest = country.national(&rest);
+                if rest.len() > mask.capacity() {
+                    // Too long: refused as a whole rather than cut short.
+                    model.refusal.refuse();
+                    return true;
+                }
                 model.country = country.id.clone();
-                model.set_number(country.mask().apply(&rest));
+                model.set_number(mask.apply(rest));
                 a.set_caret(caret.as_str(), model.number.len());
                 true
             }));
@@ -400,6 +471,22 @@ impl<S: 'static> PhoneField<S> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_number_is_dialled_without_its_home_zero_and_never_cut_short() {
+        let all = dial_codes();
+        let mut phone = PhoneModel::new("VN");
+        phone.set_number("0912 345 678");
+        assert_eq!(phone.international(&all).as_deref(), Some("+84912345678"));
+        phone.select(&all, "SG");
+        assert_eq!(phone.international(&all), None, "nine digits do not fit");
+        phone.select(&all, "VN");
+        assert_eq!(phone.international(&all).as_deref(), Some("+84912345678"));
+        // The zero of an Italian number is a part of it.
+        let mut rome = PhoneModel::new("IT");
+        rome.set_number("066 982 345");
+        assert_eq!(rome.international(&all).as_deref(), Some("+39066982345"));
+    }
 
     #[test]
     fn a_number_with_a_plus_finds_its_country() {

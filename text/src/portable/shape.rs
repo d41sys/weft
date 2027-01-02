@@ -45,6 +45,8 @@ pub(crate) struct Cluster {
     pub(crate) run: u16,
     /// Only white space: it may hang past the end of a line.
     pub(crate) space: bool,
+    /// A tab: how wide it is, the line it is on decides.
+    pub(crate) tab: bool,
 }
 
 /// What shaping needs to know about a paragraph.
@@ -199,6 +201,8 @@ struct Item {
     span: usize,
     level: u8,
     script: Script,
+    /// One control character, which fonts have no glyph for.
+    control: bool,
 }
 
 fn is_real(s: Script) -> bool {
@@ -236,8 +240,11 @@ pub(crate) fn shape_line(
         } else {
             script_carry
         };
+        let control = g.starts_with(char::is_control);
         let joins = items.last().is_some_and(|i| {
-            i.font == font
+            !control
+                && !i.control
+                && i.font == font
                 && i.span == span_i
                 && i.level == level
                 && (!is_real(script) || !is_real(i.script) || i.script == script)
@@ -255,6 +262,7 @@ pub(crate) fn shape_line(
                 span: span_i,
                 level,
                 script: carried,
+                control,
             }),
         }
     }
@@ -279,12 +287,37 @@ fn shape_item(
         .get(item.span)
         .map_or(0, |s| s.run)
         .min(usize::from(u16::MAX)) as u16;
+    let size = px(style);
+    if item.control {
+        // Drawn as a space is, and no wider than nothing: only a tab gets a width, on its line.
+        let text = &para.text[item.range.clone()];
+        let space = fonts.face(item.font).hb().glyph_index(' ');
+        let at = store.len() as u32;
+        store.push(Glyph {
+            id: space.map_or(0, |g| g.0),
+            advance: 0.0,
+            dx: 0.0,
+            dy: 0.0,
+        });
+        out.push(Cluster {
+            byte: item.range.start as u32,
+            end: item.range.end as u32,
+            glyphs: (at, at + 1),
+            advance: 0.0,
+            level: item.level,
+            font: item.font,
+            size,
+            run,
+            space: text.chars().all(char::is_whitespace),
+            tab: text == "\t",
+        });
+        return;
+    }
     let chars: Vec<(u32, char)> = para.text[item.range.clone()]
         .char_indices()
         .map(|(rel, c)| ((item.range.start + rel) as u32, c))
         .collect();
     let first = out.len();
-    let size = px(style);
     shape_chars(
         fonts,
         style,
@@ -404,6 +437,7 @@ pub(crate) fn shape_chars(
             size,
             run: 0,
             space: false,
+            tab: false,
         });
         i = j;
     }

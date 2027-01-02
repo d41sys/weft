@@ -648,9 +648,9 @@ pub struct ToolCall {
     pub detail: ToolDetail,
     /// The row is open.
     pub open: bool,
-    /// How many lines of a finished command's output come before the ones its row shows,
-    /// with the output's length they were counted at: counted again only when it grows.
-    earlier: Cell<(usize, usize)>,
+    /// How many lines of a finished command's output come before the ones its row shows, with
+    /// where that output is and its length: counted again only for another output.
+    earlier: Cell<(usize, usize, usize)>,
 }
 
 impl ToolCall {
@@ -663,7 +663,7 @@ impl ToolCall {
             elapsed: None,
             detail,
             open: false,
-            earlier: Cell::new((0, 0)),
+            earlier: Cell::new((0, 0, 0)),
         }
     }
 
@@ -676,11 +676,18 @@ impl ToolCall {
         }
     }
 
+    /// Counts the earlier lines again the next time a row asks: the output may be changed in
+    /// its place, to one as long.
+    pub(crate) fn recount(&mut self) {
+        self.earlier.set((0, 0, 0));
+    }
+
     /// How many lines of `output`, this call's, come before the `shown` ones at its end:
-    /// counted the first time a row asks, and again only once the output's length changes.
+    /// counted the first time a row asks, and again only for another output.
     fn earlier(&self, output: &str, shown: &str) -> usize {
-        let (len, n) = self.earlier.get();
-        if len == output.len() {
+        let at = output.as_ptr() as usize;
+        let (from, len, n) = self.earlier.get();
+        if (from, len) == (at, output.len()) {
             return n;
         }
         let body = output.strip_suffix('\n').map_or(output.len(), str::len);
@@ -688,7 +695,7 @@ impl ToolCall {
             .iter()
             .filter(|&&b| b == b'\n')
             .count();
-        self.earlier.set((output.len(), n));
+        self.earlier.set((at, output.len(), n));
         n
     }
 }

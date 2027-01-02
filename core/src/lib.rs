@@ -222,6 +222,7 @@ pub use vector::path;
 pub use weft_base::{BlendMode, Color, Direction, Point, Projective, Rect, Size, TextAlign};
 pub use weft_edit::Cursor as EditCursor;
 pub use weft_edit::Mark;
+pub use weft_edit::grapheme_after;
 pub use weft_gfx::{Cap, FillRule, Join, Path, Seg};
 pub use weft_gfx::{DisplayList, GradientStop, ImageData, RgbaImage};
 pub use weft_gfx::{GpuMesh, MeshView, Shader, ShaderError, Vertex};

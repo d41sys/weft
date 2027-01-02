@@ -217,6 +217,10 @@ impl RuntimeCore {
     /// The field with this key.
     fn spelled_field(&mut self, key: &str) -> Option<usize> {
         self.ensure_layout();
+        self.field_keyed(key)
+    }
+
+    fn field_keyed(&self, key: &str) -> Option<usize> {
         self.find_key(key)
             .filter(|&i| self.nodes[i].field.is_some())
     }
@@ -299,7 +303,13 @@ impl RuntimeCore {
     /// misspelled word of the text as it is now (it changed since) or the field cannot be
     /// changed.
     pub fn replace_word(&mut self, key: &str, range: Range<usize>, text: &str) -> bool {
-        let Some(fi) = self.spelled_field(key) else {
+        self.ensure_layout();
+        self.replace_word_in(key, range, text)
+    }
+
+    /// `replace_word` with the nodes as they are.
+    pub(super) fn replace_word_in(&mut self, key: &str, range: Range<usize>, text: &str) -> bool {
+        let Some(fi) = self.field_keyed(key) else {
             return false;
         };
         let marked = self.nodes[fi]

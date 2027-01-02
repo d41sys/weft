@@ -372,8 +372,13 @@ fragment float4 glyph_frag(
             })
         }
 
+        /// Whether a glyph of this size has room in an empty atlas.
+        fn fits(&self, w: u32, h: u32) -> bool {
+            w != 0 && h != 0 && w + 2 <= self.side && h + 2 <= self.side
+        }
+
         fn alloc_and_upload(&mut self, w: u32, h: u32, data: &[u8]) -> Option<(u32, u32)> {
-            if w == 0 || h == 0 || w + 2 > self.side || h + 2 > self.side {
+            if !self.fits(w, h) {
                 return None;
             }
             if self.cur_x + w + 1 > self.side {
@@ -382,7 +387,8 @@ fragment float4 glyph_frag(
                 self.row_h = 0;
             }
             if self.cur_y + h + 1 > self.side {
-                // Simple wrap reset when full; caller clears the glyph map for this atlas.
+                // Simple wrap reset when full; the caller draws what is queued, which still
+                // points at the old glyphs, and clears the glyph map for this atlas.
                 return None;
             }
             let (x, y) = (self.cur_x, self.cur_y);
@@ -420,6 +426,15 @@ fragment float4 glyph_frag(
             self.cur_y = 1;
             self.row_h = 0;
         }
+    }
+
+    /// A frame being drawn, in one pass or in several when a glyph atlas fills up on the way.
+    struct Frame {
+        /// The size of the target in physical px.
+        size: (u32, u32),
+        /// What the first pass clears the target to; the later ones draw over what is there.
+        clear: Option<MTLClearColor>,
+        stats: MetalFrameStats,
     }
 
     type MetalTex = Retained<ProtocolObject<dyn MTLTexture>>;
@@ -589,7 +604,7 @@ fragment float4 glyph_frag(
             }
             let (_, buf) = slot.as_ref().unwrap();
             // SAFETY: `buf` is `StorageModeShared` with capacity `>= need`, and no GPU command buffer
-            // is currently reading it because `render_list` waits for GPU completion.
+            // is currently reading it because `flush` waits for GPU completion.
             unsafe {
                 std::ptr::copy_nonoverlapping(
                     data.as_ptr().cast::<u8>(),
@@ -633,28 +648,32 @@ fragment float4 glyph_frag(
             &mut self,
             fonts: &mut FontSystem,
             key: GlyphRasterKey,
-        ) -> Option<GlyphSlot> {
+            frame: &mut Frame,
+        ) -> Result<Option<GlyphSlot>, String> {
             if let Some(slot) = self.glyph_cache.get(&key) {
-                return *slot;
+                return Ok(*slot);
             }
-            let bmp = fonts.rasterize(key)?;
-            if bmp.width == 0 || bmp.height == 0 {
-                self.glyph_cache.insert(key, None);
-                return None;
-            }
-            let atlas = if bmp.color {
-                &mut self.color_atlas
-            } else {
-                &mut self.mono_atlas
+            let Some(bmp) = fonts.rasterize(key) else {
+                return Ok(None);
             };
-            let xy = match atlas.alloc_and_upload(bmp.width, bmp.height, &bmp.data) {
-                Some(xy) => xy,
-                None => {
-                    atlas.clear_cursor();
-                    self.glyph_cache
-                        .retain(|_, v| v.is_some_and(|s| s.color != bmp.color));
-                    atlas.alloc_and_upload(bmp.width, bmp.height, &bmp.data)?
-                }
+            if !self.atlas(bmp.color).fits(bmp.width, bmp.height) {
+                self.glyph_cache.insert(key, None);
+                return Ok(None);
+            }
+            let mut xy = self
+                .atlas(bmp.color)
+                .alloc_and_upload(bmp.width, bmp.height, &bmp.data);
+            if xy.is_none() {
+                // The glyphs queued so far are read from the atlas as it is now.
+                self.flush(frame)?;
+                self.glyph_cache
+                    .retain(|_, v| v.is_some_and(|s| s.color != bmp.color));
+                let atlas = self.atlas(bmp.color);
+                atlas.clear_cursor();
+                xy = atlas.alloc_and_upload(bmp.width, bmp.height, &bmp.data);
+            }
+            let Some(xy) = xy else {
+                return Ok(None);
             };
             let slot = GlyphSlot {
                 x: xy.0,
@@ -666,7 +685,15 @@ fragment float4 glyph_frag(
                 color: bmp.color,
             };
             self.glyph_cache.insert(key, Some(slot));
-            Some(slot)
+            Ok(Some(slot))
+        }
+
+        fn atlas(&mut self, color: bool) -> &mut ShelfAtlas {
+            if color {
+                &mut self.color_atlas
+            } else {
+                &mut self.mono_atlas
+            }
         }
 
         /// Renders `list` on Metal into the internal shared target texture and waits for GPU
@@ -684,6 +711,17 @@ fragment float4 glyph_frag(
             self.prims.clear();
             self.glyphs.clear();
             self.batches.clear();
+            let clear = premul(list.clear, 1.0);
+            let mut frame = Frame {
+                size: (w, h),
+                clear: Some(MTLClearColor {
+                    red: f64::from(clear[0]),
+                    green: f64::from(clear[1]),
+                    blue: f64::from(clear[2]),
+                    alpha: f64::from(clear[3]),
+                }),
+                stats: MetalFrameStats::default(),
+            };
 
             let full_scissor = MTLScissorRect {
                 x: 0,
@@ -831,7 +869,6 @@ fragment float4 glyph_frag(
                         if colors.is_empty() {
                             continue;
                         }
-                        let start = self.glyphs.len();
                         let mono_inv = 1.0 / self.mono_atlas.side as f32;
                         let color_inv = 1.0 / self.color_atlas.side as f32;
                         for g in &layout.glyphs {
@@ -848,12 +885,13 @@ fragment float4 glyph_frag(
                                 size_64: ((g.size * s) * 64.0).round().max(1.0) as u32,
                                 subpixel,
                             };
-                            let Some(slot) = self.raster_glyph(fonts, key) else {
+                            let Some(slot) = self.raster_glyph(fonts, key, &mut frame)? else {
                                 continue;
                             };
                             let gx = phys_x.floor() + slot.left as f32;
                             let gy = phys_y.round() - slot.top as f32;
                             let inv = if slot.color { color_inv } else { mono_inv };
+                            let start = self.glyphs.len();
                             self.glyphs.push(GlyphInst {
                                 dst: [gx, gy, slot.w as f32, slot.h as f32],
                                 uv: [
@@ -865,9 +903,9 @@ fragment float4 glyph_frag(
                                 color: premul(color, opacity),
                                 meta: [u32::from(slot.color), 0, 0, 0],
                             });
+                            // One by one: the next glyph may flush what is queued.
+                            self.push_batch(BatchKind::Glyph, start, 1, scissor);
                         }
-                        let count = self.glyphs.len() - start;
-                        self.push_batch(BatchKind::Glyph, start, count, scissor);
                     }
                     Cmd::PushClip { rect, radii } => {
                         let next = intersect_scissor(scissor, *rect, s, w, h);
@@ -892,7 +930,15 @@ fragment float4 glyph_frag(
                     | Cmd::PopPathClip => {}
                 }
             }
+            self.flush(&mut frame)?;
+            Ok(frame.stats)
+        }
 
+        /// Draws what is queued into the target over what `frame` has drawn there, waits for the
+        /// GPU, and empties the queues. The instance buffers and the atlases are free to be
+        /// written again then.
+        fn flush(&mut self, frame: &mut Frame) -> Result<(), String> {
+            let (w, h) = frame.size;
             let prim_buf = Self::ensure_buf(&self.device, &mut self.prim_buf, &self.prims)?;
             let glyph_buf = Self::ensure_buf(&self.device, &mut self.glyph_buf, &self.glyphs)?;
 
@@ -901,15 +947,13 @@ fragment float4 glyph_frag(
             // SAFETY: Color attachment 0 is always valid on `MTLRenderPassDescriptor`.
             let att = unsafe { pass.colorAttachments().objectAtIndexedSubscript(0) };
             att.setTexture(Some(target_tex));
-            att.setLoadAction(MTLLoadAction::Clear);
+            if let Some(clear) = frame.clear.take() {
+                att.setLoadAction(MTLLoadAction::Clear);
+                att.setClearColor(clear);
+            } else {
+                att.setLoadAction(MTLLoadAction::Load);
+            }
             att.setStoreAction(MTLStoreAction::Store);
-            let clear = premul(list.clear, 1.0);
-            att.setClearColor(MTLClearColor {
-                red: f64::from(clear[0]),
-                green: f64::from(clear[1]),
-                blue: f64::from(clear[2]),
-                alpha: f64::from(clear[3]),
-            });
 
             let cmd_buf = self
                 .queue
@@ -998,11 +1042,13 @@ fragment float4 glyph_frag(
             cmd_buf.commit();
             cmd_buf.waitUntilCompleted();
 
-            Ok(MetalFrameStats {
-                prims: self.prims.len(),
-                glyphs: self.glyphs.len(),
-                draw_calls,
-            })
+            frame.stats.prims += self.prims.len();
+            frame.stats.glyphs += self.glyphs.len();
+            frame.stats.draw_calls += draw_calls;
+            self.prims.clear();
+            self.glyphs.clear();
+            self.batches.clear();
+            Ok(())
         }
 
         /// Renders `list` on Metal and reads back the resulting RGBA8 pixels directly from the

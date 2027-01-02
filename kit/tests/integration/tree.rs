@@ -568,3 +568,12 @@ fn a_read_only_check_tree_box_does_nothing_and_its_branch_stays_open() {
     assert!(rt.press_key("ct:row:ui"));
     assert!(rt.state().open.is_empty(), "a press on the row does");
 }
+
+#[test]
+fn new_items_forget_the_branch_that_was_being_opened() {
+    let mut tree = TreeModel::new(false);
+    tree.set_roots(files());
+    tree.expand("docs");
+    tree.set_roots([FileTree::file("a", "a")]);
+    assert_eq!(tree.rows(), 1);
+}

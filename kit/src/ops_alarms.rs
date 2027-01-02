@@ -1547,7 +1547,16 @@ impl<S: 'static> ConfirmButton<S> {
                     })
                     .press(t, Press::Standard);
                 if let Some(cb) = self.on_arm {
-                    btn = btn.on_press_with(move |s, a| cb(s, a));
+                    // The button leaves, so the focus goes to Cancel: Escape and Tab work at
+                    // once, and Enter does no harm.
+                    let cancel = format!("{k}:cancel");
+                    btn = btn.on_press_with(move |s, a| {
+                        if a.clicks() > 1 {
+                            return;
+                        }
+                        a.focus(cancel.clone());
+                        cb(s, a);
+                    });
                 }
             }
 
@@ -1676,9 +1685,25 @@ impl<S: 'static> ConfirmButton<S> {
                 .press(t, Press::Standard);
 
             if let Some(cb) = self.on_confirm {
-                confirm_btn = confirm_btn.on_press_with(move |s, a| cb(s, a));
+                let back = k.clone();
+                // The later clicks of a double click are on whatever the first one put there,
+                // and the person has not read the question yet.
+                confirm_btn = confirm_btn.on_press_with(move |s, a| {
+                    if a.clicks() > 1 {
+                        return;
+                    }
+                    a.focus(back.clone());
+                    cb(s, a);
+                });
             }
-            if let Some(cancel_cb) = self.on_cancel {
+            if let Some(cb) = self.on_cancel {
+                // The focus goes back to the button that asked, before the app's own handler,
+                // so a focus the app asks for wins.
+                let back = k.clone();
+                let cancel_cb: Action<S> = Rc::new(move |s, a| {
+                    a.focus(back.clone());
+                    cb(s, a);
+                });
                 let esc_confirm = Rc::clone(&cancel_cb);
                 let esc_cancel = Rc::clone(&cancel_cb);
                 let press_cancel = Rc::clone(&cancel_cb);

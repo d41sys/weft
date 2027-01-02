@@ -676,7 +676,7 @@ impl<S: 'static> CommentThread<S> {
         if let Some(cb) = self.on_draft {
             reply_field = reply_field.on_change(move |s, a, v: &str| cb(s, a, v.to_string()));
         }
-        if let Some(cb) = &self.on_submit {
+        if can_send && let Some(cb) = &self.on_submit {
             let f = Rc::clone(cb);
             reply_field = reply_field.on_submit(move |s, a| f(s, a));
         }
@@ -924,7 +924,7 @@ impl<S: 'static> PricingTable<S> {
             let featured = tier.badge.is_some();
             let (price, billed_at_once) = match self.cycle {
                 BillingCycle::Monthly => (tier.monthly_price, tier.monthly_price),
-                BillingCycle::Annual => (tier.annual_price, tier.annual_price * 12),
+                BillingCycle::Annual => (tier.annual_price, tier.annual_price.saturating_mul(12)),
             };
             // At least one height whether or not the tier wears a badge, so the cards line up;
             // a larger text size grows it.
@@ -1583,13 +1583,13 @@ impl<S: 'static> AnchorToc<S> {
                 .label(h.label.clone())
                 .selected(on)
                 .w_full()
-                .h(26.0)
+                .min_h(26.0)
                 .align(Align::Center)
                 .gap(8.0)
                 .pad_edges(weft::Edges {
-                    top: 0.0,
+                    top: 4.0,
                     right: 8.0,
-                    bottom: 0.0,
+                    bottom: 4.0,
                     left: 0.0,
                 })
                 .radius(t.radii.small)
@@ -1612,7 +1612,9 @@ impl<S: 'static> AnchorToc<S> {
                         } else {
                             t.text.weight.regular
                         })
-                        .color(if on { c.text_strong } else { c.text_muted }),
+                        .color(if on { c.text_strong } else { c.text_muted })
+                        .grow(1.0)
+                        .min_w(0.0),
                 );
             if let Some(cb) = &self.on_select {
                 let f = Rc::clone(cb);

@@ -49,8 +49,8 @@ enum Call {
     Setting(u64, String, String),
     /// A turn of it.
     Turn(u64),
-    /// Something whose answer changes nothing here.
-    Nothing,
+    /// To give it a name: what it was called before, and the name.
+    Name(u64, String, String),
 }
 
 /// A conversation the agent keeps.
@@ -513,9 +513,10 @@ impl Chat {
         if name.is_empty() || name == self.talk().title {
             return;
         }
-        self.talk_mut().title.clone_from(&name);
+        let before = std::mem::replace(&mut self.talk_mut().title, name.clone());
         let params = json!({"sessionId": self.talk().id, "title": name});
-        self.ask(Call::Nothing, "session/set_title", params);
+        let call = Call::Name(self.talk().no, before, name);
+        self.ask(call, "session/set_title", params);
         self.show_sessions();
         self.name_window(a);
     }
@@ -611,10 +612,10 @@ impl Chat {
     fn answered(&mut self, call: Call, result: &Value, error: Option<String>) {
         let now = self.now();
         match call {
-            Call::Nothing => {}
             Call::Hello => {
                 if let Some(error) = error {
-                    return self.talk_mut().fault(&error);
+                    // It cannot be asked anything: to try again is to start another.
+                    return self.let_go(&error);
                 }
                 self.ready = true;
                 self.list(1, None);
@@ -691,6 +692,17 @@ impl Chat {
                     None => self.configured(i, &result["configOptions"]),
                 }
                 self.go_on(i);
+            }
+            Call::Name(no, before, name) => {
+                let Some(i) = self.place(no) else { return };
+                let Some(error) = error else { return };
+                let talk = &mut self.talks[i];
+                // It may have another name by now.
+                if talk.title == name {
+                    talk.title = before;
+                }
+                talk.fault(&error);
+                self.show_sessions();
             }
             Call::Turn(no) => {
                 let Some(i) = self.place(no) else { return };
@@ -786,12 +798,17 @@ impl Chat {
                 talk.says("Does not stop: waits to end it with your other chats", now);
             }
         } else if self.talks.iter().any(late) {
-            self.process += 1;
-            // It may take a moment to go, and the window does not wait for it.
-            let agent = std::mem::replace(&mut self.link, Link::Off);
-            std::thread::spawn(move || drop(agent));
-            self.ended("The agent did not stop, so it was ended.");
+            self.let_go("The agent did not stop, so it was ended.");
         }
+    }
+
+    /// Ends the agent's process, for what `why` says.
+    fn let_go(&mut self, why: &str) {
+        self.process += 1;
+        // It may take a moment to go, and the window does not wait for it.
+        let agent = std::mem::replace(&mut self.link, Link::Off);
+        std::thread::spawn(move || drop(agent));
+        self.ended(why);
     }
 
     /// Ends the agent, with all it runs: the app is about to quit.
