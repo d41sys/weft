@@ -12,7 +12,7 @@ use weft_base::{Direction, Size, TextAlign, TextWrap};
 use super::cf;
 use super::fonts::Fonts;
 use super::words::{Line, PROBES, Words};
-use crate::align::{contains_rtl, paragraph_rtl};
+use crate::align::{is_rtl_char, paragraph_rtl, strong};
 use crate::cache::ShapeCache;
 use crate::{FontKey, GlyphPos, LayoutOptions, LineInfo, TextLayout, TextRun, TextStyle};
 
@@ -23,9 +23,12 @@ const NEAR: f64 = 0.05;
 
 /// A longer text, in UTF-16 units, is given to CoreText in parts. Asked where a line ends,
 /// CoreText looks at all of the text it was given, so each line of a long text costs as much as
-/// the text; and a text of more than 10,240 units it does not shape in full: no letter stands
-/// closer to another, and Arabic letters do not join.
+/// the text.
 const WHOLE: usize = 4 * 1024;
+/// CoreText does not shape a longer text in full: no letter stands closer to another, and Arabic
+/// ones do not join. A hard line with anything written right to left stays whole up to here: what
+/// stands where in it may hang on letters and brackets that are any way off.
+const SHAPED: usize = 10 * 1024;
 /// A part starts at every this many units of a hard line.
 const STEP: usize = 1024;
 /// How many units a part has: a line that starts in its first `STEP` nearly always ends in it.
@@ -239,8 +242,8 @@ pub(crate) struct Prepared {
     hard: Vec<(usize, usize)>,
     /// For a text longer than `WHOLE`: the parts of its hard lines, each made for the first line
     /// that is in it. Those of hard line `i` are from `first_part[i]` on: itself, then one for
-    /// every `STEP`.
-    parts: Vec<OnceCell<CFRetained<CTTypesetter>>>,
+    /// every `STEP`, unless it is short or stays whole.
+    parts: Vec<Slot>,
     first_part: Vec<usize>,
     /// How many units the typesetters were made of and looked at, one for each time.
     #[cfg(test)]
@@ -254,6 +257,15 @@ pub(crate) struct Prepared {
 // SAFETY: `Prepared` owns its retained CoreText/CoreFoundation objects and is only accessed
 // via `&mut Engine` (never shared across threads concurrently).
 unsafe impl Send for Prepared {}
+
+/// A part of a hard line of a long text, as UTF-16 units of the text, once CoreText has it.
+struct Slot {
+    start: usize,
+    end: usize,
+    /// Its hard line may have something written right to left.
+    turns: bool,
+    ts: OnceCell<CFRetained<CTTypesetter>>,
+}
 
 /// Some of a hard line of a long text, as UTF-16 units of the text.
 struct Part {
@@ -279,6 +291,17 @@ struct Shaper<'a> {
 }
 
 fn prepare(fonts: &mut Fonts, text: &str, runs: &[TextRun], direction: Direction) -> Prepared {
+    prepare_past(fonts, text, runs, direction, SHAPED)
+}
+
+/// `prepare`, with the hard lines that may turn in parts when they are longer than `shaped`.
+fn prepare_past(
+    fonts: &mut Fonts,
+    text: &str,
+    runs: &[TextRun],
+    direction: Direction,
+    shaped: usize,
+) -> Prepared {
     let (text16, byte_of) = if text.is_ascii() {
         let n = text.len();
         let text16: Vec<u16> = text.bytes().map(u16::from).collect();
@@ -358,11 +381,33 @@ fn prepare(fonts: &mut Fonts, text: &str, runs: &[TextRun], direction: Direction
     }
     hard.push((s, n16));
     let cuts = direction != Direction::Rtl && !runs.iter().any(|r| r.style.no_break);
-    let (mut first_part, mut parts) = (Vec::new(), 0);
+    let (mut first_part, mut parts) = (Vec::new(), Vec::new());
     if n16 > WHOLE {
-        for (s, e) in &hard {
-            first_part.push(parts);
-            parts += 2 + (e - s) / STEP;
+        for &(s, e) in &hard {
+            let line = &text[byte_of[s] as usize..byte_of[e] as usize];
+            let turns = direction == Direction::Rtl || may_turn(line);
+            let slot = |start, end| Slot {
+                start,
+                end,
+                turns,
+                ts: OnceCell::new(),
+            };
+            first_part.push(parts.len());
+            parts.push(slot(s, e));
+            if e - s <= PART || turns && (e - s <= shaped || line.contains(is_embedding)) {
+                continue;
+            }
+            let mut start = s;
+            for at in (s..=e).step_by(STEP) {
+                let end = (at + PART).min(e);
+                if turns {
+                    start = strong_before(text, &byte_of, start, at);
+                    parts.push(slot(start, strong_after(text, &byte_of, end, e)));
+                } else {
+                    start = whole_letter(&text16, start, at);
+                    parts.push(slot(start, end));
+                }
+            }
         }
     }
     Prepared {
@@ -376,11 +421,56 @@ fn prepare(fonts: &mut Fonts, text: &str, runs: &[TextRun], direction: Direction
         flows: hard.iter().map(|_| OnceCell::new()).collect(),
         hard,
         cuts,
-        parts: (0..parts).map(|_| OnceCell::new()).collect(),
+        parts,
         first_part,
         #[cfg(test)]
         asked: std::cell::Cell::default(),
     }
+}
+
+/// Whether any of `text` may stand right of what comes after it.
+fn may_turn(text: &str) -> bool {
+    let turns = |c| is_rtl_char(c) || is_embedding(c) || c == '\u{200F}';
+    !text.is_ascii() && text.chars().any(turns)
+}
+
+/// Whether `c` gives a direction to all that is between it and another mark.
+fn is_embedding(c: char) -> bool {
+    matches!(c, '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}')
+}
+
+/// Where the last letter with a direction of its own in the units `from..at` starts, else `from`.
+/// The numbers and marks after it may take their places from it.
+fn strong_before(text: &str, byte_of: &[u32], from: usize, at: usize) -> usize {
+    let (first, last) = (byte_of[from] as usize, byte_of[at] as usize);
+    let mut before = text[first..last].char_indices().rev();
+    let found = before.find(|(_, c)| strong(*c).is_some());
+    found.map_or(from, |(i, _)| {
+        byte_of.partition_point(|b| (*b as usize) < first + i)
+    })
+}
+
+/// Where the first letter with a direction of its own in the units `at..to` ends, else `to`.
+fn strong_after(text: &str, byte_of: &[u32], at: usize, to: usize) -> usize {
+    let (first, last) = (byte_of[at] as usize, byte_of[to] as usize);
+    let mut after = text[first..last].char_indices();
+    let found = after.find(|(_, c)| strong(*c).is_some());
+    found.map_or(to, |(i, c)| {
+        byte_of.partition_point(|b| (*b as usize) < first + i + c.len_utf8())
+    })
+}
+
+/// `at`, or the start of the letter it is inside, when `from` is the start of one before it. Of
+/// flags next to each other, each is two letters of a kind.
+fn whole_letter(text: &[u16], from: usize, at: usize) -> usize {
+    let is = |i: usize, units: Range<u16>| text.get(i).is_some_and(|u| units.contains(u));
+    let at = at - usize::from(at > from && is(at, 0xDC00..0xE000));
+    let flag = |i: usize| is(i, 0xD83C..0xD83D) && is(i + 1, 0xDDE6..0xDE00);
+    let mut first = at;
+    while first >= from + 2 && flag(first) && flag(first - 2) {
+        first -= 2;
+    }
+    at - (at - first) % 4
 }
 
 /// The style of a paragraph that is written right to left, or left to right.
@@ -494,24 +584,31 @@ fn attributed(
             )
         };
     }
-    // A part does not always have the letter its paragraph takes its direction from.
-    if !prep.parts.is_empty() && direction == Direction::Auto && contains_rtl(text) {
-        for &(start, end) in prep.hard.iter().filter(|(s, e)| s < e) {
-            let style = written(paragraph_rtl(text, prep.byte_of[start] as usize, direction));
-            // SAFETY: a hard line is within the text's UTF-16 length, which is `attr`'s, and the
-            // value is the `CTParagraphStyle` that the key takes.
-            unsafe {
-                CFMutableAttributedString::set_attribute(
-                    Some(&attr),
-                    CFRange {
-                        location: start as CFIndex,
-                        length: (end - start) as CFIndex,
-                    },
-                    Some(k_para),
-                    Some(style.as_ref()),
-                )
-            };
+    // A part may not have the letter its paragraph takes its direction from.
+    for (hi, &first) in prep.first_part.iter().enumerate() {
+        let in_parts = prep.first_part.get(hi + 1).unwrap_or(&prep.parts.len()) - first > 1;
+        let line = &prep.parts[first];
+        if direction != Direction::Auto || !line.turns || !in_parts {
+            continue;
         }
+        let style = written(paragraph_rtl(
+            text,
+            prep.byte_of[line.start] as usize,
+            direction,
+        ));
+        // SAFETY: a hard line is within the text's UTF-16 length, which is `attr`'s, and the
+        // value is the `CTParagraphStyle` that the key takes.
+        unsafe {
+            CFMutableAttributedString::set_attribute(
+                Some(&attr),
+                CFRange {
+                    location: line.start as CFIndex,
+                    length: (line.end - line.start) as CFIndex,
+                },
+                Some(k_para),
+                Some(style.as_ref()),
+            )
+        };
     }
     attr
 }
@@ -951,30 +1048,36 @@ impl<'a> Shaper<'a> {
         let hi = prep.hard.partition_point(|(s, _)| *s <= start) - 1;
         let (hs, he) = prep.hard[hi];
         let first = prep.first_part[hi];
+        let last = prep.first_part.get(hi + 1).copied();
+        let (whole, parts) = prep.parts[first..last.unwrap_or(prep.parts.len())]
+            .split_first()
+            .expect("a hard line has a slot for itself");
+        if parts.is_empty() || (start, end) == (hs, he) {
+            return self.kept_part(whole);
+        }
         let want = (end + AROUND + more).min(he);
-        let n = (start - hs).saturating_sub(AROUND) / STEP;
-        let (from, to) = (hs + n * STEP, (hs + n * STEP + PART).min(he));
-        if want <= to {
-            return self.kept_part(first + 1 + n, from, to);
+        let slot = &parts[(start - hs).saturating_sub(AROUND) / STEP];
+        if want <= slot.end {
+            return self.kept_part(slot);
         }
-        if (start, end) == (hs, he) {
-            return self.kept_part(first, hs, he);
-        }
-        self.new_part(start.saturating_sub(AROUND).max(hs), want)
+        let want = if slot.turns {
+            strong_after(self.text, &prep.byte_of, want, he)
+        } else {
+            want
+        };
+        self.new_part(slot.start, want)
     }
 
-    fn kept_part(&self, slot: usize, start: usize, end: usize) -> Part {
-        let start = self.whole_letter(start);
-        let ts = self.prep.parts[slot].get_or_init(|| self.new_part(start, end).ts);
+    fn kept_part(&self, slot: &Slot) -> Part {
+        let new = || self.new_part(slot.start, slot.end).ts;
         Part {
-            start,
-            end,
-            ts: ts.clone(),
+            start: slot.start,
+            end: slot.end,
+            ts: slot.ts.get_or_init(new).clone(),
         }
     }
 
     fn new_part(&self, start: usize, end: usize) -> Part {
-        let start = self.whole_letter(start);
         #[cfg(test)]
         self.prep.asked.set(self.prep.asked.get() + end - start);
         // SAFETY: `start..end` is within the text's UTF-16 length, which is `attr`'s, and what is
@@ -992,13 +1095,6 @@ impl<'a> Shaper<'a> {
             CTTypesetter::with_attributed_string(&text)
         };
         Part { start, end, ts }
-    }
-
-    /// `at`, or the start of the letter it is inside.
-    fn whole_letter(&self, at: usize) -> usize {
-        let unit = self.prep.text16.get(at);
-        let inside = at > 0 && unit.is_some_and(|u| (0xDC00..0xE000).contains(u));
-        at - usize::from(inside)
     }
 
     /// Where the line starting at `pos` ends, never past `he` and never splitting a surrogate pair.
@@ -1359,7 +1455,10 @@ impl<'a> Shaper<'a> {
         let end = (piece.end + STEP).min(he - 1);
         let near = (piece.end..end).rev().find(|i| !space(i));
         if let Some(near) = near.filter(|_| !self.prep.parts.is_empty()) {
-            let some = self.make_line(piece.start, self.whole_letter(near + 1));
+            let some = self.make_line(
+                piece.start,
+                whole_letter(&self.prep.text16, piece.start, near + 1),
+            );
             // More than the widest mark beyond it.
             if visible_width(&some.0) > 2.0 * width + 200.0 {
                 return some;
@@ -1720,7 +1819,7 @@ mod tests {
 
     /// Data with no space, marks between words, letters that change next to each other, two
     /// directions in one paragraph, scripts with no spaces, letters of two units and of several.
-    const PARAGRAPHS: [&str; 7] = [
+    const PARAGRAPHS: [&str; 11] = [
         "{\"id\":18273,\"name\":\"AV_To\",\"at\":-3.25e7,\"list\":[1,2,3],\"path\":\"/usr/x-y\"},",
         "Fern (lantern), orbit AV To fi ffi 3.14 \u{2014} well-known & Ti\u{1ebf}ng Vi\u{1ec7}t; ",
         "\u{645}\u{631}\u{62d}\u{628}\u{627} \u{628}\u{627}\u{644}\u{639}\u{627}\u{644}\u{645} (abc 12) 34, ",
@@ -1728,85 +1827,127 @@ mod tests {
         "\u{6f22}\u{5b57}\u{304b}\u{306a}\u{4ea4}\u{3058}\u{308a}\u{6587}\u{3001}\u{9577}\u{3044}\u{3002}",
         "\u{1f468}\u{200d}\u{1f469}\u{200d}\u{1f467}\u{1f600}e\u{301}\u{1f1fb}\u{1f1f3} ",
         "\u{939}\u{93f}\u{928}\u{94d}\u{926}\u{940} \u{92d}\u{93e}\u{937}\u{93e} ",
+        "\u{e20}\u{e32}\u{e29}\u{e32}\u{e44}\u{e17}\u{e22}\u{e44}\u{e21}\u{e48}\u{e21}\u{e35}\u{e0a}\u{e48}\u{e2d}\u{e07}\u{e27}\u{e48}\u{e32}\u{e07}\u{e23}\u{e30}\u{e2b}\u{e27}\u{e48}\u{e32}\u{e07}\u{e04}\u{e33}",
+        "a\tb\t\tlong soft\u{ad}hyph\u{ad}en\u{ad}ation,      many       spaces ",
+        "\u{661}\u{662} - \u{663}\u{664} and \u{2067}a (b\u{2069}) c ",
+        "abcdef ghi jkl mno pqr stu vwx yz ",
     ];
+
+    /// Whether CoreText is given `text`, a long one, in parts.
+    fn in_parts(prep: &Prepared) -> bool {
+        prep.parts.len() > prep.hard.len()
+    }
 
     /// The lines of a text given to CoreText in parts are those it makes of the whole.
     #[test]
     fn lines_of_parts_are_the_lines_of_the_whole() {
         let (mut fonts, mut words) = (Fonts::new(), Words::default());
-        let big = style("Times New Roman", 19.0);
-        let sets: [(&[TextStyle], usize); 2] = [
-            (&[TextStyle::default()], 10_000),
-            (&[TextStyle::default(), big], 700),
+        let plain = TextStyle::default();
+        let spaced = TextStyle {
+            letter_spacing: 1.5,
+            ..TextStyle::default()
+        };
+        let mixed = [plain.clone(), style("Times New Roman", 19.0)];
+        let plain = std::slice::from_ref(&plain);
+        let numbers = "12-34 56-78 (9) ".repeat(40);
+        let turned = format!("\u{645}\u{631}\u{62d}\u{628}\u{627} {numbers}abc {numbers}");
+        // More than a part has of flags, which are only told apart from the first one on.
+        let flags = format!("ab {}", "\u{1f1fb}\u{1f1f3}\u{1f1eb}\u{1f1f7}".repeat(300));
+        let mut cases: Vec<(&str, &[TextStyle], usize, Direction)> = vec![
+            (&turned, plain, 10_000, Direction::Auto),
+            (&flags, plain, 10_000, Direction::Auto),
+            (&flags[1..], plain, 10_000, Direction::Auto),
+            (
+                PARAGRAPHS[1],
+                std::slice::from_ref(&spaced),
+                10_000,
+                Direction::Auto,
+            ),
+            (PARAGRAPHS[1], plain, 10_000, Direction::Ltr),
+            (PARAGRAPHS[1], plain, 10_000, Direction::Rtl),
+            (PARAGRAPHS[3], plain, 10_000, Direction::Ltr),
         ];
         for paragraph in PARAGRAPHS {
+            cases.push((paragraph, plain, 10_000, Direction::Auto));
+            cases.push((paragraph, &mixed, 700, Direction::Auto));
+        }
+        let mut of_words = 0;
+        for (paragraph, styles, every, direction) in cases {
             let text = format!(
                 "first\n{}\n\n{}",
                 long(paragraph, 4_700),
                 long(paragraph, 90)
             );
-            for (styles, every) in sets {
-                let runs = runs(&text, styles, every);
-                let parts = prepare(&mut fonts, &text, &runs, Direction::Auto);
-                assert!(!parts.parts.is_empty());
-                let mut whole = prepare(&mut fonts, &text, &runs, Direction::Auto);
-                whole.parts.clear();
-                whole.cuts = false;
-                for (width, wrap, align, max_lines) in [
-                    (0.0, TextWrap::Word, TextAlign::Start, None),
-                    (97.0, TextWrap::Word, TextAlign::Center, None),
-                    (611.0, TextWrap::Word, TextAlign::Justify, None),
-                    (611.0, TextWrap::Anywhere, TextAlign::Start, None),
-                    (343.0, TextWrap::WordsOnly, TextAlign::Start, None),
-                    (20_000.0, TextWrap::Word, TextAlign::Start, None),
-                    (400.0, TextWrap::Word, TextAlign::Start, Some(4)),
-                    (400.0, TextWrap::None, TextAlign::Start, None),
-                    (400.0, TextWrap::None, TextAlign::Start, Some(2)),
-                ] {
-                    let opts = LayoutOptions {
-                        max_width: Some(width),
-                        wrap,
-                        align,
-                        max_lines,
-                        ellipsis: max_lines.is_some(),
-                        ..LayoutOptions::default()
-                    };
-                    let a = lay_out(&mut fonts, &mut words, &parts, &text, &runs, &opts);
-                    let b = lay_out(&mut fonts, &mut words, &whole, &text, &runs, &opts);
-                    let ends = |l: &TextLayout| -> Vec<_> {
-                        l.lines.iter().map(|l| (l.range.clone(), l.width)).collect()
-                    };
-                    assert_eq!(ends(&a), ends(&b), "{paragraph:?} {opts:?}");
-                    assert!(same(&a, &b), "{paragraph:?} {opts:?}");
-                    // Where the caret stands and what is selected, all along the text.
-                    let places = |l: &TextLayout| -> Vec<_> {
-                        let at = text.char_indices().map(|(i, _)| i).step_by(97);
-                        let boxes = at.flat_map(|i| {
-                            let mut boxes =
-                                crate::nav::selection_rects(l, i..(i + 150).min(text.len()));
-                            boxes.push(crate::nav::caret_rect(l, i));
-                            boxes
-                        });
+            let runs = runs(&text, styles, every);
+            // What may turn is kept whole at this length, but for this test.
+            let turns = direction == Direction::Rtl || may_turn(&text);
+            let kept = prepare(&mut fonts, &text, &runs, direction);
+            assert_eq!(in_parts(&kept), !turns, "{paragraph:?}");
+            let parts = prepare_past(&mut fonts, &text, &runs, direction, 0);
+            let embeds = text.contains(is_embedding);
+            assert_eq!(in_parts(&parts), !embeds, "{paragraph:?}");
+            let mut whole = prepare(&mut fonts, &text, &runs, direction);
+            whole.parts.clear();
+            whole.first_part.clear();
+            whole.cuts = false;
+            for (width, wrap, align, max_lines) in [
+                (0.0, TextWrap::Word, TextAlign::Start, None),
+                (97.0, TextWrap::Word, TextAlign::Center, None),
+                (611.0, TextWrap::Word, TextAlign::Justify, None),
+                (611.0, TextWrap::Anywhere, TextAlign::Start, None),
+                (343.0, TextWrap::WordsOnly, TextAlign::Start, None),
+                (20_000.0, TextWrap::Word, TextAlign::Start, None),
+                (400.0, TextWrap::Word, TextAlign::Start, Some(4)),
+                (400.0, TextWrap::None, TextAlign::Start, None),
+                (400.0, TextWrap::None, TextAlign::Start, Some(2)),
+            ] {
+                let opts = LayoutOptions {
+                    max_width: Some(width),
+                    wrap,
+                    align,
+                    max_lines,
+                    direction,
+                    ellipsis: max_lines.is_some(),
+                    ..LayoutOptions::default()
+                };
+                let a = lay_out(&mut fonts, &mut words, &parts, &text, &runs, &opts);
+                let b = lay_out(&mut fonts, &mut words, &whole, &text, &runs, &opts);
+                let ends = |l: &TextLayout| -> Vec<_> {
+                    l.lines.iter().map(|l| (l.range.clone(), l.width)).collect()
+                };
+                assert_eq!(ends(&a), ends(&b), "{paragraph:?} {opts:?}");
+                assert!(same(&a, &b), "{paragraph:?} {opts:?}");
+                // Where the caret stands and what is selected, all along the text.
+                let places = |l: &TextLayout| -> Vec<_> {
+                    let at = text.char_indices().map(|(i, _)| i).step_by(97);
+                    let boxes = at.flat_map(|i| {
+                        let mut boxes =
+                            crate::nav::selection_rects(l, i..(i + 150).min(text.len()));
+                        boxes.push(crate::nav::caret_rect(l, i));
                         boxes
-                            .flat_map(|r| [r.x, r.y, r.w, r.h])
-                            .map(|v| (v * 100.0).round())
-                            .collect()
-                    };
-                    let (a, b) = (places(&a), places(&b));
-                    assert!(
-                        a.len() == b.len() && a.iter().zip(&b).all(|(a, b)| (a - b).abs() <= 1.0),
-                        "{paragraph:?} {opts:?}"
-                    );
-                }
+                    });
+                    boxes
+                        .flat_map(|r| [r.x, r.y, r.w, r.h])
+                        .map(|v| (v * 100.0).round())
+                        .collect()
+                };
+                let (a, b) = (places(&a), places(&b));
+                assert!(
+                    a.len() == b.len() && a.iter().zip(&b).all(|(a, b)| (a - b).abs() <= 1.0),
+                    "{paragraph:?} {opts:?}"
+                );
             }
+            of_words += usize::from(matches!(parts.flows[1].get(), Some(Some(_))));
         }
+        // Long lines are put together from known words, where there are any.
+        assert!(of_words >= 4, "{of_words}");
     }
 
     /// CoreText does not join the letters of a text that is too long for it.
     #[test]
     fn letters_of_a_long_text_join_as_those_of_a_short_one() {
         let (mut fonts, mut words) = (Fonts::new(), Words::default());
-        for paragraph in PARAGRAPHS {
+        for paragraph in PARAGRAPHS.iter().filter(|p| !p.contains(is_embedding)) {
             let mut first = |len: usize| {
                 let text = long(paragraph, len);
                 let runs = runs(&text, &[TextStyle::default()], len);
@@ -1831,11 +1972,15 @@ mod tests {
     #[test]
     fn the_work_for_a_long_text_grows_with_its_length() {
         let (mut fonts, mut words) = (Fonts::new(), Words::default());
-        for (paragraph, width) in PARAGRAPHS.iter().flat_map(|p| [(p, 600.0), (p, 0.0)]) {
+        for (paragraph, width) in PARAGRAPHS
+            .iter()
+            .filter(|p| !p.contains(is_embedding))
+            .flat_map(|p| [(p, 600.0), (p, 0.0)])
+        {
             let mut asked = |len: usize| {
                 let text = long(paragraph, len);
                 let runs = runs(&text, &[TextStyle::default()], len);
-                let prep = prepare(&mut fonts, &text, &runs, Direction::Auto);
+                let prep = prepare_past(&mut fonts, &text, &runs, Direction::Auto, 0);
                 let opts = LayoutOptions {
                     max_width: Some(width),
                     ..LayoutOptions::default()
