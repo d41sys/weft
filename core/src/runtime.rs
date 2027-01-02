@@ -1957,8 +1957,17 @@ impl RuntimeCore {
         } else {
             path.iter()
                 .rev()
-                .find(|&&i| self.nodes[i].props.focusable)
-                .map(|&i| self.nodes[i].id)
+                .find_map(|&i| {
+                    let p = &self.nodes[i].props;
+                    if p.focusable {
+                        Some(i)
+                    } else if p.press_to_field {
+                        self.field_in(i)
+                    } else {
+                        None
+                    }
+                })
+                .map(|i| self.nodes[i].id)
         };
         let gained = self.focus != focus;
         if !quiet {
@@ -2684,6 +2693,18 @@ impl RuntimeCore {
                 Some(p) => i = p,
                 None => return false,
             }
+        }
+    }
+
+    /// The first text field in `i` that can take the focus.
+    fn field_in(&self, i: usize) -> Option<usize> {
+        let n = &self.nodes[i];
+        if n.props.disabled {
+            None
+        } else if n.field.is_some() {
+            Some(i)
+        } else {
+            n.children.iter().find_map(|&c| self.field_in(c))
         }
     }
 

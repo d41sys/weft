@@ -23,6 +23,7 @@ fn key(rt: &mut Runtime<Ui>, k: &str, mods: Mods) -> bool {
     rt.key_down(&KeyEvent {
         key: k.to_string(),
         mods,
+        repeat: false,
     })
 }
 
@@ -149,6 +150,7 @@ fn rtl_selection_collapses_visually_left_to_end_and_right_to_start() {
         rt.key_down(&KeyEvent {
             key: k.to_string(),
             mods,
+            repeat: false,
         })
     }
     let shift = Mods {
@@ -212,6 +214,7 @@ fn rtl_caret_crosses_paragraphs_left_forward_and_right_backward() {
         rt.key_down(&KeyEvent {
             key: k.to_string(),
             mods,
+            repeat: false,
         })
     }
     let shift = Mods {

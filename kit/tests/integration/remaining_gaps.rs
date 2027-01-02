@@ -207,6 +207,7 @@ fn all_five_components_interact_and_settle_to_zero_hz_idle() {
         rt.key_down(&KeyEvent {
             key: k.into(),
             mods: Mods::default(),
+            repeat: false,
         });
         rt.frame();
     };
@@ -229,6 +230,7 @@ fn all_five_components_interact_and_settle_to_zero_hz_idle() {
     rt.key_down(&KeyEvent {
         key: "ArrowRight".into(),
         mods: Mods::default(),
+        repeat: false,
     });
     assert_eq!(rt.state().slope_selected.as_deref(), Some("ent"));
 
@@ -239,6 +241,7 @@ fn all_five_components_interact_and_settle_to_zero_hz_idle() {
     rt.key_down(&KeyEvent {
         key: "ArrowRight".into(),
         mods: Mods::default(),
+        repeat: false,
     });
     assert_eq!(rt.state().waterfall_selected.as_deref(), Some("end"));
 
@@ -249,6 +252,7 @@ fn all_five_components_interact_and_settle_to_zero_hz_idle() {
     rt.key_down(&KeyEvent {
         key: "ArrowRight".into(),
         mods: Mods::default(),
+        repeat: false,
     });
     assert_eq!(rt.state().map_selected.as_deref(), Some("nrt"));
 

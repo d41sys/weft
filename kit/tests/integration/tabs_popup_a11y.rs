@@ -21,6 +21,7 @@ fn chord<S: 'static>(rt: &mut Runtime<S>, name: &str, mods: Mods) -> bool {
     rt.key_down(&KeyEvent {
         key: name.into(),
         mods,
+        repeat: false,
     })
 }
 

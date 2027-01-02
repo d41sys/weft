@@ -418,6 +418,7 @@ fn every_design_system_component_mounts_and_interacts_cleanly() {
     rt.key_down(&KeyEvent {
         key: "ArrowUp".into(),
         mods: Mods::default(),
+        repeat: false,
     });
     assert_eq!(rt.state().time.hour, 15);
 
@@ -441,6 +442,7 @@ fn every_design_system_component_mounts_and_interacts_cleanly() {
             cmd: true,
             ..Mods::default()
         },
+        repeat: false,
     });
     assert_eq!(rt.state().shortcut.chord().unwrap().key, "p");
 
@@ -457,6 +459,7 @@ fn every_design_system_component_mounts_and_interacts_cleanly() {
     rt.key_down(&KeyEvent {
         key: "ArrowRight".into(),
         mods: Mods::default(),
+        repeat: false,
     });
     assert!(rt.state().split_ratio > 0.5);
 
