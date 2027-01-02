@@ -2773,6 +2773,7 @@ impl ApplicationHandler<HostEvent> for Host {
         if let Ok(mut scene) = self.main.scene.try_borrow_mut() {
             scene.finished();
         }
+        lifetime::forget_quit_request();
     }
 
     fn window_event(&mut self, el: &ActiveEventLoop, id: WinitId, event: WindowEvent) {
