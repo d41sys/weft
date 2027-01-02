@@ -222,7 +222,8 @@ fn asks_palette(m: &super::ModulesAState, cx: &Cx) -> Vec<El<App>> {
             &mut st(s).palette_asks
         })
         .empty_text("Nothing matches.")
-        .max_height(120.0)
+        // A heading and three rows, which is what each of its pages has.
+        .max_height(113.0)
         .group(CommandGroup::new("Project", project))
         .on_select(|s: &mut App, _, id| {
             let m = st(s);
@@ -277,7 +278,8 @@ fn preview_palette(m: &super::ModulesAState, cx: &Cx) -> Vec<El<App>> {
         })
         .placeholder("Find a note…")
         .empty_text("No note matches.")
-        .max_height(168.0)
+        // The longest note and the room round it.
+        .max_height(158.0)
         .group(CommandGroup::new("Notes", notes))
         .preview(|id, cx| {
             let (_, title, by, words) = NOTES.into_iter().find(|n| n.0 == id)?;

@@ -360,9 +360,10 @@ impl<S: 'static> Command<S> {
 
     /// Sets max scroll height of the results list in px. It is the height of the list whatever is
     /// in it when there is a [preview](Command::preview) or a command that
-    /// [asks](CommandItem::asks), so the box does not change size under the hand.
+    /// [asks](CommandItem::asks), so the box does not change size under the hand. At least a
+    /// heading and a row, 60 px.
     pub fn max_height(mut self, px: f32) -> Self {
-        self.max_height = px.max(120.0);
+        self.max_height = px.max(60.0);
         self
     }
 
@@ -494,13 +495,13 @@ impl<S: 'static> Command<S> {
             (ListAsk::Close, None) => false,
         });
 
-        let focused = cx.focus_within(&search_key);
         let search_input = text_field(search_key.clone())
             .role(Role::ComboBox)
             .label(ask.map_or("Command search", |a| &a.label))
             .placeholder(ask.map_or(&self.placeholder, |a| &a.placeholder))
             .value(&self.model.query)
             .expanded(true)
+            // The caret says where the typing goes: no line comes round the box for it.
             .focus_ring(weft::Color::TRANSPARENT)
             .grow(1.0)
             .h_full()
@@ -658,9 +659,7 @@ impl<S: 'static> Command<S> {
 
         // The card holds its rows at the kit's one inset, so it rounds by the inset's frame.
         let mut card = card_frame(t, CardStyle::Raised, col()).radius(Inset::of(t).outer());
-        if focused {
-            card = card.border(1.0, c.accent);
-        } else if self.floating {
+        if self.floating {
             card = card.border(1.0, overlay_border(t));
         }
 

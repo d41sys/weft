@@ -163,36 +163,22 @@ fn command_exposes_listbox_controls_popup_and_tracks_active_descendant() {
 }
 
 #[test]
-fn command_shows_visible_accent_border_when_search_focused_and_resting_border_when_unfocused() {
+fn typing_in_a_command_box_puts_a_caret_in_it_and_no_line_round_it() {
     let mut rt = cmd_runtime();
     let line = rt.theme().colors.line;
-    let accent = rt.theme().colors.accent;
 
     let resting = border_colors_for(&mut rt, "cmd");
-    assert!(
-        resting.contains(&line) && !resting.contains(&accent),
-        "resting Command border should be line, got {resting:?}"
-    );
+    assert!(resting.contains(&line), "{resting:?}");
+    assert!(rt.blink_delay().is_none());
 
     assert!(rt.focus("cmd:search"));
     rt.frame();
-    let focused_borders = border_colors_for(&mut rt, "cmd");
-    assert!(
-        focused_borders.contains(&accent),
-        "focused Command card must show accent focus border (WCAG 2.4.7), got {focused_borders:?}"
-    );
-
-    assert!(rt.focus("other"));
-    rt.frame();
-    let blurred = border_colors_for(&mut rt, "cmd");
-    assert!(
-        blurred.contains(&line) && !blurred.contains(&accent),
-        "blurred Command border should return to line, got {blurred:?}"
-    );
+    assert_eq!(border_colors_for(&mut rt, "cmd"), resting);
+    assert!(rt.blink_delay().is_some(), "a caret blinks in it");
 }
 
 #[test]
-fn command_palette_focuses_search_with_aria_wiring_and_visible_focus() {
+fn command_palette_focuses_search_with_aria_wiring_and_no_focus_line_round_it() {
     let mut rt = cmd_runtime();
     let accent = rt.theme().colors.accent;
 
@@ -208,8 +194,8 @@ fn command_palette_focuses_search_with_aria_wiring_and_visible_focus() {
 
     let borders = border_colors_for(&mut rt, "pal-cmd");
     assert!(
-        borders.contains(&accent),
-        "open CommandPalette with focused search must show accent border, got {borders:?}"
+        !borders.is_empty() && !borders.contains(&accent),
+        "the caret says where the typing goes, not a line round the palette: {borders:?}"
     );
 }
 
