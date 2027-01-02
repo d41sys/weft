@@ -8,10 +8,10 @@ use std::pin::pin;
 use std::sync::Arc;
 use std::task::{Context, Poll, Waker};
 
-use weft_base::{BlendMode, Color, Projective, Radii, Rect, Size};
+use weft_base::{BlendMode, Color, Filter, Projective, Radii, Rect, Size};
 use weft_gfx::{
-    Cmd, DisplayList, DrawSpec, DrawTarget, Drawing, Filter, GpuMesh, ImageData, Layer,
-    LayerEffect, MeshView, OutputSpace, Renderer, RgbaImage, Shader, Vertex,
+    Cmd, DisplayList, DrawSpec, DrawTarget, Drawing, GpuMesh, ImageData, Layer, LayerEffect,
+    MeshView, OutputSpace, Renderer, RgbaImage, Shader, Vertex,
 };
 use weft_text::FontSystem;
 

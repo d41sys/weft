@@ -1236,7 +1236,7 @@ impl StagingPool {
         let most = device.limits().max_buffer_size / align * align;
         let copies = std::mem::take(&mut self.copies);
         let mut batch = Vec::with_capacity(copies.len());
-        let mut from = 0;
+        let mut from = 0u64;
         for mut c in copies {
             loop {
                 let row = u64::from(c.bytes_per_row);
