@@ -70,9 +70,8 @@ const CONTEXT_MAX_H: f32 = 440.0;
 /// The narrowest the transcript gets beside the session list before the list folds away.
 const MAIN_MIN: f32 = 360.0;
 
-/// The width under which the composer's toolbar leaves out the context meter, which the
-/// context panel shows in full.
-const TOOLBAR_FULL: f32 = 480.0;
+/// What the composer's edges take of the width of its toolbar.
+const TOOLBAR_EDGES: f32 = 16.0;
 
 /// How long the approval's keys wait after it shows, s: a key pressed for something else as
 /// it comes in does not answer it.
@@ -547,6 +546,14 @@ impl<S> AgentSession<S> {
         }
     }
 
+    /// Says which of the sessions of one chat this is, for an app that keeps several and shows
+    /// one in the place of another: with a number of its own, its rows are not taken for the
+    /// rows at the same places in the session shown before it.
+    pub fn numbered(mut self, n: u64) -> AgentSession<S> {
+        self.generation = n;
+        self
+    }
+
     /// The entries, oldest first.
     pub fn entries(&self) -> &[AgentEntry<S>] {
         &self.entries
@@ -694,6 +701,11 @@ impl<S> AgentSession<S> {
         }
         self.approval = Some(approval);
         self.armed = false;
+    }
+
+    /// Takes back what [`AgentSession::ask`] asked: the agent no longer waits for the answer.
+    pub fn take_back(&mut self) -> Option<Approval> {
+        self.approval.take()
     }
 
     /// The approval that waits, if one does.
@@ -892,6 +904,7 @@ pub struct AgentChat<S> {
     on_compact: Option<(String, Action<S>)>,
     on_copy_reply: Option<(String, Handler<S, String>)>,
     on_regenerate: Option<(String, Handler<S, String>)>,
+    greeting: Option<String>,
     starters: Vec<String>,
     width_hint: Option<f32>,
 }
@@ -934,6 +947,7 @@ impl<S: 'static> AgentChat<S> {
             on_compact: None,
             on_copy_reply: None,
             on_regenerate: None,
+            greeting: None,
             starters: Vec::new(),
             width_hint: None,
         }
@@ -1106,6 +1120,12 @@ impl<S: 'static> AgentChat<S> {
         self
     }
 
+    /// A heading over the [`AgentChat::starters`].
+    pub fn greeting(mut self, words: impl Into<String>) -> Self {
+        self.greeting = Some(words.into());
+        self
+    }
+
     /// Suggested prompt chips shown when the transcript is empty; clicking one triggers `on_send`.
     pub fn starters(mut self, prompts: impl IntoIterator<Item = impl Into<String>>) -> Self {
         self.starters = prompts.into_iter().map(Into::into).collect();
@@ -1149,7 +1169,7 @@ impl<S: 'static> AgentChat<S> {
             .min_w(0.0)
             .h_full()
             .child(self.transcript(session, cx))
-            .child(self.dock(session, main_w >= TOOLBAR_FULL, cx));
+            .child(self.dock(session, main_w, cx));
 
         let mut root = row()
             .key(key.clone())
@@ -1649,7 +1669,19 @@ impl<S: 'static> AgentChat<S> {
                 }
                 pills = pills.child(b.build(cx));
             }
-            scroll = scroll.child(col().w_full().grow(1.0).center().child(pills));
+            let mut start = col().w_full().grow(1.0).center().gap(t.spacing.s4);
+            if let Some(words) = &self.greeting {
+                start = start.child(
+                    text(words.clone())
+                        .role(Role::Heading)
+                        .font_size(t.text.xl.size)
+                        .line_height(t.text.xl.line)
+                        .weight(t.text.weight.semibold)
+                        .color(t.colors.text_strong)
+                        .text_align(weft::TextAlign::Center),
+                );
+            }
+            scroll = scroll.child(start.child(pills));
         }
         let mut area = col()
             .key(format!("{key}:transcript"))
@@ -1691,7 +1723,7 @@ impl<S: 'static> AgentChat<S> {
 
     /// Under the transcript: the status line of the turn, then the approval that waits or the
     /// queued messages and the composer, whose toolbar carries the clickable context circle.
-    fn dock(&self, session: &AgentSession<S>, roomy: bool, cx: &Cx) -> El<S> {
+    fn dock(&self, session: &AgentSession<S>, width: f32, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let key = &self.key;
         let mut dock = col()
@@ -1731,7 +1763,7 @@ impl<S: 'static> AgentChat<S> {
                 .role(Role::Status)
                 .label(notice),
         )
-        .child(self.composer(session, roomy, cx))
+        .child(self.composer(session, width, cx))
     }
 
     /// The status of the turn: the kit's working indicator as a quiet line, its verb
@@ -1908,12 +1940,49 @@ impl<S: 'static> AgentChat<S> {
         chips
     }
 
+    /// The figures of the context meter, when a chat `width` wide has room for them beside the
+    /// other controls of the toolbar: the ring, and the context panel, say the same.
+    fn readout(&self, session: &AgentSession<S>, width: f32, cx: &Cx) -> Option<String> {
+        let t = cx.theme();
+        let (_, used, capacity) = self.usage.as_ref()?;
+        let readout = format!("{} / {}", fmt_tokens(*used), fmt_tokens(*capacity));
+        let size = ButtonSize::Compact;
+        let (gap, glyph) = (t.spacing.s2, size.glyph());
+        let button = size.height();
+        let picker = |options: &[AgentOption], chosen: &str| {
+            let Some(o) = options.iter().find(|o| o.id == chosen).or(options.first()) else {
+                return 0.0;
+            };
+            let weight = t.text.weight.medium;
+            let label = cx.measure_text(&o.label, size.text(t), weight, Family::default(), None);
+            let mark = if o.mark.is_some() { glyph + gap } else { 0.0 };
+            2.0 * size.pad(t) + mark + label.width + gap + glyph + gap
+        };
+        let figures = cx.measure_text(
+            &readout,
+            t.text.xs.size,
+            t.text.weight.regular,
+            Family::Mono,
+            None,
+        );
+        let needs = picker(&self.models, &session.model)
+            + picker(&self.efforts, &session.effort)
+            + if self.on_attach.is_some() { button + gap } else { 0.0 }
+            // The ring and the room around it, as a button.
+            + button + gap + figures.width
+            // Send.
+            + gap + button;
+        let edges = 2.0 * t.spacing.s3 + TOOLBAR_EDGES;
+        (needs <= width.min(READABLE + 2.0 * t.spacing.s3) - edges).then_some(readout)
+    }
+
     /// The composer: the text with `/` and `@` menus, and under it the attach button, the
     /// pickers and the context meter, with send (or Stop while the turn runs) at the end.
-    fn composer(&self, session: &AgentSession<S>, roomy: bool, cx: &Cx) -> El<S> {
+    fn composer(&self, session: &AgentSession<S>, width: f32, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let key = &self.key;
         let write = self.write;
+        let readout = self.readout(session, width, cx);
         let mut controls = row().gap(t.spacing.s1).align(Align::Center);
         if let Some(attach) = self.on_attach.clone() {
             controls = controls.child(
@@ -1999,8 +2068,7 @@ impl<S: 'static> AgentChat<S> {
             let (ring_label, pct, words_opt) = match &self.usage {
                 Some((label, used, capacity)) => {
                     let p = context_utilization_pct(*used, (*capacity).max(1));
-                    let readout = format!("{} / {}", fmt_tokens(*used), fmt_tokens(*capacity));
-                    (label.clone(), p, roomy.then_some(readout))
+                    (label.clone(), p, readout)
                 }
                 None => (self.words.context.title.clone(), 0.0, None),
             };
@@ -2060,7 +2128,9 @@ impl<S: 'static> AgentChat<S> {
                 }
             });
             controls = controls.child(pressable(t, circle_btn, false));
-        } else if let Some((label, used, capacity)) = self.usage.as_ref().filter(|_| roomy) {
+        } else if let Some((label, used, capacity)) =
+            self.usage.as_ref().filter(|_| readout.is_some())
+        {
             controls = controls.child(
                 ContextMeter::new(
                     format!("{key}:usage"),
@@ -2268,10 +2338,13 @@ fn entry_row<S: 'static>(rows: &Rows<S>, session: &AgentSession<S>, cx: &Cx, i: 
                 .pad_xy(t.spacing.s3, t.spacing.s2)
                 .child(md.view(cx).selectable());
             if !*streaming && (rows.on_copy_reply.is_some() || rows.on_regenerate.is_some()) {
-                let mut bar = row().gap(t.spacing.s1).pad_edges(weft::Edges {
-                    top: t.spacing.s1,
-                    ..weft::Edges::default()
-                });
+                // The first icon stands under the start of the words: the room around it in its
+                // button hangs out.
+                let hangs = (ButtonSize::XSmall.height() - ButtonSize::XSmall.glyph()) / 2.0;
+                let mut bar = row()
+                    .gap(t.spacing.s1)
+                    .pad_edges(weft::Edges::top(t.spacing.s1))
+                    .margin_start(-hangs);
                 if let Some((lbl, f)) = &rows.on_copy_reply {
                     let f = Rc::clone(f);
                     let id = entry.id.clone();

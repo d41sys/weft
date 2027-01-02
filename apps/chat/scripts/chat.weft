@@ -1,0 +1,31 @@
+# The app from an empty window to an answer, and a chat the agent keeps. The answers are those of
+# `src/demo.rs`.
+#
+#   cargo run -p weft-chat -- --script apps/chat/scripts/chat.weft
+size 1100 760
+tick 1000
+settle
+snapshot chat-empty-light
+scheme dark
+settle
+snapshot chat-empty-dark
+scheme light
+
+focus chat:composer:field
+type Why is the total too small?
+key Enter
+tick 3000
+settle
+snapshot chat-asks-light
+scheme dark
+settle
+snapshot chat-asks-dark
+scheme light
+
+press chat:approval:once
+tick 4000
+settle
+snapshot chat-answer-light
+scheme dark
+settle
+snapshot chat-answer-dark
