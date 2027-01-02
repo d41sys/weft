@@ -1346,16 +1346,18 @@ impl<'a> Shaper<'a> {
                 let over = mw.filter(|m| opts.ellipsis && piece.width > m + EPS);
                 if over.is_some() {
                     fits = fits.min(piece.width - NEAR);
-                    piece.mark = Some(self.token_span(piece.start, piece.end));
                 }
                 let short = over.filter(|_| (pos, end) == (hs, he));
                 if let Some((drawn, width)) = short.and_then(|m| self.shortened(flow?, m)) {
                     piece.width = width;
                     piece.drawing = Drawing::Short(drawn);
+                    piece.mark = Some(self.token_span(piece.start, piece.end));
                     truncated = true;
                 } else if let Some(m) = over {
-                    if let Some(line) = self.line_of(&piece) {
-                        self.cut_line(&mut piece, line, m);
+                    if let Some(line) = self.line_of(&piece)
+                        && self.cut_line(&mut piece, &line, m)
+                    {
+                        piece.mark = Some(self.token_span(piece.start, piece.end));
                         truncated = true;
                     }
                 } else if opts.align == TextAlign::Justify && !last_in_hard && wrapping {
@@ -1450,19 +1452,22 @@ impl<'a> Shaper<'a> {
         Shaper::new(self.fonts, self.words, &prep, TEXT, &runs).shape_words(&line, span)
     }
 
-    /// Makes `piece` of what fits `width` of `line`, with "…" at its end: of the mark alone where
-    /// even that is wider, for which CoreText makes no line.
-    fn cut_line(&self, piece: &mut Piece, (line, base): (CFRetained<CTLine>, usize), width: f64) {
+    /// Makes `piece` of what fits `width` of `line`, with "…" at its end. CoreText makes no such
+    /// line where the mark alone is wider: false, and the piece is as it was.
+    fn cut_line(
+        &self,
+        piece: &mut Piece,
+        (line, base): &(CFRetained<CTLine>, usize),
+        width: f64,
+    ) -> bool {
         let tok = self.token_line(piece.start, piece.end);
         // SAFETY: `line` and `tok` are valid retained `CTLine` objects.
         let cut = unsafe { line.truncated_line(width, CTLineTruncationType::End, Some(&tok)) };
-        let (line, base) = match cut {
-            Some(cut) => (cut, base),
-            None => (tok, piece.start),
-        };
-        piece.width = visible_width(&line);
-        piece.drawing = Drawing::Line(line);
-        piece.base = base;
+        let Some(cut) = cut else { return false };
+        piece.width = visible_width(&cut);
+        piece.drawing = Drawing::Line(cut);
+        piece.base = *base;
+        true
     }
 
     /// The line of `piece` as CoreText has it.
@@ -1543,7 +1548,12 @@ impl<'a> Shaper<'a> {
             // The rest of the hard line did not fit: cut it at the container width.
             let width = mw.unwrap_or(0.0);
             let rest = self.rest_of_line(piece, he, width);
-            self.cut_line(piece, rest, width);
+            if !self.cut_line(piece, &rest, width) {
+                let (line, base) = rest;
+                piece.width = visible_width(&line);
+                piece.drawing = Drawing::Line(line);
+                piece.base = base;
+            }
             piece.end = he;
             return;
         }
@@ -1609,7 +1619,7 @@ impl<'a> Shaper<'a> {
             return;
         }
         if let (Some(full), Some(m)) = (self.line_of(piece), mw) {
-            self.cut_line(piece, full, m);
+            self.cut_line(piece, &full, m);
         }
     }
 

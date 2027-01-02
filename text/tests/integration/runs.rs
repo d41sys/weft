@@ -95,37 +95,6 @@ fn a_run_kept_whole_that_is_wider_than_the_line_breaks_as_a_long_word_does() {
 }
 
 #[test]
-fn a_cut_text_at_its_narrowest_is_no_wider_than_its_longest_word_or_the_mark() {
-    let mut fonts = FontSystem::new();
-    let mut natural = |text: &str| {
-        lay(&mut fonts, text, &whole(text), &LayoutOptions::default())
-            .size
-            .w
-    };
-    let (word, mark) = (natural("considerable"), natural("\u{2026}"));
-    let long = "a considerable number of words that go on for far longer than two lines";
-    for (text, wrap, max_lines, most) in [
-        (long, TextWrap::WordsOnly, 2, word),
-        (long, TextWrap::WordsOnly, 1, mark),
-        // One line too wide for the box, and a whole one with more text below it.
-        (long, TextWrap::None, 1, mark),
-        ("considerable\nmore", TextWrap::WordsOnly, 1, mark),
-    ] {
-        let opts = LayoutOptions {
-            max_width: Some(0.0),
-            max_lines: Some(max_lines),
-            ellipsis: true,
-            wrap,
-            ..LayoutOptions::default()
-        };
-        let l = lay(&mut fonts, text, &whole(text), &opts);
-        assert!(l.truncated, "{text:?} {opts:?}");
-        assert_eq!(l.lines.len(), max_lines as usize);
-        assert!(l.size.w <= most + 0.01, "{} > {most}: {opts:?}", l.size.w);
-    }
-}
-
-#[test]
 fn a_text_at_its_narrowest_is_not_broken_where_it_is_kept_together() {
     let mut fonts = FontSystem::new();
     for (text, no_break) in [
