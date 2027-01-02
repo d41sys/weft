@@ -872,8 +872,14 @@ fn another_session_opens_at_its_end() {
 
     rt.update(|s, _| s.chat = session(30).numbered(2));
     settle(&mut rt);
+    // At its end: there is no further to go. The height of the session is known better by now
+    // than it was at first, so the offset of the end is not compared with that one.
     let (_, at) = rt.scroll_offset("chat:scroll").unwrap();
-    assert!((at - end).abs() < 1.0, "{at} of {end}");
+    assert!(at > 100.0, "{at}");
+    rt.scroll_by("chat:scroll", 0.0, 1e6);
+    settle(&mut rt);
+    let (_, further) = rt.scroll_offset("chat:scroll").unwrap();
+    assert!((further - at).abs() < 1.0, "{at} of {further}");
     assert!(rt.rect_of("chat:latest:bar").is_none());
 }
 

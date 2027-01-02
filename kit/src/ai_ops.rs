@@ -213,9 +213,12 @@ impl<S: 'static> ContextMeter<S> {
                     .color(c.text_strong),
             )
             .child(
-                Tag::new(format!("{:.0}% used", whole_percent(f64::from(pct))))
-                    .tone(status_tone)
-                    .build(cx),
+                Tag::new({
+                    let pct = whole_percent(f64::from(pct));
+                    format!("{pct:.0}% used")
+                })
+                .tone(status_tone)
+                .build(cx),
             )
             .child(el().grow(1.0))
             .child(
@@ -1192,15 +1195,15 @@ impl<S: 'static> TestResultsPanel<S> {
             .filter(|tc| tc.status == TestCaseStatus::Skipped)
             .count();
         let (rate, rate_ink) = if self.cases.is_empty() {
-            ("No tests".to_string(), c.text_muted)
+            ("—".to_string(), c.text_muted)
         } else {
-            let rate = whole_percent(f64::from(test_pass_rate(&self.cases)));
+            let pass_rate = whole_percent(f64::from(test_pass_rate(&self.cases)));
             let tone = if failed > 0 {
                 Tone::Danger
             } else {
                 Tone::Success
             };
-            (format!("{rate:.0}% passed"), tone_ink(t, tone))
+            (format!("{pass_rate:.0}% passed"), tone_ink(t, tone))
         };
 
         let mut header = row()
