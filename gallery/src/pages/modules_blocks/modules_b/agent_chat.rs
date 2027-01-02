@@ -445,6 +445,7 @@ fn words() -> AgentChatWords {
         allow_once: "Allow once".into(),
         always_allow: "Always allow".into(),
         deny: "Deny".into(),
+        rest: "Show the rest".into(),
         retry: "Retry".into(),
         latest: "Jump to latest".into(),
         sessions: "Sessions".into(),

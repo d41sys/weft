@@ -50,6 +50,7 @@ fn words() -> AgentChatWords {
         allow_once: w("Allow once"),
         always_allow: w("Always allow"),
         deny: w("Deny"),
+        rest: w("Show the rest"),
         retry: w("Retry"),
         latest: w("Latest"),
         sessions: w("Sessions"),
@@ -427,6 +428,151 @@ fn the_approval_takes_its_number_keys_and_escape_denies() {
         0,
         "Escape answered the prompt, not the turn"
     );
+}
+
+fn tap(rt: &mut Runtime<App>, x: f32, y: f32) {
+    rt.pointer_down(x, y);
+    rt.pointer_up(x, y);
+}
+
+/// Two questions in a row: what answers the first, twice, does not answer the second.
+#[test]
+fn a_second_click_does_not_answer_the_question_that_comes_next() {
+    let mut chat = session(1);
+    chat.ask(Approval::new("t1", "Run this command?", "ls"));
+    let mut rt = app(chat);
+    settle(&mut rt);
+    let click = |rt: &mut Runtime<App>, key: &str| {
+        let r = rt.rect_of(key).expect(key);
+        let (x, y) = (r.x + r.w / 2.0, r.y + r.h / 2.0);
+        tap(rt, x, y);
+        (x, y)
+    };
+    let (x, y) = click(&mut rt, "chat:approval:0:1:once");
+    assert_eq!(rt.state().answers.len(), 1);
+    rt.update(|s, _| {
+        s.chat
+            .ask(Approval::new("t2", "Run this command?", "rm -rf build"))
+    });
+    rt.frame();
+    tap(&mut rt, x, y);
+    rt.frame();
+    assert_eq!(rt.state().answers.len(), 1, "the second is still asked");
+    assert!(rt.state().chat.approval().is_some());
+    settle(&mut rt);
+    click(&mut rt, "chat:approval:0:2:once");
+    assert_eq!(rt.state().answers[1].0, "t2");
+}
+
+#[test]
+fn what_a_question_does_not_say_cannot_be_allowed() {
+    let mut chat = session(1);
+    chat.ask(Approval::new("t1", "Use this tool?", " \n"));
+    let mut rt = app(chat);
+    settle(&mut rt);
+    assert!(rt.rect_of("chat:approval:0:1:once").is_none());
+    assert!(rt.rect_of("chat:approval:0:1:always").is_none());
+    rt.focus("chat:approval");
+    assert!(key(&mut rt, "1"));
+    assert!(rt.state().answers.is_empty());
+    assert!(key(&mut rt, "3"));
+    assert_eq!(rt.state().answers[0].1, ApprovalChoice::Deny);
+}
+
+/// A command that looks like `ls` and is not: what comes after it has to be seen first.
+#[test]
+fn a_question_is_not_allowed_before_its_end_was_in_view() {
+    let mut chat = session(1);
+    let command = format!("ls{}rm -rf build", "\n".repeat(60));
+    chat.ask(Approval::new("t1", "Run this command?", command));
+    let mut rt = app(chat);
+    assert!(rt.rect_of("chat:approval:0:1:once").is_none());
+    rt.focus("chat:approval");
+    assert!(key(&mut rt, "1") && key(&mut rt, "2"));
+    settle(&mut rt);
+    assert!(rt.state().answers.is_empty());
+    // A view at a time, with no line between two of them left out.
+    let detail = "chat:approval:0:1:detail";
+    let mut seen = rt.scroll_state(detail).unwrap();
+    for pages in 1.. {
+        assert!(pages < 9, "the end never comes");
+        let r = rt.rect_of("chat:approval:0:1:rest").unwrap();
+        let at = (r.x + 9.0, r.y + r.h / 2.0);
+        tap(&mut rt, at.0, at.1);
+        rt.frame();
+        assert_eq!(common::focused(&rt), "chat:approval");
+        for _ in 0..240 {
+            rt.advance(1.0 / 120.0);
+            rt.frame();
+            if rt.rect_of("chat:approval:0:1:rest").is_none() {
+                break;
+            }
+        }
+        let now = rt.scroll_state(detail).unwrap();
+        assert!(now.offset.y > seen.offset.y);
+        assert!(now.offset.y < seen.offset.y + seen.viewport.h);
+        seen = now;
+        if now.at_end {
+            break;
+        }
+    }
+    // The buttons that allow are there now: a click meant for the one before them.
+    let r = rt.rect_of("chat:approval:0:1:once").unwrap();
+    tap(&mut rt, r.x + 9.0, r.y + r.h / 2.0);
+    assert!(rt.state().answers.is_empty());
+    settle(&mut rt);
+    tap(&mut rt, r.x + 9.0, r.y + r.h / 2.0);
+    assert_eq!(rt.state().answers.len(), 1);
+}
+
+/// Two sessions of one chat, each at its first question, shown one in the place of the other.
+#[test]
+fn a_question_is_read_in_its_own_session() {
+    let asks = |no: u64, command: &str| {
+        let mut chat = session(1).numbered(no);
+        chat.ask(Approval::new("t1", "Run this command?", command));
+        chat
+    };
+    // Short ones: the second is all in view too, and is allowed.
+    let mut rt = app(asks(1, "ls"));
+    settle(&mut rt);
+    rt.update(|s, _| s.chat = asks(2, "pwd"));
+    settle(&mut rt);
+    let r = rt.rect_of("chat:approval:2:1:once").unwrap();
+    tap(&mut rt, r.x + 9.0, r.y + r.h / 2.0);
+    assert_eq!(rt.state().answers.len(), 1);
+
+    // Long ones: that the end of the first was seen says nothing of the second.
+    let long = |first: &str| format!("{first}{}", "\nls".repeat(60));
+    let mut rt = app(asks(1, &long("cd /tmp")));
+    settle(&mut rt);
+    rt.update(|_, a| a.scroll_to_end("chat:approval:1:1:detail"));
+    settle(&mut rt);
+    assert!(rt.rect_of("chat:approval:1:1:once").is_some());
+    rt.update(|s, _| s.chat = asks(2, &long("cd /")));
+    settle(&mut rt);
+    let now = rt.scroll_state("chat:approval:2:1:detail").unwrap();
+    assert_eq!(now.offset.y, 0.0);
+    assert!(rt.rect_of("chat:approval:2:1:once").is_none());
+    rt.focus("chat:approval");
+    assert!(key(&mut rt, "1") && key(&mut rt, "2"));
+    assert!(rt.state().answers.is_empty());
+}
+
+#[test]
+fn a_long_question_scrolls_over_its_answers() {
+    let mut chat = session(1);
+    let change = "a line of the file\n".repeat(400);
+    chat.ask(Approval::new("t1", "Make this change?", change).always("Allow every edit"));
+    let mut rt = app(chat);
+    settle(&mut rt);
+    let (detail, deny) = (
+        rt.rect_of("chat:approval:0:1:detail").unwrap(),
+        rt.rect_of("chat:approval:0:1:deny").unwrap(),
+    );
+    assert!(detail.h <= 220.0, "{detail:?}");
+    assert!(deny.y >= detail.y + detail.h && deny.h > 0.0);
+    assert!(rt.rect_of("chat:composer").is_some());
 }
 
 #[test]

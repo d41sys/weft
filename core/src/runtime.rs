@@ -4052,6 +4052,18 @@ fn solve(
                                     height: h,
                                 };
                             }
+                            // The viewport of an area takes the room there is for it, whatever
+                            // its text asks for. Its text in no room at all, which is asked for
+                            // on the way to its size, is the slowest of all to lay out.
+                            let p = &nodes[i].props;
+                            let no_room = match avail.width {
+                                AvailableSpace::Definite(w) => w <= 0.0,
+                                AvailableSpace::MinContent => true,
+                                AvailableSpace::MaxContent => false,
+                            };
+                            if no_room && p.part == Part::Text && !p.para.no_wrap {
+                                return known.unwrap_or(t);
+                            }
                             let narrowest = known.width.is_none()
                                 && matches!(avail.width, AvailableSpace::MinContent);
                             // A known width is the whole box; the text wraps in what its padding
