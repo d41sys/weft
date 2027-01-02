@@ -492,7 +492,7 @@ pub fn holo_fx(s: &App, cx: &Cx) -> El<App> {
                 "A foil card",
                 staged(
                     cx,
-                    row()
+                    wrap_row()
                         .gap(t.spacing.s5)
                         .child(
                             HoloFx::new(

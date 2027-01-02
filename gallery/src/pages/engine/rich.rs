@@ -6,7 +6,7 @@ use weft::{
     text_field, wrap_row,
 };
 
-use super::parts::{View, caption, hover, input, section, tag, well};
+use super::parts::{View, caption, columns, hover, input, section, section_w, tag, well};
 use crate::App;
 
 const DOCS: &str = "https://example.org/docs";
@@ -91,24 +91,29 @@ fn links(s: &App, t: &Theme) -> View {
     )
 }
 
-fn clamp(t: &Theme) -> View {
+fn clamp(cx: &Cx) -> View {
+    let t = cx.theme();
     let c = &t.colors;
+    // Three beside each other leave too little of the text in a narrow window.
+    let narrow = crate::narrow(cx);
     let head = "Text can be cut to ";
     let tail = " and end in an ellipsis; the tree still holds all of it, so nothing is lost to a \
                 tool that reads it.";
     let long = format!("{head}a number of lines{tail}");
     let at = |name: &str, el: View| {
-        col()
-            .gap(t.spacing.s1)
-            .grow(1.0)
-            .w(0.0)
-            .child(well(t).w_full().max_w(160.0).child(el))
-            .child(tag(t, name))
+        let part = col().gap(t.spacing.s1);
+        if narrow {
+            part.w_full()
+        } else {
+            part.grow(1.0).w(0.0)
+        }
+        .child(well(t).w_full().max_w(160.0).child(el))
+        .child(tag(t, name))
     };
     section(
         t,
         "Clamp and wrap",
-        row()
+        if narrow { col() } else { row() }
             .gap(t.spacing.s2)
             .align(Align::Start)
             .child(at(
@@ -285,7 +290,8 @@ fn stamp(t: &Theme, time: &str) -> View {
 }
 
 /// An element at the end of a paragraph, and boxes and pictures in a line.
-fn ends(s: &App, t: &Theme) -> View {
+fn ends(s: &App, cx: &Cx) -> View {
+    let t = cx.theme();
     let c = &t.colors;
     let message = "Sent it this morning, so it should be there by now.";
     let at = |name: &str, w: f32, el: View| {
@@ -295,6 +301,7 @@ fn ends(s: &App, t: &Theme) -> View {
             .child(tag(t, name))
     };
     let said = |key: &str, w: f32, time: &str| {
+        let w = section_w(cx, w);
         at(
             &format!("trailing, {w:.0} px"),
             w,
@@ -330,7 +337,7 @@ fn ends(s: &App, t: &Theme) -> View {
             )
             .child(at(
                 "inline box, picture and a run kept on one line",
-                480.0,
+                section_w(cx, 480.0),
                 body(
                     t,
                     [
@@ -352,26 +359,22 @@ fn ends(s: &App, t: &Theme) -> View {
 
 pub fn rich_text(s: &App, cx: &Cx) -> View {
     let t = cx.theme();
-    row()
-        .gap(t.spacing.s4)
-        .align(Align::Start)
-        .child(
-            col()
-                .w(0.0)
-                .grow(1.0)
-                .gap(t.spacing.s4)
-                .child(runs(t))
-                .child(links(s, t))
-                .child(clamp(t))
-                .child(ends(s, t))
-                .child(diacritics(s, t)),
-        )
-        .child(
-            col()
-                .w(300.0)
-                .shrink(0.0)
-                .gap(t.spacing.s4)
-                .child(alignment(t))
-                .child(mixed(t)),
-        )
+    columns(
+        cx,
+        col()
+            .w(0.0)
+            .grow(1.0)
+            .gap(t.spacing.s4)
+            .child(runs(t))
+            .child(links(s, t))
+            .child(clamp(cx))
+            .child(ends(s, cx))
+            .child(diacritics(s, t)),
+        col()
+            .w(300.0)
+            .shrink(0.0)
+            .gap(t.spacing.s4)
+            .child(alignment(t))
+            .child(mixed(t)),
+    )
 }

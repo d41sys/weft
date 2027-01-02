@@ -21,7 +21,7 @@ pub fn media(s: &App, cx: &Cx) -> El<App> {
                 "A picture with a caption",
                 Media::new("media-basic-frame", &st.chart, "A colour chart")
                     .aspect(2.0)
-                    .width(420.0)
+                    .width(stage_w(cx, 420.0))
                     .caption("The colour chart the visual tests draw.")
                     .build(cx),
             )

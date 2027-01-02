@@ -14,6 +14,7 @@ use weft::{
     Point, Rect, Role, Theme, col, el, icon, path, row, text,
 };
 
+use crate::breakpoint::{is_narrow, is_under, row_or_wrap, scrolled_below, scrolled_if};
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
@@ -686,7 +687,8 @@ impl<S: 'static> Annunciator<S> {
         }
     }
 
-    /// Sets the number of columns in the fixed grid (default `4`, clamped `1..=8`).
+    /// Sets the number of columns in the fixed grid (default `4`, clamped `1..=8`); a window
+    /// narrower than 700 px shows two at most.
     pub fn columns(mut self, columns: usize) -> Self {
         self.columns = columns.clamp(1, 8);
         self
@@ -704,6 +706,12 @@ impl<S: 'static> Annunciator<S> {
         let c = &t.colors;
         let k = self.key.as_str().to_owned();
         let counts = count_alarms(&self.alarms);
+        // Four tiles on a line need more than a phone does, or their badges run out of them.
+        let columns = if is_under(cx, 700.0) {
+            self.columns.min(2)
+        } else {
+            self.columns
+        };
 
         // Panel header bar
         let mut header_right = row().align(Align::Center).gap(8.0);
@@ -726,7 +734,7 @@ impl<S: 'static> Annunciator<S> {
             .wrap(false),
         );
 
-        let header = row()
+        let header = row_or_wrap(is_narrow(cx))
             .w_full()
             .align(Align::Center)
             .justify(Justify::SpaceBetween)
@@ -762,13 +770,13 @@ impl<S: 'static> Annunciator<S> {
                     ),
             );
         } else {
-            for chunk in self.alarms.chunks(self.columns) {
+            for chunk in self.alarms.chunks(columns) {
                 let mut r = row().w_full().gap(8.0);
                 for alarm in chunk {
                     let tile = build_annunciator_tile(cx, &k, alarm, self.on_acknowledge.as_ref());
                     r = r.child(tile);
                 }
-                for _ in chunk.len()..self.columns {
+                for _ in chunk.len()..columns {
                     r = r.child(el().w(0.0).grow(1.0).a11y_hidden(true));
                 }
                 grid = grid.child(r);
@@ -827,15 +835,17 @@ fn build_annunciator_tile<S: 'static>(
         AlarmState::Normal => (c.sunken, 1.0, c.line, c.line),
     };
 
+    // Two tiles on a line in a narrow window leave the longest badge a little less room.
+    let gap = if is_narrow(cx) { t.spacing.s1 } else { 6.0 };
     let top_row = row()
         .w_full()
         .align(Align::Center)
         .justify(Justify::SpaceBetween)
-        .gap(6.0)
+        .gap(gap)
         .child(
             row()
                 .align(Align::Center)
-                .gap(6.0)
+                .gap(gap)
                 .child(
                     AlarmMark::new(alarm.priority, alarm.state)
                         .size(16.0)
@@ -970,7 +980,8 @@ fn build_annunciator_tile<S: 'static>(
 
 /// Structured ISA-18.2 operator alarm console table with summary header
 /// (`N unacknowledged · M active`), priority/waiting filter pills, bulk `Acknowledge all` button,
-/// urgency-sorted rows, and per-row `Ack` controls.
+/// urgency-sorted rows, and per-row `Ack` controls. Where there is less than 600 px for it, the
+/// table scrolls sideways.
 pub struct AlarmList<S> {
     key: Key,
     label: String,
@@ -1050,7 +1061,7 @@ impl<S: 'static> AlarmList<S> {
             "{} unacknowledged · {} active",
             counts.unacknowledged, counts.active
         );
-        let header = row()
+        let header = row_or_wrap(is_narrow(cx))
             .w_full()
             .pad_xy(14.0, 11.0)
             .align(Align::Center)
@@ -1116,9 +1127,24 @@ impl<S: 'static> AlarmList<S> {
             .pad_xy(14.0, 8.0)
             .align(Align::Center)
             .fill(c.sunken)
-            .child(filters);
+            // Six filters need more than a phone does, or their words are cut.
+            .child(scrolled_if(
+                is_under(cx, 700.0),
+                format!("{k}:filter-strip"),
+                filters,
+            ));
 
-        // 3. Table column header strip
+        // 3. The columns of the header and of each row, as wide as they want and at least as wide
+        // as what is usually in them: with less room they give it up alike, before the words of
+        // the condition are broken.
+        let priority_col = || row().w(94.0).min_w(82.0);
+        let tag_col = || row().w(72.0).min_w(54.0);
+        let condition_col = || row().w(0.0).min_w(86.0).grow(1.0);
+        let area_col = || row().w(78.0).min_w(62.0);
+        let value_col = || row().w(74.0).min_w(62.0).justify(Justify::End);
+        let time_col = || row().w(64.0).min_w(60.0).justify(Justify::End);
+        let state_col = || row().w(60.0).min_w(52.0).justify(Justify::Center);
+        let action_col = || row().w(56.0).min_w(48.0).justify(Justify::End);
         let col_head = |words: &str| {
             text(words)
                 .font_size(t.text.xs.size)
@@ -1132,42 +1158,19 @@ impl<S: 'static> AlarmList<S> {
             .gap(8.0)
             .align(Align::Center)
             .fill(c.sunken.mix(c.raised, 0.55))
-            .child(row().w(94.0).shrink(0.0).child(col_head("Priority")))
-            .child(row().w(72.0).shrink(0.0).child(col_head("Tag")))
-            .child(row().w(0.0).grow(1.0).child(col_head("Condition")))
-            .child(row().w(78.0).shrink(0.0).child(col_head("Area")))
-            .child(
-                row()
-                    .w(74.0)
-                    .shrink(0.0)
-                    .justify(Justify::End)
-                    .child(col_head("Value")),
-            )
-            .child(
-                row()
-                    .w(64.0)
-                    .shrink(0.0)
-                    .justify(Justify::End)
-                    .child(col_head("Time")),
-            )
-            .child(
-                row()
-                    .w(60.0)
-                    .shrink(0.0)
-                    .justify(Justify::Center)
-                    .child(col_head("State")),
-            )
-            .child(
-                row()
-                    .w(56.0)
-                    .shrink(0.0)
-                    .justify(Justify::End)
-                    .child(col_head("Action")),
-            );
+            .child(priority_col().child(col_head("Priority")))
+            .child(tag_col().child(col_head("Tag")))
+            .child(condition_col().child(col_head("Condition")))
+            .child(area_col().child(col_head("Area")))
+            .child(value_col().child(col_head("Value")))
+            .child(time_col().child(col_head("Time")))
+            .child(state_col().child(col_head("State")))
+            .child(action_col().child(col_head("Action")));
 
         // 4. Sorted & filtered rows
         let mut rows_col = col().w_full();
-        if visible_indices.is_empty() {
+        let none = visible_indices.is_empty();
+        if none {
             rows_col = rows_col.child(
                 row()
                     .w_full()
@@ -1237,13 +1240,9 @@ impl<S: 'static> AlarmList<S> {
                         let id = alarm.id.clone();
                         ack_btn = ack_btn.on_press_with(move |s, a| cb(s, a, id.clone()));
                     }
-                    row()
-                        .w(56.0)
-                        .shrink(0.0)
-                        .justify(Justify::End)
-                        .child(pressable(t, ack_btn, false))
+                    action_col().child(pressable(t, ack_btn, false))
                 } else {
-                    row().w(56.0).shrink(0.0).justify(Justify::End).child(
+                    action_col().child(
                         row()
                             .w(ack_w)
                             .center()
@@ -1270,9 +1269,7 @@ impl<S: 'static> AlarmList<S> {
                     .hover_fill(hover_surface(t, row_bg))
                     .animate(quick(t))
                     .child(
-                        row()
-                            .w(94.0)
-                            .shrink(0.0)
+                        priority_col()
                             .align(Align::Center)
                             .gap(6.0)
                             .child(
@@ -1293,7 +1290,7 @@ impl<S: 'static> AlarmList<S> {
                             ),
                     )
                     .child(
-                        row().w(72.0).shrink(0.0).child(
+                        tag_col().child(
                             text(alarm.tag.clone())
                                 .font_size(t.text.xs.size)
                                 .family(Family::Mono)
@@ -1307,7 +1304,7 @@ impl<S: 'static> AlarmList<S> {
                         ),
                     )
                     .child(
-                        row().w(0.0).grow(1.0).child(
+                        condition_col().child(
                             text(alarm.label.clone())
                                 .font_size(t.text.sm.size)
                                 .weight(if waiting {
@@ -1324,7 +1321,7 @@ impl<S: 'static> AlarmList<S> {
                         ),
                     )
                     .child(
-                        row().w(78.0).shrink(0.0).child(
+                        area_col().child(
                             text(alarm.area.clone())
                                 .font_size(t.text.xs.size)
                                 .color(c.text_muted)
@@ -1332,7 +1329,7 @@ impl<S: 'static> AlarmList<S> {
                         ),
                     )
                     .child(
-                        row().w(74.0).shrink(0.0).justify(Justify::End).child(
+                        value_col().child(
                             text(alarm.value.clone())
                                 .font_size(t.text.xs.size)
                                 .family(Family::Mono)
@@ -1346,7 +1343,7 @@ impl<S: 'static> AlarmList<S> {
                         ),
                     )
                     .child(
-                        row().w(64.0).shrink(0.0).justify(Justify::End).child(
+                        time_col().child(
                             text(alarm.timestamp.clone())
                                 .font_size(t.text.xs.size)
                                 .family(Family::Mono)
@@ -1354,13 +1351,7 @@ impl<S: 'static> AlarmList<S> {
                                 .wrap(false),
                         ),
                     )
-                    .child(
-                        row()
-                            .w(60.0)
-                            .shrink(0.0)
-                            .justify(Justify::Center)
-                            .child(state_pill(cx, alarm.priority, alarm.state)),
-                    )
+                    .child(state_col().child(state_pill(cx, alarm.priority, alarm.state)))
                     .child(action_cell);
 
                 rows_col = rows_col.child(data_row);
@@ -1372,23 +1363,24 @@ impl<S: 'static> AlarmList<S> {
 
         let sep = || Divider::horizontal().build(cx).a11y_hidden(true);
 
-        card_frame(
-            t,
-            CardStyle::Raised,
-            col()
-                .key(self.key)
-                .role(Role::Region)
-                .label(self.label)
-                .w_full()
-                .clip()
-                .child(header)
-                .child(sep())
-                .child(filter_bar)
-                .child(sep())
-                .child(table_header)
-                .child(sep())
-                .child(rows_col),
-        )
+        let card = col()
+            .key(self.key)
+            .role(Role::Region)
+            .label(self.label)
+            .w_full()
+            .clip()
+            .child(header)
+            .child(sep())
+            .child(filter_bar)
+            .child(sep());
+        let card = if none && is_narrow(cx) {
+            // Words alone need no columns over them, nor the width of the table.
+            card.child(rows_col)
+        } else {
+            let table = col().child(table_header).child(sep()).child(rows_col);
+            card.child(scrolled_below(600.0, format!("{k}:columns"), table))
+        };
+        card_frame(t, CardStyle::Raised, card)
     }
 }
 

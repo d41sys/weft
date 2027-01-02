@@ -10,6 +10,7 @@ use weft::{
     Key, KeyEvent, Path, Point, Rect, Role, TextAlign, col, el, icon, path, row, text,
 };
 
+use crate::breakpoint::{is_narrow, is_under, row_or_col, row_or_wrap, scrolled_if};
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::{Tone, roving_keys, roving_stop};
@@ -297,6 +298,10 @@ impl<S: 'static> PetalChart<S> {
         let n_petals = self.petals.len();
         let stop = roving_stop(cx, n_petals, &leg_key, self.focused);
         let mut legend = col().role(Role::ListBox).grow(1.0).gap(2.0);
+        if is_narrow(cx) {
+            // It is under the dial there.
+            legend = legend.w_full();
+        }
         for (i, p) in self.petals.iter().enumerate() {
             let is_sel = self.focused == Some(i);
             let strong = lit == Some(i);
@@ -385,7 +390,7 @@ impl<S: 'static> PetalChart<S> {
             });
         }
 
-        let mut body = row()
+        let mut body = row_or_col(is_narrow(cx))
             .key(self.key)
             .role(Role::Region)
             .label(self.label)
@@ -842,6 +847,8 @@ impl<S: 'static> ApiHealthMonitor<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
+        // The endpoint, its state and two buttons on a line need more than a phone does.
+        let narrow = is_under(cx, 600.0);
 
         let latest_state = self
             .checks
@@ -924,7 +931,7 @@ impl<S: 'static> ApiHealthMonitor<S> {
             .or_else(|| self.checks.last().map(|ch| (self.checks.len() - 1, ch)));
 
         let footer = match inspect {
-            Some((idx, ch)) => row()
+            Some((idx, ch)) => row_or_wrap(narrow)
                 .w_full()
                 .align(Align::Center)
                 .gap(16.0)
@@ -970,7 +977,7 @@ impl<S: 'static> ApiHealthMonitor<S> {
                 .pad(t.spacing.s4)
                 .gap(12.0)
                 .child(
-                    row()
+                    row_or_wrap(narrow)
                         .w_full()
                         .align(Align::Center)
                         .gap(10.0)
@@ -979,7 +986,7 @@ impl<S: 'static> ApiHealthMonitor<S> {
                                 .grow(1.0)
                                 .gap(2.0)
                                 .child(
-                                    row()
+                                    row_or_wrap(narrow)
                                         .align(Align::Center)
                                         .gap(8.0)
                                         .child(
@@ -1743,7 +1750,19 @@ impl<S: 'static> SectionPreview<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let compact = self.viewport == ViewportPreset::Mobile;
+        // The words of a section beside its list need more than a phone does.
+        let narrow = is_under(cx, 620.0);
+        // And its two switches on a line still more, or their words are cut.
+        let stacked = is_under(cx, 760.0);
+        let compact = narrow || self.viewport == ViewportPreset::Mobile;
+        // What stands beside the words on a wide stage and under or over them on a compact one.
+        let side = |part: El<S>, wide: f32| {
+            if narrow {
+                part.w_full()
+            } else {
+                part.w(if compact { 280.0 } else { wide }).shrink(0.0)
+            }
+        };
 
         let mut sec_track = SegmentTrack::new(format!("{}-sections", self.key), "Section preset")
             .role(Role::TabList)
@@ -1815,7 +1834,7 @@ impl<S: 'static> SectionPreview<S> {
                             .color(c.text_body),
                     )
                     .child(
-                        row()
+                        row_or_wrap(narrow)
                             .gap(12.0)
                             .align(Align::Center)
                             .child(primary_cta("open-work", "View case study", "Opened case study"))
@@ -1827,9 +1846,7 @@ impl<S: 'static> SectionPreview<S> {
                             ),
                     );
 
-                let index_list = col()
-                    .w(if compact { 280.0 } else { 210.0 })
-                    .shrink(0.0)
+                let index_list = side(col(), 210.0)
                     .gap(0.0)
                     .child(index_row(t, "01", "Weft renderer", "2026"))
                     .child(Divider::horizontal().build(cx))
@@ -1849,7 +1866,14 @@ impl<S: 'static> SectionPreview<S> {
                 }
             }
             SectionKind::EditorialSplit => {
-                let aw = if compact { 280.0 } else { 250.0 };
+                let aw = if narrow {
+                    // The window less the padding of a page, this card and its stage.
+                    (cx.size().0 - 168.0).clamp(160.0, 280.0)
+                } else if compact {
+                    280.0
+                } else {
+                    250.0
+                };
                 let ah = 136.0_f32;
                 let aview = Rect::new(0.0, 0.0, aw, ah);
                 let mut wave_a = Path::new();
@@ -1966,10 +1990,7 @@ impl<S: 'static> SectionPreview<S> {
                         "Static screens consume 0% CPU until input or spring motion arrives.",
                     ),
                 ];
-                let mut rails = col()
-                    .w(if compact { 280.0 } else { 220.0 })
-                    .shrink(0.0)
-                    .gap(4.0);
+                let mut rails = side(col(), 220.0).gap(4.0);
                 for (idx, (num, title, _)) in chapters.iter().enumerate() {
                     let mut ch_btn =
                         Button::new(format!("{}-ch-{idx}", self.key), format!("{num}  {title}"))
@@ -2024,6 +2045,7 @@ impl<S: 'static> SectionPreview<S> {
             }
         };
 
+        let sections_key = format!("{}-sections-strip", self.key);
         let mut frame = col()
             .pad(t.spacing.s5)
             .radius(t.radii.medium)
@@ -2032,6 +2054,7 @@ impl<S: 'static> SectionPreview<S> {
             .animate(expand_spring())
             .child(stage_inner);
         frame = match self.viewport.stage_width() {
+            Some(w) if stacked => frame.w_full().max_w(w),
             Some(w) => frame.w(w).shrink(0.0),
             None => frame.w_full(),
         };
@@ -2047,11 +2070,11 @@ impl<S: 'static> SectionPreview<S> {
                 .pad(t.spacing.s4)
                 .gap(12.0)
                 .child(
-                    row()
+                    row_or_col(stacked)
                         .w_full()
-                        .align(Align::Center)
+                        .align(if stacked { Align::Start } else { Align::Center })
                         .gap(10.0)
-                        .child(sec_tabs)
+                        .child(scrolled_if(stacked, sections_key, sec_tabs))
                         .child(vp_bar),
                 )
                 .child(row().w_full().center().child(frame)),

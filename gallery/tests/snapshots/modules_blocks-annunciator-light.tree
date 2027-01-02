@@ -441,114 +441,116 @@ generic @0,0,1100,900
            generic @820.85,691.5,7,7
            text @833.85,687,44.8,16 t="Low (1)"
         generic @302,717,756,1
-        generic @302,718,756,27
-         generic @316,725,94,13
-          text @316,725,40.29,13 t="Priority"
-         generic @418,725,72,13
-          text @418,725,19.57,13 t="Tag"
-         generic @498,725,174,13
-          text @498,725,52.82,13 t="Condition"
-         generic @680,725,78,13
-          text @680,725,25.32,13 t="Area"
-         generic @766,725,74,13
-          text @809.94,725,30.06,13 t="Value"
-         generic @848,725,64,13
-          text @885.2,725,26.8,13 t="Time"
-         generic @920,725,60,13
-          text @935.48,725,29.04,13 t="State"
-         generic @988,725,56,13
-          text @1008.93,725,35.07,13 t="Action"
-        generic @302,745,756,1
-        generic @302,746,756,163
-         row #annunciator-alarms:row-pt-101 @302,746,756,40 lb="PT-101 Reactor pressure high Emergency UNACK"
-          generic @316,758.5,94,15
-           image @316,758.5,15,15 lb="Emergency priority, Active unacknowledged"
-            image @316,758.5,15,15 deco trim_end=1 trim_start=0
-            image @316,758.5,15,15 deco trim_end=1 trim_start=0
-           text @337,759.5,61.1,13 t="Emergency"
-          generic @418,759.5,72,13
-           text @418,759.5,40.8,13 t="PT-101"
-          generic @498,758,174,16
-           text @498,758,136.52,16 t="Reactor pressure high"
-          generic @680,759.5,78,13
-           text @680,759.5,40.7,13 t="Reactor"
-          generic @766,759.5,74,13
-           text @785.6,759.5,54.4,13 t="18.4 bar"
-          generic @848,759.5,64,13
-           text @857.6,759.5,54.4,13 t="09:41:07"
-          generic @920,756,60,20
-           generic @926,756,48,20
-            text @933,759.5,34,13 t="UNACK"
-          generic @988,753,56,26
-           button #annunciator-alarms:ack-pt-101 @1003,753,41,26 lb="Acknowledge PT-101" tab
-            text @1013.29,759.5,20.42,13 t="Ack"
-         generic @302,786,756,1
-         row #annunciator-alarms:row-lt-310 @302,787,756,40 lb="LT-310 Tank level low Medium RTN"
-          generic @316,799.5,94,15
-           image @316,799.5,15,15 lb="Medium priority, Returned to normal, unacknowledged"
-            image @316,799.5,15,15 deco trim_end=1 trim_start=0
-            image @316,799.5,15,15 deco trim_end=1 trim_start=0
-           text @337,800.5,43.46,13 t="Medium"
-          generic @418,800.5,72,13
-           text @418,800.5,40.8,13 t="LT-310"
-          generic @498,799,174,16
-           text @498,799,85.98,16 t="Tank level low"
-          generic @680,800.5,78,13
-           text @680,800.5,41.12,13 t="Storage"
-          generic @766,800.5,74,13
-           text @812.8,800.5,27.2,13 t="12 %"
-          generic @848,800.5,64,13
-           text @857.6,800.5,54.4,13 t="09:12:30"
-          generic @920,797,60,20
-           generic @932.8,797,34.4,20
-            text @939.8,800.5,20.4,13 t="RTN"
-          generic @988,794,56,26
-           button #annunciator-alarms:ack-lt-310 @1003,794,41,26 lb="Acknowledge LT-310" tab
-            text @1013.29,800.5,20.42,13 t="Ack"
-         generic @302,827,756,1
-         row #annunciator-alarms:row-tt-204 @302,828,756,40 lb="TT-204 Coolant temperature High ACK"
-          generic @316,840.5,94,15
-           image @316,840.5,15,15 lb="High priority, Active acknowledged"
-            image @316,840.5,15,15 deco trim_end=1 trim_start=0
-           text @337,841.5,25.43,13 t="High"
-          generic @418,841.5,72,13
-           text @418,841.5,40.8,13 t="TT-204"
-          generic @498,840,174,16
-           text @498,840,124.99,16 t="Coolant temperature"
-          generic @680,841.5,78,13
-           text @680,841.5,39.94,13 t="Cooling"
-          generic @766,841.5,74,13
-           text @806,841.5,34,13 t="86 °C"
-          generic @848,841.5,64,13
-           text @857.6,841.5,54.4,13 t="09:38:52"
-          generic @920,838,60,20
-           generic @932.8,838,34.4,20
-            text @939.8,841.5,20.4,13 t="ACK"
-          generic @988,841.5,56,13
-           generic @1003,841.5,41,13
-            image @1017,841.5,13,13 deco
-         generic @302,868,756,1
-         row #annunciator-alarms:row-ft-420 @302,869,756,40 lb="FT-420 Feed flow Low OK"
-          generic @316,881.5,94,15
-           image @316,881.5,15,15 lb="Low priority, Normal"
-            image @316,881.5,15,15 deco trim_end=1 trim_start=0
-           text @337,882.5,21.85,13 t="Low"
-          generic @418,882.5,72,13
-           text @418,882.5,40.8,13 t="FT-420"
-          generic @498,881,174,16
-           text @498,881,58.73,16 t="Feed flow"
-          generic @680,882.5,78,13
-           text @680,882.5,25.88,13 t="Feed"
-          generic @766,882.5,74,13
-           text @785.6,882.5,54.4,13 t="4.1 m³/h"
-          generic @848,882.5,64,13
-           text @857.6,882.5,54.4,13 t="08:55:03"
-          generic @920,879,60,20
-           generic @936.2,879,27.6,20
-            text @943.2,882.5,13.6,13 t="OK"
-          generic @988,882.5,56,13
-           generic @1003,882.5,41,13
-            image @1017,882.5,13,13 deco
+        generic #annunciator-alarms:columns @302,718,756,191 sc=0,0,0,0 end
+         generic @302,718,756,191
+          generic @302,718,756,27
+           generic @316,725,94,13
+            text @316,725,40.29,13 t="Priority"
+           generic @418,725,72,13
+            text @418,725,19.57,13 t="Tag"
+           generic @498,725,174,13
+            text @498,725,52.82,13 t="Condition"
+           generic @680,725,78,13
+            text @680,725,25.32,13 t="Area"
+           generic @766,725,74,13
+            text @809.94,725,30.06,13 t="Value"
+           generic @848,725,64,13
+            text @885.2,725,26.8,13 t="Time"
+           generic @920,725,60,13
+            text @935.48,725,29.04,13 t="State"
+           generic @988,725,56,13
+            text @1008.93,725,35.07,13 t="Action"
+          generic @302,745,756,1
+          generic @302,746,756,163
+           row #annunciator-alarms:row-pt-101 @302,746,756,40 lb="PT-101 Reactor pressure high Emergency UNACK"
+            generic @316,758.5,94,15
+             image @316,758.5,15,15 lb="Emergency priority, Active unacknowledged"
+              image @316,758.5,15,15 deco trim_end=1 trim_start=0
+              image @316,758.5,15,15 deco trim_end=1 trim_start=0
+             text @337,759.5,61.1,13 t="Emergency"
+            generic @418,759.5,72,13
+             text @418,759.5,40.8,13 t="PT-101"
+            generic @498,758,174,16
+             text @498,758,136.52,16 t="Reactor pressure high"
+            generic @680,759.5,78,13
+             text @680,759.5,40.7,13 t="Reactor"
+            generic @766,759.5,74,13
+             text @785.6,759.5,54.4,13 t="18.4 bar"
+            generic @848,759.5,64,13
+             text @857.6,759.5,54.4,13 t="09:41:07"
+            generic @920,756,60,20
+             generic @926,756,48,20
+              text @933,759.5,34,13 t="UNACK"
+            generic @988,753,56,26
+             button #annunciator-alarms:ack-pt-101 @1003,753,41,26 lb="Acknowledge PT-101" tab
+              text @1013.29,759.5,20.42,13 t="Ack"
+           generic @302,786,756,1
+           row #annunciator-alarms:row-lt-310 @302,787,756,40 lb="LT-310 Tank level low Medium RTN"
+            generic @316,799.5,94,15
+             image @316,799.5,15,15 lb="Medium priority, Returned to normal, unacknowledged"
+              image @316,799.5,15,15 deco trim_end=1 trim_start=0
+              image @316,799.5,15,15 deco trim_end=1 trim_start=0
+             text @337,800.5,43.46,13 t="Medium"
+            generic @418,800.5,72,13
+             text @418,800.5,40.8,13 t="LT-310"
+            generic @498,799,174,16
+             text @498,799,85.98,16 t="Tank level low"
+            generic @680,800.5,78,13
+             text @680,800.5,41.12,13 t="Storage"
+            generic @766,800.5,74,13
+             text @812.8,800.5,27.2,13 t="12 %"
+            generic @848,800.5,64,13
+             text @857.6,800.5,54.4,13 t="09:12:30"
+            generic @920,797,60,20
+             generic @932.8,797,34.4,20
+              text @939.8,800.5,20.4,13 t="RTN"
+            generic @988,794,56,26
+             button #annunciator-alarms:ack-lt-310 @1003,794,41,26 lb="Acknowledge LT-310" tab
+              text @1013.29,800.5,20.42,13 t="Ack"
+           generic @302,827,756,1
+           row #annunciator-alarms:row-tt-204 @302,828,756,40 lb="TT-204 Coolant temperature High ACK"
+            generic @316,840.5,94,15
+             image @316,840.5,15,15 lb="High priority, Active acknowledged"
+              image @316,840.5,15,15 deco trim_end=1 trim_start=0
+             text @337,841.5,25.43,13 t="High"
+            generic @418,841.5,72,13
+             text @418,841.5,40.8,13 t="TT-204"
+            generic @498,840,174,16
+             text @498,840,124.99,16 t="Coolant temperature"
+            generic @680,841.5,78,13
+             text @680,841.5,39.94,13 t="Cooling"
+            generic @766,841.5,74,13
+             text @806,841.5,34,13 t="86 °C"
+            generic @848,841.5,64,13
+             text @857.6,841.5,54.4,13 t="09:38:52"
+            generic @920,838,60,20
+             generic @932.8,838,34.4,20
+              text @939.8,841.5,20.4,13 t="ACK"
+            generic @988,841.5,56,13
+             generic @1003,841.5,41,13
+              image @1017,841.5,13,13 deco
+           generic @302,868,756,1
+           row #annunciator-alarms:row-ft-420 @302,869,756,40 lb="FT-420 Feed flow Low OK"
+            generic @316,881.5,94,15
+             image @316,881.5,15,15 lb="Low priority, Normal"
+              image @316,881.5,15,15 deco trim_end=1 trim_start=0
+             text @337,882.5,21.85,13 t="Low"
+            generic @418,882.5,72,13
+             text @418,882.5,40.8,13 t="FT-420"
+            generic @498,881,174,16
+             text @498,881,58.73,16 t="Feed flow"
+            generic @680,882.5,78,13
+             text @680,882.5,25.88,13 t="Feed"
+            generic @766,882.5,74,13
+             text @785.6,882.5,54.4,13 t="4.1 m³/h"
+            generic @848,882.5,64,13
+             text @857.6,882.5,54.4,13 t="08:55:03"
+            generic @920,879,60,20
+             generic @936.2,879,27.6,20
+              text @943.2,882.5,13.6,13 t="OK"
+            generic @988,882.5,56,13
+             generic @1003,882.5,41,13
+              image @1017,882.5,13,13 deco
       generic @301,922,758,18
        generic @301,922,758,18
         text @301,922,6.06,18 t="•"

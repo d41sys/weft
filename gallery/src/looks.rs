@@ -354,12 +354,8 @@ fn hold(entry: &'static Entry, faults: &mut BTreeSet<Fault<Rule>>) {
     }
 }
 
-/// Runs `hold` on every page of the gallery and fails for what breaks a rule and is not in
-/// `meant`, and for what is in `meant` and breaks none.
-pub(crate) fn sweep<R: Copy + Ord + Debug + Send + Sync>(
-    hold: fn(&'static Entry, &mut BTreeSet<Fault<R>>),
-    meant: &[Meant<R>],
-) {
+/// What `hold` finds on every page of the gallery.
+fn on_every_page<F: Ord + Send>(hold: fn(&'static Entry, &mut BTreeSet<F>)) -> BTreeSet<F> {
     let queue = Mutex::new(ENTRIES.iter());
     let found = Mutex::new(BTreeSet::new());
     let workers = std::thread::available_parallelism().map_or(4, |n| n.get().min(8));
@@ -376,7 +372,16 @@ pub(crate) fn sweep<R: Copy + Ord + Debug + Send + Sync>(
             });
         }
     });
-    let found = found.into_inner().expect("the faults");
+    found.into_inner().expect("the faults")
+}
+
+/// Runs `hold` on every page of the gallery and fails for what breaks a rule and is not in
+/// `meant`, and for what is in `meant` and breaks none.
+pub(crate) fn sweep<R: Copy + Ord + Debug + Send + Sync>(
+    hold: fn(&'static Entry, &mut BTreeSet<Fault<R>>),
+    meant: &[Meant<R>],
+) {
+    let found = on_every_page(hold);
     let known = |(id, key, rule, _): &Fault<R>| {
         meant
             .iter()
@@ -409,8 +414,8 @@ fn every_component_keeps_the_design_rules() {
     sweep(hold, MEANT);
 }
 
-/// What on `entry`'s page runs past the side of a window as wide as a phone.
-fn hold_narrow(entry: &'static Entry, faults: &mut BTreeSet<Fault<Wide>>) {
+/// What on `entry`'s page runs past the side of a window as wide as a phone, a line for each.
+fn hold_narrow(entry: &'static Entry, faults: &mut BTreeSet<String>) {
     const PHONE: f32 = 390.0;
     let mut rt = page(entry);
     rt.resize((PHONE, 900.0), 1.0);
@@ -429,137 +434,29 @@ fn hold_narrow(entry: &'static Entry, faults: &mut BTreeSet<Fault<Wide>>) {
         let mut on_page =
             around(&all, i).take_while(|l| l.key.as_deref() != Some("content-scroll"));
         if over(&all[i]) && is_on(entry, &all, i) && !on_page.any(over) {
-            let what = format!("{} px wide, to {}", all[i].rect.w, all[i].rect.right());
-            faults.insert((entry.id, name(&all, i), Wide, what));
+            let (key, rect) = (name(&all, i), all[i].rect);
+            let element = match all[i].key {
+                Some(_) => format!("`{key}`"),
+                None => format!("an element with no key, in `{key}`"),
+            };
+            faults.insert(format!(
+                "{}: {element}: {:.1} px over (it is {:.1} px wide and starts at {:.1})",
+                entry.id,
+                rect.right() - side,
+                rect.w,
+                rect.x,
+            ));
         }
     }
 }
 
-/// It runs past the side of the window.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-struct Wide;
-
-/// What still runs past it. A page that is made to fit has to be taken off; nothing is to be
-/// added.
-const TOO_WIDE: &[Meant<Wide>] = &[
-    ("animated-beam", "animated-beam-demo", Wide, TO_FIT),
-    ("annunciator", "annunciator-main:tile-ft-420", Wide, TO_FIT),
-    (
-        "api-health-monitor",
-        "api-health-monitor-demo-ping",
-        Wide,
-        TO_FIT,
-    ),
-    ("arrow-navigation", "arrow-nav-tool-4", Wide, TO_FIT),
-    ("aspect-ratio", "aspect-ratio-frame", Wide, TO_FIT),
-    ("barcode", "barcode-industry", Wide, TO_FIT),
-    ("block-quote", "block-quote-pull-quote", Wide, TO_FIT),
-    ("book", "book-demo", Wide, TO_FIT),
-    ("calendar", "calendar-narrow", Wide, TO_FIT),
-    ("canvas", "canvas-transform-stage", Wide, TO_FIT),
-    ("card-folder", "card-folder-1", Wide, TO_FIT),
-    ("context-meter", "context-meter-ring-c", Wide, TO_FIT),
-    ("cta-banner", "cta-split", Wide, TO_FIT),
-    ("dashboard-block", "dashboard", Wide, TO_FIT),
-    ("emoji-picker", "emoji-picker-inline", Wide, TO_FIT),
-    ("engine-files", "chrome-preview", Wide, TO_FIT),
-    ("engine-files", "close-notes", Wide, TO_FIT),
-    ("engine-files", "preview", Wide, TO_FIT),
-    ("engine-layout", "page-engine-layout", Wide, TO_FIT),
-    ("engine-layout", "wrap-narrow", Wide, TO_FIT),
-    ("engine-media", "page-engine-media", Wide, TO_FIT),
-    ("engine-rich", "page-engine-rich", Wide, TO_FIT),
-    ("engine-selection", "page-engine-selection", Wide, TO_FIT),
-    ("engine-settings", "backdrop", Wide, TO_FIT),
-    ("engine-settings", "page-engine-settings", Wide, TO_FIT),
-    ("engine-surfaces", "page-engine-surfaces", Wide, TO_FIT),
-    ("engine-text", "page-engine-text", Wide, TO_FIT),
-    ("field", "field-handle", Wide, TO_FIT),
-    ("flex", "flex-breakpoints", Wide, TO_FIT),
-    ("fold-frame", "fold-demo", Wide, TO_FIT),
-    ("form-error-summary", "summary-email", Wide, TO_FIT),
-    ("form-error-summary", "summary-password", Wide, TO_FIT),
-    ("gen-ui-renderer", "genui:act:3:s", Wide, TO_FIT),
-    ("gradient-editor", "gradient-editor-ramp", Wide, TO_FIT),
-    ("grid", "grid-fit-example", Wide, TO_FIT),
-    (
-        "guardrail-funnel",
-        "guardrail-funnel-demo:gate:0",
-        Wide,
-        TO_FIT,
-    ),
-    (
-        "guardrail-funnel",
-        "guardrail-funnel-demo:gate:1",
-        Wide,
-        TO_FIT,
-    ),
-    (
-        "guardrail-funnel",
-        "guardrail-funnel-demo:gate:2",
-        Wide,
-        TO_FIT,
-    ),
-    (
-        "guardrail-funnel",
-        "guardrail-funnel-demo:gate:3",
-        Wide,
-        TO_FIT,
-    ),
-    ("holo-fx", "holo-fx-still", Wide, TO_FIT),
-    ("input", "input-mail", Wide, TO_FIT),
-    ("input", "input-name", Wide, TO_FIT),
-    ("input", "input-password-field", Wide, TO_FIT),
-    ("input", "input-search", Wide, TO_FIT),
-    ("input", "input-site", Wide, TO_FIT),
-    ("input", "input-token", Wide, TO_FIT),
-    ("input-shell", "shell-custom", Wide, TO_FIT),
-    ("mcp-catalog-card", "mcp", Wide, TO_FIT),
-    ("media", "media-basic-frame:frame", Wide, TO_FIT),
-    (
-        "media-library",
-        "media-library-main:asset-team",
-        Wide,
-        TO_FIT,
-    ),
-    (
-        "media-library",
-        "media-library-main:kind-document",
-        Wide,
-        TO_FIT,
-    ),
-    ("media-players", "media-players-controls:bar", Wide, TO_FIT),
-    ("pagination", "pagination-demo:next", Wide, TO_FIT),
-    ("pagination", "pagination-wide", Wide, TO_FIT),
-    ("petal-chart", "petal-chart-demo", Wide, TO_FIT),
-    ("phone-frame", "phone-accent", Wide, TO_FIT),
-    ("radio-cards", "radio-cards-plan:2", Wide, TO_FIT),
-    ("resource-directory", "directory:save:d3", Wide, TO_FIT),
-    ("sankey-chart", "sankey-chart-demo:plot", Wide, TO_FIT),
-    ("schematic", "schematic-main", Wide, TO_FIT),
-    ("scrubber", "scrubber-demo:ruler", Wide, TO_FIT),
-    ("section-preview", "section-preview-demo", Wide, TO_FIT),
-    ("split-view", "split-view-folding", Wide, TO_FIT),
-    ("stat-card", "stat-card-row", Wide, TO_FIT),
-    ("status-bar", "statusbar-fps", Wide, TO_FIT),
-    ("steps", "steps-signup:st3", Wide, TO_FIT),
-    ("stream-chart", "stream-chart-demo", Wide, TO_FIT),
-    (
-        "style-panel",
-        "style-panel-demo:accent:Emerald",
-        Wide,
-        TO_FIT,
-    ),
-    ("toggle-group", "toggle-group-marks:code", Wide, TO_FIT),
-    ("tokens", "tokens-parity", Wide, TO_FIT),
-    ("tooltip", "tooltip-description", Wide, TO_FIT),
-    ("transaction-ledger", "ledger-row-tx-104", Wide, TO_FIT),
-    ("voice-visualizer", "voice-visualizer-all-1", Wide, TO_FIT),
-];
-
-const TO_FIT: &str = "has yet to be made to fit";
-
 #[test]
 fn no_page_runs_past_the_side_of_a_phone() {
-    sweep(hold_narrow, TOO_WIDE);
+    let over = on_every_page(hold_narrow);
+    assert!(
+        over.is_empty(),
+        "these run past the right side of a window 390 px wide; make them narrower, wrap them, or \
+         let them scroll in a box of their own:\n{}",
+        over.into_iter().collect::<Vec<_>>().join("\n")
+    );
 }

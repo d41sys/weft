@@ -7,6 +7,7 @@ use weft::{
     Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, el, icon, row, text, wrap_row,
 };
 
+use crate::breakpoint::{is_narrow, row_or_col, row_or_wrap, scrolled_if};
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
@@ -436,9 +437,14 @@ impl<S: 'static> GenUiRenderer<S> {
             cell
         });
 
-        let mut dsl_pane = card_frame(t, CardStyle::Sunken, col())
-            .w(0.0)
-            .grow(1.0)
+        let share = |pane: El<S>, grow: f32| {
+            if is_narrow(cx) {
+                pane.w_full()
+            } else {
+                pane.w(0.0).grow(grow)
+            }
+        };
+        let mut dsl_pane = share(card_frame(t, CardStyle::Sunken, col()), 1.0)
             .pad(10.0)
             .gap(4.0)
             .child(
@@ -468,9 +474,7 @@ impl<S: 'static> GenUiRenderer<S> {
             );
         }
 
-        let mut rendered = card_frame(t, CardStyle::Panel, col())
-            .w(0.0)
-            .grow(1.15)
+        let mut rendered = share(card_frame(t, CardStyle::Panel, col()), 1.15)
             .pad(12.0)
             .gap(8.0)
             .child(
@@ -561,7 +565,7 @@ impl<S: 'static> GenUiRenderer<S> {
                         s_btn = s_btn.on_press(move |s, a| f2(s, a, secondary.clone()));
                     }
                     rendered = rendered.child(
-                        row()
+                        row_or_wrap(is_narrow(cx))
                             .w_full()
                             .gap(6.0)
                             .child(p_btn.build(cx))
@@ -571,15 +575,16 @@ impl<S: 'static> GenUiRenderer<S> {
             }
         }
 
+        let strip = format!("{}:presets-strip", self.key);
         col()
             .key(self.key)
             .role(Role::Region)
             .label("Generative UI Renderer")
             .w_full()
             .gap(10.0)
-            .child(presets)
+            .child(scrolled_if(is_narrow(cx), strip, presets))
             .child(
-                row()
+                row_or_col(is_narrow(cx))
                     .w_full()
                     .align(Align::Start)
                     .gap(10.0)

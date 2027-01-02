@@ -14,7 +14,7 @@ use crate::catalog::Entry;
 /// gracefully on narrow windows so demos never clip or impose a fixed minimum width.
 pub(crate) fn stage_w(cx: &Cx, preferred: f32) -> f32 {
     let win_w = cx.size().0;
-    let chrome = if win_w < 760.0 { 80.0 } else { 340.0 };
+    let chrome = if win_w < 760.0 { 82.0 } else { 340.0 };
     (win_w - chrome).clamp(220.0, preferred)
 }
 

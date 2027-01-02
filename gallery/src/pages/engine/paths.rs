@@ -11,7 +11,7 @@ use weft::{
     col, el, path, row, text,
 };
 
-use super::parts::{Kind, View, button, caption, section, tag, well};
+use super::parts::{Kind, View, button, caption, samples, section, tag, well};
 use crate::App;
 
 fn pt(x: f32, y: f32) -> Point {
@@ -260,7 +260,8 @@ pub fn trims(s: &App, cx: &Cx) -> View {
 }
 
 /// An element cut to a path: its fill, its text and what it holds.
-pub fn clips(t: &Theme) -> View {
+pub fn clips(cx: &Cx) -> View {
+    let t = cx.theme();
     let c = &t.colors;
     let backdrop = |key: &str| {
         el().key(key)
@@ -289,7 +290,7 @@ pub fn clips(t: &Theme) -> View {
         col()
             .gap(t.spacing.s3)
             .child(
-                row()
+                samples(cx)
                     .gap(t.spacing.s3)
                     .child(tag_of(
                         "circle",

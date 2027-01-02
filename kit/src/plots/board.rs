@@ -8,6 +8,7 @@ use weft::{
     Path, Placement, Point, Rect, Role, Side, col, el, overlay, path, row, text,
 };
 
+use crate::breakpoint::is_narrow;
 use crate::chart_parts::{ChartBase, LegendEntry};
 use crate::choice::{Axis, Move, key_move};
 use crate::data_theme::{DataMode, DataTheme};
@@ -453,7 +454,13 @@ impl<S: 'static> Board<S> {
             .children(y_title.map(words))
             .child(across.child(plot));
         if !self.x_ticks.is_empty() {
-            let wide = scaled(t, 120.0);
+            // Less on a phone, or the box of a word near the end goes past the window.
+            let most = if is_narrow(cx) {
+                narrow_room(cx) * 0.25
+            } else {
+                f32::INFINITY
+            };
+            let wide = scaled(t, 120.0).min(most);
             let under: Vec<El<S>> = if self.x_named {
                 let at: Vec<f32> = self.x_ticks.iter().map(|(x, _)| *x).collect();
                 self.x_ticks

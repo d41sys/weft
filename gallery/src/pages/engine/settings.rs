@@ -5,7 +5,7 @@
 
 use weft::{Align, Color, ColorExt, Cx, Role, Theme, col, el, row, text};
 
-use super::parts::{Kind, View, button, caption, section, tag};
+use super::parts::{Kind, View, button, caption, columns, samples, section, section_w, tag};
 
 fn hex(c: Color) -> String {
     let [r, g, b, _] = c.to_rgba8();
@@ -123,6 +123,7 @@ fn transparency(cx: &Cx) -> View {
     let t = cx.theme();
     let c = &t.colors;
     let band = |color: Color| el().w(36.0).h(96.0).fill(color);
+    let wide = section_w(cx, 300.0);
     section(
         t,
         "Transparency",
@@ -130,7 +131,7 @@ fn transparency(cx: &Cx) -> View {
             .gap(t.spacing.s3)
             .child(
                 el().key("backdrop")
-                    .size(300.0, 96.0)
+                    .size(wide, 96.0)
                     .radius(t.radii.medium)
                     .clip()
                     .child(
@@ -152,7 +153,7 @@ fn transparency(cx: &Cx) -> View {
                         col()
                             .key("glass")
                             .absolute()
-                            .left(40.0)
+                            .left((wide - 220.0) * 0.5)
                             .top(22.0)
                             .size(220.0, 52.0)
                             .radius(t.radii.medium)
@@ -260,7 +261,7 @@ fn wide_colour(cx: &Cx) -> View {
         col()
             .gap(t.spacing.s3)
             .child(
-                row()
+                samples(cx)
                     .gap(t.spacing.s4)
                     .child(pair("green", Color::display_p3(0.0, 0.95, 0.3, 1.0)))
                     .child(pair("red", Color::display_p3(1.0, 0.1, 0.05, 1.0)))
@@ -284,25 +285,21 @@ fn wide_colour(cx: &Cx) -> View {
 
 pub fn settings(cx: &Cx) -> View {
     let t = cx.theme();
-    row()
-        .role(Role::Group)
-        .gap(t.spacing.s4)
-        .align(Align::Start)
-        .child(
-            col()
-                .w(0.0)
-                .grow(1.0)
-                .gap(t.spacing.s4)
-                .child(accent(cx))
-                .child(contrast(cx))
-                .child(wide_colour(cx)),
-        )
-        .child(
-            col()
-                .w(0.0)
-                .grow(1.0)
-                .gap(t.spacing.s4)
-                .child(transparency(cx))
-                .child(text_size(cx)),
-        )
+    columns(
+        cx,
+        col()
+            .w(0.0)
+            .grow(1.0)
+            .gap(t.spacing.s4)
+            .child(accent(cx))
+            .child(contrast(cx))
+            .child(wide_colour(cx)),
+        col()
+            .w(0.0)
+            .grow(1.0)
+            .gap(t.spacing.s4)
+            .child(transparency(cx))
+            .child(text_size(cx)),
+    )
+    .role(Role::Group)
 }

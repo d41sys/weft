@@ -2,7 +2,7 @@
 //! waterfalls, slopes, category and delta bars, trackers, stat cards, the level, usage and
 //! context meters, rankings, cost waterfalls and guardrail funnels.
 
-use weft::{Align, Builtin, Cx, El, Justify, col, icon, row};
+use weft::{Align, Builtin, Cx, El, Justify, col, icon, row, wrap_row};
 use weft_kit::{
     BreakdownItem, BreakdownList, BreakdownScale, BridgeWaterfall, Button, ButtonSize,
     ButtonVariant, CategoryBar, CategorySlice, ContextMeter, ContextSegment, CostStage,
@@ -739,11 +739,20 @@ pub fn tracker(s: &App, cx: &Cx) -> El<App> {
 
 pub fn stat_card(s: &App, cx: &Cx) -> El<App> {
     let t = cx.theme();
-    let cards = row()
+    // Beside each other where there is room for three, else under each other.
+    let narrow = crate::narrow(cx);
+    let third = || {
+        if narrow {
+            col().w_full()
+        } else {
+            col().w(0.0).grow(1.0)
+        }
+    };
+    let cards = if narrow { col() } else { row() }
         .w_full()
         .gap(t.spacing.s3)
         .child(
-            col().w(0.0).grow(1.0).child(
+            third().child(
                 StatCard::new("Frame p99", "2.39 ms")
                     .delta("-46%", Tone::Success)
                     .caption("120 Hz budget: 8.33 ms")
@@ -752,7 +761,7 @@ pub fn stat_card(s: &App, cx: &Cx) -> El<App> {
             ),
         )
         .child(
-            col().w(0.0).grow(1.0).child(
+            third().child(
                 StatCard::new("Error rate", "0.42%")
                     .delta("+0.1 pt", Tone::Danger)
                     .caption("Last 24 hours")
@@ -761,7 +770,7 @@ pub fn stat_card(s: &App, cx: &Cx) -> El<App> {
             ),
         )
         .child(
-            col().w(0.0).grow(1.0).child(
+            third().child(
                 StatCard::new("Components", "340")
                     .delta("12 new", Tone::Accent)
                     .caption("Across 17 groups")
@@ -957,7 +966,7 @@ pub fn context_meter(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "context-meter-compact",
                 "A ring for the composer",
-                row().gap(cx.theme().spacing.s4).children(
+                wrap_row().gap(cx.theme().spacing.s4).children(
                     [("a", 42_000), ("b", 164_000), ("c", 193_000)].map(|(key, used)| {
                         ContextMeter::<App>::new(
                             format!("context-meter-ring-{key}"),

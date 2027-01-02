@@ -530,6 +530,7 @@ pub struct Button<S> {
     trailing: Option<Icon>,
     corner: Option<El<S>>,
     stacked: bool,
+    wraps: bool,
     mono: bool,
     busy_words: Option<String>,
     rest_words: String,
@@ -547,6 +548,7 @@ impl<S: 'static> Button<S> {
             trailing: None,
             corner: None,
             stacked: false,
+            wraps: false,
             mono: false,
             busy_words: None,
             rest_words: String::new(),
@@ -607,6 +609,13 @@ impl<S: 'static> Button<S> {
         self
     }
 
+    /// Lets the words take more lines where the button is narrower than they are; it is then as
+    /// high as they need.
+    pub(crate) fn wraps(mut self, on: bool) -> Self {
+        self.wraps = on;
+        self
+    }
+
     /// Sets the words in the monospace family: a secret, a code.
     pub(crate) fn mono(mut self, on: bool) -> Self {
         self.mono = on;
@@ -621,8 +630,10 @@ impl<S: 'static> Button<S> {
         if self.stacked {
             return self.build_stacked(cx, b, skin);
         }
-        let mut b = b.pad_xy(size.pad(t), 0.0);
-        if self.parts.joined.is_none() {
+        let mut b = b.pad_xy(size.pad(t), if self.wraps { t.spacing.s1 } else { 0.0 });
+        if self.wraps {
+            b = b.shrink(1.0).min_h(size.resolved_height(t));
+        } else if self.parts.joined.is_none() {
             b = b.h(size.resolved_height(t));
         }
         if let Some(mark) = self.parts.mark.take() {
@@ -645,7 +656,7 @@ impl<S: 'static> Button<S> {
                 .font_size(size.text(t))
                 .weight(t.text.weight.medium)
                 .color(ink)
-                .wrap(false);
+                .wrap(self.wraps);
             if self.mono {
                 words.family(Family::Mono)
             } else {

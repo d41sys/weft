@@ -256,30 +256,31 @@ generic @0,0,1100,900
             text @564.18,640.5,26.22,13 t="Type"
           text @931.18,640.5,47.59,13 t="5 synced"
           text @988.77,640.5,53.23,13 t="0 override"
-         generic @318,671,724,100
-          generic @318,671,724,1
-          generic @318,672,724,25
-           text @328,678,454,13 t="Variable"
-           text @792,678,74,13 t="Light"
-           text @876,678,74,13 t="Dark"
-           text @960,678,72,13 t="Parity"
-          generic @318,697,724,1
-          generic @318,698,724,73
-           generic @318,698,724,36
-            text @328,709.5,454,13 t="color.surface.raised"
-            text @792,709.5,74,13 t="#FFFFFF"
-            text @876,709.5,74,13 t="#18181B"
-            generic @960,706,72,20
-             button #tokens-parity-tok-color.surface.raised @974.09,706,57.91,20 lb="Toggle sync for color.surface.raised" tab
-              text @983.09,709.5,39.91,13 t="Synced"
-           generic @318,734,724,1
-           generic @318,735,724,36
-            text @328,746.5,454,13 t="color.accent.primary"
-            text @792,746.5,74,13 t="#15803D"
-            text @876,746.5,74,13 t="#22C55E"
-            generic @960,743,72,20
-             button #tokens-parity-tok-color.accent.primary @974.09,743,57.91,20 lb="Toggle sync for color.accent.primary" tab
-              text @983.09,746.5,39.91,13 t="Synced"
+         generic #tokens-parity-columns @318,671,724,100 sc=0,0,0,0 end
+          generic @318,671,724,100
+           generic @318,671,724,1
+           generic @318,672,724,25
+            text @328,678,454,13 t="Variable"
+            text @792,678,74,13 t="Light"
+            text @876,678,74,13 t="Dark"
+            text @960,678,72,13 t="Parity"
+           generic @318,697,724,1
+           generic @318,698,724,73
+            generic @318,698,724,36
+             text @328,709.5,454,13 t="color.surface.raised"
+             text @792,709.5,74,13 t="#FFFFFF"
+             text @876,709.5,74,13 t="#18181B"
+             generic @960,706,72,20
+              button #tokens-parity-tok-color.surface.raised @974.09,706,57.91,20 lb="Toggle sync for color.surface.raised" tab
+               text @983.09,709.5,39.91,13 t="Synced"
+            generic @318,734,724,1
+            generic @318,735,724,36
+             text @328,746.5,454,13 t="color.accent.primary"
+             text @792,746.5,74,13 t="#15803D"
+             text @876,746.5,74,13 t="#22C55E"
+             generic @960,743,72,20
+              button #tokens-parity-tok-color.accent.primary @974.09,743,57.91,20 lb="Toggle sync for color.accent.primary" tab
+               text @983.09,746.5,39.91,13 t="Synced"
         text #tokens-note @301,796,758,18 t="Filtered tokens: Color"
       generic #tokens-parity-example:code @301,826,758,36
        button #tokens-parity-example:code:header @301,826,758,36 lb="Code" tab

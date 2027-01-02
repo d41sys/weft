@@ -642,7 +642,7 @@ VoiceVisualizer::new("bars", "Voice", s.voice, s.loudness)
             Example::new(
                 "voice-visualizer-bare",
                 "Only the orb, in your colours",
-                row()
+                wrap_row()
                     .gap(t.spacing.s5)
                     .align(Align::Center)
                     .child(
